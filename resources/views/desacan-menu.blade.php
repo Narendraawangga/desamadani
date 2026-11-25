@@ -877,57 +877,60 @@
         </div>
 
         <!-- 2. Daftar Menu Navigasi Sidebar (Modern Flow UI Light Style - Rapi, Terstruktur, Terbaca Jelas) -->
-        <div id="topNavMenuLinks" class="flex-1 overflow-y-auto px-2.5 py-1.5 space-y-0.5">
-            <!-- Kelompok 1: MENU UTAMA -->
-            <div class="dc-nav-label mt-first">Menu Utama</div>
+                <!-- 2. Daftar Menu Navigasi Sidebar Sesuai USE CASE RESMI (4 Menu Inti Terpadu Tanpa Duplikasi) -->
+        <div id="topNavMenuLinks" class="flex-1 overflow-y-auto px-2.5 py-1.5 space-y-1">
+            <!-- Kelompok: MENU UTAMA SESUAI USE CASE -->
+            <div class="dc-nav-label mt-first">Menu Desa (Use Case)</div>
+
+            <!-- 1. Beranda (Dashboard & Publikasi Data) -->
             <button type="button" onclick="switchNavMenu('dashboard')" id="nav-dashboard" class="nav-tab active">
                 <span class="dc-ico"><i class="bi bi-house-door-fill"></i></span>
-                <span>Beranda</span>
+                <span class="font-bold">Beranda</span>
             </button>
+
+            <!-- 2. Profil Desa (Informasi Wilayah, Aparat & Potensi) -->
             <button type="button" onclick="switchNavMenu('tentang')" id="nav-tentang" class="nav-tab">
                 <span class="dc-ico"><i class="bi bi-buildings-fill"></i></span>
-                <span>Profil Desa</span>
-            </button>
-            <button type="button" onclick="switchNavMenu('galeri')" id="nav-galeri" class="nav-tab">
-                <span class="dc-ico"><i class="bi bi-images"></i></span>
-                <span>Galeri Foto</span>
+                <span class="font-bold">Profil Desa</span>
             </button>
 
-            <!-- Kelompok 2: KAPASITAS & EDUKASI -->
-            <div class="dc-nav-label">Kapasitas &amp; Edukasi</div>
-            <button type="button" onclick="switchNavMenu('video')" id="nav-video" class="nav-tab">
-                <span class="dc-ico"><i class="bi bi-play-circle-fill"></i></span>
-                <span>Video Mikrolearning</span>
-            </button>
-            <button type="button" onclick="switchNavMenu('pretest')" id="nav-pretest" class="nav-tab">
-                <span class="dc-ico"><i class="bi bi-patch-question-fill"></i></span>
-                <span>Pre-test &amp; Post-test</span>
-            </button>
-            <button type="button" onclick="switchNavMenu('buku')" id="nav-buku" class="nav-tab">
-                <span class="dc-ico"><i class="bi bi-journal-bookmark-fill"></i></span>
-                <span>Buku Pedoman</span>
-            </button>
+            <!-- 3. Pembelajaran LMS (Video, Evaluasi Pre/Post-Test, Buku Pedoman) -->
+            <div>
+                <button type="button" onclick="toggleMateriMenu()" id="nav-pembelajaran" class="nav-tab flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span class="dc-ico"><i class="bi bi-mortarboard-fill"></i></span>
+                        <span class="font-bold">Pembelajaran (LMS)</span>
+                    </div>
+                    <i class="bi bi-chevron-down dc-caret text-[11px] text-slate-400 mr-1" id="dcMateriCaret"></i>
+                </button>
+                <!-- Submenu Opsional Bersarang di dalam Menu Pembelajaran -->
+                <div id="dcMateriSub" class="dc-sub hidden">
+                    <button type="button" onclick="switchNavMenu('video')" id="sub-video" class="dc-sub-item">
+                        <i class="bi bi-play-circle text-xs text-[#D47D8C]"></i>
+                        <span>Video Mikrolearning</span>
+                    </button>
+                    <button type="button" onclick="switchNavMenu('pretest')" id="sub-pretest" class="dc-sub-item">
+                        <i class="bi bi-patch-question text-xs text-[#D47D8C]"></i>
+                        <span>Pre-test &amp; Post-test</span>
+                    </button>
+                    <button type="button" onclick="switchNavMenu('buku')" id="sub-buku" class="dc-sub-item">
+                        <i class="bi bi-journal-bookmark text-xs text-[#D47D8C]"></i>
+                        <span>Buku Pedoman</span>
+                    </button>
+                </div>
+            </div>
 
-            <!-- Kelompok 3: ADMINISTRASI & DATA -->
-            <div class="dc-nav-label">Administrasi &amp; Data</div>
-            <button type="button" onclick="switchNavMenu('podes')" id="nav-podes" class="nav-tab">
-                <span class="dc-ico"><i class="bi bi-pencil-square"></i></span>
-                <span>Pengisian Data PODES</span>
-            </button>
+            <!-- 4. Monitoring & Evaluasi (Monev & Bukti Dukung) -->
             <button type="button" onclick="switchNavMenu('monitoring')" id="nav-monitoring" class="nav-tab">
                 <span class="dc-ico"><i class="bi bi-clipboard-data-fill"></i></span>
-                <span>Monitoring</span>
-            </button>
-            <button type="button" onclick="switchNavMenu('publikasi')" id="nav-publikasi" class="nav-tab">
-                <span class="dc-ico"><i class="bi bi-file-earmark-bar-graph-fill"></i></span>
-                <span>Publikasi &amp; Infografis</span>
+                <span class="font-bold">Monitoring &amp; Evaluasi (Monev)</span>
             </button>
 
-            <!-- Kelompok 4: LAYANAN -->
-            <div class="dc-nav-label">Layanan</div>
+            <!-- Kelompok: LAYANAN -->
+            <div class="dc-nav-label pt-1.5">Layanan</div>
             <button type="button" onclick="openPstModal()" id="nav-pst" class="nav-tab">
                 <span class="dc-ico"><i class="bi bi-headset"></i></span>
-                <span>Layanan PST</span>
+                <span class="font-bold">Layanan PST</span>
             </button>
         </div>
 
