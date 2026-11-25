@@ -1087,7 +1087,7 @@
                 <!-- ===================================================================== -->
             <!-- 0. WEBSITE RESMI DESA TERINTEGRASI (TATA LETAK 2 KOLOM DINAMIS)       -->
             <!-- ===================================================================== -->
-            <div id="view-portal-desa" class="menu-view-container space-y-6">
+            <div id="view-portal-desa" class="menu-view-container hidden space-y-6">
                 <!-- HEADER 3 TINGKAT KHUSUS MENU PORTAL / PROFIL DESA -->
                 <div id="desaTopHeaderWrapper" class="w-full"></div>
             </div>
@@ -11471,16 +11471,16 @@ function triggerPubDownload() {
 
         const defaultMonevBukti = {
             desa: [
-                { id: "bd1", title: "Laporan Pembinaan Bulanan (Excel per Desa)", status: "<i class="bi bi-check2 mr-1"></i> Lengkap", url: "#", date: "15 Okt 2026", cat: "Laporan" },
-                { id: "bd2", title: "Absensi & Foto Kegiatan Sosialisasi", status: "<i class="bi bi-check2 mr-1"></i> Lengkap", url: "#", date: "10 Okt 2026", cat: "Dokumentasi" },
-                { id: "bd3", title: "Surat Keputusan (SK) Agen Statistik", status: "<i class="bi bi-check2 mr-1"></i> Lengkap", url: "#", date: "01 Okt 2026", cat: "Regulasi" },
-                { id: "bd4", title: "Dokumen Metadata Indikator Sektoral SDI", status: "<i class="bi bi-check2 mr-1"></i> Lengkap", url: "#", date: "20 Okt 2026", cat: "Metadata" }
+                { id: "bd1", title: "Laporan Pembinaan Bulanan (Excel per Desa)", status: '<i class="bi bi-check2 mr-1"></i> Lengkap', url: "#", date: "15 Okt 2026", cat: "Laporan" },
+                { id: "bd2", title: "Absensi & Foto Kegiatan Sosialisasi", status: '<i class="bi bi-check2 mr-1"></i> Lengkap', url: "#", date: "10 Okt 2026", cat: "Dokumentasi" },
+                { id: "bd3", title: "Surat Keputusan (SK) Agen Statistik", status: '<i class="bi bi-check2 mr-1"></i> Lengkap', url: "#", date: "01 Okt 2026", cat: "Regulasi" },
+                { id: "bd4", title: "Dokumen Metadata Indikator Sektoral SDI", status: '<i class="bi bi-check2 mr-1"></i> Lengkap', url: "#", date: "20 Okt 2026", cat: "Metadata" }
             ],
             kabupaten: [
-                { id: "bk1", title: "Rekomendasi Kegiatan Statistik BPS Kolut", status: "<i class="bi bi-check2 mr-1"></i> Lengkap", url: "#", date: "18 Okt 2026", cat: "Rekomendasi" },
-                { id: "bk2", title: "Berita Acara Supervisi Lapangan BPS Kolaka Utara", status: "<i class="bi bi-check2 mr-1"></i> Lengkap", url: "#", date: "12 Okt 2026", cat: "Supervisi" },
-                { id: "bk3", title: "Matriks Validasi Standar Data Indonesia (SDI)", status: "<i class="bi bi-check2 mr-1"></i> Lengkap", url: "#", date: "22 Okt 2026", cat: "Validasi" },
-                { id: "bk4", title: "Surat Penetapan Desa Cantik Mandiri 2026", status: "<i class="bi bi-check2 mr-1"></i> Lengkap", url: "#", date: "25 Okt 2026", cat: "Sertifikasi" }
+                { id: "bk1", title: "Rekomendasi Kegiatan Statistik BPS Kolut", status: '<i class="bi bi-check2 mr-1"></i> Lengkap', url: "#", date: "18 Okt 2026", cat: "Rekomendasi" },
+                { id: "bk2", title: "Berita Acara Supervisi Lapangan BPS Kolaka Utara", status: '<i class="bi bi-check2 mr-1"></i> Lengkap', url: "#", date: "12 Okt 2026", cat: "Supervisi" },
+                { id: "bk3", title: "Matriks Validasi Standar Data Indonesia (SDI)", status: '<i class="bi bi-check2 mr-1"></i> Lengkap', url: "#", date: "22 Okt 2026", cat: "Validasi" },
+                { id: "bk4", title: "Surat Penetapan Desa Cantik Mandiri 2026", status: '<i class="bi bi-check2 mr-1"></i> Lengkap', url: "#", date: "25 Okt 2026", cat: "Sertifikasi" }
             ]
         };
 
