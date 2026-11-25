@@ -1080,49 +1080,6 @@
     <main id="mainMenuContent" class="w-full flex-1 bg-[#faf5f7] py-4 sm:py-5">
         <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-            <!-- ============================================================== -->
-            <!-- EXECUTIVE WINE BURGUNDY TOPBAR (IDENTIK DENGAN THEME GAMBAR)    -->
-            <!-- Bilah Header Maroon/Burgundy #D47D8C + White Pill Brand Logo   -->
-            <!-- ============================================================== -->
-            <header class="w-full bg-[#D47D8C] text-white py-3 px-4 sm:px-6 rounded-3xl shadow-lg border border-[#E599A6]/40 flex flex-col md:flex-row items-center justify-between gap-4 relative overflow-hidden mb-6">
-                <!-- Subtle organic rose aura like reference image -->
-                <div class="absolute -right-10 -bottom-10 w-44 h-44 rounded-full bg-rose-500/15 pointer-events-none blur-xl"></div>
-                <div class="absolute left-1/3 -top-10 w-36 h-36 rounded-full bg-pink-400/10 pointer-events-none blur-lg"></div>
-
-                <!-- Left Nav Links (Persis Style Navbar di Gambar) -->
-                <div class="flex items-center flex-wrap gap-1 sm:gap-2 text-xs font-bold relative z-10">
-                    <button type="button" onclick="switchNavMenu('dashboard')" class="px-4 py-2 rounded-2xl bg-white/20 text-white border border-white/60 font-black shadow-xs flex items-center gap-2 cursor-pointer transition">
-                        <i class="bi bi-house-door-fill text-rose-200 mr-1.5"></i><span>Beranda</span>
-                    </button>
-                    <button type="button" onclick="switchNavMenu('portal')" class="px-3.5 py-1.5 rounded-xl text-rose-100 hover:text-white hover:bg-white/10 transition flex items-center gap-1.5 cursor-pointer">
-                        <i class="bi bi-bank2 text-rose-200"></i> <span>Profil Desa</span>
-                    </button>
-                    <button type="button" onclick="switchNavMenu('podes')" class="px-3.5 py-1.5 rounded-xl text-rose-100 hover:text-white hover:bg-white/10 transition flex items-center gap-1.5 cursor-pointer">
-                        <i class="bi bi-clipboard2-check-fill text-rose-200"></i> <span>Data PODES</span>
-                    </button>
-                    <button type="button" onclick="switchNavMenu('monitoring')" class="px-3.5 py-1.5 rounded-xl text-rose-100 hover:text-white hover:bg-white/10 transition flex items-center gap-1.5 cursor-pointer">
-                        <i class="bi bi-bar-chart-line-fill text-rose-200"></i> <span>Monitoring</span>
-                    </button>
-                    <button type="button" onclick="switchNavMenu('publikasi')" class="px-3.5 py-1.5 rounded-xl text-rose-100 hover:text-white hover:bg-white/10 transition flex items-center gap-1.5 cursor-pointer">
-                        <i class="bi bi-file-earmark-text-fill text-rose-200"></i> <span>Publikasi</span>
-                    </button>
-                    <button type="button" onclick="openPstModal()" class="px-3.5 py-1.5 rounded-xl text-rose-100 hover:text-white hover:bg-white/10 transition flex items-center gap-1.5 cursor-pointer">
-                        <i class="bi bi-headset text-rose-200"></i> <span>Layanan PST</span>
-                    </button>
-                </div>
-
-                <!-- Right Brand Pill (Identik Pill Putih "Believe Therapy" di Gambar) -->
-                <div class="relative z-10 flex items-center gap-2.5">
-                    <div class="bg-white text-[#A84A5C] px-4 py-2 rounded-2xl shadow-md border border-white/80 font-black flex items-center gap-3">
-                        <img src="/images/logo_cantik.png" alt="Desa Cantik" class="h-6 w-auto object-contain" onerror="this.style.display='none'">
-                        <div class="leading-tight text-right">
-                            <div class="text-[9px] font-black uppercase tracking-widest text-[#A84A5C]">DESA CANTIK BPS</div>
-                            <div class="text-sm font-black text-slate-900 tracking-tight leading-tight" id="topbarExecutiveDesaName">Kelurahan Mala-Mala</div>
-                        </div>
-                    </div>
-                </div>
-            </header>
-
 
                 <!-- ===================================================================== -->
                 <!-- 1. BERANDA (DASHBOARD UTAMA & POTENSI DESA)                            -->
