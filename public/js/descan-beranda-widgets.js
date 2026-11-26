@@ -13,40 +13,124 @@
             id: 'art-1',
             kategori: 'Pembinaan',
             tanggal: '10 November 2026',
-            penulis: 'BPS Kab. Kolaka Utara',
+            waktu: '10 November 2026 • 09:30 WITA',
+            waktuBaca: '3 Menit Baca',
+            lokasi: 'Lasusua, Kolaka Utara',
+            penulis: 'Tim Redaksi BPS Kab. Kolaka Utara',
             judul: 'Bimbingan Teknis Pembinaan Statistik Sektoral Seri 4',
             ringkasan: 'BPS Kabupaten Kolaka Utara melaksanakan Bimbingan Teknis Pembinaan Statistik Sektoral Seri 4 pada 10 November 2026.',
             gambar: '/images/descan/artikel/kegiatan-bimtek-sektoral.jpg',
+            captionFoto: 'Peserta dan narasumber berfoto bersama usai pelaksanaan Bimbingan Teknis Pembinaan Statistik Sektoral Seri 4 di Aula BPS Kabupaten Kolaka Utara.',
+            lead: 'BPS Kabupaten Kolaka Utara resmi menyelenggarakan Bimbingan Teknis Pembinaan Statistik Sektoral Seri 4 bertempat di Aula Kantor BPS Kabupaten Kolaka Utara, Selasa (10/11/2026). Kegiatan ini merupakan bagian dari penguatan tata kelola data sektoral serta akselerasi program Desa Cinta Statistik (Desa Cantik).',
+            paragraf: [
+                'Kegiatan bimbingan teknis ini diikuti oleh perangkat desa, agen statistik dari enam desa binaan, serta perwakilan Organisasi Perangkat Daerah (OPD) terkait di lingkungan Pemerintah Kabupaten Kolaka Utara. Fokus utama pembahasan diarahkan pada penyusunan metadata statistik, standar interoperabilitas Satu Data Indonesia (SDI), serta verifikasi variabel kependudukan dan sosial ekonomi desa.',
+                'Dalam pemaparannya, tim pembina statistik sektoral BPS Kabupaten Kolaka Utara menekankan pentingnya konsistensi pencatatan mulai dari tingkat dusun hingga rekapitulasi desa. Data yang akurat menjadi fondasi utama dalam penyusunan Rencana Kerja Pemerintah Desa (RKPDes) dan ketepatan sasaran program pemberdayaan masyarakat.',
+                'Melalui seri keempat ini, seluruh agen statistik desa dibekali panduan praktis pemutakhiran data agregat tiga periode (2024–2026) serta teknik penyajian ringkasan statistik dalam bentuk monografi dan infografis yang ramah baca bagi publik.'
+            ],
+            subjudul: 'Fokus Materi Bimbingan Teknis Seri 4',
+            poinPenting: [
+                'Standardisasi penyusunan metadata kegiatan dan variabel statistik sektoral tingkat desa.',
+                'Sinkronisasi data dasar 6 desa binaan (Kamisi, Koroha, Mala-Mala, Lapolu, Tanggeawo, dan Mattiro Bulu).',
+                'Pemanfaatan portal Desa Cantik untuk diseminasi publikasi monografi, tabel tematik, dan infografis.'
+            ],
+            kutipan: {
+                teks: 'Kualitas pembangunan desa sangat ditentukan oleh kualitas datanya. Melalui pembinaan statistik sektoral ini, desa didorong tidak hanya menjadi objek pendataan, tetapi subjek pengelola data yang mandiri.',
+                sumber: 'Tim Pembina Statistik Sektoral BPS Kab. Kolaka Utara'
+            },
+            tags: ['Desa Cantik', 'Statistik Sektoral', 'Bimtek Seri 4', 'Kolaka Utara'],
             konten: 'BPS Kabupaten Kolaka Utara melaksanakan Bimbingan Teknis Pembinaan Statistik Sektoral Seri 4 pada 10 November 2026 di Aula Kantor BPS Kabupaten Kolaka Utara untuk memperkuat kualitas tata kelola data sektoral dan pembinaan Desa Cantik.'
         },
         {
             id: 'art-2',
             kategori: 'Pendataan PODES',
             tanggal: '03 November 2026',
-            penulis: 'BPS Kab. Kolaka Utara',
+            waktu: '03 November 2026 • 08:30 WITA',
+            waktuBaca: '3 Menit Baca',
+            lokasi: 'Lasusua, Kolaka Utara',
+            penulis: 'Tim Redaksi BPS Kab. Kolaka Utara',
             judul: 'Pelatihan Singkat Petugas Sakernas November 2026',
             ringkasan: 'Selasa, 3 November 2026, BPS Kabupaten Kolaka Utara melaksanakan Pelatihan Singkat Petugas Sakernas guna meningkatkan kesiapan pendataan di lapangan.',
             gambar: '/images/descan/artikel/kegiatan-sakernas-nov2026.jpg',
+            captionFoto: 'Jajaran petugas pendata dan instruktur BPS Kabupaten Kolaka Utara dalam sesi dokumentasi Pelatihan Singkat Petugas Sakernas November 2026.',
+            lead: 'Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara menggelar Pelatihan Singkat Petugas Survei Angkatan Kerja Nasional (Sakernas) pada Selasa (3/11/2026) guna memastikan seluruh petugas memiliki pemahaman konsep dan kesiapan teknis yang seragam sebelum turun ke lapangan.',
+            paragraf: [
+                'Pelatihan ini membahas pendalaman konsep ketenagakerjaan terkini, teknik wawancara rumah tangga yang efektif, serta mekanisme pemeriksaan kewajaran isian kuesioner. Ketelitian petugas sangat krusial mengingat indikator ketenagakerjaan menjadi rujukan utama dalam memotret Tingkat Pengangguran Terbuka (TPT) dan struktur lapangan usaha masyarakat, termasuk di wilayah pedesaan.',
+                'Instruktur juga melakukan simulasi pengisian kasus-kasus lapangan yang kerap dijumpai di sektor pertanian perkebunan (kakao dan cengkeh) serta perikanan tangkap yang mendominasi mata pencaharian penduduk di Kecamatan Kodeoha dan Kecamatan Tiwu.',
+                'Dengan pembekalan ini, BPS Kabupaten Kolaka Utara menargetkan hasil pendataan Sakernas November 2026 dapat selesai tepat waktu dengan tingkat kelengkapan dan akurasi data yang optimal.'
+            ],
+            subjudul: 'Target & Kesiapan Petugas Lapangan',
+            poinPenting: [
+                'Penyeragaman definisi dan konsep bekerja, sementara tidak bekerja, serta angkatan kerja.',
+                'Mitigasi kesalahan entri dan validasi konsistensi antar-blok kuesioner rumah tangga.',
+                'Penguatan etika wawancara dan ketepatan jadwal pencacahan di seluruh kecamatan sampel.'
+            ],
+            kutipan: {
+                teks: 'Pemahaman konsep yang matang di ruang pelatihan adalah kunci agar data ketenagakerjaan yang dikumpulkan di lapangan benar-benar mencerminkan kondisi riil masyarakat Kolaka Utara.',
+                sumber: 'Instruktur Daerah Sakernas BPS Kab. Kolaka Utara'
+            },
+            tags: ['Sakernas 2026', 'Pendataan Lapangan', 'Ketenagakerjaan', 'BPS Kolaka Utara'],
             konten: 'Selasa, 3 November 2026, BPS Kabupaten Kolaka Utara melaksanakan kegiatan Pelatihan Singkat Petugas Sakernas sebagai upaya meningkatkan pemahaman, pengetahuan, dan kesiapan petugas dalam melaksanakan pendataan di lapangan.'
         },
         {
             id: 'art-3',
             kategori: 'Kegiatan Desa',
             tanggal: '11 November 2026',
-            penulis: 'BPS Kab. Kolaka Utara',
+            waktu: '11 November 2026 • 10:00 WITA',
+            waktuBaca: '3 Menit Baca',
+            lokasi: 'Lasusua, Kolaka Utara',
+            penulis: 'Tim Redaksi BPS Kab. Kolaka Utara',
             judul: 'Briefing Pengolahan SPDT-NTP 2026',
             ringkasan: 'BPS Kolaka Utara melaksanakan briefing pengolahan SPDT-NTP 2026 untuk memastikan proses entri dan pengolahan data berjalan akurat, konsisten, dan berkualitas.',
             gambar: '/images/descan/artikel/kegiatan-briefing-spdt.jpg',
+            captionFoto: 'Tim pengolahan data dan pengawas BPS Kabupaten Kolaka Utara mengikuti Briefing Pengolahan SPDT-NTP 2026 di Aula Kantor BPS.',
+            lead: 'BPS Kabupaten Kolaka Utara melaksanakan briefing pengolahan Survei Pendataan Harga Produsen dan Nilai Tukar Petani (SPDT-NTP) 2026 di Aula Kantor BPS, Rabu (11/11/2026). Kegiatan ini difokuskan untuk menjaga ketepatan alur validasi, entri, dan tabulasi data komoditas pertanian.',
+            paragraf: [
+                'Dalam briefing tersebut, tim pengolahan meninjau kembali standar operasional prosedur (SOP) penerimaan dokumen dari lapangan hingga tahapan editing-coding dan entri ke sistem aplikasi pengolahan. Pengawasan berlapis diterapkan guna meminimalkan anomali harga maupun satuan komoditas yang sering bervariasi di tingkat petani.',
+                'Data Nilai Tukar Petani (NTP) memiliki keterkaitan erat dengan kesejahteraan masyarakat desa binaan di Kolaka Utara yang mayoritas mengandalkan sektor perkebunan rakyat dan perikanan. Oleh karena itu, ketepatan pencatatan indeks harga yang diterima dan dibayar petani menjadi perhatian utama.',
+                'Hasil pengolahan yang telah tervalidasi akan menjadi bahan evaluasi berkala sekaligus memperkuat basis data ekonomi pedesaan pada ekosistem Satu Data Kabupaten Kolaka Utara.'
+            ],
+            subjudul: 'Tahapan Pengendalian Kualitas Pengolahan',
+            poinPenting: [
+                'Pemeriksaan kelengkapan dokumen hasil pencacahan sebelum memasuki tahap entri data.',
+                'Validasi kewajaran harga komoditas perkebunan dan biaya produksi rumah tangga tani.',
+                'Koordinasi harian antara petugas pengawas dan operator entri untuk percepatan penyelesaian.'
+            ],
+            kutipan: {
+                teks: 'Konsistensi dan ketelitian pada tahap pengolahan adalah benteng terakhir penjamin mutu statistik sebelum angka resmi dirilis kepada pemangku kepentingan dan masyarakat.',
+                sumber: 'Koordinator Fungsi Statistik Produksi & Distribusi BPS Kolaka Utara'
+            },
+            tags: ['SPDT-NTP 2026', 'Pengolahan Data', 'Ekonomi Desa', 'BPS Kolaka Utara'],
             konten: 'BPS Kabupaten Kolaka Utara melaksanakan briefing pengolahan SPDT-NTP 2026 di Aula Kantor BPS sebagai upaya memastikan proses entri dan pengolahan data hasil survei berjalan akurat, konsisten, dan berkualitas.'
         },
         {
             id: 'art-4',
             kategori: 'Pelatihan Agen',
             tanggal: '28–29 Oktober 2026',
-            penulis: 'BPS Kab. Kolaka Utara',
+            waktu: '28–29 Oktober 2026 • 08:30 WITA',
+            waktuBaca: '4 Menit Baca',
+            lokasi: 'Lasusua, Kolaka Utara',
+            penulis: 'Tim Redaksi BPS Kab. Kolaka Utara',
             judul: 'Pelatihan Post Enumeration Survey (PES) Sensus Ekonomi (SE) 2026',
             ringkasan: 'Badan Pusat Statistik Kabupaten Kolaka Utara melaksanakan kegiatan pelatihan Post Enumeration Survey (PES) Sensus Ekonomi (SE) 2026 pada tanggal 28–29 Oktober 2026.',
             gambar: '/images/descan/artikel/kegiatan-pes-se2026.jpg',
+            captionFoto: 'Suasana pembekalan petugas Post Enumeration Survey (PES) Sensus Ekonomi 2026 bersama jajaran BPS Kabupaten Kolaka Utara.',
+            lead: 'Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara sukses menggelar Pelatihan Petugas Post Enumeration Survey (PES) Sensus Ekonomi (SE) 2026 selama dua hari pada 28–29 Oktober 2026. Survei evaluasi pasca-sensus ini bertujuan mengukur tingkat cakupan (coverage error) dan ketepatan isi (content error) pelaksanaan Sensus Ekonomi.',
+            paragraf: [
+                'PES merupakan instrumen penjaminan mutu independen yang sangat vital dalam penyelenggaraan sensus berskala nasional. Petugas PES dilatih untuk melakukan pencocokan ulang batas wilayah blok sensus, penelusuran unit usaha atau rumah tangga usaha yang terlewat maupun tercacah ganda, serta verifikasi karakteristik utama usaha.',
+                'Selama dua hari pelatihan, peserta menerima materi metodologi pencacahan independen, penggunaan peta digital wilayah kerja, serta studi kasus usaha mikro, kecil, dan menengah (IKM) yang banyak tumbuh di kawasan desa binaan seperti Desa Lapolu, Desa Tanggeawo, hingga Kelurahan Mala-Mala.',
+                'Melalui evaluasi PES SE 2026 yang objektif dan transparan, BPS Kabupaten Kolaka Utara memastikan data direktori usaha serta potensi ekonomi daerah tersaji secara akurat untuk mendukung perumusan kebijakan ekonomi lokal.'
+            ],
+            subjudul: 'Ruang Lingkup Pelaksanaan PES SE 2026',
+            poinPenting: [
+                'Pencacahan ulang secara independen pada sampel blok sensus terpilih di Kabupaten Kolaka Utara.',
+                'Proses matching (pemadanan) antara hasil pencacahan Sensus Ekonomi dengan hasil temuan PES.',
+                'Identifikasi cakupan usaha rumah tangga, IKM desa, dan pelaku usaha perdagangan lokal.'
+            ],
+            kutipan: {
+                teks: 'PES menjadi cermin objektivitas penyelenggaraan Sensus Ekonomi 2026 agar setiap potensi usaha masyarakat, termasuk pelaku IKM di tingkat desa, tercatat secara utuh dan dapat dipertanggungjawabkan.',
+                sumber: 'Tim Teknis Sensus Ekonomi 2026 BPS Kab. Kolaka Utara'
+            },
+            tags: ['Sensus Ekonomi 2026', 'PES SE2026', 'IKM Desa', 'Kualitas Data'],
             konten: 'Badan Pusat Statistik Kabupaten Kolaka Utara melaksanakan kegiatan pelatihan Post Enumeration Survey (PES) Sensus Ekonomi (SE) 2026 pada tanggal 28–29 Oktober 2026 sebagai langkah penting menjaga kualitas dan akurasi cakupan sensus.'
         }
     ];
@@ -574,6 +658,44 @@
         document.querySelector(map[action] || '#dashboard')?.scrollIntoView({ behavior: 'smooth' });
     }
 
+    function closeArticleModal() {
+        const modal = document.getElementById('descanArticleModal');
+        if (modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        document.body.style.overflow = '';
+    }
+
+    function shareArticle(platform, articleId) {
+        const art = ARTICLES.find(a => a.id === articleId);
+        if (!art) return;
+        const pageUrl = window.location.origin + window.location.pathname + '#berita-' + encodeURIComponent(art.id);
+        const text = art.judul + ' - Portal Desa Cantik BPS Kab. Kolaka Utara';
+        if (platform === 'copy') {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(pageUrl).catch(() => {});
+            }
+            const toast = document.getElementById('descanArticleShareToast');
+            if (toast) {
+                toast.classList.remove('hidden');
+                setTimeout(() => toast.classList.add('hidden'), 2400);
+            }
+            return;
+        }
+        let shareUrl = '';
+        if (platform === 'whatsapp') {
+            shareUrl = 'https://wa.me/?text=' + encodeURIComponent(text + ' ' + pageUrl);
+        } else if (platform === 'facebook') {
+            shareUrl = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(pageUrl);
+        } else if (platform === 'twitter') {
+            shareUrl = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(pageUrl);
+        }
+        if (shareUrl) {
+            window.open(shareUrl, '_blank', 'noopener,noreferrer');
+        }
+    }
+
     function openArticleModal(articleId) {
         const art = ARTICLES.find(a => a.id === articleId);
         if (!art) return;
@@ -581,30 +703,172 @@
         if (!modal) {
             modal = document.createElement('div');
             modal.id = 'descanArticleModal';
-            modal.className = 'fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-black/60 backdrop-blur-xs';
+            modal.className = 'fixed inset-0 z-[100] hidden items-center justify-center p-2 sm:p-5 bg-slate-950/75 backdrop-blur-sm';
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal) closeArticleModal();
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                    closeArticleModal();
+                }
+            });
             document.body.appendChild(modal);
         }
+
+        const relatedArticles = ARTICLES.filter(a => a.id !== art.id);
+        const paragrafList = Array.isArray(art.paragraf) && art.paragraf.length ? art.paragraf : [art.konten];
+        const poinList = Array.isArray(art.poinPenting) ? art.poinPenting : [];
+        const tagList = Array.isArray(art.tags) ? art.tags : ['Desa Cantik', 'BPS Kolaka Utara'];
+
         modal.innerHTML = `
-            <div class="bg-white rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border border-slate-200">
-                <div class="relative h-52 bg-slate-100">
-                    <img src="${escapeHtml(art.gambar)}" alt="${escapeHtml(art.judul)}" class="w-full h-full object-cover">
-                    <button type="button" onclick="document.getElementById('descanArticleModal').classList.add('hidden');document.getElementById('descanArticleModal').classList.remove('flex');" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/60 text-white flex items-center justify-center cursor-pointer hover:bg-black/80">
+            <div class="bg-white rounded-2xl sm:rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200 animate-[fadeIn_0.2s_ease-out]">
+                <!-- Top Sticky Editorial Header -->
+                <div class="px-5 sm:px-8 py-3.5 bg-white border-b border-slate-200 flex items-center justify-between gap-4 shrink-0">
+                    <nav class="flex items-center gap-2 text-[11px] sm:text-xs font-semibold text-slate-500 overflow-hidden">
+                        <button type="button" onclick="window.DescanBerandaWidgets.closeArticleModal()" class="hover:text-emerald-700 transition cursor-pointer shrink-0">Beranda</button>
+                        <i class="bi bi-chevron-right text-[10px] text-slate-400 shrink-0"></i>
+                        <span class="truncate">Berita &amp; Kegiatan</span>
+                        <i class="bi bi-chevron-right text-[10px] text-slate-400 shrink-0"></i>
+                        <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 font-bold shrink-0">${escapeHtml(art.kategori)}</span>
+                    </nav>
+                    <button type="button" onclick="window.DescanBerandaWidgets.closeArticleModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer shrink-0">
                         <i class="bi bi-x-lg text-xs"></i>
+                        <span class="hidden sm:inline">Tutup</span>
                     </button>
                 </div>
-                <div class="p-6 space-y-3">
-                    <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold text-slate-500">
-                        <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800">${escapeHtml(art.kategori)}</span>
-                        <span><i class="bi bi-calendar3 mr-1"></i>${escapeHtml(art.tanggal)}</span>
-                        <span>• ${escapeHtml(art.penulis)}</span>
+
+                <!-- Scrollable Article Body -->
+                <div class="overflow-y-auto flex-1 px-5 sm:px-8 py-6 sm:py-8">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                        <!-- Main News Column (8 cols) -->
+                        <article class="lg:col-span-8 space-y-5">
+                            <!-- Title & Byline -->
+                            <header class="space-y-3 border-b border-slate-100 pb-4">
+                                <div class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                                    <span>Warta Statistik Desa Cantik</span>
+                                </div>
+                                <h2 class="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 leading-tight tracking-tight">${escapeHtml(art.judul)}</h2>
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 font-medium">
+                                        <span class="font-bold text-slate-800"><i class="bi bi-person-circle text-emerald-700 mr-1"></i>${escapeHtml(art.penulis)}</span>
+                                        <span>•</span>
+                                        <span><i class="bi bi-calendar3 mr-1"></i>${escapeHtml(art.waktu || art.tanggal)}</span>
+                                        <span>•</span>
+                                        <span class="text-emerald-700 font-semibold">${escapeHtml(art.waktuBaca || '3 Menit Baca')}</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        <span class="text-[11px] font-semibold text-slate-400 mr-1">Bagikan:</span>
+                                        <button type="button" onclick="window.DescanBerandaWidgets.shareArticle('whatsapp', '${art.id}')" title="Bagikan ke WhatsApp" class="w-7 h-7 rounded-full bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white flex items-center justify-center transition cursor-pointer"><i class="bi bi-whatsapp text-xs"></i></button>
+                                        <button type="button" onclick="window.DescanBerandaWidgets.shareArticle('facebook', '${art.id}')" title="Bagikan ke Facebook" class="w-7 h-7 rounded-full bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white flex items-center justify-center transition cursor-pointer"><i class="bi bi-facebook text-xs"></i></button>
+                                        <button type="button" onclick="window.DescanBerandaWidgets.shareArticle('twitter', '${art.id}')" title="Bagikan ke X" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-900 text-slate-700 hover:text-white flex items-center justify-center transition cursor-pointer"><i class="bi bi-twitter-x text-xs"></i></button>
+                                        <button type="button" onclick="window.DescanBerandaWidgets.shareArticle('copy', '${art.id}')" title="Salin Tautan" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-emerald-700 text-slate-700 hover:text-white flex items-center justify-center transition cursor-pointer"><i class="bi bi-link-45deg text-sm"></i></button>
+                                    </div>
+                                </div>
+                                <div id="descanArticleShareToast" class="hidden text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg">
+                                    <i class="bi bi-check-circle-fill mr-1"></i> Tautan berita berhasil disalin ke papan klip.
+                                </div>
+                            </header>
+
+                            <!-- Featured Photo + Caption -->
+                            <figure class="space-y-2">
+                                <div class="aspect-video w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 shadow-xs">
+                                    <img src="${escapeHtml(art.gambar)}" alt="${escapeHtml(art.judul)}" class="w-full h-full object-cover object-top">
+                                </div>
+                                <figcaption class="text-[11px] text-slate-500 leading-relaxed flex items-start gap-1.5 px-1">
+                                    <i class="bi bi-camera-fill text-slate-400 mt-0.5 shrink-0"></i>
+                                    <span>${escapeHtml(art.captionFoto || art.ringkasan)} <strong class="text-slate-600">(Dok. BPS Kabupaten Kolaka Utara)</strong></span>
+                                </figcaption>
+                            </figure>
+
+                            <!-- Systematic News Content -->
+                            <div class="space-y-4 text-sm sm:text-[15px] text-slate-700 leading-relaxed">
+                                <p class="text-slate-800 font-medium leading-relaxed">
+                                    <strong class="text-slate-950 font-black">${escapeHtml(art.lokasi || 'Lasusua, Kolaka Utara')} —</strong> ${escapeHtml(art.lead || art.konten)}
+                                </p>
+
+                                ${paragrafList.map(p => `<p>${escapeHtml(p)}</p>`).join('')}
+
+                                ${poinList.length ? `
+                                    <div class="my-5 p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+                                        <h4 class="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-900 flex items-center gap-2">
+                                            <i class="bi bi-list-check text-emerald-700 text-base"></i>
+                                            <span>${escapeHtml(art.subjudul || 'Poin Penting Kegiatan')}</span>
+                                        </h4>
+                                        <ul class="space-y-2 text-xs sm:text-sm text-slate-700">
+                                            ${poinList.map(pt => `
+                                                <li class="flex items-start gap-2.5">
+                                                    <i class="bi bi-check-circle-fill text-emerald-600 mt-0.5 shrink-0"></i>
+                                                    <span>${escapeHtml(pt)}</span>
+                                                </li>
+                                            `).join('')}
+                                        </ul>
+                                    </div>
+                                ` : ''}
+
+                                ${art.kutipan ? `
+                                    <blockquote class="my-5 pl-4 sm:pl-5 py-2 border-l-4 border-emerald-600 bg-emerald-50/40 rounded-r-xl space-y-1.5">
+                                        <p class="text-sm sm:text-[15px] italic font-medium text-slate-800">"${escapeHtml(art.kutipan.teks)}"</p>
+                                        <footer class="text-xs font-bold text-emerald-800">— ${escapeHtml(art.kutipan.sumber)}</footer>
+                                    </blockquote>
+                                ` : ''}
+                            </div>
+
+                            <!-- Tags & Bottom Back Button -->
+                            <footer class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="text-[11px] font-bold text-slate-400 mr-1">Topik:</span>
+                                    ${tagList.map(tag => `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-semibold">#${escapeHtml(tag.replace(/\s+/g, ''))}</span>`).join('')}
+                                </div>
+                                <button type="button" onclick="window.DescanBerandaWidgets.closeArticleModal()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
+                                    <i class="bi bi-arrow-left"></i>
+                                    <span>Kembali ke Daftar Berita</span>
+                                </button>
+                            </footer>
+                        </article>
+
+                        <!-- Right Sidebar: Pilihan Redaksi / Berita Lainnya (4 cols) -->
+                        <aside class="lg:col-span-4 space-y-5 lg:border-l lg:border-slate-200 lg:pl-6">
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between border-b-2 border-emerald-700 pb-2">
+                                    <h3 class="text-sm font-black uppercase tracking-wider text-slate-900">Pilihan Redaksi</h3>
+                                    <span class="text-[11px] font-bold text-emerald-700">${relatedArticles.length} Berita Lain</span>
+                                </div>
+                                <div class="divide-y divide-slate-100">
+                                    ${relatedArticles.map(rel => `
+                                        <button type="button" onclick="window.DescanBerandaWidgets.openArticleModal('${rel.id}')" class="w-full py-3 flex items-start gap-3 text-left group cursor-pointer hover:bg-slate-50 rounded-xl px-2 -mx-2 transition">
+                                            <div class="w-20 h-14 rounded-lg overflow-hidden bg-slate-100 shrink-0 border border-slate-200">
+                                                <img src="${escapeHtml(rel.gambar)}" alt="${escapeHtml(rel.judul)}" class="w-full h-full object-cover object-top group-hover:scale-105 transition duration-300">
+                                            </div>
+                                            <div class="min-w-0 space-y-1">
+                                                <span class="inline-block text-[10px] font-bold text-emerald-700 uppercase tracking-wide">${escapeHtml(rel.kategori)}</span>
+                                                <h4 class="text-xs font-bold text-slate-800 group-hover:text-emerald-700 leading-snug line-clamp-2 transition">${escapeHtml(rel.judul)}</h4>
+                                                <div class="text-[10px] text-slate-400 font-medium">${escapeHtml(rel.tanggal)}</div>
+                                            </div>
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <!-- Quick Info Box -->
+                            <div class="p-4 rounded-2xl bg-gradient-to-br from-[#062C22] to-[#0E7C5A] text-white space-y-2.5 shadow-sm">
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-200">Portal Resmi Desa Cantik</div>
+                                <h4 class="text-sm font-black leading-snug">Statistik Presisi 6 Desa Binaan Kolaka Utara</h4>
+                                <p class="text-[11px] text-emerald-100/90 leading-relaxed">Akses data kependudukan 3 periode, monograf desa, serta publikasi flipbook resmi BPS.</p>
+                                <button type="button" onclick="window.DescanBerandaWidgets.closeArticleModal(); document.getElementById('output')?.scrollIntoView({behavior:'smooth'});" class="w-full py-2 rounded-xl bg-white text-emerald-900 hover:bg-emerald-50 text-xs font-bold transition cursor-pointer">
+                                    Jelajahi Pusat Publikasi →
+                                </button>
+                            </div>
+                        </aside>
                     </div>
-                    <h3 class="text-lg font-black text-slate-900 leading-snug">${escapeHtml(art.judul)}</h3>
-                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${escapeHtml(art.konten)}</p>
                 </div>
             </div>
         `;
         modal.classList.remove('hidden');
         modal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+        const scrollBody = modal.querySelector('.overflow-y-auto');
+        if (scrollBody) scrollBody.scrollTop = 0;
     }
 
     function renderSidebarGroup(mountId, theme, groupKey, title, icon) {
@@ -1283,6 +1547,13 @@
         `;
     }
 
+    let showAllNews = false;
+
+    function toggleShowAllNews(mountId, theme) {
+        showAllNews = !showAllNews;
+        renderNewsOnly(mountId, { theme, category: 'Terbaru' });
+    }
+
     function renderNewsOnly(mountId, options) {
         const mount = document.getElementById(mountId);
         if (!mount) return;
@@ -1293,24 +1564,33 @@
         mount.dataset.mode = 'newsOnly';
         const t = getThemeTokens(theme);
         const filtered = activeCat === 'Terbaru'
-            ? ARTICLES.slice(0, 3)
-            : ARTICLES.filter(a => a.kategori === activeCat).slice(0, 3);
+            ? (showAllNews ? ARTICLES : ARTICLES.slice(0, 3))
+            : ARTICLES.filter(a => a.kategori === activeCat);
 
         mount.innerHTML = `
             <div class="space-y-6">
-                <div class="flex flex-wrap items-center gap-2">
-                    ${CATEGORIES.filter(c => c !== 'Publikasi & Infografis').map(cat => `
-                        <button type="button" onclick="window.DescanBerandaWidgets.setCategory('${mountId}', '${theme}', '${cat}')" class="px-3.5 py-1.5 rounded-lg border text-xs font-bold transition cursor-pointer ${cat === activeCat ? t.pillActive : t.pillIdle}">
-                            ${escapeHtml(cat)}
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        ${CATEGORIES.filter(c => c !== 'Publikasi & Infografis').map(cat => `
+                            <button type="button" onclick="window.DescanBerandaWidgets.setCategory('${mountId}', '${theme}', '${cat}')" class="px-3.5 py-1.5 rounded-lg border text-xs font-bold transition cursor-pointer ${cat === activeCat ? t.pillActive : t.pillIdle}">
+                                ${escapeHtml(cat)}
+                            </button>
+                        `).join('')}
+                    </div>
+                    ${activeCat === 'Terbaru' && ARTICLES.length > 3 ? `
+                        <button type="button" onclick="window.DescanBerandaWidgets.toggleShowAllNews('${mountId}', '${theme}')" class="px-3.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
+                            <span>${showAllNews ? 'Tampilkan 3 Terbaru' : 'Lihat Semua Berita (' + ARTICLES.length + ')'}</span>
+                            <i class="bi bi-chevron-${showAllNews ? 'up' : 'down'} text-[11px]"></i>
                         </button>
-                    `).join('')}
+                    ` : ''}
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     ${filtered.map(art => `
-                        <article onclick="window.DescanBerandaWidgets.openArticleModal('${art.id}')" class="bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex flex-col justify-between group">
+                        <article onclick="window.DescanBerandaWidgets.openArticleModal('${art.id}')" class="bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex flex-col justify-between group">
                             <div>
-                                <div class="aspect-video overflow-hidden bg-slate-100">
-                                    <img src="${escapeHtml(art.gambar)}" alt="${escapeHtml(art.judul)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                                <div class="aspect-video overflow-hidden bg-slate-100 relative">
+                                    <img src="${escapeHtml(art.gambar)}" alt="${escapeHtml(art.judul)}" class="w-full h-full object-cover object-top group-hover:scale-105 transition duration-300">
+                                    <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-white/95 backdrop-blur-xs text-[10px] font-extrabold text-emerald-800 shadow-xs">${escapeHtml(art.kategori)}</span>
                                 </div>
                                 <div class="p-5 space-y-2">
                                     <div class="text-[11px] font-semibold text-slate-400">
@@ -1319,6 +1599,10 @@
                                     <h3 class="text-sm font-bold text-slate-900 leading-snug group-hover:${t.textAccent} transition">${escapeHtml(art.judul)}</h3>
                                     <p class="text-xs text-slate-500 leading-relaxed line-clamp-2">${escapeHtml(art.ringkasan)}</p>
                                 </div>
+                            </div>
+                            <div class="px-5 pb-4 pt-1 flex items-center justify-between text-xs font-bold text-emerald-700 border-t border-slate-50">
+                                <span>Baca Berita Selengkapnya</span>
+                                <i class="bi bi-arrow-right group-hover:translate-x-1 transition-transform"></i>
                             </div>
                         </article>
                     `).join('')}
@@ -1445,6 +1729,9 @@
         setVillage,
         exportExplorerCsv,
         openArticleModal,
+        closeArticleModal,
+        shareArticle,
+        toggleShowAllNews,
         navigateTarget,
         setInfoSlide,
         flipNext,
