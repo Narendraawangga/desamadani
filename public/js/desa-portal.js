@@ -2,7 +2,7 @@
  * DESA PORTAL ENGINE - SISTEM WEBSITE RESMI DESA & KELURAHAN TERINTEGRASI DESCAN
  * Kabupaten Kolaka Utara (Kecamatan Kodeoha & Kecamatan Tiwu)
  * Mendukung 6 Desa Binaan: Kamisi, Koroha, Mala-Mala, Lapolu, Tanggeawo, Mattiro Bulu
- * Palet Warna: Hijau Zamrud (#046A38), Emas/Kuning Lembut, Putih Bersih
+ * Palet Warna: Hijau Zamrud (#7A0C2E), Emas/Kuning Lembut, Putih Bersih
  */
 
 const VILLAGE_PORTAL_DATA = {
@@ -414,6 +414,7 @@ VILLAGE_PORTAL_DATA['tegalasri'] = VILLAGE_PORTAL_DATA['mattirobulu'];
 if (typeof window !== 'undefined') window.VILLAGE_PORTAL_DATA = VILLAGE_PORTAL_DATA;
 if (typeof global !== 'undefined') global.VILLAGE_PORTAL_DATA = VILLAGE_PORTAL_DATA;
 
+
 // ==============================================================
 // 1. STATE & HELPER FUNCTIONS
 // ==============================================================
@@ -433,29 +434,250 @@ function getActiveDesaData(optionalKey) {
         key = currentTargetVillage;
     }
     key = key || 'lapolu';
-    return VILLAGE_PORTAL_DATA[key] || VILLAGE_PORTAL_DATA['lapolu'];
+    const raw = (typeof VILLAGE_PORTAL_DATA !== 'undefined' && VILLAGE_PORTAL_DATA[key]) ? VILLAGE_PORTAL_DATA[key] : ((typeof VILLAGE_PORTAL_DATA !== 'undefined' && VILLAGE_PORTAL_DATA['lapolu']) ? VILLAGE_PORTAL_DATA['lapolu'] : { key: 'lapolu', name: 'Desa Lapolu', upperTitle: 'PEMERINTAH DESA LAPOLU', kecamatan: 'Tiwu', kabupaten: 'Kabupaten Kolaka Utara', motto: 'Sentra Cengkeh & IMK' });
+    
+    // Normalize properties so template strings never fail
+    const kadesName = raw.kades ? (raw.kades.name || raw.kades.nama || 'Kepala Desa') : 'Kepala Desa';
+    const kadesPhoto = raw.kades ? (raw.kades.photo || raw.kades.foto || ('/images/desa/' + raw.key + '.jpg')) : ('/images/desa/' + raw.key + '.jpg');
+    const kadesPeriod = raw.kades ? (raw.kades.period || raw.kades.periode || '2021 - 2027') : '2021 - 2027';
+    const kadesTitle = raw.kades ? (raw.kades.title || 'Kepala Desa') : 'Kepala Desa';
+    const kadesSambutan = raw.kades ? (raw.kades.sambutan || 'Selamat datang di website resmi kami.') : 'Selamat datang.';
+
+    const perangkat = (raw.perangkatList && raw.perangkatList.length) ? raw.perangkatList : (raw.perangkat || [
+        { jabatan: 'Sekretaris Desa', nama: 'Jumran, S.Sos.', status: 'Aktif' },
+        { jabatan: 'Kaur Keuangan', nama: 'Hardianti, S.E.', status: 'Aktif' },
+        { jabatan: 'Kaur Perencanaan', nama: 'Irmawati, S.Pd.', status: 'Aktif' },
+        { jabatan: 'Kasi Pemerintahan', nama: 'Arifuddin', status: 'Aktif' }
+    ]);
+
+    const dusun = (raw.dusunList && raw.dusunList.length) ? raw.dusunList : (raw.dusun || [
+        { no: 1, nama: 'Dusun I Cengkeh Indah', kadus: 'Muh. Kasim', rt: 3, kk: 110, fokus: 'Perkebunan' },
+        { no: 2, nama: 'Dusun II Bukit Harapan', kadus: 'Alimuddin', rt: 2, kk: 105, fokus: 'Pertanian' }
+    ]);
+
+    const berita = (raw.berita && raw.berita.length) ? raw.berita : [
+        {
+            judul: 'Musrenbangdes Penetapan RKPDes 2026',
+            kategori: 'Pemerintahan',
+            tanggal: '12 Februari 2026',
+            foto: '/images/desa/' + raw.key + '.jpg',
+            ringkasan: 'Pemerintah desa bersama BPD dan tokoh masyarakat menyepakati prioritas pembangunan infrastruktur tani dan penurunan stunting.'
+        },
+        {
+            judul: 'Pembinaan 44 Indikator Desa Cantik BPS',
+            kategori: 'Statistik',
+            tanggal: '28 Januari 2026',
+            foto: '/images/desa/' + raw.key + '.jpg',
+            ringkasan: 'Tim BPS Kolaka Utara melaksanakan pendampingan pengisian data sektoral mikro untuk memperkuat akurasi Satu Data Indonesia.'
+        },
+        {
+            judul: 'Penyaluran Bantuan Saprotan Petani',
+            kategori: 'Ekonomi',
+            tanggal: '15 Januari 2026',
+            foto: '/images/desa/' + raw.key + '.jpg',
+            ringkasan: 'Kelompok tani desa menerima bibit unggul dan pupuk organik untuk mendongkrak kualitas komoditas unggulan.'
+        }
+    ];
+
+    const agenda = (raw.agenda && raw.agenda.length) ? raw.agenda : [
+        { tanggal: 'Rabu, 04 Mar 2026', lokasi: 'Balai Pertemuan Desa', kegiatan: 'Rembuk Stunting & Posyandu Balita Terpadu' },
+        { tanggal: 'Senin, 09 Mar 2026', lokasi: 'Aula Pertemuan', kegiatan: 'Sosialisasi Administrasi Surat Mandiri Warga' },
+        { tanggal: 'Kamis, 19 Mar 2026', lokasi: 'Sentra Produksi', kegiatan: 'Pelatihan Pasca Panen Komoditas Binaan BUMDes' }
+    ];
+
+    const apbdes = raw.apbdes || {
+        pendapatan: 'Rp 1.185.450.000',
+        belanja: 'Rp 1.142.300.000',
+        pembiayaan: 'Rp 43.150.000',
+        bidang: [
+            { nama: 'Bidang Penyelenggaraan Pemerintahan Desa', anggaran: 'Rp 385.200.000' },
+            { nama: 'Bidang Pelaksanaan Pembangunan Desa', anggaran: 'Rp 492.600.000' },
+            { nama: 'Bidang Pembinaan Kemasyarakatan Desa', anggaran: 'Rp 88.500.000' },
+            { nama: 'Bidang Pemberdayaan Masyarakat Desa', anggaran: 'Rp 141.000.000' },
+            { nama: 'Bidang Penanggulangan Bencana & Darurat', anggaran: 'Rp 35.000.000' }
+        ]
+    };
+
+    const regulasi = (raw.regulasi && raw.regulasi.length) ? raw.regulasi : [
+        { nomor: 'Perdes No. 01', tahun: '2026', judul: 'Laporan Pertanggungjawaban Realisasi APBDes', tentang: 'Pertanggungjawaban pelaksanaan anggaran pendapatan dan belanja desa tahun anggaran berjalan.' },
+        { nomor: 'Perdes No. 02', tahun: '2026', judul: 'Rencana Kerja Pemerintah Desa (RKPDes) 2026', tentang: 'Pedoman arah program kerja dan prioritas pembangunan sektoral desa tahun 2026.' },
+        { nomor: 'Perdes No. 04', tahun: '2025', judul: 'Pemanfaatan Data Statistik Sektoral Desa Cantik', tentang: 'Kewajiban penggunaan data presisi BPS dalam penyaluran bansos dan perencanaan desa.' },
+        { nomor: 'Perkades No. 03', tahun: '2025', judul: 'Standar Operasional Pelayanan Surat Mandiri', tentang: 'Mekanisme penerbitan SKU, Domisili, dan Pengantar KTP secara digital dan bebas pungutan.' }
+    ];
+
+    const profil = raw.profil || {
+        topografi: raw.stats?.luas ? ('Perdesaan ' + raw.kecamatan) : 'Perdesaan Agrikultur',
+        luasWilayah: raw.stats?.luas || '16,5 km²',
+        jumlahDusun: dusun.length + ' Dusun',
+        batasUtara: 'Kecamatan Lasusua / Perkebunan',
+        batasSelatan: 'Kawasan Pesisir Teluk Bone',
+        batasTimur: 'Hamparan Pegunungan Tiwu',
+        batasBarat: 'Batas Desa Tetangga'
+    };
+
+    const stats = raw.stats || {
+        penduduk: '1.284',
+        kk: '321',
+        luas: '18,5 km²',
+        dusun: '3 Dusun',
+        progresDescan: '88%',
+        kemiskinan: '3,8%',
+        stunting: '2 Balita',
+        ikm: '75 Unit'
+    };
+
+    return {
+        ...raw,
+        stats: {
+            ...stats,
+            descanStatus: stats.progresDescan || '90% (Terbina Aktif)'
+        },
+        kades: {
+            title: kadesTitle,
+            name: kadesName,
+            nama: kadesName,
+            period: kadesPeriod,
+            periode: kadesPeriod,
+            photo: kadesPhoto,
+            foto: kadesPhoto,
+            sambutan: kadesSambutan
+        },
+        perangkat,
+        perangkatList: perangkat,
+        dusun,
+        dusunList: dusun,
+        berita,
+        agenda,
+        apbdes,
+        regulasi,
+        profil,
+        wisataPotensi: {
+            kategori: raw.wisataPotensi?.kategori || 'Potensi Unggulan',
+            tagline: raw.wisataPotensi?.tagline || 'Pemberdayaan Ekonomi Desa',
+            items: (raw.wisataPotensi?.items || []).map(it => ({
+                ...it,
+                kapasitas: it.kapasitas || 'Grade A Unggulan'
+            }))
+        }
+    };
 }
 
 // ==============================================================
-// 2. HEADER 3 TINGKAT BUILDER
+// 2. DROPDOWN ENGINE & INTERACTION UTILITIES
 // ==============================================================
-function initVillageHeader(desaKey) {
+var activeVillageDropdown = null;
+var villageDropdownCloseTimeout = null;
+
+function closeAllVillageDropdowns() {
+    if (typeof document === 'undefined') return;
+    document.querySelectorAll('.village-dropdown-panel').forEach(panel => {
+        panel.classList.add('hidden');
+    });
+    document.querySelectorAll('.vnav-btn').forEach(btn => {
+        const key = btn.getAttribute('data-menu-key');
+        if (typeof currentPortalActiveMenu !== 'undefined' && key !== currentPortalActiveMenu) {
+            btn.classList.remove('bg-[#600722]', 'text-amber-300');
+        }
+    });
+    activeVillageDropdown = null;
+    if (typeof window !== 'undefined') window.activeVillageDropdown = null;
+}
+
+function toggleVillageDropdown(menuKey, event) {
+    if (event) {
+        if (typeof event.preventDefault === 'function') event.preventDefault();
+        if (typeof event.stopPropagation === 'function') event.stopPropagation();
+    }
+    clearTimeout(villageDropdownCloseTimeout);
+    if (typeof document === 'undefined') return;
+    const targetDropdown = document.getElementById('vdropdown-' + menuKey);
+    if (!targetDropdown) return;
+
+    const isCurrentlyOpen = !targetDropdown.classList.contains('hidden');
+    closeAllVillageDropdowns();
+
+    if (!isCurrentlyOpen) {
+        targetDropdown.classList.remove('hidden');
+        activeVillageDropdown = menuKey;
+        if (typeof window !== 'undefined') window.activeVillageDropdown = menuKey;
+        const btn = document.getElementById('vmenu-' + menuKey);
+        if (btn) btn.classList.add('bg-[#600722]', 'text-amber-300');
+    }
+}
+
+function openVillageDropdown(menuKey) {
+    clearTimeout(villageDropdownCloseTimeout);
+    closeAllVillageDropdowns();
+    if (typeof document === 'undefined') return;
+    const targetDropdown = document.getElementById('vdropdown-' + menuKey);
+    if (targetDropdown) {
+        targetDropdown.classList.remove('hidden');
+        activeVillageDropdown = menuKey;
+        if (typeof window !== 'undefined') window.activeVillageDropdown = menuKey;
+        const btn = document.getElementById('vmenu-' + menuKey);
+        if (btn) btn.classList.add('bg-[#600722]', 'text-amber-300');
+    }
+}
+
+function scheduleCloseVillageDropdown(menuKey) {
+    clearTimeout(villageDropdownCloseTimeout);
+    villageDropdownCloseTimeout = setTimeout(() => {
+        closeAllVillageDropdowns();
+    }, 280);
+}
+
+function cancelCloseVillageDropdown() {
+    clearTimeout(villageDropdownCloseTimeout);
+}
+
+// Expose globally to window
+if (typeof window !== 'undefined') {
+    window.closeAllVillageDropdowns = closeAllVillageDropdowns;
+    window.toggleVillageDropdown = toggleVillageDropdown;
+    window.openVillageDropdown = openVillageDropdown;
+    window.scheduleCloseVillageDropdown = scheduleCloseVillageDropdown;
+    window.cancelCloseVillageDropdown = cancelCloseVillageDropdown;
+    window.activeVillageDropdown = activeVillageDropdown;
+
+    // Global click-outside listener to close dropdowns
+    if (!window.__villageDropdownGlobalListener) {
+        window.__villageDropdownGlobalListener = true;
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest || !e.target.closest('.village-dropdown-container')) {
+                closeAllVillageDropdowns();
+            }
+        });
+    }
+}
+
+// ==============================================================
+// 3. HEADER 3 TINGKAT BUILDER
+// ==============================================================
+function initVillageHeader(desaKey, targetContainerId = null) {
     if (desaKey) currentPortalDesaKey = desaKey;
     const d = getActiveDesaData();
 
-    const headerContainer = document.getElementById('desaTopHeaderWrapper');
+    const headerContainer = (targetContainerId && document.getElementById(targetContainerId)) 
+        || document.getElementById('dedicatedVillageHeaderWrapper') 
+        || document.getElementById('desaTopHeaderWrapper');
     if (!headerContainer) return;
 
     // Build Potensi Dropdown Items dynamically based on village
     let potensiItemsHtml = '';
     d.wisataPotensi.items.forEach((item, idx) => {
         potensiItemsHtml += `
-            <a href="javascript:void(0)" onclick="selectVillageSubmenu('wisata', 'wisata-item-${idx}')" class="flex items-center gap-2.5 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:text-emerald-800 hover:bg-emerald-50 rounded-lg transition-colors">
+            <button type="button" onclick="selectVillageSubmenu('wisata', 'wisata-item-${idx}', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
                 <span>${item.icon}</span>
                 <span class="truncate">${item.judul}</span>
-            </a>
+            </button>
         `;
     });
+    potensiItemsHtml += `
+        <button type="button" onclick="selectVillageSubmenu('wisata', 'wisata-semua', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors border-t border-slate-100 mt-1 pt-1.5">
+            <span>✨</span>
+            <span>Katalog Potensi Lengkap</span>
+        </button>
+    `;
 
     headerContainer.innerHTML = `
         <!-- ========================================== -->
@@ -473,7 +695,7 @@ function initVillageHeader(desaKey) {
                     </div>
                     <div class="min-w-0">
                         <div class="flex items-center gap-2">
-                            <span class="px-2 py-0.5 rounded text-[9.5px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300">
+                            <span class="px-2 py-0.5 rounded text-[9.5px] font-black uppercase tracking-wider bg-rose-50 text-[#7A0C2E] border border-rose-200">
                                 DESA CANTIK BPS 2026
                             </span>
                             <span class="text-[10px] text-slate-400 hidden sm:inline">• Portal Satu Data Sektoral</span>
@@ -482,29 +704,43 @@ function initVillageHeader(desaKey) {
                             ${d.upperTitle}
                         </h1>
                         <p class="text-[10.5px] sm:text-xs text-slate-500 font-medium truncate">
-                            Kecamatan ${d.kecamatan}, ${d.kabupaten} • Motto: <span class="text-emerald-700 italic font-semibold">"${d.motto}"</span>
+                            Kecamatan ${d.kecamatan}, ${d.kabupaten} • Motto: <span class="text-[#7A0C2E] italic font-semibold">"${d.motto}"</span>
                         </p>
                     </div>
                 </div>
 
-                <!-- Input Pencarian Instan & Tombol Navigasi Cepat -->
-                <div class="flex items-center gap-2 sm:gap-3 w-full md:w-auto justify-end">
+                <!-- Input Pencarian Instan, Pemilih 6 Desa, & Tombol Kembali -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3 w-full md:w-auto justify-end">
+                    
+                    <!-- Dropdown Pemilih 6 Desa Terbina (Village Switcher) -->
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <span class="text-[11px] font-black text-slate-500 uppercase tracking-wider hidden xl:inline">Pilih Desa:</span>
+                        <select id="villagePortalSwitcherSelect" onchange="switchDedicatedVillage(this.value)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-black text-slate-800 outline-none focus:ring-2 focus:ring-[#7A0C2E] cursor-pointer transition shadow-2xs">
+                            <option value="lapolu" ${d.key === 'lapolu' ? 'selected' : ''}>🌾 Desa Lapolu (Kec. Tiwu)</option>
+                            <option value="tanggeawo" ${d.key === 'tanggeawo' ? 'selected' : ''}>🌱 Desa Tanggeawo (Kec. Tiwu)</option>
+                            <option value="mattirobulu" ${d.key === 'mattirobulu' ? 'selected' : ''}>🌊 Desa Mattiro Bulu (Kec. Tiwu)</option>
+                            <option value="kamisi" ${d.key === 'kamisi' ? 'selected' : ''}>🌴 Desa Kamisi (Kec. Kodeoha)</option>
+                            <option value="koroha" ${d.key === 'koroha' ? 'selected' : ''}>🏔️ Desa Koroha (Kec. Kodeoha)</option>
+                            <option value="malamala" ${d.key === 'malamala' ? 'selected' : ''}>🏛️ Kel. Mala-Mala (Kec. Kodeoha)</option>
+                        </select>
+                    </div>
+
                     <!-- Search Input -->
-                    <div class="relative flex-1 md:w-72 lg:w-84">
+                    <div class="relative flex-1 md:w-60 lg:w-72">
                         <input type="text" id="inputPortalSearch" oninput="filterVillagePortalContent(this.value)" 
                             placeholder="Cari info, regulasi, layanan..." 
-                            class="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-200 outline-none transition-all placeholder:text-slate-400">
+                            class="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:border-[#7A0C2E] focus:ring-2 focus:ring-rose-200 outline-none transition-all placeholder:text-slate-400 font-medium">
                         <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
                         <div id="searchDropdownResults" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white rounded-2xl shadow-2xl border border-slate-200 p-2 z-50 max-h-80 overflow-y-auto"></div>
                     </div>
 
                     <!-- Tombol Kembali ke Portal Utama DESCAN -->
-                    <a href="/descan" class="px-3 sm:px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 text-xs font-bold transition flex items-center gap-1.5 shrink-0 border border-slate-200" title="Kembali ke Portal 6 Desa">
-                        <span>←</span> <span class="hidden sm:inline">Portal DESCAN</span>
-                    </a>
+                    <button type="button" onclick="closeDedicatedVillagePortal()" class="px-3 sm:px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-emerald-800 text-slate-700 text-xs font-bold transition flex items-center gap-1.5 shrink-0 border border-slate-200 shadow-2xs hover:border-emerald-300" title="Kembali ke Beranda Utama Portal DESCAN 6 Desa">
+                        <span>←</span> <span class="hidden sm:inline">Portal Utama DESCAN</span>
+                    </button>
 
                     <!-- Tombol Masuk Mode Admin / Operator -->
-                    <button type="button" onclick="toggleOperatorDashboardModal()" class="px-3 sm:px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition flex items-center gap-1.5 shrink-0 shadow-sm" title="Buka Alat Operator Desa">
+                    <button type="button" onclick="toggleOperatorDashboardModal()" class="px-3 sm:px-3.5 py-2 rounded-xl bg-[#7A0C2E] hover:bg-[#600722] text-white text-xs font-bold transition flex items-center gap-1.5 shrink-0 shadow-sm" title="Buka Alat Operator Desa">
                         <span>⚙️</span> <span class="hidden lg:inline">Admin DESCAN</span>
                     </button>
                 </div>
@@ -513,249 +749,303 @@ function initVillageHeader(desaKey) {
         </div>
 
         <!-- ======================================================== -->
-        <!-- TINGKAT 2: NAVBAR HIJAU TUA #046A38 & 13 MENU DROPDOWN    -->
+        <!-- TINGKAT 2: NAVBAR HIJAU TUA #7A0C2E & 13 MENU DROPDOWN    -->
         <!-- ======================================================== -->
-        <nav class="w-full bg-[#046A38] text-white shadow-md sticky top-0 z-40">
+        <nav class="w-full bg-[#7A0C2E] text-white shadow-md sticky top-0 z-40">
             <div class="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between">
                 
                 <!-- Desktop Menu List (13 Menu Utama) -->
                 <div class="hidden lg:flex items-center flex-wrap gap-0.5 text-xs font-bold">
                     
                     <!-- 1. Beranda Desa -->
-                    <button type="button" onclick="selectVillageSubmenu('beranda', 'beranda')" id="vmenu-beranda" 
-                        class="vnav-link px-3 py-3 hover:bg-[#03532c] flex items-center gap-1.5 rounded-t-lg transition border-b-2 border-transparent">
+                    <button type="button" onclick="selectVillageSubmenu('beranda', 'beranda', event)" id="vmenu-beranda" data-menu-key="beranda"
+                        class="vnav-btn vnav-link px-3 py-3 hover:bg-[#600722] flex items-center gap-1.5 rounded-t-lg transition border-b-2 border-transparent">
                         <span>🏠</span> <span>Beranda</span>
                     </button>
 
                     <!-- 2. Profil -->
-                    <div class="relative group">
-                        <button type="button" class="vnav-link px-3 py-3 hover:bg-[#03532c] flex items-center gap-1 transition">
+                    <div class="relative village-dropdown-container" onmouseenter="openVillageDropdown('profil')" onmouseleave="scheduleCloseVillageDropdown('profil')">
+                        <button type="button" id="vmenu-profil" data-menu-key="profil" onclick="toggleVillageDropdown('profil', event)" 
+                            class="vnav-btn vnav-link px-3 py-3 hover:bg-[#600722] flex items-center gap-1 transition rounded-t-lg">
                             <span>Profil</span> <span class="text-[9px] opacity-75">▾</span>
                         </button>
-                        <div class="hidden group-hover:block absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-xl border border-slate-200 p-2 min-w-[240px] z-50 animate-fadeIn">
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('profil', 'profil-umum')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
+                        <div id="vdropdown-profil" onmouseenter="cancelCloseVillageDropdown()" onmouseleave="scheduleCloseVillageDropdown('profil')"
+                            class="village-dropdown-panel hidden absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-2xl border border-slate-200 p-2 min-w-[250px] z-50 animate-fadeIn">
+                            <button type="button" onclick="selectVillageSubmenu('profil', 'profil-umum', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
                                 <span>🏛️</span> <span>Profil ${d.name}</span>
-                            </a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('profil', 'profil-peta')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('profil', 'profil-peta', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
                                 <span>🗺️</span> <span>Peta Wilayah & Batas Dusun</span>
-                            </a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('profil', 'profil-demografi')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('profil', 'profil-demografi', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
                                 <span>📊</span> <span>Demografi & Statistik DESCAN</span>
-                            </a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('profil', 'profil-sejarah')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
-                                <span>📜</span> <span>Sejarah & Potensi Unggulan</span>
-                            </a>
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('profil', 'profil-sejarah', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>📜</span> <span>Sejarah & Asal Usul Desa</span>
+                            </button>
                         </div>
                     </div>
 
                     <!-- 3. Pemerintahan -->
-                    <div class="relative group">
-                        <button type="button" class="vnav-link px-3 py-3 hover:bg-[#03532c] flex items-center gap-1 transition">
+                    <div class="relative village-dropdown-container" onmouseenter="openVillageDropdown('pemerintahan')" onmouseleave="scheduleCloseVillageDropdown('pemerintahan')">
+                        <button type="button" id="vmenu-pemerintahan" data-menu-key="pemerintahan" onclick="toggleVillageDropdown('pemerintahan', event)"
+                            class="vnav-btn vnav-link px-3 py-3 hover:bg-[#600722] flex items-center gap-1 transition rounded-t-lg">
                             <span>Pemerintahan</span> <span class="text-[9px] opacity-75">▾</span>
                         </button>
-                        <div class="hidden group-hover:block absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-xl border border-slate-200 p-2 min-w-[260px] z-50 animate-fadeIn">
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('pemerintahan', 'pem-visimisi')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
-                                <span>🎯</span> <span>Visi & Misi</span>
-                            </a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('pemerintahan', 'pem-kades')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
+                        <div id="vdropdown-pemerintahan" onmouseenter="cancelCloseVillageDropdown()" onmouseleave="scheduleCloseVillageDropdown('pemerintahan')"
+                            class="village-dropdown-panel hidden absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-2xl border border-slate-200 p-2 min-w-[270px] z-50 animate-fadeIn">
+                            <button type="button" onclick="selectVillageSubmenu('pemerintahan', 'pem-visimisi', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>🎯</span> <span>Visi & Misi Desa MADANI</span>
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('pemerintahan', 'pem-kades', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
                                 <span>👤</span> <span>Profil ${d.kades.title}</span>
-                            </a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('pemerintahan', 'pem-perangkat')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('pemerintahan', 'pem-perangkat', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
                                 <span>👥</span> <span>Perangkat Desa / Aparatur</span>
-                            </a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('pemerintahan', 'pem-tupoksi')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('pemerintahan', 'pem-tupoksi', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
                                 <span>📋</span> <span>Tugas & Fungsi (Tupoksi)</span>
-                            </a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('pemerintahan', 'pem-bpd')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('pemerintahan', 'pem-bpd', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
                                 <span>🏛️</span> <span>Badan Permusyawaratan Desa (BPD)</span>
-                            </a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('pemerintahan', 'pem-wilayah')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('pemerintahan', 'pem-wilayah', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
                                 <span>🏘️</span> <span>Wilayah Administratif Dusun & RT</span>
-                            </a>
+                            </button>
                         </div>
                     </div>
 
                     <!-- 4. Regulasi -->
-                    <div class="relative group">
-                        <button type="button" class="vnav-link px-3 py-3 hover:bg-[#03532c] flex items-center gap-1 transition">
+                    <div class="relative village-dropdown-container" onmouseenter="openVillageDropdown('regulasi')" onmouseleave="scheduleCloseVillageDropdown('regulasi')">
+                        <button type="button" id="vmenu-regulasi" data-menu-key="regulasi" onclick="toggleVillageDropdown('regulasi', event)"
+                            class="vnav-btn vnav-link px-3 py-3 hover:bg-[#600722] flex items-center gap-1 transition rounded-t-lg">
                             <span>Regulasi</span> <span class="text-[9px] opacity-75">▾</span>
                         </button>
-                        <div class="hidden group-hover:block absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-xl border border-slate-200 p-2 min-w-[270px] z-50 animate-fadeIn">
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('regulasi', 'reg-perdes')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
+                        <div id="vdropdown-regulasi" onmouseenter="cancelCloseVillageDropdown()" onmouseleave="scheduleCloseVillageDropdown('regulasi')"
+                            class="village-dropdown-panel hidden absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-2xl border border-slate-200 p-2 min-w-[280px] z-50 animate-fadeIn">
+                            <button type="button" onclick="selectVillageSubmenu('regulasi', 'reg-perdes', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
                                 <span>⚖️</span> <span>Produk Hukum Perdes & Perkades</span>
-                            </a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('regulasi', 'reg-rancangan')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
-                                <span>📝</span> <span>Rancangan Peraturan Desa (Uji Publik)</span>
-                            </a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('regulasi', 'reg-rpjmdes')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('regulasi', 'reg-rancangan', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>📝</span> <span>Rancangan Perdes (Uji Publik)</span>
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('regulasi', 'reg-rpjmdes', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
                                 <span>📘</span> <span>RPJMDes 2021 - 2027</span>
-                            </a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('regulasi', 'reg-rkpdes')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('regulasi', 'reg-rkpdes', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
                                 <span>📑</span> <span>RKPDes Tahun Berjalan 2026</span>
-                            </a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('regulasi', 'reg-kerjasama')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('regulasi', 'reg-kerjasama', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
                                 <span>🤝</span> <span>Kerja Sama BPS & Universitas</span>
-                            </a>
+                            </button>
                         </div>
                     </div>
 
                     <!-- 5. Laporan -->
-                    <div class="relative group">
-                        <button type="button" class="vnav-link px-3 py-3 hover:bg-[#03532c] flex items-center gap-1 transition">
+                    <div class="relative village-dropdown-container" onmouseenter="openVillageDropdown('laporan')" onmouseleave="scheduleCloseVillageDropdown('laporan')">
+                        <button type="button" id="vmenu-laporan" data-menu-key="laporan" onclick="toggleVillageDropdown('laporan', event)"
+                            class="vnav-btn vnav-link px-3 py-3 hover:bg-[#600722] flex items-center gap-1 transition rounded-t-lg">
                             <span>Laporan</span> <span class="text-[9px] opacity-75">▾</span>
                         </button>
-                        <div class="hidden group-hover:block absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-xl border border-slate-200 p-2 min-w-[260px] z-50 animate-fadeIn">
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('laporan', 'lap-lppd')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
+                        <div id="vdropdown-laporan" onmouseenter="cancelCloseVillageDropdown()" onmouseleave="scheduleCloseVillageDropdown('laporan')"
+                            class="village-dropdown-panel hidden absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-2xl border border-slate-200 p-2 min-w-[270px] z-50 animate-fadeIn">
+                            <button type="button" onclick="selectVillageSubmenu('laporan', 'lap-lppd', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
                                 <span>📄</span> <span>LPPD 2025/2026</span>
-                            </a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('laporan', 'lap-akhir')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('laporan', 'lap-akhir', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
                                 <span>📁</span> <span>LPPD Akhir Masa Jabatan</span>
-                            </a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('laporan', 'lap-kehadiran')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
-                                <span>🕒</span> <span>Rekap Kehadiran Perangkat</span>
-                            </a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('laporan', 'lap-realisasi')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('laporan', 'lap-kehadiran', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>🕒</span> <span>Rekap Kehadiran Aparatur</span>
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('laporan', 'lap-realisasi', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
                                 <span>📈</span> <span>Realisasi Anggaran & Kinerja</span>
-                            </a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('laporan', 'lap-descan')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
-                                <span>🛡️</span> <span>Laporan Pembinaan DESCAN</span>
-                            </a>
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('laporan', 'lap-descan', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>🛡️</span> <span>Laporan Pembinaan Desa Cantik</span>
+                            </button>
                         </div>
                     </div>
 
                     <!-- 6. PPID -->
-                    <div class="relative group">
-                        <button type="button" class="vnav-link px-3 py-3 hover:bg-[#03532c] flex items-center gap-1 transition">
+                    <div class="relative village-dropdown-container" onmouseenter="openVillageDropdown('ppid')" onmouseleave="scheduleCloseVillageDropdown('ppid')">
+                        <button type="button" id="vmenu-ppid" data-menu-key="ppid" onclick="toggleVillageDropdown('ppid', event)"
+                            class="vnav-btn vnav-link px-3 py-3 hover:bg-[#600722] flex items-center gap-1 transition rounded-t-lg">
                             <span>PPID</span> <span class="text-[9px] opacity-75">▾</span>
                         </button>
-                        <div class="hidden group-hover:block absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-xl border border-slate-200 p-2 min-w-[260px] z-50 animate-fadeIn">
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('ppid', 'ppid-profil')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
-                                <span>ℹ️</span> <span>Profil PPID Desa</span>
-                            </a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('ppid', 'ppid-daftar')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
+                        <div id="vdropdown-ppid" onmouseenter="cancelCloseVillageDropdown()" onmouseleave="scheduleCloseVillageDropdown('ppid')"
+                            class="village-dropdown-panel hidden absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-2xl border border-slate-200 p-2 min-w-[270px] z-50 animate-fadeIn">
+                            <button type="button" onclick="selectVillageSubmenu('ppid', 'ppid-profil', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>ℹ️</span> <span>Profil PPID & SK Pengelola</span>
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('ppid', 'ppid-daftar', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
                                 <span>📑</span> <span>Daftar Informasi Publik Berkala</span>
-                            </a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('ppid', 'ppid-form')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('ppid', 'ppid-form', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
                                 <span>✍️</span> <span>Formulir Permohonan Informasi</span>
-                            </a>
+                            </button>
                         </div>
                     </div>
 
                     <!-- 7. APBDes -->
-                    <div class="relative group">
-                        <button type="button" class="vnav-link px-3 py-3 hover:bg-[#03532c] flex items-center gap-1 transition">
+                    <div class="relative village-dropdown-container" onmouseenter="openVillageDropdown('apbdes')" onmouseleave="scheduleCloseVillageDropdown('apbdes')">
+                        <button type="button" id="vmenu-apbdes" data-menu-key="apbdes" onclick="toggleVillageDropdown('apbdes', event)"
+                            class="vnav-btn vnav-link px-3 py-3 hover:bg-[#600722] flex items-center gap-1 transition rounded-t-lg">
                             <span>APBDes</span> <span class="text-[9px] opacity-75">▾</span>
                         </button>
-                        <div class="hidden group-hover:block absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-xl border border-slate-200 p-2 min-w-[260px] z-50 animate-fadeIn">
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('apbdes', 'apbdes-infografis')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
-                                <span>📊</span> <span>Infografis & Rincian APBDes 2026</span>
-                            </a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('apbdes', 'apbdes-realisasi')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
-                                <span>💵</span> <span>Pertanggungjawaban Realisasi APBDes</span>
-                            </a>
+                        <div id="vdropdown-apbdes" onmouseenter="cancelCloseVillageDropdown()" onmouseleave="scheduleCloseVillageDropdown('apbdes')"
+                            class="village-dropdown-panel hidden absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-2xl border border-slate-200 p-2 min-w-[270px] z-50 animate-fadeIn">
+                            <button type="button" onclick="selectVillageSubmenu('apbdes', 'apbdes-infografis', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>📊</span> <span>Infografis Realisasi 2026</span>
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('apbdes', 'apbdes-rincian', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>💰</span> <span>Rincian PADes, Dana Desa & ADD</span>
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('apbdes', 'apbdes-belanja', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>🏗️</span> <span>Belanja Bidang Pembangunan & Sosial</span>
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('apbdes', 'apbdes-pertanggungjawaban', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>📜</span> <span>Laporan Pertanggungjawaban APBDes</span>
+                            </button>
                         </div>
                     </div>
 
                     <!-- 8. BUMDes -->
-                    <div class="relative group">
-                        <button type="button" class="vnav-link px-3 py-3 hover:bg-[#03532c] flex items-center gap-1 transition">
+                    <div class="relative village-dropdown-container" onmouseenter="openVillageDropdown('bumdes')" onmouseleave="scheduleCloseVillageDropdown('bumdes')">
+                        <button type="button" id="vmenu-bumdes" data-menu-key="bumdes" onclick="toggleVillageDropdown('bumdes', event)"
+                            class="vnav-btn vnav-link px-3 py-3 hover:bg-[#600722] flex items-center gap-1 transition rounded-t-lg">
                             <span>BUMDes</span> <span class="text-[9px] opacity-75">▾</span>
                         </button>
-                        <div class="hidden group-hover:block absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-xl border border-slate-200 p-2 min-w-[250px] z-50 animate-fadeIn">
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('bumdes', 'bumdes-profil')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
-                                <span>🏬</span> <span>Profil & Struktur BUMDes</span>
-                            </a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('bumdes', 'bumdes-unit')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
-                                <span>💼</span> <span>Unit Usaha Unggulan & Kemitraan</span>
-                            </a>
+                        <div id="vdropdown-bumdes" onmouseenter="cancelCloseVillageDropdown()" onmouseleave="scheduleCloseVillageDropdown('bumdes')"
+                            class="village-dropdown-panel hidden absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-2xl border border-slate-200 p-2 min-w-[270px] z-50 animate-fadeIn">
+                            <button type="button" onclick="selectVillageSubmenu('bumdes', 'bumdes-profil', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>🏢</span> <span>Profil & Badan Hukum BUMDes</span>
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('bumdes', 'bumdes-unit', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>🌱</span> <span>Unit Usaha Unggulan & Inovasi</span>
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('bumdes', 'bumdes-laporan', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>📊</span> <span>Laporan Keuangan & Kontribusi PADes</span>
+                            </button>
                         </div>
                     </div>
 
                     <!-- 9. Lembaga -->
-                    <div class="relative group">
-                        <button type="button" class="vnav-link px-3 py-3 hover:bg-[#03532c] flex items-center gap-1 transition">
+                    <div class="relative village-dropdown-container" onmouseenter="openVillageDropdown('lembaga')" onmouseleave="scheduleCloseVillageDropdown('lembaga')">
+                        <button type="button" id="vmenu-lembaga" data-menu-key="lembaga" onclick="toggleVillageDropdown('lembaga', event)"
+                            class="vnav-btn vnav-link px-3 py-3 hover:bg-[#600722] flex items-center gap-1 transition rounded-t-lg">
                             <span>Lembaga</span> <span class="text-[9px] opacity-75">▾</span>
                         </button>
-                        <div class="hidden group-hover:block absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-xl border border-slate-200 p-2 min-w-[260px] z-50 animate-fadeIn">
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('lembaga', 'lembaga-pkk')" class="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg"><span>🌸</span> <span>TP-PKK</span></a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('lembaga', 'lembaga-lpmd')" class="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg"><span>🏛️</span> <span>LPMD</span></a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('lembaga', 'lembaga-karangtaruna')" class="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg"><span>⚽</span> <span>Karang Taruna</span></a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('lembaga', 'lembaga-posyandu')" class="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg"><span>🩺</span> <span>Posyandu & Stunting</span></a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('lembaga', 'lembaga-gapoktan')" class="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg"><span>🌾</span> <span>Gapoktan</span></a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('lembaga', 'lembaga-pokdarwis')" class="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg"><span>🏖️</span> <span>Pokdarwis</span></a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('lembaga', 'lembaga-paud')" class="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg"><span>👶</span> <span>PAUD Desa</span></a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('lembaga', 'lembaga-linmas')" class="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg"><span>🛡️</span> <span>Satlinmas</span></a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('lembaga', 'lembaga-banksampah')" class="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg"><span>♻️</span> <span>Bank Sampah</span></a>
+                        <div id="vdropdown-lembaga" onmouseenter="cancelCloseVillageDropdown()" onmouseleave="scheduleCloseVillageDropdown('lembaga')"
+                            class="village-dropdown-panel hidden absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-2xl border border-slate-200 p-2 min-w-[260px] z-50 animate-fadeIn">
+                            <button type="button" onclick="selectVillageSubmenu('lembaga', 'lem-pkk', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>🌸</span> <span>TP-PKK Desa & Dasawisma</span>
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('lembaga', 'lem-lpmd', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>🤝</span> <span>LPMD / Pemberdayaan</span>
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('lembaga', 'lem-karangtaruna', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>⚡</span> <span>Karang Taruna Desa</span>
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('lembaga', 'lem-posyandu', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>🩺</span> <span>Posyandu & Kader Kesehatan</span>
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('lembaga', 'lem-linmas', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>🛡️</span> <span>Satlinmas & Trantibum</span>
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('lembaga', 'lem-poktan', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>🌾</span> <span>Kelompok Tani (Gapoktan)</span>
+                            </button>
                         </div>
                     </div>
 
-                    <!-- 10. Potensi & Wisata (Disesuaikan Per Desa) -->
-                    <div class="relative group">
-                        <button type="button" class="vnav-link px-3 py-3 hover:bg-[#03532c] flex items-center gap-1 transition">
+                    <!-- 10. Wisata & Potensi -->
+                    <div class="relative village-dropdown-container" onmouseenter="openVillageDropdown('wisata')" onmouseleave="scheduleCloseVillageDropdown('wisata')">
+                        <button type="button" id="vmenu-wisata" data-menu-key="wisata" onclick="toggleVillageDropdown('wisata', event)"
+                            class="vnav-btn vnav-link px-3 py-3 hover:bg-[#600722] flex items-center gap-1 transition rounded-t-lg">
                             <span>Potensi & Wisata</span> <span class="text-[9px] opacity-75">▾</span>
                         </button>
-                        <div class="hidden group-hover:block absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-xl border border-slate-200 p-2 min-w-[280px] z-50 animate-fadeIn">
-                            <div class="px-3 py-1.5 text-[10px] font-black uppercase text-emerald-800 bg-emerald-50 rounded-md mb-1">
-                                ${d.wisataPotensi.kategori}
-                            </div>
+                        <div id="vdropdown-wisata" onmouseenter="cancelCloseVillageDropdown()" onmouseleave="scheduleCloseVillageDropdown('wisata')"
+                            class="village-dropdown-panel hidden absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-2xl border border-slate-200 p-2 min-w-[260px] z-50 animate-fadeIn">
                             ${potensiItemsHtml}
                         </div>
                     </div>
 
                     <!-- 11. Budaya -->
-                    <div class="relative group">
-                        <button type="button" class="vnav-link px-3 py-3 hover:bg-[#03532c] flex items-center gap-1 transition">
+                    <div class="relative village-dropdown-container" onmouseenter="openVillageDropdown('budaya')" onmouseleave="scheduleCloseVillageDropdown('budaya')">
+                        <button type="button" id="vmenu-budaya" data-menu-key="budaya" onclick="toggleVillageDropdown('budaya', event)"
+                            class="vnav-btn vnav-link px-3 py-3 hover:bg-[#600722] flex items-center gap-1 transition rounded-t-lg">
                             <span>Budaya</span> <span class="text-[9px] opacity-75">▾</span>
                         </button>
-                        <div class="hidden group-hover:block absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-xl border border-slate-200 p-2 min-w-[270px] z-50 animate-fadeIn">
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('budaya', 'budaya-adat')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
-                                <span>🌿</span> <span>Adat Mosehe & Tudang Sipulung</span>
-                            </a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('budaya', 'budaya-tari')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
-                                <span>💃</span> <span>Kesenian Tari Mondotambe</span>
-                            </a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('budaya', 'budaya-permainan')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
-                                <span>🎯</span> <span>Permainan Tradisional Mallogo</span>
-                            </a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('budaya', 'budaya-bahasa')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
-                                <span>🗣️</span> <span>Bahasa & Sastra Daerah</span>
-                            </a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('budaya', 'budaya-kuliner')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
-                                <span>🍲</span> <span>Kuliner Sinonggi & Kriya Lokal</span>
-                            </a>
+                        <div id="vdropdown-budaya" onmouseenter="cancelCloseVillageDropdown()" onmouseleave="scheduleCloseVillageDropdown('budaya')"
+                            class="village-dropdown-panel hidden absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-2xl border border-slate-200 p-2 min-w-[260px] z-50 animate-fadeIn">
+                            <button type="button" onclick="selectVillageSubmenu('budaya', 'budaya-adat', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>🌿</span> <span>Adat & Tradisi Leluhur Kolut</span>
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('budaya', 'budaya-seni', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>🎭</span> <span>Seni Tari & Musik Tradisional</span>
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('budaya', 'budaya-kearifan', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>🤝</span> <span>Kearifan Lokal & Gotong Royong</span>
+                            </button>
                         </div>
                     </div>
 
                     <!-- 12. Masterplan -->
-                    <div class="relative group">
-                        <button type="button" class="vnav-link px-3 py-3 hover:bg-[#03532c] flex items-center gap-1 transition">
+                    <div class="relative village-dropdown-container" onmouseenter="openVillageDropdown('masterplan')" onmouseleave="scheduleCloseVillageDropdown('masterplan')">
+                        <button type="button" id="vmenu-masterplan" data-menu-key="masterplan" onclick="toggleVillageDropdown('masterplan', event)"
+                            class="vnav-btn vnav-link px-3 py-3 hover:bg-[#600722] flex items-center gap-1 transition rounded-t-lg">
                             <span>Masterplan</span> <span class="text-[9px] opacity-75">▾</span>
                         </button>
-                        <div class="hidden group-hover:block absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-xl border border-slate-200 p-2 min-w-[260px] z-50 animate-fadeIn">
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('masterplan', 'masterplan-madani')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
-                                <span>🌟</span> <span>Rintisan Desa MADANI Kolut</span>
-                            </a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('masterplan', 'masterplan-descan')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg">
-                                <span>📊</span> <span>Masterplan Desa Cantik (DESCAN)</span>
-                            </a>
+                        <div id="vdropdown-masterplan" onmouseenter="cancelCloseVillageDropdown()" onmouseleave="scheduleCloseVillageDropdown('masterplan')"
+                            class="village-dropdown-panel hidden absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-2xl border border-slate-200 p-2 min-w-[270px] z-50 animate-fadeIn">
+                            <button type="button" onclick="selectVillageSubmenu('masterplan', 'mp-madani', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>🗺️</span> <span>Masterplan Kawasan MADANI</span>
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('masterplan', 'mp-descan', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>📊</span> <span>Integrasi Statistik DESCAN BPS</span>
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('masterplan', 'mp-digital', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>🌐</span> <span>Rencana Aksi Transformasi Digital</span>
+                            </button>
                         </div>
                     </div>
 
                     <!-- 13. Pelayanan -->
-                    <div class="relative group">
-                        <button type="button" class="vnav-link px-3 py-3 bg-[#eab308] text-slate-900 hover:bg-[#facc15] font-black rounded-lg flex items-center gap-1 transition shadow-sm ml-1">
-                            <span>Pelayanan Online</span> <span class="text-[9px]">▾</span>
+                    <div class="relative village-dropdown-container" onmouseenter="openVillageDropdown('pelayanan')" onmouseleave="scheduleCloseVillageDropdown('pelayanan')">
+                        <button type="button" id="vmenu-pelayanan" data-menu-key="pelayanan" onclick="toggleVillageDropdown('pelayanan', event)"
+                            class="vnav-btn vnav-link px-3.5 py-3 bg-[#eab308] text-slate-900 hover:bg-[#facc15] font-black rounded-lg flex items-center gap-1.5 transition shadow-sm ml-1">
+                            <span>✍️ Pelayanan Online</span> <span class="text-[9px]">▾</span>
                         </button>
-                        <div class="hidden group-hover:block absolute right-0 top-full bg-white text-slate-800 rounded-b-xl shadow-2xl border border-slate-200 p-2 min-w-[280px] z-50 animate-fadeIn">
+                        <div id="vdropdown-pelayanan" onmouseenter="cancelCloseVillageDropdown()" onmouseleave="scheduleCloseVillageDropdown('pelayanan')"
+                            class="village-dropdown-panel hidden absolute right-0 top-full bg-white text-slate-800 rounded-b-xl shadow-2xl border border-slate-200 p-2 min-w-[280px] z-50 animate-fadeIn">
                             <div class="px-3 py-1.5 text-[10px] font-black uppercase text-amber-800 bg-amber-50 rounded-md mb-1">
-                                Pelayanan Cepat & Nomor Tiket
+                                Layanan Mandiri & Tiket Instan
                             </div>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-ktp')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg"><span>🆔</span> <span>Pengantar KTP</span></a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-kk')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg"><span>👨‍👩‍👧</span> <span>Pengantar Kartu Keluarga (KK)</span></a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-sku')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg"><span>💼</span> <span>Surat Keterangan Usaha (SKU)</span></a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-akta')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg"><span>📜</span> <span>Akta Kelahiran / Kematian</span></a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-domisili')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg"><span>🏠</span> <span>Surat Keterangan Domisili</span></a>
-                            <a href="javascript:void(0)" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-pst')" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-800 rounded-lg"><span>📊</span> <span>Pojok Statistik / PST BPS</span></a>
+                            <button type="button" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-sku', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>💼</span> <span>Surat Keterangan Usaha (SKU)</span>
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-domisili', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>🏠</span> <span>Surat Keterangan Domisili</span>
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-ktp', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>🆔</span> <span>Pengantar KTP-el</span>
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-kk', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>👨‍👩‍👧</span> <span>Pengantar Kartu Keluarga (KK)</span>
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-tidakmampu', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>🤝</span> <span>Keterangan Tidak Mampu (SKTM)</span>
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-akta', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>📜</span> <span>Akta Kelahiran / Kematian</span>
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-pengaduan', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>📢</span> <span>Aspirasi & Pengaduan Warga</span>
+                            </button>
+                            <button type="button" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-pst', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C2E] hover:bg-rose-50 rounded-lg transition-colors">
+                                <span>📊</span> <span>Pojok Statistik (PST) BPS</span>
+                            </button>
                         </div>
                     </div>
 
@@ -764,9 +1054,9 @@ function initVillageHeader(desaKey) {
                 <!-- Mobile Hamburger Button -->
                 <div class="flex items-center justify-between w-full lg:hidden py-2.5">
                     <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-emerald-100">
-                        <span>🧭</span> <span>Menu Resmi Desa</span>
+                        <span>🧭</span> <span>Menu Resmi ${d.name}</span>
                     </div>
-                    <button type="button" onclick="toggleVillageMobileNav()" class="p-1.5 rounded-lg bg-[#03532c] text-white hover:bg-emerald-800 transition">
+                    <button type="button" onclick="toggleVillageMobileNav()" class="p-1.5 rounded-lg bg-[#600722] text-white hover:bg-emerald-800 transition">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
                     </button>
                 </div>
@@ -774,18 +1064,20 @@ function initVillageHeader(desaKey) {
             </div>
 
             <!-- Mobile Nav Collapsible Content -->
-            <div id="villageMobileNavContent" class="hidden lg:hidden bg-[#034d28] border-t border-emerald-700/60 p-4 max-h-[70vh] overflow-y-auto space-y-2 text-xs font-semibold">
-                <!-- Mobile Links Generated dynamically -->
-                <div class="space-y-1">
-                    <button type="button" onclick="selectVillageSubmenu('beranda', 'beranda'); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-emerald-800">🏠 Beranda Desa</button>
-                    <button type="button" onclick="selectVillageSubmenu('profil', 'profil-umum'); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-emerald-800">🏛️ Profil Wilayah</button>
-                    <button type="button" onclick="selectVillageSubmenu('pemerintahan', 'pem-visimisi'); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-emerald-800">🎯 Pemerintahan & Visi Misi</button>
-                    <button type="button" onclick="selectVillageSubmenu('regulasi', 'reg-perdes'); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-emerald-800">⚖️ Regulasi & Perdes</button>
-                    <button type="button" onclick="selectVillageSubmenu('apbdes', 'apbdes-infografis'); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-emerald-800">📊 Transparansi APBDes</button>
-                    <button type="button" onclick="selectVillageSubmenu('wisata', 'wisata-item-0'); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-emerald-800">🏖️ Potensi & Wisata</button>
-                    <button type="button" onclick="selectVillageSubmenu('budaya', 'budaya-adat'); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-emerald-800">🌿 Budaya & Tradisi</button>
-                    <button type="button" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-sku'); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded bg-amber-500 text-slate-900 font-bold">✍️ Pelayanan Surat Mandiri</button>
-                </div>
+            <div id="villageMobileNavContent" class="hidden lg:hidden bg-[#034d28] border-t border-emerald-700/60 p-4 max-h-[70vh] overflow-y-auto space-y-1.5 text-xs font-semibold">
+                <button type="button" onclick="selectVillageSubmenu('beranda', 'beranda', event); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-emerald-800">🏠 Beranda Desa</button>
+                <button type="button" onclick="selectVillageSubmenu('profil', 'profil-umum', event); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-emerald-800">🏛️ Profil Wilayah</button>
+                <button type="button" onclick="selectVillageSubmenu('pemerintahan', 'pem-visimisi', event); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-emerald-800">🎯 Pemerintahan & Visi Misi</button>
+                <button type="button" onclick="selectVillageSubmenu('regulasi', 'reg-perdes', event); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-emerald-800">⚖️ Regulasi & Perdes</button>
+                <button type="button" onclick="selectVillageSubmenu('laporan', 'lap-lppd', event); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-emerald-800">📄 Laporan LPPD & Evaluasi</button>
+                <button type="button" onclick="selectVillageSubmenu('ppid', 'ppid-profil', event); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-emerald-800">ℹ️ PPID Informasi Publik</button>
+                <button type="button" onclick="selectVillageSubmenu('apbdes', 'apbdes-infografis', event); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-emerald-800">📊 Transparansi APBDes</button>
+                <button type="button" onclick="selectVillageSubmenu('bumdes', 'bumdes-profil', event); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-emerald-800">🏢 BUMDes Ekonomi Desa</button>
+                <button type="button" onclick="selectVillageSubmenu('lembaga', 'lem-pkk', event); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-emerald-800">🌸 Kelembagaan (PKK/LPMD)</button>
+                <button type="button" onclick="selectVillageSubmenu('wisata', 'wisata-semua', event); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-emerald-800">🏖️ Potensi & Wisata</button>
+                <button type="button" onclick="selectVillageSubmenu('budaya', 'budaya-adat', event); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-emerald-800">🌿 Budaya & Kearifan Lokal</button>
+                <button type="button" onclick="selectVillageSubmenu('masterplan', 'mp-madani', event); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-emerald-800">🗺️ Masterplan Desa MADANI</button>
+                <button type="button" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-sku', event); toggleVillageMobileNav();" class="w-full text-left py-2.5 px-3 rounded bg-amber-500 text-slate-900 font-black mt-2">✍️ Pelayanan Surat Mandiri</button>
             </div>
         </nav>
 
@@ -794,7 +1086,7 @@ function initVillageHeader(desaKey) {
         <!-- ======================================================== -->
         <div class="w-full bg-[#ecfdf5] border-b border-emerald-200/90 py-1.5 px-3 sm:px-6">
             <div class="max-w-[1600px] mx-auto flex items-center gap-3 text-xs">
-                <span class="px-2.5 py-0.5 rounded-md bg-[#046A38] text-white text-[10px] font-black uppercase tracking-wider shrink-0 flex items-center gap-1 shadow-2xs">
+                <span class="px-2.5 py-0.5 rounded-md bg-[#7A0C2E] text-white text-[10px] font-black uppercase tracking-wider shrink-0 flex items-center gap-1 shadow-2xs">
                     <span>📢</span> <span>SEKILAS INFO</span>
                 </span>
                 <div class="overflow-hidden relative w-full select-none">
@@ -811,7 +1103,7 @@ function initVillageHeader(desaKey) {
 }
 
 // ==============================================================
-// 3. MAIN 2-COLUMN LAYOUT RENDERER
+// 4. MAIN 2-COLUMN LAYOUT RENDERER
 // ==============================================================
 function renderVillageMainLayout(desaKey, activeMenu = 'beranda', activeSub = 'beranda') {
     if (desaKey) currentPortalDesaKey = desaKey;
@@ -819,8 +1111,8 @@ function renderVillageMainLayout(desaKey, activeMenu = 'beranda', activeSub = 'b
     currentPortalActiveSub = activeSub;
     const d = getActiveDesaData();
 
-    // Container for Village Portal in desacan-menu
-    const hostEl = document.getElementById('view-portal-desa');
+    // Container for Village Portal (dedicated view on main portal or inside desacan-menu)
+    const hostEl = document.getElementById('dedicatedVillageMainContentHost') || document.getElementById('view-portal-desa');
     if (!hostEl) return;
 
     hostEl.innerHTML = `
@@ -833,11 +1125,9 @@ function renderVillageMainLayout(desaKey, activeMenu = 'beranda', activeSub = 'b
                     <!-- Konten dinamis dirender oleh renderVillageSubmenu() -->
                 </div>
 
-                <!-- KOLOM KANAN (lg:col-span-4): WIDGET PENDUKUNG TETAP -->
-                <div id="desaWebSidebar" class="lg:col-span-4 space-y-6 sticky top-24">
-                    <!-- Widget 1: Layanan Mandiri & Pojok Statistik -->
-                    <!-- Widget 2: Statistik Ringkas Desa -->
-                    <!-- Widget 3: Agenda & Berita Desa -->
+                <!-- KOLOM KANAN (lg:col-span-4): SIDEBAR RESMI DESA -->
+                <div id="desaWebSidebar" class="lg:col-span-4 space-y-6">
+                    <!-- Sidebar Widgets dirender oleh renderVillageSidebarWidgets() -->
                 </div>
 
             </div>
@@ -849,188 +1139,228 @@ function renderVillageMainLayout(desaKey, activeMenu = 'beranda', activeSub = 'b
 }
 
 // ==============================================================
-// 4. SIDEBAR WIDGETS RENDERER (KOLOM KANAN)
+// 5. SIDEBAR WIDGETS RENDERER (KOLOM KANAN)
 // ==============================================================
 function renderVillageSidebarWidgets(d) {
     const sidebarEl = document.getElementById('desaWebSidebar');
     if (!sidebarEl) return;
 
     sidebarEl.innerHTML = `
-        <!-- WIDGET 1: KARTU HIJAU ZAMRUD "LAYANAN MANDIRI & POJOK STATISTIK" -->
-        <div class="rounded-3xl p-5 sm:p-6 bg-gradient-to-br from-[#046A38] via-[#057A42] to-[#03532c] text-white shadow-xl border border-emerald-500/30 relative overflow-hidden">
-            <!-- Background Ornamen Vektor Lembut -->
-            <div class="absolute -right-10 -bottom-10 w-36 h-36 rounded-full bg-white/5 pointer-events-none"></div>
-            <div class="relative z-10">
-                <div class="flex items-center gap-2 mb-2">
-                    <span class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center text-sm shadow-inner">⚡</span>
-                    <div>
-                        <span class="text-[10px] font-black tracking-wider uppercase text-emerald-200">Layanan Online 24 Jam</span>
-                        <h3 class="text-base font-black leading-tight text-white">Layanan Mandiri Warga</h3>
-                    </div>
-                </div>
-                <p class="text-xs text-emerald-100/90 mb-4 leading-relaxed">
-                    Pengajuan surat permohonan mandiri & akses data statistik sektoral ${d.name}.
-                </p>
-
-                <!-- Form Cepat Pengajuan Surat -->
-                <form onsubmit="handleQuickServiceSubmit(event)" class="space-y-3 bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/15 text-slate-800">
-                    <div>
-                        <label class="block text-[10.5px] font-extrabold uppercase text-emerald-100 mb-1">Nomor Induk Kependudukan (NIK)</label>
-                        <input type="text" id="quickNik" maxlength="16" placeholder="16 digit NIK sesuai KTP..." required
-                            class="w-full px-3 py-2 text-xs rounded-xl bg-white text-slate-800 border-none outline-none focus:ring-2 focus:ring-amber-300 placeholder:text-slate-400 font-medium">
-                    </div>
-                    <div>
-                        <label class="block text-[10.5px] font-extrabold uppercase text-emerald-100 mb-1">Nama Lengkap Pemohon</label>
-                        <input type="text" id="quickNama" placeholder="Nama lengkap sesuai KTP..." required
-                            class="w-full px-3 py-2 text-xs rounded-xl bg-white text-slate-800 border-none outline-none focus:ring-2 focus:ring-amber-300 placeholder:text-slate-400 font-medium">
-                    </div>
-                    <div>
-                        <label class="block text-[10.5px] font-extrabold uppercase text-emerald-100 mb-1">Pilihan Jenis Layanan Surat</label>
-                        <select id="quickJenisSurat" class="w-full px-3 py-2 text-xs rounded-xl bg-white text-slate-800 border-none outline-none focus:ring-2 focus:ring-amber-300 font-medium cursor-pointer">
-                            <option value="Surat Keterangan Usaha (SKU)">Surat Keterangan Usaha (SKU)</option>
-                            <option value="Surat Pengantar KTP-el">Surat Pengantar KTP-el</option>
-                            <option value="Surat Pengantar Kartu Keluarga">Surat Pengantar Kartu Keluarga</option>
-                            <option value="Surat Keterangan Domisili">Surat Keterangan Domisili</option>
-                            <option value="Surat Pengantar Akta Kelahiran">Surat Pengantar Akta Kelahiran</option>
-                            <option value="Layanan Konsultasi Pojok Statistik (PST)">Layanan Pojok Statistik (PST)</option>
-                        </select>
-                    </div>
-                    <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-[#eab308] hover:bg-[#facc15] text-slate-900 font-black text-xs transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer">
-                        <span>Ajukan Surat Sekarang</span> <span>→</span>
-                    </button>
-                </form>
-
-                <!-- Tombol Akses Cepat ke Dashboard Admin DESCAN -->
-                <div class="mt-4 pt-3 border-t border-white/15">
-                    <button type="button" onclick="openOperatorDESCANPortal()" class="w-full py-2.5 px-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition flex items-center justify-between border border-white/20">
-                        <span class="flex items-center gap-2">
-                            <span>📊</span> <span>Portal Data DESCAN (Operator)</span>
-                        </span>
-                        <span class="text-[10px] bg-emerald-400 text-slate-950 font-black px-2 py-0.5 rounded">BPS SDI</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- WIDGET 2: STATISTIK RINGKAS REAL-TIME DESA BINAAN -->
-        <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-slate-200/90">
-            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+        <!-- WIDGET 1: LAYANAN MANDIRI / ONLINE (PERSIS GAMBAR 4) -->
+        <div class="bg-white rounded-3xl shadow-md border border-slate-200/90 overflow-hidden">
+            <div class="bg-[#7A0C2E] text-white px-5 py-3.5 flex items-center justify-between">
                 <div class="flex items-center gap-2">
-                    <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-800 font-bold flex items-center justify-center text-sm">📈</span>
+                    <span class="text-base">🛡️</span>
+                    <h3 class="text-sm font-black tracking-tight">Layanan Online ${d.name}</h3>
+                </div>
+                <span class="text-[10px] font-bold bg-white/20 px-2 py-0.5 rounded-full text-emerald-100">Mandiri 24 Jam</span>
+            </div>
+            <div class="p-5 space-y-4">
+                <p class="text-xs text-slate-500 leading-relaxed">
+                    Silakan masukkan NIK dan PIN Anda untuk mengakses layanan administrasi online dan permohonan surat warga.
+                </p>
+                <form onsubmit="handleQuickServiceSubmit(event)" class="space-y-3">
                     <div>
-                        <span class="text-[10px] font-black uppercase text-slate-400 tracking-wider">Data Terverifikasi BPS</span>
-                        <h4 class="text-sm font-black text-slate-900 leading-tight">Statistik Ringkas ${d.name}</h4>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">NIK / No. KTP</label>
+                        <input type="text" id="quickNik" maxlength="16" placeholder="16 Digit NIK KTP..." required
+                            class="w-full px-3.5 py-2.5 text-xs rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:border-[#7A0C2E] focus:ring-2 focus:ring-rose-200 outline-none transition font-medium">
                     </div>
-                </div>
-                <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 text-emerald-800">2026</span>
-            </div>
-
-            <!-- 4 Angka Kunci -->
-            <div class="grid grid-cols-2 gap-3 mb-4">
-                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
-                    <div class="text-[10px] font-bold text-slate-500 uppercase">Total Penduduk</div>
-                    <div class="text-lg font-black text-slate-900 mt-0.5">${d.stats.penduduk} <span class="text-xs font-normal text-slate-500">Jiwa</span></div>
-                    <div class="text-[9.5px] text-emerald-600 font-semibold mt-1">✓ Terdata Sektoral</div>
-                </div>
-                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
-                    <div class="text-[10px] font-bold text-slate-500 uppercase">Kepala Keluarga</div>
-                    <div class="text-lg font-black text-slate-900 mt-0.5">${d.stats.kk} <span class="text-xs font-normal text-slate-500">KK</span></div>
-                    <div class="text-[9.5px] text-blue-600 font-semibold mt-1">✓ Regsosek Valid</div>
-                </div>
-                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
-                    <div class="text-[10px] font-bold text-slate-500 uppercase">Luas Wilayah</div>
-                    <div class="text-base font-black text-slate-900 mt-0.5">${d.stats.luas}</div>
-                    <div class="text-[9.5px] text-slate-500 font-semibold mt-1">${d.stats.dusun}</div>
-                </div>
-                <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
-                    <div class="text-[10px] font-bold text-emerald-800 uppercase">Progres DESCAN</div>
-                    <div class="text-lg font-black text-emerald-700 mt-0.5">${d.stats.progresDescan}</div>
-                    <div class="text-[9.5px] text-emerald-700 font-bold mt-1">44 Indikator BPS</div>
-                </div>
-            </div>
-
-            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-xs">
-                <span class="text-slate-600">Kasus Stunting:</span>
-                <span class="font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded text-[11px]">${d.stats.stunting} (Sangat Rendah)</span>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">PIN Warga</label>
+                        <input type="password" id="quickPin" maxlength="6" placeholder="Masukkan 6 Digit PIN..." required
+                            class="w-full px-3.5 py-2.5 text-xs rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:border-[#7A0C2E] focus:ring-2 focus:ring-rose-200 outline-none transition font-medium">
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-[#7A0C2E] hover:bg-emerald-800 text-white font-black text-xs shadow-md transition active:scale-98">
+                        Masuk Layanan Mandiri
+                    </button>
+                    <div class="text-center pt-1">
+                        <a href="javascript:void(0)" onclick="alert('Untuk mendapatkan PIN Layanan Mandiri, silakan hubungi Kantor Operator Desa ' + getActiveDesaData().name + ' dengan membawa KTP dan KK asli.')" class="text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 underline">
+                            Belum punya PIN / Lupa PIN?
+                        </a>
+                    </div>
+                </form>
             </div>
         </div>
 
-        <!-- WIDGET 3: AGENDA & BERITA DESA TERBARU -->
-        <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-slate-200/90">
-            <div class="flex items-center gap-2 pb-3 mb-3 border-b border-slate-100">
-                <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-800 font-bold flex items-center justify-center text-sm">📅</span>
-                <div>
-                    <span class="text-[10px] font-black uppercase text-slate-400 tracking-wider">Jadwal & Agenda Resmi</span>
-                    <h4 class="text-sm font-black text-slate-900 leading-tight">Agenda & Berita Desa</h4>
+        <!-- WIDGET 2: WILAYAH KALURAHAN / PETA DESA (PERSIS GAMBAR 3 & 4) -->
+        <div class="bg-white rounded-3xl shadow-md border border-slate-200/90 overflow-hidden">
+            <div class="bg-[#7A0C2E] text-white px-5 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-base">📍</span>
+                    <h3 class="text-sm font-black tracking-tight">Wilayah ${d.name}</h3>
                 </div>
+                <span class="text-[10px] font-bold bg-white/20 px-2 py-0.5 rounded-full text-emerald-100">BPS Kolut</span>
+            </div>
+            <div class="p-5 space-y-3">
+                <div class="relative rounded-2xl overflow-hidden border border-slate-200 aspect-video bg-slate-900 group">
+                    <img src="/images/desa/${d.key}.jpg" alt="Peta ${d.name}" class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent flex flex-col justify-end p-3 text-white">
+                        <span class="text-[11px] font-extrabold truncate">${d.name}, Kec. ${d.kecamatan}</span>
+                        <span class="text-[9.5px] text-slate-300">Luas: ${d.profil.luasWilayah} • ${d.profil.jumlahDusun}</span>
+                    </div>
+                    <!-- Zoom Button Mockup -->
+                    <div class="absolute top-2 left-2 flex flex-col gap-1 bg-white/90 backdrop-blur-xs rounded-lg shadow-sm border border-slate-200 p-0.5 text-slate-800 font-bold text-xs">
+                        <button type="button" class="w-5 h-5 flex items-center justify-center hover:bg-slate-100 rounded">+</button>
+                        <button type="button" class="w-5 h-5 flex items-center justify-center hover:bg-slate-100 rounded">-</button>
+                    </div>
+                </div>
+                <div class="text-[11px] text-slate-600 flex justify-between pt-1">
+                    <span>Koordinat Pusat:</span>
+                    <span class="font-mono font-bold text-slate-800">-3.2458°, 121.0542°</span>
+                </div>
+                <button type="button" onclick="selectVillageSubmenu('profil', 'profil-peta', event)" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition text-center">
+                    Buka Peta Wilayah &amp; Batas Dusun →
+                </button>
+            </div>
+        </div>
+
+        <!-- WIDGET 3: AGENDA DESA (PERSIS GAMBAR 2) -->
+        <div class="bg-white rounded-3xl shadow-md border border-slate-200/90 overflow-hidden">
+            <div class="bg-[#7A0C2E] text-white px-5 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-base">📅</span>
+                    <h3 class="text-sm font-black tracking-tight">Agenda</h3>
+                </div>
+                <span class="text-[10px] font-bold bg-white/20 px-2 py-0.5 rounded-full text-emerald-100">Tahun 2026</span>
+            </div>
+            
+            <!-- Tabs Baru / Lama -->
+            <div class="flex border-b border-slate-200 bg-slate-50 text-xs font-bold">
+                <button type="button" id="tabAgendaBaru" onclick="switchAgendaTab('baru')" class="flex-1 py-2.5 text-center text-emerald-800 border-b-2 border-emerald-600 bg-white">
+                    Baru
+                </button>
+                <button type="button" id="tabAgendaLama" onclick="switchAgendaTab('lama')" class="flex-1 py-2.5 text-center text-slate-500 hover:text-slate-800">
+                    Lama
+                </button>
             </div>
 
-            <div class="space-y-3.5">
-                <!-- Item 1 -->
-                <div class="flex items-start gap-3 p-2.5 rounded-2xl hover:bg-slate-50 transition cursor-pointer" onclick="selectVillageSubmenu('masterplan', 'masterplan-descan')">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-700 text-white flex flex-col items-center justify-center shrink-0 leading-none">
-                        <span class="text-xs font-black">28</span>
-                        <span class="text-[9px] uppercase font-bold text-emerald-200">Nov</span>
+            <div id="agendaContentList" class="p-5 space-y-3.5 max-h-[360px] overflow-y-auto text-xs">
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+                    <div class="flex items-center gap-1.5 text-emerald-800 font-extrabold">
+                        <i class="bi bi-calendar-event"></i>
+                        <span>30 Oktober 2026</span>
                     </div>
-                    <div>
-                        <h5 class="text-xs font-bold text-slate-900 hover:text-emerald-700 leading-snug">Bimtek Agen Statistik Desa Mandiri BPS Kolaka Utara</h5>
-                        <p class="text-[11px] text-slate-500 mt-0.5">Pelatihan input metadata & 44 indikator SDI tingkat desa di Aula Kantor Desa.</p>
-                    </div>
+                    <div class="font-bold text-slate-900 leading-snug">Kunjungan Peserta Pelatihan Balai Pemerintah Desa</div>
+                    <div class="text-[11px] text-slate-500">Waktu: 09:00 WITA • Lokasi: Balai Pertemuan Desa</div>
                 </div>
 
-                <!-- Item 2 -->
-                <div class="flex items-start gap-3 p-2.5 rounded-2xl hover:bg-slate-50 transition cursor-pointer" onclick="selectVillageSubmenu('lembaga', 'lembaga-posyandu')">
-                    <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex flex-col items-center justify-center shrink-0 leading-none">
-                        <span class="text-xs font-black">02</span>
-                        <span class="text-[9px] uppercase font-bold text-rose-200">Des</span>
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+                    <div class="flex items-center gap-1.5 text-emerald-800 font-extrabold">
+                        <i class="bi bi-calendar-event"></i>
+                        <span>15 November 2026</span>
                     </div>
-                    <div>
-                        <h5 class="text-xs font-bold text-slate-900 hover:text-rose-700 leading-snug">Pelayanan Posyandu Balita & Remaja Serentak</h5>
-                        <p class="text-[11px] text-slate-500 mt-0.5">Pemeriksaan tumbuh kembang, vitamin A, dan verifikasi data stunting terintegrasi.</p>
-                    </div>
+                    <div class="font-bold text-slate-900 leading-snug">Sosialisasi Pembinaan Statistik Sektoral BPS DESCAN</div>
+                    <div class="text-[11px] text-slate-500">Waktu: 08:30 WITA • Lokasi: Kantor Desa ${d.name}</div>
                 </div>
 
-                <!-- Item 3 -->
-                <div class="flex items-start gap-3 p-2.5 rounded-2xl hover:bg-slate-50 transition cursor-pointer" onclick="selectVillageSubmenu('regulasi', 'reg-rkpdes')">
-                    <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex flex-col items-center justify-center shrink-0 leading-none">
-                        <span class="text-xs font-black">10</span>
-                        <span class="text-[9px] uppercase font-bold text-blue-200">Des</span>
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+                    <div class="flex items-center gap-1.5 text-emerald-800 font-extrabold">
+                        <i class="bi bi-calendar-event"></i>
+                        <span>22 Desember 2026</span>
                     </div>
-                    <div>
-                        <h5 class="text-xs font-bold text-slate-900 hover:text-blue-700 leading-snug">Musrenbangdes Penetapan RKPDes Tahun 2026</h5>
-                        <p class="text-[11px] text-slate-500 mt-0.5">Musyawarah bersama BPD, LPM, PKK, dan tokoh masyarakat terkait alokasi Dana Desa.</p>
+                    <div class="font-bold text-slate-900 leading-snug">Musyawarah Perencanaan Pembangunan Desa (Musrenbangdes)</div>
+                    <div class="text-[11px] text-slate-500">Waktu: 10:00 WITA • Lokasi: Aula Serbaguna</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- WIDGET 4: STATISTIK RINGKAS DESA BINAAN (AUTHENTIC DESCAN DATA) -->
+        <div class="bg-white rounded-3xl shadow-md border border-slate-200/90 overflow-hidden">
+            <div class="bg-[#7A0C2E] text-white px-5 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-base">📊</span>
+                    <h3 class="text-sm font-black tracking-tight">Statistik Ringkas ${d.name}</h3>
+                </div>
+                <span class="text-[10px] font-bold bg-white/20 px-2 py-0.5 rounded-full text-emerald-100">BPS 2026</span>
+            </div>
+            <div class="p-5 space-y-3">
+                <div class="grid grid-cols-2 gap-2.5 text-center">
+                    <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-100">
+                        <span class="text-[10px] text-slate-500 font-bold uppercase">Penduduk</span>
+                        <div class="text-lg font-black text-slate-900 mt-0.5">${d.stats.penduduk.toLocaleString('id-ID')}</div>
+                        <span class="text-[9.5px] text-emerald-700 font-semibold">Jiwa</span>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-100">
+                        <span class="text-[10px] text-slate-500 font-bold uppercase">Kepala Keluarga</span>
+                        <div class="text-lg font-black text-slate-900 mt-0.5">${d.stats.kk.toLocaleString('id-ID')}</div>
+                        <span class="text-[9.5px] text-emerald-700 font-semibold">KK</span>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-100">
+                        <span class="text-[10px] text-slate-500 font-bold uppercase">Kemiskinan</span>
+                        <div class="text-lg font-black text-amber-700 mt-0.5">${d.stats.kemiskinan}</div>
+                        <span class="text-[9.5px] text-slate-500">Rendah</span>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-blue-50/70 border border-blue-100">
+                        <span class="text-[10px] text-slate-500 font-bold uppercase">Stunting</span>
+                        <div class="text-lg font-black text-blue-700 mt-0.5">${d.stats.stunting}</div>
+                        <span class="text-[9.5px] text-slate-500">Balita</span>
                     </div>
                 </div>
+                <button type="button" onclick="selectVillageSubmenu('profil', 'profil-demografi', event)" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition text-center mt-2">
+                    Lihat Piramida Penduduk &amp; Demografi →
+                </button>
             </div>
         </div>
     `;
 }
 
 // ==============================================================
-// 5. SUBMENU CONTENT ENGINE (SEMUA 13 MENU LENGKAP & INTERAKTIF)
+// 6. SUBMENU ROUTER & CONTENT ENGINE (13 MENU LENGKAP & INTERAKTIF)
 // ==============================================================
-function selectVillageSubmenu(menuKey, subKey) {
+function selectVillageSubmenu(menuKey, subKey, event) {
+    if (event) {
+        if (typeof event.preventDefault === 'function') event.preventDefault();
+        if (typeof event.stopPropagation === 'function') event.stopPropagation();
+    }
+    closeAllVillageDropdowns();
+
     currentPortalActiveMenu = menuKey;
     currentPortalActiveSub = subKey || menuKey;
 
-    if (typeof switchNavMenu === 'function') {
-        switchNavMenu('beranda');
-    }
+    if (typeof document === 'undefined') return;
 
-    // Highlight active nav item
-    document.querySelectorAll('.vnav-link').forEach(el => {
-        el.classList.remove('bg-[#03532c]', 'border-amber-400');
+    // Switch view containers: ensure view-portal-desa is visible and others hidden
+    document.querySelectorAll('.menu-view-container').forEach(el => {
+        el.classList.add('hidden');
     });
-    const activeBtn = document.getElementById('vmenu-' + menuKey);
-    if (activeBtn) {
-        activeBtn.classList.add('bg-[#03532c]', 'border-amber-400');
+    const portalView = document.getElementById('view-portal-desa');
+    if (portalView) {
+        portalView.classList.remove('hidden');
     }
 
-    renderVillageSubmenu(menuKey, currentPortalActiveSub);
-    window.scrollTo({ top: 120, behavior: 'smooth' });
+    // Keep top navigation tabs & sidebar buttons synced with beranda
+    document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+    const dBtn = document.getElementById('nav-beranda') || document.getElementById('nav-portal');
+    if (dBtn) dBtn.classList.add('active');
+
+    // Update navbar active buttons
+    document.querySelectorAll('.vnav-btn').forEach(el => {
+        el.classList.remove('bg-[#600722]', 'text-amber-300', 'border-b-2', 'border-amber-400');
+    });
+    const activeNavBtn = document.getElementById('vmenu-' + menuKey);
+    if (activeNavBtn) {
+        activeNavBtn.classList.add('bg-[#600722]', 'text-amber-300', 'border-b-2', 'border-amber-400');
+    }
+
+    // If main layout has not been rendered yet, initialize it
+    const contentEl = document.getElementById('desaWebContent');
+    if (!contentEl) {
+        renderVillageMainLayout(currentPortalDesaKey, menuKey, currentPortalActiveSub);
+    } else {
+        renderVillageSubmenu(menuKey, currentPortalActiveSub);
+    }
+
+    // Smooth scroll to top of content
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+        const headerWrapper = document.getElementById('desaTopHeaderWrapper');
+        const scrollTarget = headerWrapper ? headerWrapper.offsetTop + 110 : 120;
+        window.scrollTo({ top: scrollTarget, behavior: 'smooth' });
+    }
 }
 
 function renderVillageSubmenu(menuKey, subKey) {
+
+    if (typeof document === 'undefined') return;
     const contentEl = document.getElementById('desaWebContent');
     if (!contentEl) return;
     const d = getActiveDesaData();
@@ -1055,109 +1385,310 @@ function renderVillageSubmenu(menuKey, subKey) {
                         "${d.kades.sambutan}"
                     </p>
                     <div class="flex flex-wrap items-center gap-3 pt-2">
-                        <button type="button" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-sku')" class="px-4 py-2.5 rounded-xl bg-[#046A38] hover:bg-emerald-700 text-white text-xs font-black transition shadow-lg flex items-center gap-2">
+                        <button type="button" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-sku', event)" class="px-4 py-2.5 rounded-xl bg-[#7A0C2E] hover:bg-emerald-700 text-white text-xs font-black transition shadow-lg flex items-center gap-2">
                             <span>✍️</span> <span>Ajukan Surat Mandiri</span>
                         </button>
-                        <button type="button" onclick="selectVillageSubmenu('profil', 'profil-umum')" class="px-4 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-bold transition backdrop-blur-md flex items-center gap-2">
-                            <span>🔍</span> <span>Jelajahi Profil Wilayah</span>
+                        <button type="button" onclick="selectVillageSubmenu('profil', 'profil-umum', event)" class="px-4 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 backdrop-blur-md text-white text-xs font-bold transition flex items-center gap-2 border border-white/20">
+                            <span>ℹ️</span> <span>Profil Lengkap</span>
+                        </button>
+                        <button type="button" onclick="selectVillageSubmenu('apbdes', 'apbdes-infografis', event)" class="px-4 py-2.5 rounded-xl bg-amber-500/90 hover:bg-amber-500 text-slate-900 text-xs font-black transition flex items-center gap-2">
+                            <span>📊</span> <span>Transparansi APBDes</span>
                         </button>
                     </div>
                 </div>
             </div>
 
-            <!-- 4 Kartu KPI Statistik Desa Cantik BPS -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col justify-between">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-black uppercase text-slate-400">Total Warga</span>
-                        <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center text-xs">👥</span>
-                    </div>
-                    <div class="text-xl sm:text-2xl font-black text-slate-900 mt-2">${d.stats.penduduk} <span class="text-xs font-normal text-slate-400">Jiwa</span></div>
-                    <div class="text-[10px] text-emerald-600 font-bold mt-1">100% Terdata Regsosek</div>
+            <!-- Sambutan Resmi Kepala Desa / Lurah -->
+            <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-md border border-slate-200/90 flex flex-col sm:flex-row items-center sm:items-start gap-6">
+                <div class="w-28 sm:w-36 h-36 sm:h-44 rounded-2xl overflow-hidden shrink-0 shadow-md border-2 border-emerald-600 bg-slate-100">
+                    <img src="${d.kades.foto}" alt="${d.kades.nama}" class="w-full h-full object-cover">
                 </div>
-                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col justify-between">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-black uppercase text-slate-400">Keluarga</span>
-                        <span class="w-7 h-7 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center text-xs">🏡</span>
+                <div class="space-y-3 text-center sm:text-left flex-1">
+                    <div>
+                        <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                            Sambutan Resmi ${d.kades.title}
+                        </span>
+                        <h3 class="text-lg sm:text-xl font-black text-slate-900 mt-1">${d.kades.nama}</h3>
+                        <p class="text-xs text-slate-500 font-semibold">${d.kades.title} ${d.name} • Periode ${d.kades.periode}</p>
                     </div>
-                    <div class="text-xl sm:text-2xl font-black text-slate-900 mt-2">${d.stats.kk} <span class="text-xs font-normal text-slate-400">KK</span></div>
-                    <div class="text-[10px] text-blue-600 font-bold mt-1">${d.stats.dusun} Terbina</div>
-                </div>
-                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col justify-between">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-black uppercase text-slate-400">Unit Usaha (IKM)</span>
-                        <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center text-xs">💼</span>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed italic">
+                        "${d.kades.sambutan}"
+                    </p>
+                    <div class="flex items-center justify-center sm:justify-start gap-3 pt-1">
+                        <button type="button" onclick="selectVillageSubmenu('pemerintahan', 'pem-kades', event)" class="text-xs font-bold text-emerald-800 hover:text-emerald-950 flex items-center gap-1">
+                            <span>Biodata Lengkap</span> <span>→</span>
+                        </button>
                     </div>
-                    <div class="text-xl sm:text-2xl font-black text-slate-900 mt-2">${d.stats.ikm}</div>
-                    <div class="text-[10px] text-amber-600 font-bold mt-1">Kemitraan BUMDes</div>
-                </div>
-                <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-xs flex flex-col justify-between bg-emerald-50/40">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-black uppercase text-emerald-800">Progres SDI</span>
-                        <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs">🛡️</span>
-                    </div>
-                    <div class="text-xl sm:text-2xl font-black text-emerald-700 mt-2">${d.stats.progresDescan}</div>
-                    <div class="text-[10px] text-emerald-800 font-bold mt-1">Binaan BPS 2026</div>
                 </div>
             </div>
 
-            <!-- Seksi Pintasan Cepat 4 Layanan Surat -->
-            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-md">
-                <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
-                    <div>
-                        <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">Akses Langsung Warga</span>
-                        <h3 class="text-base font-black text-slate-900">Pintasan Layanan Surat Keterangan Online</h3>
-                    </div>
-                    <button type="button" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-ktp')" class="text-xs font-bold text-emerald-700 hover:text-emerald-900 flex items-center gap-1">
-                        <span>Semua Layanan</span> <span>→</span>
-                    </button>
-                </div>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <button type="button" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-sku')" class="p-3.5 rounded-2xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-left transition group">
-                        <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-base mb-2 group-hover:scale-110 transition-transform">💼</div>
-                        <div class="text-xs font-bold text-slate-900 group-hover:text-emerald-800">Surat Izin Usaha (SKU)</div>
-                        <p class="text-[10px] text-slate-500 mt-0.5">Untuk KUR & izin usaha mikro</p>
-                    </button>
-                    <button type="button" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-domisili')" class="p-3.5 rounded-2xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-left transition group">
-                        <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-800 flex items-center justify-center text-base mb-2 group-hover:scale-110 transition-transform">🏠</div>
-                        <div class="text-xs font-bold text-slate-900 group-hover:text-emerald-800">Surat Domisili</div>
-                        <p class="text-[10px] text-slate-500 mt-0.5">Keterangan tempat tinggal resmi</p>
-                    </button>
-                    <button type="button" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-ktp')" class="p-3.5 rounded-2xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-left transition group">
-                        <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-base mb-2 group-hover:scale-110 transition-transform">🆔</div>
-                        <div class="text-xs font-bold text-slate-900 group-hover:text-emerald-800">Pengantar KTP-el</div>
-                        <p class="text-[10px] text-slate-500 mt-0.5">Pembuatan KTP baru/hilang</p>
-                    </button>
-                    <button type="button" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-pst')" class="p-3.5 rounded-2xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-left transition group">
-                        <div class="w-9 h-9 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center text-base mb-2 group-hover:scale-110 transition-transform">📊</div>
-                        <div class="text-xs font-bold text-slate-900 group-hover:text-emerald-800">Pojok Statistik (PST)</div>
-                        <p class="text-[10px] text-slate-500 mt-0.5">Permintaan data BPS gratis</p>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Potensi Utama Desa Carousel Mini -->
-            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-md">
-                <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
-                    <div>
-                        <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">${d.wisataPotensi.kategori}</span>
-                        <h3 class="text-base font-black text-slate-900">Potensi Ekonomi & Pariwisata Unggulan ${d.name}</h3>
-                    </div>
-                    <button type="button" onclick="selectVillageSubmenu('wisata', 'wisata-item-0')" class="text-xs font-bold text-emerald-700 hover:text-emerald-900 flex items-center gap-1">
-                        <span>Lihat Semua</span> <span>→</span>
-                    </button>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    ${d.wisataPotensi.items.map((it, idx) => `
-                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-emerald-400 transition flex flex-col justify-between">
-                            <div>
-                                <div class="text-2xl mb-2">${it.icon}</div>
-                                <h4 class="text-xs font-bold text-slate-900 leading-snug">${it.judul}</h4>
-                                <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">${it.deskripsi}</p>
+            
+            <!-- Data Grafik Kependudukan & Publikasi Desa (2 Bar: Bar Graph & Pie Graph - Sesuai Gambar 1 & Gambar 3) -->
+            <div id="portalSectionDataGrafikDesa" class="space-y-6 pt-2">
+                
+                <!-- BANNER DATA PUBLIKASI DESA & STATISTIK PENDUDUK (GAMBAR 3) -->
+                <div class="bg-gradient-to-r from-slate-900 via-[#043427] to-slate-900 rounded-3xl p-4 sm:p-6 text-white shadow-xl border border-emerald-500/30 relative overflow-hidden">
+                    <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#10b981_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none"></div>
+                    
+                    <div class="flex items-center justify-between pb-4 border-b border-white/10 relative z-10">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full p-0.5 bg-white shadow-md flex items-center justify-center shrink-0">
+                                <div class="w-full h-full rounded-full grid grid-cols-2 grid-rows-2 overflow-hidden">
+                                    <div class="bg-amber-400 flex items-center justify-center text-[9px] text-slate-900 font-black"><i class="bi bi-lightbulb-fill"></i></div>
+                                    <div class="bg-fuchsia-600 flex items-center justify-center text-[9px] text-white font-black"><i class="bi bi-bullseye"></i></div>
+                                    <div class="bg-rose-500 flex items-center justify-center text-[9px] text-white font-black"><i class="bi bi-file-earmark-text-fill"></i></div>
+                                    <div class="bg-sky-500 flex items-center justify-center text-[9px] text-white font-black"><i class="bi bi-graph-up"></i></div>
+                                </div>
                             </div>
-                            <div class="mt-3 pt-2 border-t border-slate-200/80 flex items-center justify-between text-[10px] text-slate-400">
-                                <span>📍 ${it.lokasi}</span>
-                                <span class="font-bold text-emerald-700 cursor-pointer" onclick="selectVillageSubmenu('wisata', 'wisata-item-${idx}')">Detail →</span>
+                            <div>
+                                <span class="text-[10px] font-black uppercase text-emerald-300 tracking-wider">PORTAL SATU DATA BPS KOLAKA UTARA</span>
+                                <h3 class="text-base sm:text-xl font-black uppercase tracking-wider text-white">DATA PUBLIKASI &amp; STATISTIK PENDUDUK</h3>
+                            </div>
+                        </div>
+
+                        <div class="hidden sm:flex items-center gap-2">
+                            <span id="portalBannerActiveDesaPill" class="px-3 py-1 rounded-full text-xs font-black bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+                                ${d.name.toUpperCase()} (KEC. ${d.kecamatan.toUpperCase()})
+                            </span>
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-300 text-slate-950 flex items-center justify-center text-lg shadow-lg">
+                                <i class="bi bi-bar-chart-steps"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 8 Pill Buttons (Persis Gambar 3) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 pt-4 relative z-10">
+                        <button type="button" onclick="selectDesaChartCategory('dusun')" id="portalBtnPill-dusun" class="btn-pub-pill group">
+                            <span class="pub-pill-dot"></span>
+                            <span class="truncate">JUMLAH PENDUDUK MENURUT DUSUN</span>
+                        </button>
+                        <button type="button" onclick="selectDesaChartCategory('umur-rentang')" id="portalBtnPill-umur-rentang" class="btn-pub-pill group">
+                            <span class="pub-pill-dot"></span>
+                            <span class="truncate">JUMLAH PENDUDUK MENURUT UMUR (RENTANG)</span>
+                        </button>
+                        <button type="button" onclick="selectDesaChartCategory('pendidikan')" id="portalBtnPill-pendidikan" class="btn-pub-pill group">
+                            <span class="pub-pill-dot"></span>
+                            <span class="truncate">JUMLAH PENDUDUK MENURUT PENDIDIKAN (KK)</span>
+                        </button>
+                        <button type="button" onclick="selectDesaChartCategory('umur-kategori')" id="portalBtnPill-umur-kategori" class="btn-pub-pill active group">
+                            <span class="pub-pill-dot"></span>
+                            <span class="truncate">JUMLAH PENDUDUK MENURUT UMUR (KATEGORI)</span>
+                        </button>
+                        <button type="button" onclick="selectDesaChartCategory('pekerjaan')" id="portalBtnPill-pekerjaan" class="btn-pub-pill group">
+                            <span class="pub-pill-dot"></span>
+                            <span class="truncate">JUMLAH PENDUDUK MENURUT PEKERJAAN</span>
+                        </button>
+                        <button type="button" onclick="selectDesaChartCategory('status-perkawinan')" id="portalBtnPill-status-perkawinan" class="btn-pub-pill group">
+                            <span class="pub-pill-dot"></span>
+                            <span class="truncate">JUMLAH PENDUDUK MENURUT STATUS PERKAWINAN</span>
+                        </button>
+                        <button type="button" onclick="selectDesaChartCategory('agama')" id="portalBtnPill-agama" class="btn-pub-pill group">
+                            <span class="pub-pill-dot"></span>
+                            <span class="truncate">JUMLAH PENDUDUK MENURUT AGAMA</span>
+                        </button>
+                        <button type="button" onclick="selectDesaChartCategory('jenis-kelamin')" id="portalBtnPill-jenis-kelamin" class="btn-pub-pill group">
+                            <span class="pub-pill-dot"></span>
+                            <span class="truncate">JUMLAH PENDUDUK MENURUT JENIS KELAMIN</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CARD UTAMA STATISTIK: SIDEBAR KATEGORI (KIRI) + KANVAS GRAFIK (KANAN) (GAMBAR 1) -->
+                <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/90 shadow-xl space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                        
+                        <!-- KOLOM KIRI: MENU KATEGORI STATISTIK (PERSIS GAMBAR 1) -->
+                        <div class="lg:col-span-4 xl:col-span-3 space-y-3 border-b lg:border-b-0 lg:border-r border-slate-200 pb-5 lg:pb-0 lg:pr-5">
+                            <div class="space-y-1">
+                                <div class="flex items-center justify-between text-xs font-black text-slate-800 uppercase tracking-wider py-1.5 px-2">
+                                    <span class="flex items-center gap-1.5 text-emerald-800">
+                                        <i class="bi bi-people-fill text-sm"></i>
+                                        <span>Statistik Penduduk</span>
+                                    </span>
+                                    <i class="bi bi-chevron-down text-slate-400 text-[10px]"></i>
+                                </div>
+                                <div class="space-y-1 pl-1">
+                                    <button type="button" onclick="selectDesaChartCategory('umur-rentang')" id="portalCatBtn-umur-rentang" class="chart-cat-item">
+                                        <span>Umur (Rentang)</span>
+                                    </button>
+                                    <button type="button" onclick="selectDesaChartCategory('umur-kategori')" id="portalCatBtn-umur-kategori" class="chart-cat-item active">
+                                        <span>Umur (Kategori)</span>
+                                    </button>
+                                    <button type="button" onclick="selectDesaChartCategory('pendidikan')" id="portalCatBtn-pendidikan" class="chart-cat-item">
+                                        <span>Pendidikan Dalam KK</span>
+                                    </button>
+                                    <button type="button" onclick="selectDesaChartCategory('pekerjaan')" id="portalCatBtn-pekerjaan" class="chart-cat-item">
+                                        <span>Pekerjaan</span>
+                                    </button>
+                                    <button type="button" onclick="selectDesaChartCategory('status-perkawinan')" id="portalCatBtn-status-perkawinan" class="chart-cat-item">
+                                        <span>Status Perkawinan</span>
+                                    </button>
+                                    <button type="button" onclick="selectDesaChartCategory('agama')" id="portalCatBtn-agama" class="chart-cat-item">
+                                        <span>Agama</span>
+                                    </button>
+                                    <button type="button" onclick="selectDesaChartCategory('jenis-kelamin')" id="portalCatBtn-jenis-kelamin" class="chart-cat-item">
+                                        <span>Jenis Kelamin</span>
+                                    </button>
+                                    <button type="button" onclick="selectDesaChartCategory('golongan-darah')" id="portalCatBtn-golongan-darah" class="chart-cat-item">
+                                        <span>Golongan Darah</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="space-y-1 pt-2 border-t border-slate-100">
+                                <div class="flex items-center justify-between text-xs font-black text-slate-800 uppercase tracking-wider py-1.5 px-2">
+                                    <span class="flex items-center gap-1.5 text-slate-700">
+                                        <i class="bi bi-house-door-fill text-sm text-teal-700"></i>
+                                        <span>Statistik Wilayah &amp; Dusun</span>
+                                    </span>
+                                    <i class="bi bi-chevron-down text-slate-400 text-[10px]"></i>
+                                </div>
+                                <div class="space-y-1 pl-1">
+                                    <button type="button" onclick="selectDesaChartCategory('dusun')" id="portalCatBtn-dusun" class="chart-cat-item">
+                                        <span>Sebaran Dusun / Wilayah</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="space-y-1 pt-2 border-t border-slate-100">
+                                <div class="flex items-center justify-between text-xs font-black text-slate-800 uppercase tracking-wider py-1.5 px-2">
+                                    <span class="flex items-center gap-1.5 text-slate-700">
+                                        <i class="bi bi-gift-fill text-sm text-amber-600"></i>
+                                        <span>Statistik Bantuan Sosial</span>
+                                    </span>
+                                    <i class="bi bi-chevron-down text-slate-400 text-[10px]"></i>
+                                </div>
+                                <div class="space-y-1 pl-1">
+                                    <button type="button" onclick="selectDesaChartCategory('bantuan-sosial')" id="portalCatBtn-bantuan-sosial" class="chart-cat-item">
+                                        <span>Penerima Bantuan Pemerintah</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="space-y-1 pt-2 border-t border-slate-100">
+                                <div class="flex items-center justify-between text-xs font-black text-slate-800 uppercase tracking-wider py-1.5 px-2">
+                                    <span class="flex items-center gap-1.5 text-slate-700">
+                                        <i class="bi bi-tree-fill text-sm text-emerald-600"></i>
+                                        <span>Sektor Basis &amp; Komoditas</span>
+                                    </span>
+                                    <i class="bi bi-chevron-down text-slate-400 text-[10px]"></i>
+                                </div>
+                                <div class="space-y-1 pl-1">
+                                    <button type="button" onclick="selectDesaChartCategory('komoditas')" id="portalCatBtn-komoditas" class="chart-cat-item">
+                                        <span>Komoditas Unggulan &amp; IKM</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- KOLOM KANAN: AREA GRAFIK DENGAN 2 TOMBOL BAR GRAPH & PIE GRAPH (PERSIS GAMBAR 1) -->
+                        <div class="lg:col-span-8 xl:col-span-9 space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <h3 id="portalDesaChartMainTitle" class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight">
+                                        Demografi Berdasar Umur (Kategori)
+                                    </h3>
+                                    <p id="portalDesaChartSubTitle" class="text-xs sm:text-sm font-semibold text-slate-500 mt-0.5">
+                                        Grafik Umur (Kategori) — <span id="portalDesaChartActiveVillageName" class="text-emerald-800 font-extrabold">${d.name}</span> (<span id="portalDesaChartTotalJiwaBadge">${d.stats.penduduk}</span> Jiwa / <span id="portalDesaChartTotalKkBadge">${d.stats.kk}</span> KK)
+                                    </p>
+                                </div>
+
+                                <!-- 2 TOMBOL GRAPH: BAR GRAPH & PIE GRAPH (PERSIS GAMBAR 1) -->
+                                <div class="inline-flex items-center gap-2 p-1 bg-slate-100 rounded-2xl border border-slate-200 self-start sm:self-auto shrink-0 shadow-inner">
+                                    <button type="button" id="portalBtnToggleBarGraph" onclick="switchDesaChartType('bar')" class="px-4 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 border border-[#7A0C2E] bg-[#7A0C2E] text-white shadow-md cursor-pointer">
+                                        <i class="bi bi-bar-chart-fill"></i>
+                                        <span>Bar Graph</span>
+                                    </button>
+                                    <button type="button" id="portalBtnTogglePieGraph" onclick="switchDesaChartType('pie')" class="px-4 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 border border-transparent bg-transparent text-slate-600 hover:text-emerald-800 hover:bg-white cursor-pointer">
+                                        <i class="bi bi-pie-chart-fill"></i>
+                                        <span>Pie Graph</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="border-b border-dashed border-slate-200"></div>
+
+                            <div class="relative w-full h-[340px] sm:h-[400px] bg-slate-50/50 rounded-2xl p-2 sm:p-4 border border-slate-100">
+                                <canvas id="portalDesaGraphicCanvas"></canvas>
+                            </div>
+
+                            <div class="space-y-2 pt-2">
+                                <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+                                    <span>Rincian Sebaran Data Terverifikasi:</span>
+                                    <span class="text-emerald-700 font-bold"><i class="bi bi-patch-check-fill text-xs mr-1"></i>Regsosek &amp; PODES 2026</span>
+                                </div>
+                                <div id="portalDesaChartSummaryChips" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- Berita & Kabar Terkini Desa -->
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-black uppercase text-slate-400">Informasi Publik</span>
+                        <h3 class="text-lg font-black text-slate-900">Kabar & Berita ${d.name}</h3>
+                    </div>
+                    <span class="text-xs text-slate-400 font-medium">Terverifikasi BPS Kolaka Utara</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    ${d.berita.map(b => `
+                        <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200 flex flex-col hover:shadow-md transition">
+                            <div class="h-32 bg-slate-100 relative overflow-hidden">
+                                <img src="${b.foto}" alt="${b.judul}" class="w-full h-full object-cover">
+                                <span class="absolute top-2 left-2 bg-[#7A0C2E] text-white text-[9.5px] font-bold px-2 py-0.5 rounded-md shadow">
+                                    ${b.kategori}
+                                </span>
+                            </div>
+                            <div class="p-4 flex flex-col flex-1 justify-between space-y-2">
+                                <div>
+                                    <span class="text-[10px] text-slate-400 font-medium">${b.tanggal}</span>
+                                    <h4 class="text-xs font-black text-slate-900 leading-snug line-clamp-2 mt-0.5">${b.judul}</h4>
+                                    <p class="text-[11px] text-slate-500 line-clamp-2 mt-1 leading-relaxed">${b.ringkasan}</p>
+                                </div>
+                                <button type="button" onclick="previewVillageDoc('${b.judul}', 'BERITA-2026', '2026', '${b.ringkasan}')" class="text-xs font-bold text-emerald-800 hover:text-emerald-950 flex items-center gap-1 pt-2">
+                                    <span>Baca Berita</span> <span>→</span>
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+
+            <!-- Potensi Unggulan 3 Kartu -->
+            <div class="space-y-4 pt-2">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-black uppercase text-slate-400">Pemberdayaan Ekonomi</span>
+                        <h3 class="text-lg font-black text-slate-900">Potensi Komoditas & Wisata</h3>
+                    </div>
+                    <button type="button" onclick="selectVillageSubmenu('wisata', 'wisata-semua', event)" class="text-xs font-bold text-emerald-800 hover:text-emerald-950">
+                        Lihat Semua →
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    ${d.wisataPotensi.items.map((it, idx) => `
+                        <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200 p-4 space-y-2.5 flex flex-col justify-between">
+                            <div>
+                                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-800 font-bold flex items-center justify-center text-xl mb-2">
+                                    ${it.icon}
+                                </div>
+                                <h4 class="text-xs font-black text-slate-900 leading-snug">${it.judul}</h4>
+                                <p class="text-[11px] text-slate-500 leading-relaxed mt-1 line-clamp-3">${it.deskripsi}</p>
+                            </div>
+                            <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+                                <span class="text-[10px] font-extrabold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded">${it.kapasitas}</span>
+                                <button type="button" onclick="selectVillageSubmenu('wisata', 'wisata-item-${idx}', event)" class="text-xs font-bold text-slate-700 hover:text-emerald-800">
+                                    Detail →
+                                </button>
                             </div>
                         </div>
                     `).join('')}
@@ -1168,124 +1699,431 @@ function renderVillageSubmenu(menuKey, subKey) {
     }
 
     // -------------------------------------------------------------
-    // 2. PROFIL DESA & SUBMENU
+    // 2. PROFIL DESA (profil-umum, profil-peta, profil-demografi, profil-sejarah)
     // -------------------------------------------------------------
     if (menuKey === 'profil') {
         if (subKey === 'profil-peta') {
             contentEl.innerHTML = `
                 <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md space-y-6">
-                    <div class="border-b border-slate-100 pb-4">
-                        <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">Geografis & Pemetaan Wilayah</span>
-                        <h2 class="text-xl sm:text-2xl font-black text-slate-900">Peta Wilayah & Batas Dusun ${d.name}</h2>
-                        <p class="text-xs text-slate-500 mt-1">Data batas terestrial dan spasial BPS Kabupaten Kolaka Utara 2026.</p>
+                    <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">Pemetaan Wilayah</span>
+                            <h2 class="text-xl sm:text-2xl font-black text-slate-900">Peta Wilayah & Batas Dusun ${d.name}</h2>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">GIS BPS 2026</span>
                     </div>
 
-                    <!-- Batas Wilayah Card -->
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                            <span class="text-[10px] font-black uppercase text-slate-400">Batas Utara</span>
-                            <div class="text-xs font-bold text-slate-900 mt-1">Perbukitan Hutan Lindung</div>
-                        </div>
-                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                            <span class="text-[10px] font-black uppercase text-slate-400">Batas Timur</span>
-                            <div class="text-xs font-bold text-slate-900 mt-1">Kecamatan Lasusua</div>
-                        </div>
-                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                            <span class="text-[10px] font-black uppercase text-slate-400">Batas Selatan</span>
-                            <div class="text-xs font-bold text-slate-900 mt-1">Desa Tetangga / Tiwu</div>
-                        </div>
-                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                            <span class="text-[10px] font-black uppercase text-slate-400">Batas Barat</span>
-                            <div class="text-xs font-bold text-slate-900 mt-1">Pesisir Teluk Bone / Tiwu</div>
+                    <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 relative shadow-inner aspect-video flex items-center justify-center text-white">
+                        <img src="/images/desa/${d.key}.jpg" alt="Peta ${d.name}" class="w-full h-full object-cover opacity-60">
+                        <div class="absolute inset-0 bg-slate-950/40 flex flex-col items-center justify-center p-6 text-center space-y-3">
+                            <span class="text-3xl">🗺️</span>
+                            <h3 class="text-base sm:text-lg font-black">Peta Tematik & Batas Administrasi ${d.name}</h3>
+                            <p class="text-xs text-slate-200 max-w-md">Kecamatan ${d.kecamatan}, Kabupaten Kolaka Utara, Provinsi Sulawesi Tenggara</p>
+                            <div class="p-3 bg-white/20 backdrop-blur-md rounded-xl text-xs font-mono font-bold">
+                                Koordinat Balai Desa: -3.2458° S, 121.0542° E
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Tabel Dusun -->
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-xs text-left border-collapse">
-                            <thead>
-                                <tr class="bg-emerald-50 text-emerald-950 font-bold border-b border-emerald-200">
-                                    <th class="py-2.5 px-3">No</th>
-                                    <th class="py-2.5 px-3">Nama Dusun / Lingkungan</th>
-                                    <th class="py-2.5 px-3">Kepala Dusun</th>
-                                    <th class="py-2.5 px-3">Jumlah RT</th>
-                                    <th class="py-2.5 px-3">Jumlah KK</th>
-                                    <th class="py-2.5 px-3">Fokus Sektor</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
-                                ${d.dusunList.map(du => `
-                                    <tr class="hover:bg-slate-50">
-                                        <td class="py-2.5 px-3 font-bold">${du.no}</td>
-                                        <td class="py-2.5 px-3 font-bold text-slate-900">${du.nama}</td>
-                                        <td class="py-2.5 px-3">${du.kadus}</td>
-                                        <td class="py-2.5 px-3">${du.rt} RT</td>
-                                        <td class="py-2.5 px-3 font-bold text-emerald-700">${du.kk} KK</td>
-                                        <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-semibold">${du.fokus}</span></td>
-                                    </tr>
-                                `).join('')}
-                            </tbody>
-                        </table>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                            <span class="font-black text-slate-900 block text-xs">Batas-Batas Wilayah Administratif:</span>
+                            <ul class="space-y-1 text-slate-600">
+                                <li>• <b>Sebelah Utara:</b> ${d.profil.batasUtara}</li>
+                                <li>• <b>Sebelah Timur:</b> ${d.profil.batasTimur}</li>
+                                <li>• <b>Sebelah Selatan:</b> ${d.profil.batasSelatan}</li>
+                                <li>• <b>Sebelah Barat:</b> ${d.profil.batasBarat}</li>
+                            </ul>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                            <span class="font-black text-slate-900 block text-xs">Informasi Geospasial & Topografi:</span>
+                            <ul class="space-y-1 text-slate-600">
+                                <li>• <b>Topografi:</b> ${d.profil.topografi}</li>
+                                <li>• <b>Luas Total Wilayah:</b> ${d.profil.luasWilayah}</li>
+                                <li>• <b>Pembagian Dusun:</b> ${d.profil.jumlahDusun}</li>
+                                <li>• <b>Jarak ke Ibukota Kab (Lasusua):</b> ± 18 - 25 Km</li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
             `;
             return;
         }
 
-        // Default Profil Umum / Sejarah / Demografi
+        if (subKey === 'profil-demografi') {
+            contentEl.innerHTML = `
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md space-y-6">
+                    <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">Demografi Presisi</span>
+                            <h2 class="text-xl sm:text-2xl font-black text-slate-900">Demografi & Struktur Penduduk ${d.name}</h2>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Regsosek 2026</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100 text-center">
+                            <span class="text-[10px] font-bold text-emerald-800 uppercase">Total Penduduk</span>
+                            <div class="text-xl font-black text-slate-900 mt-1">${d.stats.penduduk.toLocaleString('id-ID')}</div>
+                            <span class="text-[10px] text-slate-500">Jiwa</span>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100 text-center">
+                            <span class="text-[10px] font-bold text-emerald-800 uppercase">Jumlah KK</span>
+                            <div class="text-xl font-black text-slate-900 mt-1">${d.stats.kk.toLocaleString('id-ID')}</div>
+                            <span class="text-[10px] text-slate-500">Kepala Keluarga</span>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-100 text-center">
+                            <span class="text-[10px] font-bold text-amber-800 uppercase">Kemiskinan</span>
+                            <div class="text-xl font-black text-amber-700 mt-1">${d.stats.kemiskinan}</div>
+                            <span class="text-[10px] text-slate-500">Kategori Rendah</span>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-blue-50 border border-blue-100 text-center">
+                            <span class="text-[10px] font-bold text-blue-800 uppercase">Kasus Stunting</span>
+                            <div class="text-xl font-black text-blue-700 mt-1">${d.stats.stunting}</div>
+                            <span class="text-[10px] text-slate-500">Balita Terbina</span>
+                        </div>
+                    </div>
+
+                    <!-- Piramida Penduduk Berdasarkan Jenis Kelamin -->
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-xs font-black text-slate-800 uppercase tracking-wider">Distribusi Kelompok Umur & Gender</h4>
+                            <div class="flex items-center gap-3 text-xs">
+                                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-blue-600 inline-block"></span> Laki-laki</span>
+                                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-pink-500 inline-block"></span> Perempuan</span>
+                            </div>
+                        </div>
+                        <div class="space-y-2 text-xs">
+                            <div class="flex items-center justify-between py-1 border-b border-slate-200">
+                                <span class="text-slate-600">Usia 0 - 14 Tahun (Anak-anak):</span>
+                                <span class="font-bold text-slate-900">24.5% (Tercukupi Fasilitas PAUD/SD)</span>
+                            </div>
+                            <div class="flex items-center justify-between py-1 border-b border-slate-200">
+                                <span class="text-slate-600">Usia 15 - 64 Tahun (Usia Produktif):</span>
+                                <span class="font-bold text-emerald-800">68.2% (Bonus Demografi Petani/Nelayan Muda)</span>
+                            </div>
+                            <div class="flex items-center justify-between py-1">
+                                <span class="text-slate-600">Usia 65+ Tahun (Lanjut Usia):</span>
+                                <span class="font-bold text-slate-900">7.3% (Layanan Posyandu Lansia Rutin)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        if (subKey === 'profil-sejarah') {
+            contentEl.innerHTML = `
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md space-y-6">
+                    <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">Historiografi</span>
+                            <h2 class="text-xl sm:text-2xl font-black text-slate-900">Sejarah & Asal Usul ${d.name}</h2>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Arsip Desa</span>
+                    </div>
+
+                    <div class="prose prose-sm text-slate-600 leading-relaxed space-y-4">
+                        <p>
+                            ${d.name} memiliki akar historis yang kuat dalam peradaban pesisir dan agraris Kabupaten Kolaka Utara. Terletak di kawasan geografis yang subur, desa ini mulanya dihuni oleh para perintis perkebunan yang mengolah kekayaan alam lokal secara turun-temurun dengan menjunjung tinggi falsafah gotong royong dan kesetiaan pada tanah leluhur.
+                        </p>
+                        <p>
+                            Nama <b>${d.name}</b> diambil dari perpaduan makna kearifan lokal yang melambangkan keteguhan masyarakat dalam menjaga harmoni sumber daya alam, kerukunan warga, dan keterbukaan terhadap kemajuan zaman.
+                        </p>
+                        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100 text-xs">
+                            <span class="font-black text-emerald-950 block mb-1">Motto Pembangunan:</span>
+                            <p class="italic text-emerald-800 font-semibold">"${d.motto}"</p>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100">
+                        <h4 class="text-xs font-black uppercase text-slate-900 tracking-wider mb-3">Daftar Kepemimpinan ${d.name}:</h4>
+                        <div class="space-y-2 text-xs">
+                            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div><b>${d.kades.nama}</b> (${d.kades.title})</div>
+                                <span class="text-emerald-800 font-bold bg-emerald-100 px-2 py-0.5 rounded">${d.kades.periode} (Menjabat)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        // DEFAULT PROFIL UMUM (PERSIS GAMBAR REFERENSI 2 & 3: SENDANGSARI STYLE)
         contentEl.innerHTML = `
             <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md space-y-6">
-                <div class="border-b border-slate-100 pb-4">
-                    <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">Mengenal Lebih Dekat</span>
-                    <h2 class="text-xl sm:text-2xl font-black text-slate-900">Profil & Karakteristik ${d.name}</h2>
-                    <p class="text-xs text-slate-500 mt-1">Kecamatan ${d.kecamatan}, Kabupaten Kolaka Utara, Sulawesi Tenggara.</p>
-                </div>
-
-                <div class="prose prose-sm text-slate-600 leading-relaxed space-y-4">
-                    <p>
-                        ${d.name} merupakan salah satu dari 6 desa binaan resmi Program Desa Cantik (Desa Cinta Statistik) Badan Pusat Statistik Kabupaten Kolaka Utara tahun 2026. Terletak di kawasan strategis Kecamatan ${d.kecamatan}, desa ini memiliki luas wilayah kurang lebih ${d.stats.luas} dengan topografi yang kaya akan potensi alam.
-                    </p>
-                    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 font-medium">
-                        <b>Ciri Khas Wilayah:</b> ${d.wisataPotensi.tagline}. Mayoritas mata pencaharian warga bertumpu pada sektor perkebunan kakao sambung pucuk, cengkeh perbukitan, perikanan tangkap Teluk Bone, dan sentra industri mikro kerajinan.
+                
+                <!-- Breadcrumbs & Meta Tag -->
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 text-xs">
+                    <div class="flex items-center gap-1.5 text-slate-500 font-medium">
+                        <a href="javascript:void(0)" onclick="selectVillageSubmenu('beranda', 'beranda', event)" class="hover:text-emerald-800">Beranda</a>
+                        <span>/</span>
+                        <span class="text-slate-400">Profil</span>
+                        <span>/</span>
+                        <span class="text-emerald-800 font-bold">Profil Desa ${d.name}</span>
                     </div>
-                    <p>
-                        Dengan diterapkannya sistem Satu Data Indonesia (SDI) tingkat desa, seluruh data demografi, administrasi kependudukan, serta distribusi bantuan sosial telah terintegrasi secara digital sehingga meminimalisir ketidaktepatan sasaran pembangunan.
-                    </p>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-50 text-[#7A0C2E] border border-rose-200">
+                        Terverifikasi BPS Kolaka Utara
+                    </span>
                 </div>
 
-                <div class="pt-4 border-t border-slate-100 flex flex-wrap gap-3">
-                    <button type="button" onclick="selectVillageSubmenu('profil', 'profil-peta')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs">
-                        Lihat Peta Dusun →
-                    </button>
-                    <button type="button" onclick="selectVillageSubmenu('pemerintahan', 'pem-perangkat')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs">
-                        Lihat Aparatur Desa →
-                    </button>
+                <!-- Judul Artikel & Baris Meta Informasi -->
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-tight">
+                        Profil Desa ${d.name}
+                    </h1>
+                    <div class="flex flex-wrap items-center gap-3 sm:gap-4 text-xs text-slate-500 mt-2 font-medium">
+                        <span class="flex items-center gap-1.5">
+                            <i class="bi bi-calendar3 text-emerald-700"></i>
+                            <span>24 Januari 2026</span>
+                        </span>
+                        <span class="flex items-center gap-1.5">
+                            <i class="bi bi-person-fill text-emerald-700"></i>
+                            <span>Operator BPS DESCAN &amp; Pemdes</span>
+                        </span>
+                        <span class="flex items-center gap-1.5">
+                            <i class="bi bi-eye text-emerald-700"></i>
+                            <span>Dibaca 1.420 kali</span>
+                        </span>
+                    </div>
                 </div>
+
+                <!-- Banner Header Geometris / Hero Style (Persis Gambar 2 & 3) -->
+                <div class="relative rounded-2xl overflow-hidden border border-slate-200 bg-gradient-to-r from-[#8B1E1E] via-[#A82828] to-[#601212] p-6 sm:p-8 text-white shadow-inner flex items-center justify-between">
+                    <div class="relative z-10 max-w-xl space-y-2">
+                        <span class="px-2.5 py-1 rounded bg-white/20 text-white text-[10px] font-extrabold uppercase tracking-widest border border-white/30">
+                            DOKUMEN RESMI STATISTIK
+                        </span>
+                        <h3 class="text-lg sm:text-2xl font-black tracking-tight drop-shadow-sm">
+                            PROFIL ${d.upperTitle}
+                        </h3>
+                        <p class="text-xs text-rose-100/90 leading-relaxed font-medium">
+                            Kecamatan ${d.kecamatan}, Kabupaten Kolaka Utara, Provinsi Sulawesi Tenggara
+                        </p>
+                    </div>
+                    <div class="hidden md:flex items-center gap-2 opacity-30 text-6xl font-black">
+                        🏛️
+                    </div>
+                </div>
+
+                <!-- Bagian: Berikut Dokumen Profil Desa (3 Cover Buku Berjejer - Persis Gambar 3) -->
+                <div class="space-y-4 pt-2">
+                    <h3 class="text-center sm:text-left text-sm sm:text-base font-bold text-slate-700">
+                        Berikut Dokumen Profil Desa ${d.name}:
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6">
+                        
+                        <!-- COVER 1: TAHUN 2025 -->
+                        <div class="flex flex-col items-center bg-slate-50/80 p-3 sm:p-4 rounded-2xl border border-slate-200 hover:shadow-lg transition-all group">
+                            <div class="relative w-full aspect-[3/4] rounded-xl overflow-hidden shadow-md border-2 border-slate-300 group-hover:border-emerald-500 transition-colors bg-gradient-to-b from-[#d9eedb] via-[#bfe2c3] to-[#86b98e] flex flex-col justify-between p-3.5 text-center">
+                                <div class="flex items-center justify-between">
+                                    <img src="/images/logo_kolaka_utara.png" alt="Logo" class="w-6 h-6 object-contain">
+                                    <span class="text-[8.5px] font-black uppercase text-emerald-900 bg-white/70 px-1.5 py-0.5 rounded">BPS DESCAN</span>
+                                    <img src="/images/logo_bps.png" alt="BPS" class="w-6 h-6 object-contain">
+                                </div>
+                                <div class="my-auto py-2">
+                                    <div class="text-[10px] font-black uppercase text-emerald-950 tracking-wider">PEMERINTAH KAB. KOLAKA UTARA</div>
+                                    <h4 class="text-xs sm:text-sm font-black text-slate-900 leading-tight mt-1 uppercase">
+                                        PROFIL DESA ${d.name.toUpperCase()}<br>TAHUN 2025
+                                    </h4>
+                                </div>
+                                <div class="rounded-lg overflow-hidden h-20 w-full relative">
+                                    <img src="/images/desa/${d.key}.jpg" alt="Ilustrasi Desa" class="w-full h-full object-cover">
+                                    <div class="absolute inset-0 bg-emerald-900/20"></div>
+                                </div>
+                            </div>
+                            <button type="button" onclick="previewVillageDoc('${d.key}', 'profil-2025')" class="mt-3.5 px-5 py-2 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 hover:text-emerald-900 font-extrabold text-xs border border-emerald-300 shadow-2xs hover:shadow-sm transition flex items-center gap-1.5">
+                                <i class="bi bi-download text-xs"></i>
+                                <span>Unduh Disini</span>
+                            </button>
+                        </div>
+
+                        <!-- COVER 2: TAHUN 2024 -->
+                        <div class="flex flex-col items-center bg-slate-50/80 p-3 sm:p-4 rounded-2xl border border-slate-200 hover:shadow-lg transition-all group">
+                            <div class="relative w-full aspect-[3/4] rounded-xl overflow-hidden shadow-md border-2 border-slate-300 group-hover:border-amber-500 transition-colors bg-gradient-to-b from-[#fff2de] via-[#fae4c3] to-[#e4c28f] flex flex-col justify-between p-3.5 text-center">
+                                <div class="flex items-center justify-between">
+                                    <img src="/images/logo_kolaka_utara.png" alt="Logo" class="w-6 h-6 object-contain">
+                                    <span class="text-[8.5px] font-black uppercase text-amber-900 bg-white/70 px-1.5 py-0.5 rounded">ARSIP DATA</span>
+                                    <img src="/images/logo_bps.png" alt="BPS" class="w-6 h-6 object-contain">
+                                </div>
+                                <div class="my-auto py-2">
+                                    <div class="text-[10px] font-black uppercase text-amber-950 tracking-wider">PEMERINTAH KAB. KOLAKA UTARA</div>
+                                    <h4 class="text-xs sm:text-sm font-black text-slate-900 leading-tight mt-1 uppercase">
+                                        PROFIL DESA ${d.name.toUpperCase()}<br>TAHUN 2024
+                                    </h4>
+                                </div>
+                                <div class="rounded-lg overflow-hidden h-20 w-full relative">
+                                    <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=300&q=80" alt="Arsip Desa" class="w-full h-full object-cover">
+                                    <div class="absolute inset-0 bg-amber-900/20"></div>
+                                </div>
+                            </div>
+                            <button type="button" onclick="previewVillageDoc('${d.key}', 'profil-2024')" class="mt-3.5 px-5 py-2 rounded-xl bg-white hover:bg-amber-50 text-amber-800 hover:text-amber-900 font-extrabold text-xs border border-amber-300 shadow-2xs hover:shadow-sm transition flex items-center gap-1.5">
+                                <i class="bi bi-download text-xs"></i>
+                                <span>Unduh Disini</span>
+                            </button>
+                        </div>
+
+                        <!-- COVER 3: TAHUN 2023 -->
+                        <div class="flex flex-col items-center bg-slate-50/80 p-3 sm:p-4 rounded-2xl border border-slate-200 hover:shadow-lg transition-all group">
+                            <div class="relative w-full aspect-[3/4] rounded-xl overflow-hidden shadow-md border-2 border-slate-300 group-hover:border-blue-500 transition-colors bg-gradient-to-b from-[#e3f0fb] via-[#c6e1f7] to-[#8cbfe8] flex flex-col justify-between p-3.5 text-center">
+                                <div class="flex items-center justify-between">
+                                    <img src="/images/logo_kolaka_utara.png" alt="Logo" class="w-6 h-6 object-contain">
+                                    <span class="text-[8.5px] font-black uppercase text-blue-900 bg-white/70 px-1.5 py-0.5 rounded">HISTORI</span>
+                                    <img src="/images/logo_bps.png" alt="BPS" class="w-6 h-6 object-contain">
+                                </div>
+                                <div class="my-auto py-2">
+                                    <div class="text-[10px] font-black uppercase text-blue-950 tracking-wider">PEMERINTAH KAB. KOLAKA UTARA</div>
+                                    <h4 class="text-xs sm:text-sm font-black text-slate-900 leading-tight mt-1 uppercase">
+                                        PROFIL DESA ${d.name.toUpperCase()}<br>TAHUN 2023
+                                    </h4>
+                                </div>
+                                <div class="rounded-lg overflow-hidden h-20 w-full relative">
+                                    <img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=300&q=80" alt="Histori Desa" class="w-full h-full object-cover">
+                                    <div class="absolute inset-0 bg-blue-900/20"></div>
+                                </div>
+                            </div>
+                            <button type="button" onclick="previewVillageDoc('${d.key}', 'profil-2023')" class="mt-3.5 px-5 py-2 rounded-xl bg-white hover:bg-blue-50 text-blue-800 hover:text-blue-900 font-extrabold text-xs border border-blue-300 shadow-2xs hover:shadow-sm transition flex items-center gap-1.5">
+                                <i class="bi bi-download text-xs"></i>
+                                <span>Unduh Disini</span>
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Teks Narasi Lengkap Profil Desa Kolaka Utara -->
+                <div class="prose prose-sm text-slate-600 leading-relaxed space-y-4 pt-4 border-t border-slate-100">
+                    <h3 class="text-base font-black text-slate-900">1. Gambaran Umum Wilayah</h3>
+                    <p>
+                        <b>${d.name}</b> merupakan salah satu wilayah strategis di Kecamatan ${d.kecamatan}, Kabupaten Kolaka Utara, Provinsi Sulawesi Tenggara. Desa ini ditetapkan sebagai salah satu lokus binaan utama dalam program <b>Desa Cantik (Desa Cinta Statistik) BPS 2026</b> untuk mewujudkan tata kelola statistik sektoral desa yang presisi, mandiri, dan berstandar Satu Data Indonesia (SDI).
+                    </p>
+                    <p>
+                        Secara topografi, ${d.name} memiliki bentang alam <b>${d.profil.topografi}</b> dengan luas wilayah mencapai <b>${d.profil.luasWilayah}</b> yang secara administratif terbagi menjadi <b>${d.profil.jumlahDusun}</b>. Batas wilayah sebelah Utara berbatasan dengan ${d.profil.batasUtara}, sebelah Selatan dengan ${d.profil.batasSelatan}, sebelah Timur dengan ${d.profil.batasTimur}, dan sebelah Barat berbatasan langsung dengan ${d.profil.batasBarat}.
+                    </p>
+
+                    <h3 class="text-base font-black text-slate-900 mt-6">2. Kependudukan &amp; Potensi Sosial Ekonomi</h3>
+                    <p>
+                        Berdasarkan hasil pemutakhiran data statistik sektoral BPS 2026, total penduduk ${d.name} tercatat sebanyak <b>${d.stats.penduduk.toLocaleString('id-ID')} jiwa</b> yang terhimpun dalam <b>${d.stats.kk.toLocaleString('id-ID')} Kepala Keluarga (KK)</b>. Komposisi penduduk didominasi oleh kelompok usia produktif (15 - 64 tahun) sebesar 68,2%, yang menjadi pendorong utama roda perekonomian lokal.
+                    </p>
+                    <p>
+                        Struktur perekonomian bertumpu pada sektor perkebunan rakyat lestari (komoditas unggulan kakao, cengkeh, dan nilam) serta aktivitas kelautan bahari pesisir Teluk Bone. Angka kemiskinan tercatat pada kategori rendah (${d.stats.kemiskinan}), dengan kasus stunting balita yang terkendali intensif (${d.stats.stunting} kasus terbina).
+                    </p>
+
+                    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-slate-700 space-y-1">
+                        <span class="font-black text-emerald-950 block">Motto Pelayanan &amp; Visi Pembangunan:</span>
+                        <p class="italic text-emerald-800 font-semibold">"${d.motto}"</p>
+                    </div>
+                </div>
+
+                <!-- Tombol Cetak Artikel & Bagikan Media Sosial (Persis Gambar 2) -->
+                <div class="pt-6 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center gap-2 border border-slate-300 w-fit">
+                        <i class="bi bi-printer"></i>
+                        <span>Cetak Artikel</span>
+                    </button>
+
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xs font-bold text-slate-500">Bagikan artikel ini:</span>
+                        <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}" target="_blank" class="w-8 h-8 rounded-full bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center text-xs transition shadow-sm">
+                            <i class="bi bi-facebook"></i>
+                        </a>
+                        <a href="https://twitter.com/intent/tweet?text=${encodeURIComponent('Profil Desa ' + d.name + ' - DESCAN Kolaka Utara')}&url=${encodeURIComponent(window.location.href)}" target="_blank" class="w-8 h-8 rounded-full bg-sky-500 hover:bg-sky-600 text-white flex items-center justify-center text-xs transition shadow-sm">
+                            <i class="bi bi-twitter-x"></i>
+                        </a>
+                        <a href="https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent('Profil Desa ' + d.name)}" target="_blank" class="w-8 h-8 rounded-full bg-sky-600 hover:bg-sky-700 text-white flex items-center justify-center text-xs transition shadow-sm">
+                            <i class="bi bi-telegram"></i>
+                        </a>
+                        <a href="https://api.whatsapp.com/send?text=${encodeURIComponent('Profil Desa ' + d.name + ': ' + window.location.href)}" target="_blank" class="w-8 h-8 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center text-xs transition shadow-sm">
+                            <i class="bi bi-whatsapp"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Bagian Kirim Komentar (Persis Gambar 2) -->
+                <div class="pt-6 border-t border-slate-200 space-y-4">
+                    <h3 class="text-base font-black text-slate-900">Kirim Komentar</h3>
+                    
+                    <!-- Kotak Pemberitahuan Hijau -->
+                    <div class="p-3.5 rounded-xl bg-emerald-50 border-l-4 border-emerald-600 text-xs font-semibold text-emerald-900">
+                        Komentar baru terbit setelah disetujui Admin
+                    </div>
+
+                    <!-- Toast Notifikasi Sukses Kirim -->
+                    <div id="commentSuccessToast" class="hidden p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs font-bold text-blue-900">
+                        ✅ Terima kasih! Komentar Anda telah berhasil dikirim dan akan segera ditinjau oleh Administrator Desa.
+                    </div>
+
+                    <form onsubmit="handleCommentSubmit(event)" class="space-y-4 text-xs font-bold">
+                        <div>
+                            <label class="block text-slate-700 mb-1">Komentar *</label>
+                            <textarea id="commentText" rows="4" required placeholder="Tulis komentar atau aspirasi Anda di sini..."
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#7A0C2E] focus:ring-2 focus:ring-rose-200 outline-none transition font-normal"></textarea>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-slate-700 mb-1">Nama *</label>
+                                <input type="text" id="commentName" required placeholder="Nama Anda..."
+                                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#7A0C2E] focus:ring-2 focus:ring-rose-200 outline-none transition font-normal">
+                            </div>
+                            <div>
+                                <label class="block text-slate-700 mb-1">Alamat Email *</label>
+                                <input type="email" id="commentEmail" required placeholder="email@contoh.com..."
+                                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#7A0C2E] focus:ring-2 focus:ring-rose-200 outline-none transition font-normal">
+                            </div>
+                            <div>
+                                <label class="block text-slate-700 mb-1">No. HP *</label>
+                                <input type="tel" id="commentPhone" required placeholder="08xxxxxxxxxx..."
+                                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#7A0C2E] focus:ring-2 focus:ring-rose-200 outline-none transition font-normal">
+                            </div>
+                        </div>
+                        <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#7A0C2E] hover:bg-emerald-800 text-white font-black text-xs shadow-md transition active:scale-98">
+                            Kirim Komentar
+                        </button>
+                    </form>
+                </div>
+
             </div>
         `;
         return;
     }
 
     // -------------------------------------------------------------
-    // 3. PEMERINTAHAN (VISI MISI, KADES, PERANGKAT, TUPOKSI, BPD)
+    // 3. PEMERINTAHAN (pem-visimisi, pem-kades, pem-perangkat, pem-tupoksi, pem-bpd, pem-wilayah)
     // -------------------------------------------------------------
     if (menuKey === 'pemerintahan') {
         if (subKey === 'pem-kades') {
             contentEl.innerHTML = `
                 <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md space-y-6">
-                    <div class="border-b border-slate-100 pb-4">
-                        <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">Pimpinan Wilayah</span>
-                        <h2 class="text-xl sm:text-2xl font-black text-slate-900">Profil ${d.kades.title}</h2>
-                    </div>
-                    <div class="flex flex-col sm:flex-row items-center gap-6">
-                        <div class="w-32 h-32 sm:w-40 sm:h-40 rounded-2xl overflow-hidden bg-slate-900 shrink-0 shadow-lg border-2 border-emerald-600">
-                            <img src="${d.kades.photo}" alt="${d.kades.name}" class="w-full h-full object-cover">
+                    <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">Pimpinan Desa</span>
+                            <h2 class="text-xl sm:text-2xl font-black text-slate-900">Profil ${d.kades.title} ${d.name}</h2>
                         </div>
-                        <div class="space-y-2 text-center sm:text-left">
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800">Masa Jabatan ${d.kades.period}</span>
-                            <h3 class="text-lg sm:text-xl font-black text-slate-900">${d.kades.name}</h3>
-                            <p class="text-xs text-slate-500 font-semibold">${d.kades.title} • Kecamatan ${d.kecamatan}</p>
-                            <p class="text-xs text-slate-600 italic pt-2">"${d.kades.sambutan}"</p>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">${d.kades.periode}</span>
+                    </div>
+
+                    <div class="flex flex-col md:flex-row items-center md:items-start gap-6">
+                        <div class="w-36 h-48 rounded-2xl overflow-hidden shrink-0 border-2 border-emerald-600 shadow-lg bg-slate-100">
+                            <img src="${d.kades.foto}" alt="${d.kades.nama}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="space-y-3 flex-1 text-center md:text-left">
+                            <div>
+                                <span class="text-xs font-black uppercase text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                                    ${d.kades.title} Terpilih
+                                </span>
+                                <h3 class="text-2xl font-black text-slate-900 mt-1">${d.kades.nama}</h3>
+                                <p class="text-xs text-slate-500 font-medium">Kecamatan ${d.kecamatan}, Kabupaten Kolaka Utara</p>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed italic bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                                "${d.kades.sambutan}"
+                            </p>
+                            <div class="grid grid-cols-2 gap-3 text-xs pt-1">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><span class="text-slate-400 block text-[10px]">Masa Jabatan:</span><span class="font-bold text-slate-800">${d.kades.periode}</span></div>
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><span class="text-slate-400 block text-[10px]">Status:</span><span class="font-bold text-emerald-800">Definitif</span></div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1296,23 +2134,26 @@ function renderVillageSubmenu(menuKey, subKey) {
         if (subKey === 'pem-perangkat') {
             contentEl.innerHTML = `
                 <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md space-y-6">
-                    <div class="border-b border-slate-100 pb-4">
-                        <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">Aparatur Pemerintahan</span>
-                        <h2 class="text-xl sm:text-2xl font-black text-slate-900">Perangkat Desa / Kelurahan ${d.name}</h2>
-                        <p class="text-xs text-slate-500 mt-1">Struktur penyelenggara pemerintahan desa aktif periode berjalan.</p>
+                    <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">Struktur Organisasi</span>
+                            <h2 class="text-xl sm:text-2xl font-black text-slate-900">Perangkat & Aparatur Pemerintahan ${d.name}</h2>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">SOTK 2026</span>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        ${d.perangkatList.map(p => `
-                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        ${d.perangkat.map(p => `
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between space-y-2">
                                 <div>
-                                    <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">${p.jabatan}</span>
-                                    <h4 class="text-xs font-bold text-slate-900 mt-0.5">${p.nama}</h4>
-                                    <span class="text-[10px] text-slate-400">NIPD: ${p.nipd}</span>
+                                    <span class="text-[9.5px] font-black uppercase text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">${p.jabatan}</span>
+                                    <h4 class="text-xs font-black text-slate-900 mt-2">${p.nama}</h4>
+                                    <p class="text-[10.5px] text-slate-500 font-medium">${d.name}, Kec. ${d.kecamatan}</p>
                                 </div>
-                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                                    ✓ ${p.status}
-                                </span>
+                                <div class="pt-2 border-t border-slate-200 flex items-center justify-between text-[10px]">
+                                    <span class="text-slate-400">Status: Aktif</span>
+                                    <span class="text-emerald-800 font-bold">Terverifikasi</span>
+                                </div>
                             </div>
                         `).join('')}
                     </div>
@@ -1321,43 +2162,145 @@ function renderVillageSubmenu(menuKey, subKey) {
             return;
         }
 
-        // Default Visi & Misi
+        if (subKey === 'pem-tupoksi') {
+            contentEl.innerHTML = `
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md space-y-6">
+                    <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">Tata Kelola Organisasi</span>
+                            <h2 class="text-xl sm:text-2xl font-black text-slate-900">Tugas Pokok & Fungsi (Tupoksi) Aparatur</h2>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Permendagri No. 84/2015</span>
+                    </div>
+
+                    <div class="space-y-4 text-xs">
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                            <h4 class="font-black text-slate-900 text-sm flex items-center gap-2"><span>👤</span> <span>Kepala Desa / Lurah</span></h4>
+                            <p class="text-slate-600 leading-relaxed">Menyelenggarakan Pemerintahan Desa, melaksanakan pembangunan, pembinaan kemasyarakatan, serta memberdayakan masyarakat desa berlandaskan transparansi dan akuntabilitas Satu Data Indonesia.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                            <h4 class="font-black text-slate-900 text-sm flex items-center gap-2"><span>📋</span> <span>Sekretaris Desa (Sekdes)</span></h4>
+                            <p class="text-slate-600 leading-relaxed">Membantu Kepala Desa dalam bidang ketatausahaan, administrasi umum, perencanaan program kerja tahunan, serta pertanggungjawaban keuangan APBDes.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                            <h4 class="font-black text-slate-900 text-sm flex items-center gap-2"><span>💰</span> <span>Kaur Keuangan & Perencanaan</span></h4>
+                            <p class="text-slate-600 leading-relaxed">Mengelola tata usaha keuangan, penyusunan rancangan APBDes, penatausahaan kas, verifikasi SPJ kegiatan, dan penginputan data sistem keuangan desa (SISKEUDES).</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                            <h4 class="font-black text-slate-900 text-sm flex items-center gap-2"><span>🤝</span> <span>Kasi Pelayanan & Kesejahteraan</span></h4>
+                            <p class="text-slate-600 leading-relaxed">Melayani penerbitan administrasi surat mandiri warga, verifikasi bansos DTKS, koordinasi posyandu balita dan lansia, serta pembinaan kader statistik sektoral desa.</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        if (subKey === 'pem-bpd') {
+            contentEl.innerHTML = `
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md space-y-6">
+                    <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">Mitra Musyawarah</span>
+                            <h2 class="text-xl sm:text-2xl font-black text-slate-900">Badan Permusyawaratan Desa (BPD) ${d.name}</h2>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Lembaga Perwakilan</span>
+                    </div>
+
+                    <div class="prose prose-sm text-slate-600 leading-relaxed">
+                        <p>BPD ${d.name} menjalankan fungsi legislasi perdes, penampung aspirasi masyarakat, dan pengawasan kinerja penyelenggaraan pemerintahan desa secara demokratis dan independen.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100 space-y-2">
+                            <span class="font-black text-emerald-950 block">Pimpinan BPD:</span>
+                            <ul class="space-y-1 text-emerald-900">
+                                <li>• <b>Ketua BPD:</b> Tokoh Masyarakat Terpilih</li>
+                                <li>• <b>Wakil Ketua:</b> Perwakilan Keterwakilan Perempuan</li>
+                                <li>• <b>Sekretaris BPD:</b> Bidang Administrasi & Notulensi</li>
+                            </ul>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                            <span class="font-black text-slate-900 block">Fungsi Utama BPD:</span>
+                            <ul class="space-y-1 text-slate-600">
+                                <li>• Membahas dan menyepakati Rancangan Perdes bersama Kades</li>
+                                <li>• Menampung dan menyalurkan aspirasi warga tiap dusun</li>
+                                <li>• Melakukan pengawasan kinerja Kepala Desa dan APBDes</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        if (subKey === 'pem-wilayah') {
+            contentEl.innerHTML = `
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md space-y-6">
+                    <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">Administratif Kewilayahan</span>
+                            <h2 class="text-xl sm:text-2xl font-black text-slate-900">Wilayah Administratif Dusun & Rukun Tetangga (RT)</h2>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">${d.dusun.length} Dusun</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                        ${d.dusun.map((ds, i) => `
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-black text-slate-900">${ds.nama}</span>
+                                    <span class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded">Aktif</span>
+                                </div>
+                                <div class="space-y-1 text-slate-600">
+                                    <div>• <b>Kepala Dusun:</b> ${ds.kadus}</div>
+                                    <div>• <b>Cakupan RT:</b> ${ds.rt} Satuan RT (KK: ${ds.kk})</div>
+                                    <div>• <b>Fokus Kegiatan:</b> ${ds.fokus}</div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        // DEFAULT: VISI & MISI
         contentEl.innerHTML = `
             <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md space-y-6">
-                <div class="border-b border-slate-100 pb-4">
-                    <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">Arah Kebijakan Pembangunan</span>
-                    <h2 class="text-xl sm:text-2xl font-black text-slate-900">Visi & Misi ${d.name} 2021 - 2027</h2>
+                <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">Arah Pembangunan</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-slate-900">Visi & Misi ${d.name}</h2>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">RPJMDes 2021-2027</span>
                 </div>
 
-                <div class="p-6 rounded-2xl bg-gradient-to-r from-emerald-800 to-teal-800 text-white shadow-md">
-                    <span class="text-[10px] font-black uppercase tracking-widest text-emerald-300">Visi Utama</span>
-                    <h3 class="text-base sm:text-lg font-black mt-1 leading-snug">
-                        "Terwujudnya ${d.name} yang Mandiri, Sejahtera, Agamis, Berbasis Kedaulatan Data dan Potensi Lokal Kolaka Utara Menuju Desa Madani 2027."
+                <div class="p-5 rounded-2xl bg-gradient-to-r from-emerald-800 to-teal-900 text-white space-y-2 shadow-md">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-emerald-200">Visi Pembangunan Desa:</span>
+                    <h3 class="text-base sm:text-lg font-black leading-snug">
+                        "Terwujudnya ${d.name} yang Maju, Mandiri, Berakhlak, dan Sejahtera Berbasis Potensi Lokal dan Ketahanan Statistik Presisi."
                     </h3>
                 </div>
 
                 <div class="space-y-3">
-                    <h4 class="text-xs font-black uppercase tracking-wider text-slate-900">5 Misi Pembangunan Strategis:</h4>
-                    <div class="space-y-2.5 text-xs text-slate-700 font-medium">
-                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3">
-                            <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 text-xs">1</span>
-                            <span>Meningkatkan tata kelola pemerintahan desa yang bersih, transparan, akuntabel, dan berbasis data statistik presisi (Desa Cantik).</span>
+                    <h4 class="text-xs font-black uppercase text-slate-900 tracking-wider">Misi Pembangunan Strategis:</h4>
+                    <div class="space-y-2 text-xs text-slate-700">
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+                            <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 font-black flex items-center justify-center shrink-0">1</span>
+                            <p class="leading-relaxed">Mewujudkan tata kelola pemerintahan desa yang bersih, transparan, akuntabel, dan berbasis teknologi digital.</p>
                         </div>
-                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3">
-                            <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 text-xs">2</span>
-                            <span>Memperkuat perekonomian perdesaan melalui hilirisasi komoditas unggulan kakao, cengkeh, perikanan, serta optimalisasi peran BUMDes.</span>
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+                            <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 font-black flex items-center justify-center shrink-0">2</span>
+                            <p class="leading-relaxed">Meningkatkan produktivitas komoditas unggulan pertanian dan kelautan melalui penerapan inovasi dan penguatan BUMDes.</p>
                         </div>
-                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3">
-                            <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 text-xs">3</span>
-                            <span>Meningkatkan kualitas infrastruktur dasar perdesaan, jalan usaha tani, sistem irigasi, serta sarana air bersih dan sanitasi.</span>
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+                            <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 font-black flex items-center justify-center shrink-0">3</span>
+                            <p class="leading-relaxed">Mendorong peningkatan kualitas sumber daya manusia melalui pengentasan kemiskinan, penurunan stunting, dan pendidikan.</p>
                         </div>
-                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3">
-                            <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 text-xs">4</span>
-                            <span>Meningkatkan derajat kesehatan dan pendidikan masyarakat, penuntasan angka stunting melalui posyandu terintegrasi.</span>
-                        </div>
-                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3">
-                            <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 text-xs">5</span>
-                            <span>Melestarikan nilai-nilai adat istiadat, budaya Mosehe, kesenian daerah, serta kerukunan hidup beragama.</span>
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+                            <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 font-black flex items-center justify-center shrink-0">4</span>
+                            <p class="leading-relaxed">Melestarikan nilai-nilai budaya luhur, kearifan lokal, serta memperkuat ketahanan sosial dan lingkungan hidup berkelanjutan.</p>
                         </div>
                     </div>
                 </div>
@@ -1367,42 +2310,41 @@ function renderVillageSubmenu(menuKey, subKey) {
     }
 
     // -------------------------------------------------------------
-    // 4. REGULASI (PERDES, PERKADES, RPJMDES, RKPDes)
+    // 4. REGULASI (reg-perdes, reg-rancangan, reg-rpjmdes, reg-rkpdes, reg-kerjasama)
     // -------------------------------------------------------------
     if (menuKey === 'regulasi') {
+        let subTitle = "Produk Hukum & Peraturan Desa";
+        if (subKey === 'reg-rancangan') subTitle = "Rancangan Peraturan Desa (Uji Publik Partisipatif)";
+        if (subKey === 'reg-rpjmdes') subTitle = "Rencana Pembangunan Jangka Menengah (RPJMDes 2021-2027)";
+        if (subKey === 'reg-rkpdes') subTitle = "Rencana Kerja Pemerintah Desa (RKPDes 2026)";
+        if (subKey === 'reg-kerjasama') subTitle = "Kerja Sama BPS Kolaka Utara & Perguruan Tinggi";
+
         contentEl.innerHTML = `
             <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md space-y-6">
-                <div class="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
                     <div>
-                        <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">JDIH & Produk Hukum</span>
-                        <h2 class="text-xl sm:text-2xl font-black text-slate-900">Produk Hukum & Regulasi Desa</h2>
+                        <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">Jaringan Dokumentasi Hukum</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-slate-900">${subTitle}</h2>
                     </div>
-                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 w-max">
-                        Terverifikasi Bagian Hukum Pemkab
-                    </span>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">JDIH Kolut</span>
                 </div>
 
                 <div class="space-y-3">
-                    ${[
-                        { no: 'Perdes No. 01 Tahun 2026', judul: 'Anggaran Pendapatan dan Belanja Desa (APBDes) Tahun Anggaran 2026', jenis: 'Peraturan Desa', tgl: '05 Januari 2026' },
-                        { no: 'Perdes No. 04 Tahun 2025', judul: 'Rencana Kerja Pemerintah Desa (RKPDes) Tahun 2026', jenis: 'Peraturan Desa', tgl: '18 September 2025' },
-                        { no: 'Perdes No. 02 Tahun 2025', judul: 'Penyelenggaraan Desa Cinta Statistik & Pembentukan Agen Statistik Desa', jenis: 'Peraturan Desa', tgl: '12 Maret 2025' },
-                        { no: 'Perkades No. 03 Tahun 2025', judul: 'Tata Kelola dan Standar Operasional Prosedur Layanan Surat Mandiri', jenis: 'Peraturan Kades', tgl: '22 April 2025' },
-                        { no: 'MoU No. BPS-7408/2025', judul: 'Nota Kesepahaman Pembinaan Statistik Sektoral dengan BPS Kolaka Utara', jenis: 'Kerja Sama Lembaga', tgl: '14 Juli 2025' }
-                    ].map(reg => `
-                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-emerald-300 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div>
+                    ${d.regulasi.map(r => `
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-emerald-50/40 transition">
+                            <div class="space-y-1">
                                 <div class="flex items-center gap-2">
-                                    <span class="px-2 py-0.5 rounded text-[9.5px] font-black bg-emerald-600 text-white uppercase">${reg.jenis}</span>
-                                    <span class="text-[10px] text-slate-400 font-bold">${reg.tgl}</span>
+                                    <span class="text-[9.5px] font-black uppercase text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">${r.nomor}</span>
+                                    <span class="text-[10px] text-slate-400">Tahun ${r.tahun}</span>
                                 </div>
-                                <h4 class="text-xs font-bold text-slate-900 mt-1">${reg.no}: ${reg.judul}</h4>
+                                <h4 class="text-xs font-black text-slate-900 leading-snug">${r.judul}</h4>
+                                <p class="text-[11px] text-slate-500 leading-relaxed">${r.tentang}</p>
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
-                                <button type="button" onclick="previewVillageDoc('${reg.judul}', '${reg.no}', '2026', 'Dokumen hukum resmi lembaran desa terverifikasi.')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 font-bold text-xs transition cursor-pointer">
-                                    Lihat Pratinjau
+                                <button type="button" onclick="previewVillageDoc('${r.judul}', '${r.nomor}', '${r.tahun}', '${r.tentang}')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200 transition">
+                                    Pratinjau
                                 </button>
-                                <button type="button" onclick="downloadVillageMockDoc('${reg.no}')" class="px-3 py-1.5 rounded-xl bg-[#046A38] hover:bg-emerald-800 text-white font-bold text-xs transition cursor-pointer shadow-2xs">
+                                <button type="button" onclick="downloadVillageMockDoc('${r.nomor}')" class="px-3 py-1.5 rounded-xl bg-[#7A0C2E] hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition">
                                     Unduh PDF
                                 </button>
                             </div>
@@ -1415,81 +2357,41 @@ function renderVillageSubmenu(menuKey, subKey) {
     }
 
     // -------------------------------------------------------------
-    // 5. APBDES (INFOGRAFIS & RINCIAN ANGGARAN 2026)
+    // 5. LAPORAN (lap-lppd, lap-akhir, lap-kehadiran, lap-realisasi, lap-descan)
     // -------------------------------------------------------------
-    if (menuKey === 'apbdes') {
+    if (menuKey === 'laporan') {
+        let titleLap = "Laporan Penyelenggaraan Pemerintahan Desa (LPPD)";
+        if (subKey === 'lap-akhir') titleLap = "Laporan Akhir Masa Jabatan (AMJ) Kepala Desa";
+        if (subKey === 'lap-kehadiran') titleLap = "Rekapitulasi Kehadiran & Presensi Aparatur Desa";
+        if (subKey === 'lap-realisasi') titleLap = "Laporan Realisasi Anggaran & Capaian Kinerja";
+        if (subKey === 'lap-descan') titleLap = "Laporan Hasil Evaluasi Pembinaan Desa Cantik BPS";
+
         contentEl.innerHTML = `
             <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md space-y-6">
-                <div class="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
                     <div>
-                        <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">Transparansi Keuangan Publik</span>
-                        <h2 class="text-xl sm:text-2xl font-black text-slate-900">Infografis & Realisasi APBDes 2026</h2>
+                        <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">Akuntabilitas Kinerja</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-slate-900">${titleLap}</h2>
                     </div>
-                    <span class="px-3 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-900">
-                        Status: Berjalan (Serapan 84,2%)
-                    </span>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Transparansi Publik</span>
                 </div>
 
-                <!-- 3 Kartu Ringkasan Keuangan -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
-                        <span class="text-[10px] font-black uppercase text-emerald-800">1. Pendapatan Desa</span>
-                        <div class="text-lg font-black text-emerald-900 mt-1">Rp 1.285.450.000</div>
-                        <div class="text-[10px] text-emerald-700 mt-1">Dana Desa, ADD & PADes</div>
-                    </div>
-                    <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200">
-                        <span class="text-[10px] font-black uppercase text-blue-800">2. Belanja Desa</span>
-                        <div class="text-lg font-black text-blue-900 mt-1">Rp 1.250.200.000</div>
-                        <div class="text-[10px] text-blue-700 mt-1">Pembangunan & Pemerintahan</div>
-                    </div>
-                    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
-                        <span class="text-[10px] font-black uppercase text-amber-800">3. Pembiayaan Neto</span>
-                        <div class="text-lg font-black text-amber-900 mt-1">Rp 35.250.000</div>
-                        <div class="text-[10px] text-amber-700 mt-1">Penyertaan Modal BUMDes</div>
-                    </div>
+                <div class="prose prose-sm text-slate-600 leading-relaxed">
+                    <p>
+                        Dokumen laporan ini merupakan bentuk pertanggungjawaban publik Pemerintah ${d.name} kepada Bupati Kolaka Utara, BPD, dan seluruh masyarakat desa sesuai prinsip keterbukaan informasi.
+                    </p>
                 </div>
 
-                <!-- Progres Bar 4 Bidang Belanja -->
-                <div class="space-y-4 pt-2">
-                    <h4 class="text-xs font-black uppercase text-slate-900">Alokasi Belanja Berdasarkan Bidang:</h4>
-                    
-                    <div class="space-y-1.5">
-                        <div class="flex justify-between text-xs font-bold text-slate-700">
-                            <span>Bidang Pelaksanaan Pembangunan Desa (44%)</span>
-                            <span>Rp 550.088.000 (Serapan 88%)</span>
+                <div class="space-y-3">
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                        <div>
+                            <span class="text-[9.5px] font-black uppercase bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">Dokumen Resmi</span>
+                            <h4 class="text-xs font-black text-slate-900 mt-1">${titleLap} ${d.name}</h4>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Tahun Anggaran 2025/2026 • Terverifikasi Inspektorat Daerah & BPS</p>
                         </div>
-                        <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden">
-                            <div class="h-full bg-emerald-600 rounded-full" style="width: 88%"></div>
-                        </div>
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <div class="flex justify-between text-xs font-bold text-slate-700">
-                            <span>Bidang Penyelenggaraan Pemerintahan (32%)</span>
-                            <span>Rp 400.064.000 (Serapan 92%)</span>
-                        </div>
-                        <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden">
-                            <div class="h-full bg-blue-600 rounded-full" style="width: 92%"></div>
-                        </div>
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <div class="flex justify-between text-xs font-bold text-slate-700">
-                            <span>Bidang Pembinaan Kemasyarakatan (12%)</span>
-                            <span>Rp 150.024.000 (Serapan 78%)</span>
-                        </div>
-                        <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden">
-                            <div class="h-full bg-amber-500 rounded-full" style="width: 78%"></div>
-                        </div>
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <div class="flex justify-between text-xs font-bold text-slate-700">
-                            <span>Bidang Pemberdayaan Masyarakat & BUMDes (12%)</span>
-                            <span>Rp 150.024.000 (Serapan 80%)</span>
-                        </div>
-                        <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden">
-                            <div class="h-full bg-teal-600 rounded-full" style="width: 80%"></div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="previewVillageDoc('${titleLap}', 'LAPORAN-RESMI-2026', '2026', 'Laporan akuntabilitas kinerja dan pembinaan statistik presisi')" class="px-3 py-1.5 rounded-xl bg-white text-slate-700 text-xs font-bold border border-slate-200 hover:bg-slate-100">Pratinjau</button>
+                            <button type="button" onclick="downloadVillageMockDoc('LAPORAN-RESMI-2026')" class="px-3 py-1.5 rounded-xl bg-[#7A0C2E] text-white text-xs font-bold shadow-sm hover:bg-emerald-800">Unduh PDF</button>
                         </div>
                     </div>
                 </div>
@@ -1499,115 +2401,465 @@ function renderVillageSubmenu(menuKey, subKey) {
     }
 
     // -------------------------------------------------------------
-    // 6. PELAYANAN ONLINE & FORMULIR SURAT INTERAKTIF
+    // 6. PPID DESA (ppid-profil, ppid-daftar, ppid-form)
     // -------------------------------------------------------------
-    if (menuKey === 'pelayanan') {
-        contentEl.innerHTML = `
-            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md space-y-6">
-                <div class="border-b border-slate-100 pb-4">
-                    <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">Layanan Administrasi Kependudukan</span>
-                    <h2 class="text-xl sm:text-2xl font-black text-slate-900">Formulir Pengajuan Surat Mandiri Online</h2>
-                    <p class="text-xs text-slate-500 mt-1">Ajukan surat keterangan secara mandiri tanpa antre di kantor desa. Dapatkan nomor tiket resmi langsung.</p>
-                </div>
-
-                <!-- Formulir Pengajuan Surat -->
-                <form id="formSuratOnline" onsubmit="submitPelayananSurat(event)" class="space-y-4">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    if (menuKey === 'ppid') {
+        if (subKey === 'ppid-form') {
+            contentEl.innerHTML = `
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md space-y-6">
+                    <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap (Sesuai KTP) *</label>
-                            <input type="text" id="suratNama" required placeholder="Contoh: Muhammad Ilham" 
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">Layanan Keterbukaan Informasi</span>
+                            <h2 class="text-xl sm:text-2xl font-black text-slate-900">Formulir Permohonan Informasi Publik (PPID)</h2>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">UU No. 14/2008</span>
+                    </div>
+
+                    <form onsubmit="submitPelayananSurat(event)" class="space-y-4 text-xs">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Nomor Induk Kependudukan (NIK)</label>
+                                <input type="text" id="suratNik" required maxlength="16" placeholder="16 digit NIK..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 outline-none focus:border-emerald-600">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Nama Lengkap Pemohon</label>
+                                <input type="text" id="suratNama" required placeholder="Nama lengkap..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 outline-none focus:border-emerald-600">
+                            </div>
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Induk Kependudukan (NIK) *</label>
-                            <input type="text" id="suratNik" maxlength="16" required placeholder="16 digit NIK..." 
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <label class="block font-bold text-slate-700 mb-1">Rincian Informasi Publik yang Dimohonkan</label>
+                            <textarea rows="3" required placeholder="Tuliskan judul dokumen atau data yang ingin dimohonkan..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 outline-none focus:border-emerald-600"></textarea>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Tujuan Penggunaan Informasi</label>
+                            <input type="text" required placeholder="Penelitian, konfirmasi usaha, pelaporan, dll..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 outline-none focus:border-emerald-600">
+                        </div>
+                        <input type="hidden" id="suratJenis" value="Permohonan Informasi Publik PPID">
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#7A0C2E] hover:bg-emerald-800 text-white font-bold text-xs shadow-md">
+                            Kirim Permohonan Informasi →
+                        </button>
+                    </form>
+                </div>
+            `;
+            return;
+        }
+
+        // DEFAULT PPID PROFIL / DAFTAR
+        contentEl.innerHTML = `
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md space-y-6">
+                <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">Pejabat Pengelola Informasi</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-slate-900">PPID & Layanan Keterbukaan Informasi ${d.name}</h2>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">KIP Terbuka</span>
+                </div>
+
+                <div class="prose prose-sm text-slate-600 leading-relaxed">
+                    <p>
+                        Pemerintah ${d.name} berkomitmen melayani pemohon informasi publik secara cepat, tepat waktu, biaya ringan, dan proporsional sesuai Undang-Undang Keterbukaan Informasi Publik.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                        <span class="font-black text-slate-900 block">Struktur Pejabat PPID Desa:</span>
+                        <div class="space-y-1 text-slate-600">
+                            <div>• <b>Atasan PPID:</b> ${d.kades.title} (${d.kades.nama})</div>
+                            <div>• <b>Ketua PPID:</b> Sekretaris Desa</div>
+                            <div>• <b>Petugas Meja Informasi:</b> Kasi Pelayanan Umum</div>
+                        </div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                        <span class="font-black text-slate-900 block">Waktu & Maklumat Pelayanan:</span>
+                        <div class="space-y-1 text-slate-600">
+                            <div>• Senin - Jumat: 08.00 - 15.30 WITA</div>
+                            <div>• Waktu Tanggapan: Maksimal 10 Hari Kerja</div>
+                            <div>• Biaya Perolehan: Gratis (Tanpa Pungutan)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-slate-100 flex gap-3">
+                    <button type="button" onclick="selectVillageSubmenu('ppid', 'ppid-form', event)" class="px-4 py-2 rounded-xl bg-[#7A0C2E] text-white font-bold text-xs hover:bg-emerald-800">
+                        Ajukan Permohonan Informasi Online →
+                    </button>
+                </div>
+            </div>
+        `;
+        return;
+    }
+
+    // -------------------------------------------------------------
+    // 7. APBDES TRANSPARAN (apbdes-infografis, apbdes-rincian, apbdes-belanja, apbdes-pertanggungjawaban)
+    // -------------------------------------------------------------
+    if (menuKey === 'apbdes') {
+        const a = d.apbdes;
+        contentEl.innerHTML = `
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md space-y-6">
+                <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">Transparansi Anggaran</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-slate-900">Anggaran Pendapatan & Belanja Desa (APBDes) 2026</h2>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">TA 2026</span>
+                </div>
+
+                <!-- 3 Kartu Ringkasan APBDes -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100 text-center">
+                        <span class="text-[10px] font-bold text-emerald-800 uppercase">Total Pendapatan</span>
+                        <div class="text-base sm:text-lg font-black text-emerald-950 mt-1">${a.pendapatan}</div>
+                        <span class="text-[10px] text-emerald-700 font-semibold">Dana Desa + ADD + PADes</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-rose-50 border border-rose-100 text-center">
+                        <span class="text-[10px] font-bold text-rose-800 uppercase">Total Belanja</span>
+                        <div class="text-base sm:text-lg font-black text-rose-950 mt-1">${a.belanja}</div>
+                        <span class="text-[10px] text-rose-700 font-semibold">Infrastruktur & Pelayanan</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-blue-50 border border-blue-100 text-center">
+                        <span class="text-[10px] font-bold text-blue-800 uppercase">Pembiayaan Neto</span>
+                        <div class="text-base sm:text-lg font-black text-blue-950 mt-1">${a.pembiayaan}</div>
+                        <span class="text-[10px] text-blue-700 font-semibold">SILPA Terkelola</span>
+                    </div>
+                </div>
+
+                <!-- Tabel Rincian Belanja per Bidang -->
+                <div class="space-y-3">
+                    <h4 class="text-xs font-black uppercase text-slate-900 tracking-wider">Alokasi Belanja Prioritas Berdasarkan Bidang:</h4>
+                    <div class="space-y-2 text-xs">
+                        ${a.bidang.map(b => `
+                            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                                <div class="font-bold text-slate-800">${b.nama}</div>
+                                <div class="font-black text-slate-900">${b.anggaran}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-xs text-slate-500">Laporan disahkan oleh BPD & Pemkab Kolaka Utara</span>
+                    <button type="button" onclick="previewVillageDoc('Laporan Realisasi APBDes 2026', 'PERDES-APBDES-2026', '2026', 'Rincian pertanggungjawaban APBDes')" class="px-4 py-2 rounded-xl bg-[#7A0C2E] text-white font-bold text-xs hover:bg-emerald-800">
+                        Unduh Rincian APBDes PDF →
+                    </button>
+                </div>
+            </div>
+        `;
+        return;
+    }
+
+    // -------------------------------------------------------------
+    // 8. BUMDES (bumdes-profil, bumdes-unit, bumdes-laporan)
+    // -------------------------------------------------------------
+    if (menuKey === 'bumdes') {
+        contentEl.innerHTML = `
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md space-y-6">
+                <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">Lembaga Ekonomi Desa</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-slate-900">BUMDes Mandiri Sejahtera ${d.name}</h2>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Badan Hukum Kemenkumham</span>
+                </div>
+
+                <div class="prose prose-sm text-slate-600 leading-relaxed">
+                    <p>
+                        Badan Usaha Milik Desa (BUMDes) ${d.name} berperan sebagai pilar penggerak ekonomi warga, memperkuat rantai pasok komoditas unggulan desa, dan meningkatkan Pendapatan Asli Desa (PADes).
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100 space-y-1">
+                        <span class="text-slate-500 block text-[10px] uppercase font-bold">Unit Usaha Utama</span>
+                        <div class="font-black text-slate-900 text-sm">Pengolahan & Pemasaran Kakao/Hasil Tani</div>
+                        <span class="text-[10px] text-emerald-800 font-semibold">Kemitraan Petani Lokal</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100 space-y-1">
+                        <span class="text-slate-500 block text-[10px] uppercase font-bold">Unit Jasa Layanan</span>
+                        <div class="font-black text-slate-900 text-sm">Agen Keuangan & Logistik Desa</div>
+                        <span class="text-[10px] text-emerald-800 font-semibold">BRILink & Transaksi Digital</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100 space-y-1">
+                        <span class="text-slate-500 block text-[10px] uppercase font-bold">Kontribusi PADes</span>
+                        <div class="font-black text-slate-900 text-sm">Rp 45.000.000 / Tahun</div>
+                        <span class="text-[10px] text-emerald-800 font-semibold">Tercatat di APBDes 2026</span>
+                    </div>
+                </div>
+            </div>
+        `;
+        return;
+    }
+
+    // -------------------------------------------------------------
+    // 9. KELEMBAGAAN DESA (lem-pkk, lem-lpmd, lem-karangtaruna, lem-posyandu, lem-linmas, lem-poktan)
+    // -------------------------------------------------------------
+    if (menuKey === 'lembaga') {
+        contentEl.innerHTML = `
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md space-y-6">
+                <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">Mitra Kemasyarakatan</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-slate-900">Kelembagaan Masyarakat ${d.name}</h2>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Pemberdayaan</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div class="flex items-center gap-2 font-black text-slate-900"><span class="text-base">🌸</span> <span>TP-PKK (Tim Penggerak PKK) Desa & Dasawisma</span></div>
+                        <p class="text-slate-600 leading-relaxed">Menjalankan 10 Program Pokok PKK, pembinaan dasawisma, pencegahan stunting balita, dan keterampilan ekonomi wanita tani.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div class="flex items-center gap-2 font-black text-slate-900"><span class="text-base">🤝</span> <span>LPMD / LPMK</span></div>
+                        <p class="text-slate-600 leading-relaxed">Lembaga Pemberdayaan Masyarakat Desa yang menjadi wadah partisipasi gotong royong warga dalam pelaksanaan proyek fisik dan sosial.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div class="flex items-center gap-2 font-black text-slate-900"><span class="text-base">⚡</span> <span>Karang Taruna</span></div>
+                        <p class="text-slate-600 leading-relaxed">Wadah kreativitas pemuda desa dalam bidang keolahragaan, kepemudaan, kesenian tradisional, dan kewirausahaan generasi muda.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div class="flex items-center gap-2 font-black text-slate-900"><span class="text-base">🩺</span> <span>Posyandu & Kader Kesehatan</span></div>
+                        <p class="text-slate-600 leading-relaxed">Melayani pemeriksaan rutin balita, ibu hamil, dan lansia secara terpadu di setiap dusun dengan pemantauan gizi ketat.</p>
+                    </div>
+                </div>
+            </div>
+        `;
+        return;
+    }
+
+    // -------------------------------------------------------------
+    // 10. POTENSI & WISATA (wisata-item-*, wisata-semua)
+    // -------------------------------------------------------------
+    if (menuKey === 'wisata') {
+        let itemIndex = 0;
+        if (subKey.startsWith('wisata-item-')) {
+            itemIndex = parseInt(subKey.replace('wisata-item-', '')) || 0;
+        }
+        const activeItem = d.wisataPotensi.items[itemIndex] || d.wisataPotensi.items[0] || { judul: 'Potensi Pertanian', deskripsi: 'Komoditas unggulan desa binaan.', icon: '🌱', kapasitas: 'Unggulan' };
+
+        contentEl.innerHTML = `
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md space-y-6">
+                <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">Potensi & Komoditas Unggulan</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-slate-900">${activeItem.judul}</h2>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">${activeItem.kapasitas}</span>
+                </div>
+
+                <div class="p-6 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-100 flex items-start gap-4">
+                    <span class="text-4xl p-3 bg-white rounded-2xl shadow-sm">${activeItem.icon}</span>
+                    <div class="space-y-2">
+                        <h3 class="text-base font-black text-slate-900">${activeItem.judul}</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">${activeItem.deskripsi}</p>
+                        <div class="text-xs font-bold text-emerald-800">
+                            Estimasi Kapasitas Produksi: <span class="text-slate-900">${activeItem.kapasitas}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <h4 class="text-xs font-black uppercase text-slate-900 tracking-wider">Daftar Potensi Lainnya di ${d.name}:</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        ${d.wisataPotensi.items.map((it, idx) => `
+                            <button type="button" onclick="selectVillageSubmenu('wisata', 'wisata-item-${idx}', event)" class="p-3 rounded-2xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 text-left transition flex items-center gap-2.5">
+                                <span class="text-xl">${it.icon}</span>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-black text-slate-900 truncate">${it.judul}</div>
+                                    <div class="text-[10px] text-emerald-800 font-bold">${it.kapasitas}</div>
+                                </div>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            </div>
+        `;
+        return;
+    }
+
+    // -------------------------------------------------------------
+    // 11. BUDAYA (budaya-adat, budaya-seni, budaya-kearifan)
+    // -------------------------------------------------------------
+    if (menuKey === 'budaya') {
+        contentEl.innerHTML = `
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md space-y-6">
+                <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">Warisan Leluhur</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-slate-900">Kebudayaan & Kearifan Lokal ${d.name}</h2>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Kolaka Utara</span>
+                </div>
+
+                <div class="prose prose-sm text-slate-600 leading-relaxed">
+                    <p>
+                        Masyarakat ${d.name} menjunjung tinggi tradisi adat istiadat suku Tolaki, Bugis, dan Luwu yang harmonis. Nilai-nilai gotong royong menjadi fondasi utama dalam kehidupan sosial bermasyarakat.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                        <span class="font-black text-slate-900 block text-xs flex items-center gap-1.5"><span>🌿</span> <span>Tradisi Mosehe Wonua</span></span>
+                        <p class="text-slate-600 leading-relaxed">Upacara syukuran adat dan penyucian desa yang digelar warga pasca panen raya komoditas perkebunan atau perikanan.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                        <span class="font-black text-slate-900 block text-xs flex items-center gap-1.5"><span>🎭</span> <span>Seni Tari Lulo Tradisional</span></span>
+                        <p class="text-slate-600 leading-relaxed">Tarian persahabatan melingkar yang mencerminkan kesetaraan, kebersamaan, dan kerukunan antar warga desa binaan.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                        <span class="font-black text-slate-900 block text-xs flex items-center gap-1.5"><span>🤝</span> <span>Gotong Royong Sambatan</span></span>
+                        <p class="text-slate-600 leading-relaxed">Kearifan lokal tolong-menolong dalam membuka lahan pertanian, memanen hasil bumi, dan mendirikan fasilitas umum.</p>
+                    </div>
+                </div>
+            </div>
+        `;
+        return;
+    }
+
+    // -------------------------------------------------------------
+    // 12. MASTERPLAN DESA MADANI (mp-madani, mp-descan, mp-digital)
+    // -------------------------------------------------------------
+    if (menuKey === 'masterplan') {
+        contentEl.innerHTML = `
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md space-y-6">
+                <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">Perencanaan Masa Depan</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-slate-900">Masterplan Kawasan Desa MADANI & Desa Cantik BPS</h2>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">2026 - 2029</span>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-gradient-to-r from-emerald-900 to-slate-900 text-white space-y-2">
+                    <span class="text-[10px] font-black uppercase text-emerald-300">Peta Jalan Pembangunan:</span>
+                    <h3 class="text-base sm:text-lg font-black leading-snug">
+                        Transformasi Menuju Desa Berdaya Saing Tinggi Berbasis Satu Data Indonesia
+                    </h3>
+                </div>
+
+                <div class="space-y-3 text-xs">
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+                        <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 font-black flex items-center justify-center shrink-0">1</span>
+                        <div>
+                            <div class="font-black text-slate-900">Standardisasi 44 Indikator Sektoral (BPS Kolut)</div>
+                            <p class="text-slate-600 mt-0.5 leading-relaxed">Memastikan seluruh data demografi, sosial, dan ekonomi desa terverifikasi sesuai kaidah metadata Satu Data Indonesia.</p>
+                        </div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+                        <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 font-black flex items-center justify-center shrink-0">2</span>
+                        <div>
+                            <div class="font-black text-slate-900">Digitalisasi Administrasi & Layanan Mandiri Warga</div>
+                            <p class="text-slate-600 mt-0.5 leading-relaxed">Pengajuan surat, dokumen kependudukan, dan pengaduan dilakukan secara paperless dengan nomor tiket tracking otomatis.</p>
+                        </div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+                        <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 font-black flex items-center justify-center shrink-0">3</span>
+                        <div>
+                            <div class="font-black text-slate-900">Kemandirian Ekonomi Berbasis Komoditas Presisi</div>
+                            <p class="text-slate-600 mt-0.5 leading-relaxed">Pemanfaatan data potensi untuk peningkatan produksi kakao, cengkeh, nilam, dan perikanan dengan penyerapan pasar terjamin.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        return;
+    }
+
+    // -------------------------------------------------------------
+    // 13. PELAYANAN ONLINE (pelayanan-sku, pelayanan-domisili, pelayanan-ktp, pelayanan-kk, pelayanan-tidakmampu, pelayanan-akta, pelayanan-pengaduan, pelayanan-pst)
+    // -------------------------------------------------------------
+    if (menuKey === 'pelayanan') {
+        let labelJenis = 'Surat Keterangan Usaha (SKU)';
+        if (subKey === 'pelayanan-domisili') labelJenis = 'Surat Keterangan Domisili';
+        if (subKey === 'pelayanan-ktp') labelJenis = 'Surat Pengantar KTP-el';
+        if (subKey === 'pelayanan-kk') labelJenis = 'Surat Pengantar Kartu Keluarga';
+        if (subKey === 'pelayanan-tidakmampu') labelJenis = 'Surat Keterangan Tidak Mampu (SKTM)';
+        if (subKey === 'pelayanan-akta') labelJenis = 'Surat Pengantar Akta Kelahiran/Kematian';
+        if (subKey === 'pelayanan-pengaduan') labelJenis = 'Formulir Aspirasi & Pengaduan Warga';
+        if (subKey === 'pelayanan-pst') labelJenis = 'Konsultasi Pojok Statistik (PST) BPS';
+
+        contentEl.innerHTML = `
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md space-y-6">
+                <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">Layanan Mandiri Warga</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-slate-900">${labelJenis}</h2>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Tiket Online</span>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center gap-3">
+                    <span class="text-2xl">⚡</span>
+                    <div>
+                        <b>Layanan Cepat 1x24 Jam:</b> Setelah mengisi formulir ini, Anda akan memperoleh <b>Nomor Tiket Layanan</b> resmi yang dapat digunakan untuk mengambil surat di Kantor Desa atau dicetak langsung.
+                    </div>
+                </div>
+
+                <form onsubmit="submitPelayananSurat(event)" class="space-y-4 text-xs">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Nomor Induk Kependudukan (NIK)</label>
+                            <input type="text" id="suratNik" maxlength="16" required placeholder="16 digit NIK sesuai KTP..."
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 font-medium">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Nama Lengkap Pemohon</label>
+                            <input type="text" id="suratNama" required placeholder="Nama lengkap sesuai KTP..."
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 font-medium">
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp / HP Aktif *</label>
-                            <input type="tel" id="suratHp" required placeholder="08xxxxxxxxxx" 
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <label class="block font-bold text-slate-700 mb-1">Nomor WhatsApp / HP Aktif</label>
+                            <input type="tel" required placeholder="08..."
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 font-medium">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Layanan Surat *</label>
-                            <select id="suratJenis" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 outline-none font-medium cursor-pointer">
-                                <option value="Surat Keterangan Usaha (SKU)">Surat Keterangan Usaha (SKU)</option>
-                                <option value="Surat Pengantar KTP-el">Surat Pengantar KTP-el</option>
-                                <option value="Surat Pengantar Kartu Keluarga">Surat Pengantar Kartu Keluarga</option>
-                                <option value="Surat Keterangan Domisili">Surat Keterangan Domisili</option>
-                                <option value="Surat Pengantar Akta Kelahiran">Surat Pengantar Akta Kelahiran</option>
-                                <option value="Surat Keterangan Kematian">Surat Keterangan Kematian</option>
-                                <option value="Layanan Pojok Statistik (PST)">Layanan Pojok Statistik (PST)</option>
-                            </select>
+                            <label class="block font-bold text-slate-700 mb-1">Dusun / RT Tempat Tinggal</label>
+                            <input type="text" required placeholder="Misal: Dusun 01 RT 02..."
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 font-medium">
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Keperluan Pembuatan Surat *</label>
-                        <textarea id="suratKeperluan" rows="3" required placeholder="Tuliskan alasan / instansi tujuan keperluan surat ini..."
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 outline-none"></textarea>
+                        <label class="block font-bold text-slate-700 mb-1">Keperluan / Keterangan Tambahan</label>
+                        <textarea rows="3" required placeholder="Tuliskan keterangan detail permohonan atau jenis usaha yang dijalankan..."
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 font-medium"></textarea>
                     </div>
 
-                    <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-xs">
-                        <b>Catatan:</b> Berkas asli (KTP/KK) dapat ditunjukkan saat pengambilan fisik surat di Kantor Desa, atau unduh tanda tangan elektronik (TTE) setelah diverifikasi oleh Kasi Pelayanan.
-                    </div>
+                    <input type="hidden" id="suratJenis" value="${labelJenis}">
 
-                    <button type="submit" class="w-full py-3 px-6 rounded-xl bg-[#046A38] hover:bg-emerald-800 text-white font-black text-xs transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer">
-                        <span>📤</span> <span>Kirim Permohonan Surat & Dapatkan Tiket Resmi</span>
-                    </button>
+                    <div class="pt-2 flex items-center justify-between">
+                        <span class="text-[11px] text-slate-500">Gratis tanpa biaya administrasi (Bebas Pungli).</span>
+                        <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#7A0C2E] hover:bg-emerald-800 text-white font-black text-xs transition shadow-md flex items-center gap-2">
+                            <span>Kirim Permohonan & Ambil Tiket</span> <span>→</span>
+                        </button>
+                    </div>
                 </form>
             </div>
         `;
         return;
     }
 
-    // -------------------------------------------------------------
-    // DEFAULT RENDERER UNTUK SUBMENU LAINNYA (BUMDes, Lembaga, Budaya, Masterplan, PPID, Laporan)
-    // -------------------------------------------------------------
+    // Default fallback
     contentEl.innerHTML = `
-        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md space-y-6">
-            <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
-                <div>
-                    <span class="text-[10px] font-black uppercase text-emerald-800 tracking-wider">${menuKey.toUpperCase()} DESA</span>
-                    <h2 class="text-xl sm:text-2xl font-black text-slate-900">${subKey.replace(/-/g, ' ').toUpperCase()}</h2>
-                </div>
-                <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
-                    Terverifikasi
-                </span>
-            </div>
-
-            <div class="prose prose-sm text-slate-600 leading-relaxed space-y-4">
-                <p>
-                    Halaman ini menyajikan informasi resmi terkait <b>${subKey.replace(/-/g, ' ')}</b> pada Pemerintah ${d.name}, Kecamatan ${d.kecamatan}, Kabupaten Kolaka Utara. Seluruh data dipelihara secara akurat dan terhubung dengan pangkalan data Desa Cantik BPS.
-                </p>
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                    <div class="flex items-center gap-2 text-xs font-bold text-slate-900 mb-1">
-                        <span>📌</span> <span>Keterangan Status Data:</span>
-                    </div>
-                    <p class="text-xs text-slate-600">Dokumen dan data pada menu ini diperbarui secara berkala sesuai dengan jadwal pelaporan semesteran dan tahunan instansi pemerintah desa.</p>
-                </div>
-            </div>
-
-            <div class="pt-4 border-t border-slate-100 flex items-center gap-3">
-                <button type="button" onclick="selectVillageSubmenu('beranda', 'beranda')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs">
-                    ← Kembali ke Beranda Desa
-                </button>
-                <button type="button" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-sku')" class="px-4 py-2 rounded-xl bg-[#046A38] hover:bg-emerald-800 text-white font-bold text-xs">
-                    Ajukan Layanan Terkait →
-                </button>
-            </div>
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md space-y-4">
+            <h3 class="text-base font-black text-slate-900">${menuKey.toUpperCase()} - ${subKey}</h3>
+            <p class="text-xs text-slate-600">Halaman ini menyajikan informasi resmi Pemerintah ${d.name}.</p>
+            <button type="button" onclick="selectVillageSubmenu('beranda', 'beranda', event)" class="px-4 py-2 rounded-xl bg-[#7A0C2E] text-white text-xs font-bold">
+                Kembali ke Beranda Desa
+            </button>
         </div>
     `;
 }
 
 // ==============================================================
-// 6. INTERACTIVE MODAL & SUBMISSION HANDLERS
+// 7. INTERACTIVE MODAL & SUBMISSION HANDLERS
 // ==============================================================
 function handleQuickServiceSubmit(e) {
-    e.preventDefault();
+    if (e && typeof e.preventDefault === 'function') e.preventDefault();
+    if (typeof document === 'undefined') return;
     const nik = document.getElementById('quickNik')?.value || '';
     const nama = document.getElementById('quickNama')?.value || '';
     const jenis = document.getElementById('quickJenisSurat')?.value || '';
@@ -1621,14 +2873,14 @@ function handleQuickServiceSubmit(e) {
 }
 
 function submitPelayananSurat(e) {
-    e.preventDefault();
+    if (e && typeof e.preventDefault === 'function') e.preventDefault();
+    if (typeof document === 'undefined') return;
     const d = getActiveDesaData();
     const nama = document.getElementById('suratNama')?.value || 'Warga';
     const nik = document.getElementById('suratNik')?.value || '7408...';
     const jenis = document.getElementById('suratJenis')?.value || 'Surat Keterangan';
     const randomTicket = 'TIKET-' + d.key.toUpperCase() + '-2026-' + Math.floor(1000 + Math.random() * 9000);
 
-    // Tampilkan Modal Tiket Resmi
     const modalHtml = `
         <div id="ticketSuccessModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
             <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 text-center space-y-4 animate-scaleUp">
@@ -1653,7 +2905,7 @@ function submitPelayananSurat(e) {
                     <button type="button" onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition">
                         Cetak Bukti Tiket
                     </button>
-                    <button type="button" onclick="closeTicketModal()" class="flex-1 py-2.5 rounded-xl bg-[#046A38] hover:bg-emerald-800 text-white font-bold text-xs transition shadow-md">
+                    <button type="button" onclick="closeTicketModal()" class="flex-1 py-2.5 rounded-xl bg-[#7A0C2E] hover:bg-emerald-800 text-white font-bold text-xs transition shadow-md">
                         Selesai
                     </button>
                 </div>
@@ -1667,12 +2919,14 @@ function submitPelayananSurat(e) {
 }
 
 function closeTicketModal() {
+    if (typeof document === 'undefined') return;
     const m = document.getElementById('ticketSuccessModal');
     if (m) m.remove();
     selectVillageSubmenu('beranda', 'beranda');
 }
 
 function previewVillageDoc(judul, nomor, tahun, desc) {
+    if (typeof document === 'undefined') return;
     const modalHtml = `
         <div id="villageDocPreviewModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
             <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-4 max-h-[85vh] overflow-y-auto">
@@ -1700,7 +2954,7 @@ function previewVillageDoc(judul, nomor, tahun, desc) {
 
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="document.getElementById('villageDocPreviewModal').remove()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs">Tutup</button>
-                    <button type="button" onclick="downloadVillageMockDoc('${nomor}')" class="px-4 py-2 rounded-xl bg-[#046A38] hover:bg-emerald-800 text-white font-bold text-xs shadow-md">Unduh Dokumen Asli (PDF)</button>
+                    <button type="button" onclick="downloadVillageMockDoc('${nomor}')" class="px-4 py-2 rounded-xl bg-[#7A0C2E] hover:bg-emerald-800 text-white font-bold text-xs shadow-md">Unduh Dokumen Asli (PDF)</button>
                 </div>
             </div>
         </div>
@@ -1711,6 +2965,7 @@ function previewVillageDoc(judul, nomor, tahun, desc) {
 }
 
 function downloadVillageMockDoc(docNo) {
+    if (typeof document === 'undefined') return;
     const d = getActiveDesaData();
     const blob = new Blob([
         `REPUBLIK INDONESIA\n` +
@@ -1730,6 +2985,7 @@ function downloadVillageMockDoc(docNo) {
 }
 
 function filterVillagePortalContent(query) {
+    if (typeof document === 'undefined') return;
     const resultsContainer = document.getElementById('searchDropdownResults');
     if (!resultsContainer) return;
     if (!query || query.trim().length < 2) {
@@ -1743,16 +2999,54 @@ function filterVillagePortalContent(query) {
     const searchable = [
         { title: 'Surat Keterangan Usaha (SKU)', menu: 'pelayanan', sub: 'pelayanan-sku', category: 'Layanan' },
         { title: 'Surat Keterangan Domisili', menu: 'pelayanan', sub: 'pelayanan-domisili', category: 'Layanan' },
-        { title: 'Pengantar KTP & Kartu Keluarga', menu: 'pelayanan', sub: 'pelayanan-ktp', category: 'Layanan' },
+        { title: 'Pengantar KTP-el', menu: 'pelayanan', sub: 'pelayanan-ktp', category: 'Layanan' },
+        { title: 'Pengantar Kartu Keluarga (KK)', menu: 'pelayanan', sub: 'pelayanan-kk', category: 'Layanan' },
+        { title: 'Keterangan Tidak Mampu (SKTM)', menu: 'pelayanan', sub: 'pelayanan-tidakmampu', category: 'Layanan' },
+        { title: 'Akta Kelahiran & Kematian', menu: 'pelayanan', sub: 'pelayanan-akta', category: 'Layanan' },
+        { title: 'Pengaduan Warga & Aspirasi', menu: 'pelayanan', sub: 'pelayanan-pengaduan', category: 'Layanan' },
         { title: 'Pojok Statistik (PST) BPS', menu: 'pelayanan', sub: 'pelayanan-pst', category: 'Layanan' },
         { title: 'Infografis APBDes 2026', menu: 'apbdes', sub: 'apbdes-infografis', category: 'Keuangan' },
-        { title: 'Visi & Misi Desa', menu: 'pemerintahan', sub: 'pem-visimisi', category: 'Pemerintahan' },
+        { title: 'Rincian PADes, DD & ADD', menu: 'apbdes', sub: 'apbdes-rincian', category: 'Keuangan' },
+        { title: 'Belanja Pembangunan & Sosial', menu: 'apbdes', sub: 'apbdes-belanja', category: 'Keuangan' },
+        { title: 'Pertanggungjawaban APBDes', menu: 'apbdes', sub: 'apbdes-pertanggungjawaban', category: 'Keuangan' },
+        { title: 'Visi & Misi Desa MADANI', menu: 'pemerintahan', sub: 'pem-visimisi', category: 'Pemerintahan' },
         { title: 'Profil Kepala Desa / Lurah', menu: 'pemerintahan', sub: 'pem-kades', category: 'Pemerintahan' },
-        { title: 'Perangkat Desa & Aparatur', menu: 'pemerintahan', sub: 'pem-perangkat', category: 'Pemerintahan' },
+        { title: 'Perangkat Desa & Aparatur (SOTK)', menu: 'pemerintahan', sub: 'pem-perangkat', category: 'Pemerintahan' },
+        { title: 'Tugas Pokok & Fungsi (Tupoksi)', menu: 'pemerintahan', sub: 'pem-tupoksi', category: 'Pemerintahan' },
+        { title: 'Badan Permusyawaratan Desa (BPD)', menu: 'pemerintahan', sub: 'pem-bpd', category: 'Pemerintahan' },
+        { title: 'Wilayah Dusun & RT', menu: 'pemerintahan', sub: 'pem-wilayah', category: 'Pemerintahan' },
         { title: 'Peta Wilayah & Batas Dusun', menu: 'profil', sub: 'profil-peta', category: 'Profil' },
+        { title: 'Demografi & Statistik Penduduk', menu: 'profil', sub: 'profil-demografi', category: 'Profil' },
+        { title: 'Sejarah & Asal Usul Desa', menu: 'profil', sub: 'profil-sejarah', category: 'Profil' },
         { title: 'Produk Hukum Perdes & Perkades', menu: 'regulasi', sub: 'reg-perdes', category: 'Regulasi' },
-        { title: 'Potensi & Wisata Unggulan', menu: 'wisata', sub: 'wisata-item-0', category: 'Potensi' },
-        { title: 'Adat Mosehe & Kesenian Kolut', menu: 'budaya', sub: 'budaya-adat', category: 'Budaya' }
+        { title: 'Rancangan Perdes Uji Publik', menu: 'regulasi', sub: 'reg-rancangan', category: 'Regulasi' },
+        { title: 'RPJMDes 2021-2027', menu: 'regulasi', sub: 'reg-rpjmdes', category: 'Regulasi' },
+        { title: 'RKPDes Tahun 2026', menu: 'regulasi', sub: 'reg-rkpdes', category: 'Regulasi' },
+        { title: 'Kerja Sama BPS & Universitas', menu: 'regulasi', sub: 'reg-kerjasama', category: 'Regulasi' },
+        { title: 'Laporan Penyelenggaraan LPPD', menu: 'laporan', sub: 'lap-lppd', category: 'Laporan' },
+        { title: 'LPPD Akhir Masa Jabatan', menu: 'laporan', sub: 'lap-akhir', category: 'Laporan' },
+        { title: 'Rekap Presensi & Kehadiran Aparatur', menu: 'laporan', sub: 'lap-kehadiran', category: 'Laporan' },
+        { title: 'Realisasi Anggaran & Kinerja', menu: 'laporan', sub: 'lap-realisasi', category: 'Laporan' },
+        { title: 'Laporan Pembinaan Desa Cantik', menu: 'laporan', sub: 'lap-descan', category: 'Laporan' },
+        { title: 'Profil PPID & Maklumat Informasi', menu: 'ppid', sub: 'ppid-profil', category: 'PPID' },
+        { title: 'Daftar Informasi Publik Berkala', menu: 'ppid', sub: 'ppid-daftar', category: 'PPID' },
+        { title: 'Form Permohonan Informasi Publik', menu: 'ppid', sub: 'ppid-form', category: 'PPID' },
+        { title: 'Profil & Legalitas BUMDes', menu: 'bumdes', sub: 'bumdes-profil', category: 'BUMDes' },
+        { title: 'Unit Usaha BUMDes', menu: 'bumdes', sub: 'bumdes-unit', category: 'BUMDes' },
+        { title: 'Laporan Keuangan BUMDes', menu: 'bumdes', sub: 'bumdes-laporan', category: 'BUMDes' },
+        { title: 'TP-PKK & Dasawisma', menu: 'lembaga', sub: 'lem-pkk', category: 'Kelembagaan' },
+        { title: 'LPMD Pemberdayaan', menu: 'lembaga', sub: 'lem-lpmd', category: 'Kelembagaan' },
+        { title: 'Karang Taruna Pemuda', menu: 'lembaga', sub: 'lem-karangtaruna', category: 'Kelembagaan' },
+        { title: 'Posyandu & Kader Kesehatan', menu: 'lembaga', sub: 'lem-posyandu', category: 'Kelembagaan' },
+        { title: 'Satlinmas & Trantibum', menu: 'lembaga', sub: 'lem-linmas', category: 'Kelembagaan' },
+        { title: 'Kelompok Tani (Gapoktan)', menu: 'lembaga', sub: 'lem-poktan', category: 'Kelembagaan' },
+        { title: 'Katalog Potensi & Wisata Lengkap', menu: 'wisata', sub: 'wisata-semua', category: 'Potensi' },
+        { title: 'Adat Istiadat Mosehe Wonua', menu: 'budaya', sub: 'budaya-adat', category: 'Budaya' },
+        { title: 'Seni Tari Lulo Tradisional', menu: 'budaya', sub: 'budaya-seni', category: 'Budaya' },
+        { title: 'Kearifan Lokal Gotong Royong', menu: 'budaya', sub: 'budaya-kearifan', category: 'Budaya' },
+        { title: 'Masterplan Kawasan MADANI', menu: 'masterplan', sub: 'mp-madani', category: 'Masterplan' },
+        { title: 'Integrasi Statistik Presisi DESCAN', menu: 'masterplan', sub: 'mp-descan', category: 'Masterplan' },
+        { title: 'Rencana Transformasi Digital', menu: 'masterplan', sub: 'mp-digital', category: 'Masterplan' }
     ];
 
     searchable.forEach(item => {
@@ -1763,7 +3057,7 @@ function filterVillagePortalContent(query) {
 
     if (matches.length > 0) {
         resultsContainer.innerHTML = matches.map(m => `
-            <div onclick="selectVillageSubmenu('${m.menu}', '${m.sub}'); document.getElementById('searchDropdownResults').classList.add('hidden');" class="p-2.5 rounded-xl hover:bg-emerald-50 transition cursor-pointer flex items-center justify-between text-xs">
+            <div onclick="selectVillageSubmenu('${m.menu}', '${m.sub}', event); document.getElementById('searchDropdownResults').classList.add('hidden');" class="p-2.5 rounded-xl hover:bg-emerald-50 transition cursor-pointer flex items-center justify-between text-xs">
                 <div>
                     <span class="text-[9px] font-black uppercase text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded">${m.category}</span>
                     <div class="font-bold text-slate-800 mt-1">${m.title}</div>
@@ -1793,6 +3087,962 @@ function toggleOperatorDashboardModal() {
 }
 
 function toggleVillageMobileNav() {
+    if (typeof document === 'undefined') return;
     const el = document.getElementById('villageMobileNavContent');
     if (el) el.classList.toggle('hidden');
+}
+
+// Auto-run if container already exists on load
+if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+            const el = document.getElementById('desaTopHeaderWrapper');
+            if (el && typeof currentPortalDesaKey !== 'undefined') {
+                initVillageHeader(currentPortalDesaKey);
+            }
+        });
+    } else {
+        const el = document.getElementById('desaTopHeaderWrapper');
+        if (el && typeof currentPortalDesaKey !== 'undefined') {
+            initVillageHeader(currentPortalDesaKey);
+        }
+    }
+}
+
+
+
+// ==============================================================
+// SISTEM DATA GRAFIK INTERAKTIF DESA (2 BAR: BAR GRAPH & PIE GRAPH)
+// Sesuai Gambar Referensi 1 & Gambar Referensi 3
+// ==============================================================
+
+const VILLAGE_DETAILED_STATS = {
+    lapolu: {
+        name: 'Desa Lapolu',
+        kec: 'Tiwu',
+        totalJiwa: 1284,
+        totalKk: 321,
+        dusunCount: 3,
+        kategori: {
+            'umur-kategori': {
+                title: 'Demografi Berdasar Umur (Kategori)',
+                sub: 'Grafik Umur (Kategori)',
+                labels: ['Anak-Anak (0 - 17 Th)', 'Dewasa (18 - 49 Th)', 'Tua (50 - 59 Th)', 'Tua Sekali (60+ Th)', 'Belum Mengisi'],
+                values: [285, 612, 178, 111, 98],
+                colors: ['#60a5fa', '#1e293b', '#4ade80', '#fb923c', '#818cf8']
+            },
+            'umur-rentang': {
+                title: 'Demografi Berdasar Umur (Rentang)',
+                sub: 'Grafik Rentang Usia Sensus Penduduk',
+                labels: ['0 - 14 Th (Belum Produktif)', '15 - 24 Th (Usia Muda)', '25 - 54 Th (Produktif Utama)', '55 - 64 Th (Pra-Lansia)', '65+ Th (Lansia)'],
+                values: [262, 263, 502, 146, 111],
+                colors: ['#38bdf8', '#0ea5e9', '#059669', '#f59e0b', '#64748b']
+            },
+            'pendidikan': {
+                title: 'Distribusi Tingkat Pendidikan Dalam KK',
+                sub: 'Grafik Jenjang Pendidikan Tertinggi yang Ditamatkan',
+                labels: ['SD / Sederajat', 'SMP / Sederajat', 'SMA / SMK / MA', 'Diploma / Sarjana (D3/S1)', 'Tidak / Belum Sekolah'],
+                values: [436, 359, 334, 103, 52],
+                colors: ['#0284c7', '#0d9488', '#16a34a', '#ca8a04', '#94a3b8']
+            },
+            'pekerjaan': {
+                title: 'Mata Pencaharian & Sektor Pekerjaan',
+                sub: 'Grafik Distribusi Profesi dan Lapangan Usaha',
+                labels: ['Petani Cengkeh & Kakao', 'Penyuling Minyak Atsiri (IKM)', 'Pedagang / Pengumpul', 'Ibu Rumah Tangga', 'Lainnya / Jasa'],
+                values: [590, 411, 128, 103, 52],
+                colors: ['#7A0C2E', '#0284c7', '#d97706', '#7c3aed', '#64748b']
+            },
+            'status-perkawinan': {
+                title: 'Komposisi Status Perkawinan Penduduk',
+                sub: 'Grafik Status Pernikahan Administrasi Kependudukan',
+                labels: ['Kawin / Menikah', 'Belum Kawin', 'Cerai Hidup', 'Cerai Mati'],
+                values: [682, 512, 48, 42],
+                colors: ['#059669', '#3b82f6', '#f59e0b', '#ef4444']
+            },
+            'agama': {
+                title: 'Komposisi Penduduk Menurut Agama',
+                sub: 'Grafik Kerukunan Umat Beragama Desa',
+                labels: ['Islam', 'Kristen Protestan', 'Katolik', 'Lainnya'],
+                values: [1274, 10, 0, 0],
+                colors: ['#7A0C2E', '#0284c7', '#8b5cf6', '#f59e0b']
+            },
+            'jenis-kelamin': {
+                title: 'Rasio Jenis Kelamin (Sex Ratio)',
+                sub: 'Grafik Perbandingan Laki-Laki & Perempuan',
+                labels: ['Laki-Laki', 'Perempuan'],
+                values: [648, 636],
+                colors: ['#005ea6', '#e11d48']
+            },
+            'golongan-darah': {
+                title: 'Inventarisasi Golongan Darah Warga',
+                sub: 'Grafik Kesiapsiagaan Donor Darah Desa',
+                labels: ['Golongan A', 'Golongan B', 'Golongan AB', 'Golongan O', 'Belum Diketahui'],
+                values: [265, 310, 115, 412, 182],
+                colors: ['#ef4444', '#f97316', '#8b5cf6', '#10b981', '#94a3b8']
+            },
+            'dusun': {
+                title: 'Distribusi Penduduk Menurut Dusun',
+                sub: 'Grafik Sebaran Penduduk Tiap Wilayah Dusun',
+                labels: ['Dusun I Cengkeh Indah', 'Dusun II Bukit Harapan', 'Dusun III Lembah Subur'],
+                values: [452, 418, 414],
+                colors: ['#7A0C2E', '#0284c7', '#d97706']
+            },
+            'bantuan-sosial': {
+                title: 'Penerima Bantuan Sosial Pemerintah',
+                sub: 'Grafik Transparansi Keluarga Penerima Manfaat (KPM)',
+                labels: ['Penerima PKH', 'Penerima BPNT Sembako', 'BLT Dana Desa', 'Bantuan Alsintan Cengkeh', 'Keluarga Mandiri (Non-Bansos)'],
+                values: [42, 68, 35, 75, 101],
+                colors: ['#dc2626', '#ea580c', '#ca8a04', '#16a34a', '#0284c7']
+            },
+            'komoditas': {
+                title: 'Potensi Sektor Basis & Komoditas Unggulan',
+                sub: 'Grafik Luas Perkebunan & Klaster Industri Desa',
+                labels: ['Perkebunan Cengkeh (380 Ha)', 'Perkebunan Kakao (180 Ha)', 'IKM Minyak Atsiri (75 Unit)', 'Pertanian Hortikultura (45 Ha)', 'Peternakan Rakyat'],
+                values: [380, 180, 75, 45, 30],
+                colors: ['#7A0C2E', '#059669', '#d97706', '#0284c7', '#8b5cf6']
+            }
+        }
+    },
+    tanggeawo: {
+        name: 'Desa Tanggeawo',
+        kec: 'Tiwu',
+        totalJiwa: 1342,
+        totalKk: 342,
+        dusunCount: 3,
+        kategori: {
+            'umur-kategori': {
+                title: 'Demografi Berdasar Umur (Kategori)',
+                sub: 'Grafik Umur (Kategori)',
+                labels: ['Anak-Anak (0 - 17 Th)', 'Dewasa (18 - 49 Th)', 'Tua (50 - 59 Th)', 'Tua Sekali (60+ Th)', 'Belum Mengisi'],
+                values: [298, 644, 182, 114, 104],
+                colors: ['#60a5fa', '#1e293b', '#4ade80', '#fb923c', '#818cf8']
+            },
+            'umur-rentang': {
+                title: 'Demografi Berdasar Umur (Rentang)',
+                sub: 'Grafik Rentang Usia Sensus Penduduk',
+                labels: ['0 - 14 Th', '15 - 24 Th', '25 - 54 Th', '55 - 64 Th', '65+ Th'],
+                values: [275, 274, 524, 155, 114],
+                colors: ['#38bdf8', '#0ea5e9', '#059669', '#f59e0b', '#64748b']
+            },
+            'pendidikan': {
+                title: 'Distribusi Tingkat Pendidikan Dalam KK',
+                sub: 'Grafik Jenjang Pendidikan Tertinggi yang Ditamatkan',
+                labels: ['SD / Sederajat', 'SMP / Sederajat', 'SMA / SMK / MA', 'Diploma / Sarjana (D3/S1)', 'Tidak / Belum Sekolah'],
+                values: [462, 385, 342, 98, 55],
+                colors: ['#0284c7', '#0d9488', '#16a34a', '#ca8a04', '#94a3b8']
+            },
+            'pekerjaan': {
+                title: 'Mata Pencaharian & Sektor Pekerjaan',
+                sub: 'Grafik Distribusi Profesi dan Lapangan Usaha',
+                labels: ['Petani Kakao Sambung Pucuk', 'Petani Nilam & Cengkeh', 'Pedagang / UMKM', 'PNS / Guru / Medis', 'Lainnya / Jasa'],
+                values: [684, 389, 115, 48, 106],
+                colors: ['#7A0C2E', '#0284c7', '#d97706', '#7c3aed', '#64748b']
+            },
+            'status-perkawinan': {
+                title: 'Komposisi Status Perkawinan Penduduk',
+                sub: 'Grafik Status Pernikahan Administrasi Kependudukan',
+                labels: ['Kawin / Menikah', 'Belum Kawin', 'Cerai Hidup', 'Cerai Mati'],
+                values: [718, 528, 52, 44],
+                colors: ['#059669', '#3b82f6', '#f59e0b', '#ef4444']
+            },
+            'agama': {
+                title: 'Komposisi Penduduk Menurut Agama',
+                sub: 'Grafik Kerukunan Umat Beragama Desa',
+                labels: ['Islam', 'Kristen Protestan', 'Katolik', 'Lainnya'],
+                values: [1335, 7, 0, 0],
+                colors: ['#7A0C2E', '#0284c7', '#8b5cf6', '#f59e0b']
+            },
+            'jenis-kelamin': {
+                title: 'Rasio Jenis Kelamin (Sex Ratio)',
+                sub: 'Grafik Perbandingan Laki-Laki & Perempuan',
+                labels: ['Laki-Laki', 'Perempuan'],
+                values: [680, 662],
+                colors: ['#005ea6', '#e11d48']
+            },
+            'golongan-darah': {
+                title: 'Inventarisasi Golongan Darah Warga',
+                sub: 'Grafik Kesiapsiagaan Donor Darah Desa',
+                labels: ['Golongan A', 'Golongan B', 'Golongan AB', 'Golongan O', 'Belum Diketahui'],
+                values: [280, 325, 120, 427, 190],
+                colors: ['#ef4444', '#f97316', '#8b5cf6', '#10b981', '#94a3b8']
+            },
+            'dusun': {
+                title: 'Distribusi Penduduk Menurut Dusun',
+                sub: 'Grafik Sebaran Penduduk Tiap Wilayah Dusun',
+                labels: ['Dusun I Kakao Utama', 'Dusun II Harapan Tani', 'Dusun III Subur Makmur'],
+                values: [468, 442, 432],
+                colors: ['#7A0C2E', '#0284c7', '#d97706']
+            },
+            'bantuan-sosial': {
+                title: 'Penerima Bantuan Sosial Pemerintah',
+                sub: 'Grafik Transparansi Keluarga Penerima Manfaat (KPM)',
+                labels: ['Penerima PKH', 'Penerima BPNT Sembako', 'BLT Dana Desa', 'Bantuan Bibit Kakao', 'Keluarga Mandiri (Non-Bansos)'],
+                values: [48, 72, 38, 85, 99],
+                colors: ['#dc2626', '#ea580c', '#ca8a04', '#16a34a', '#0284c7']
+            },
+            'komoditas': {
+                title: 'Potensi Sektor Basis & Komoditas Unggulan',
+                sub: 'Grafik Luas Perkebunan & Klaster Industri Desa',
+                labels: ['Perkebunan Kakao (420 Ha)', 'Perkebunan Nilam (65 Ha)', 'Pertanian Jagung & Horti', 'UMKM Gula Aren (16 Unit)', 'Peternakan Kambing'],
+                values: [420, 65, 52, 16, 24],
+                colors: ['#7A0C2E', '#059669', '#d97706', '#0284c7', '#8b5cf6']
+            }
+        }
+    },
+    mattirobulu: {
+        name: 'Desa Mattiro Bulu',
+        kec: 'Tiwu',
+        totalJiwa: 856,
+        totalKk: 324,
+        dusunCount: 3,
+        kategori: {
+            'umur-kategori': {
+                title: 'Demografi Berdasar Umur (Kategori)',
+                sub: 'Grafik Umur (Kategori)',
+                labels: ['Anak-Anak (0 - 17 Th)', 'Dewasa (18 - 49 Th)', 'Tua (50 - 59 Th)', 'Tua Sekali (60+ Th)', 'Belum Mengisi'],
+                values: [192, 410, 118, 68, 68],
+                colors: ['#60a5fa', '#1e293b', '#4ade80', '#fb923c', '#818cf8']
+            },
+            'umur-rentang': {
+                title: 'Demografi Berdasar Umur (Rentang)',
+                sub: 'Grafik Rentang Usia Sensus Penduduk',
+                labels: ['0 - 14 Th', '15 - 24 Th', '25 - 54 Th', '55 - 64 Th', '65+ Th'],
+                values: [175, 175, 335, 103, 68],
+                colors: ['#38bdf8', '#0ea5e9', '#059669', '#f59e0b', '#64748b']
+            },
+            'pendidikan': {
+                title: 'Distribusi Tingkat Pendidikan Dalam KK',
+                sub: 'Grafik Jenjang Pendidikan Tertinggi yang Ditamatkan',
+                labels: ['SD / Sederajat', 'SMP / Sederajat', 'SMA / SMK / MA', 'Diploma / Sarjana (D3/S1)', 'Tidak / Belum Sekolah'],
+                values: [312, 248, 195, 62, 39],
+                colors: ['#0284c7', '#0d9488', '#16a34a', '#ca8a04', '#94a3b8']
+            },
+            'pekerjaan': {
+                title: 'Mata Pencaharian & Sektor Pekerjaan',
+                sub: 'Grafik Distribusi Profesi dan Lapangan Usaha',
+                labels: ['Petani Cengkeh & Nilam', 'Penyuling Nilam (IKM)', 'Pedagang / UMKM', 'PNS / Guru', 'Lainnya / Jasa'],
+                values: [462, 218, 75, 26, 75],
+                colors: ['#7A0C2E', '#0284c7', '#d97706', '#7c3aed', '#64748b']
+            },
+            'status-perkawinan': {
+                title: 'Komposisi Status Perkawinan Penduduk',
+                sub: 'Grafik Status Pernikahan Administrasi Kependudukan',
+                labels: ['Kawin / Menikah', 'Belum Kawin', 'Cerai Hidup', 'Cerai Mati'],
+                values: [468, 332, 30, 26],
+                colors: ['#059669', '#3b82f6', '#f59e0b', '#ef4444']
+            },
+            'agama': {
+                title: 'Komposisi Penduduk Menurut Agama',
+                sub: 'Grafik Kerukunan Umat Beragama Desa',
+                labels: ['Islam', 'Kristen Protestan', 'Katolik', 'Lainnya'],
+                values: [850, 6, 0, 0],
+                colors: ['#7A0C2E', '#0284c7', '#8b5cf6', '#f59e0b']
+            },
+            'jenis-kelamin': {
+                title: 'Rasio Jenis Kelamin (Sex Ratio)',
+                sub: 'Grafik Perbandingan Laki-Laki & Perempuan',
+                labels: ['Laki-Laki', 'Perempuan'],
+                values: [432, 424],
+                colors: ['#005ea6', '#e11d48']
+            },
+            'golongan-darah': {
+                title: 'Inventarisasi Golongan Darah Warga',
+                sub: 'Grafik Kesiapsiagaan Donor Darah Desa',
+                labels: ['Golongan A', 'Golongan B', 'Golongan AB', 'Golongan O', 'Belum Diketahui'],
+                values: [178, 206, 76, 272, 124],
+                colors: ['#ef4444', '#f97316', '#8b5cf6', '#10b981', '#94a3b8']
+            },
+            'dusun': {
+                title: 'Distribusi Penduduk Menurut Dusun',
+                sub: 'Grafik Sebaran Penduduk Tiap Wilayah Dusun',
+                labels: ['Dusun I Bulu Indah', 'Dusun II Puncak Harapan', 'Dusun III Lembah Hijau'],
+                values: [302, 280, 274],
+                colors: ['#7A0C2E', '#0284c7', '#d97706']
+            },
+            'bantuan-sosial': {
+                title: 'Penerima Bantuan Sosial Pemerintah',
+                sub: 'Grafik Transparansi Keluarga Penerima Manfaat (KPM)',
+                labels: ['Penerima PKH', 'Penerima BPNT Sembako', 'BLT Dana Desa', 'Bantuan Alsintan Nilam', 'Keluarga Mandiri (Non-Bansos)'],
+                values: [38, 56, 32, 45, 153],
+                colors: ['#dc2626', '#ea580c', '#ca8a04', '#16a34a', '#0284c7']
+            },
+            'komoditas': {
+                title: 'Potensi Sektor Basis & Komoditas Unggulan',
+                sub: 'Grafik Luas Perkebunan & Klaster Industri Desa',
+                labels: ['Perkebunan Cengkeh (240 Ha)', 'Perkebunan Nilam (95 Ha)', 'Penyulingan Nilam (20 Unit)', 'Hortikultura Sayur Dataran Tinggi', 'Perkebunan Kakao (80 Ha)'],
+                values: [240, 95, 20, 35, 80],
+                colors: ['#7A0C2E', '#059669', '#d97706', '#0284c7', '#8b5cf6']
+            }
+        }
+    },
+    kamisi: {
+        name: 'Desa Kamisi',
+        kec: 'Kodeoha',
+        totalJiwa: 1576,
+        totalKk: 394,
+        dusunCount: 4,
+        kategori: {
+            'umur-kategori': {
+                title: 'Demografi Berdasar Umur (Kategori)',
+                sub: 'Grafik Umur (Kategori)',
+                labels: ['Anak-Anak (0 - 17 Th)', 'Dewasa (18 - 49 Th)', 'Tua (50 - 59 Th)', 'Tua Sekali (60+ Th)', 'Belum Mengisi'],
+                values: [348, 752, 218, 136, 122],
+                colors: ['#60a5fa', '#1e293b', '#4ade80', '#fb923c', '#818cf8']
+            },
+            'umur-rentang': {
+                title: 'Demografi Berdasar Umur (Rentang)',
+                sub: 'Grafik Rentang Usia Sensus Penduduk',
+                labels: ['0 - 14 Th', '15 - 24 Th', '25 - 54 Th', '55 - 64 Th', '65+ Th'],
+                values: [322, 322, 616, 180, 136],
+                colors: ['#38bdf8', '#0ea5e9', '#059669', '#f59e0b', '#64748b']
+            },
+            'pendidikan': {
+                title: 'Distribusi Tingkat Pendidikan Dalam KK',
+                sub: 'Grafik Jenjang Pendidikan Tertinggi yang Ditamatkan',
+                labels: ['SD / Sederajat', 'SMP / Sederajat', 'SMA / SMK / MA', 'Diploma / Sarjana (D3/S1)', 'Tidak / Belum Sekolah'],
+                values: [535, 441, 410, 126, 64],
+                colors: ['#0284c7', '#0d9488', '#16a34a', '#ca8a04', '#94a3b8']
+            },
+            'pekerjaan': {
+                title: 'Mata Pencaharian & Sektor Pekerjaan',
+                sub: 'Grafik Distribusi Profesi dan Lapangan Usaha',
+                labels: ['Nelayan Tangkap & Teri', 'Petani Kakao & Kelapa', 'IKM Olahan Ikan & Rumput Laut', 'Pedagang Ikan / UMKM', 'PNS / Lainnya'],
+                values: [693, 441, 221, 142, 79],
+                colors: ['#7A0C2E', '#0284c7', '#d97706', '#7c3aed', '#64748b']
+            },
+            'status-perkawinan': {
+                title: 'Komposisi Status Perkawinan Penduduk',
+                sub: 'Grafik Status Pernikahan Administrasi Kependudukan',
+                labels: ['Kawin / Menikah', 'Belum Kawin', 'Cerai Hidup', 'Cerai Mati'],
+                values: [842, 620, 60, 54],
+                colors: ['#059669', '#3b82f6', '#f59e0b', '#ef4444']
+            },
+            'agama': {
+                title: 'Komposisi Penduduk Menurut Agama',
+                sub: 'Grafik Kerukunan Umat Beragama Desa',
+                labels: ['Islam', 'Kristen Protestan', 'Katolik', 'Lainnya'],
+                values: [1568, 8, 0, 0],
+                colors: ['#7A0C2E', '#0284c7', '#8b5cf6', '#f59e0b']
+            },
+            'jenis-kelamin': {
+                title: 'Rasio Jenis Kelamin (Sex Ratio)',
+                sub: 'Grafik Perbandingan Laki-Laki & Perempuan',
+                labels: ['Laki-Laki', 'Perempuan'],
+                values: [796, 780],
+                colors: ['#005ea6', '#e11d48']
+            },
+            'golongan-darah': {
+                title: 'Inventarisasi Golongan Darah Warga',
+                sub: 'Grafik Kesiapsiagaan Donor Darah Desa',
+                labels: ['Golongan A', 'Golongan B', 'Golongan AB', 'Golongan O', 'Belum Diketahui'],
+                values: [330, 380, 140, 502, 224],
+                colors: ['#ef4444', '#f97316', '#8b5cf6', '#10b981', '#94a3b8']
+            },
+            'dusun': {
+                title: 'Distribusi Penduduk Menurut Dusun',
+                sub: 'Grafik Sebaran Penduduk Tiap Wilayah Dusun',
+                labels: ['Dusun I Bahari', 'Dusun II Pantai Indah', 'Dusun III Sejahtera', 'Dusun IV Harapan Baru'],
+                values: [416, 392, 408, 360],
+                colors: ['#7A0C2E', '#0284c7', '#d97706', '#6366f1']
+            },
+            'bantuan-sosial': {
+                title: 'Penerima Bantuan Sosial Pemerintah',
+                sub: 'Grafik Transparansi Keluarga Penerima Manfaat (KPM)',
+                labels: ['Penerima PKH', 'Penerima BPNT Sembako', 'BLT Dana Desa', 'Bantuan Alat Tangkap Nelayan', 'Keluarga Mandiri (Non-Bansos)'],
+                values: [52, 80, 42, 95, 125],
+                colors: ['#dc2626', '#ea580c', '#ca8a04', '#16a34a', '#0284c7']
+            },
+            'komoditas': {
+                title: 'Potensi Sektor Basis & Komoditas Unggulan',
+                sub: 'Grafik Luas Perkebunan & Klaster Industri Desa',
+                labels: ['Perikanan Tangkap & Teri (42 Perahu)', 'Perkebunan Kakao Pesisir (190 Ha)', 'Budidaya Rumput Laut (15 Ha)', 'IKM Olahan Ikan Asin (14 Unit)', 'Kelapa Dalam (60 Ha)'],
+                values: [42, 190, 15, 14, 60],
+                colors: ['#7A0C2E', '#059669', '#d97706', '#0284c7', '#8b5cf6']
+            }
+        }
+    },
+    koroha: {
+        name: 'Desa Koroha',
+        kec: 'Kodeoha',
+        totalJiwa: 1482,
+        totalKk: 372,
+        dusunCount: 3,
+        kategori: {
+            'umur-kategori': {
+                title: 'Demografi Berdasar Umur (Kategori)',
+                sub: 'Grafik Umur (Kategori)',
+                labels: ['Anak-Anak (0 - 17 Th)', 'Dewasa (18 - 49 Th)', 'Tua (50 - 59 Th)', 'Tua Sekali (60+ Th)', 'Belum Mengisi'],
+                values: [330, 708, 204, 126, 114],
+                colors: ['#60a5fa', '#1e293b', '#4ade80', '#fb923c', '#818cf8']
+            },
+            'umur-rentang': {
+                title: 'Demografi Berdasar Umur (Rentang)',
+                sub: 'Grafik Rentang Usia Sensus Penduduk',
+                labels: ['0 - 14 Th', '15 - 24 Th', '25 - 54 Th', '55 - 64 Th', '65+ Th'],
+                values: [304, 302, 580, 170, 126],
+                colors: ['#38bdf8', '#0ea5e9', '#059669', '#f59e0b', '#64748b']
+            },
+            'pendidikan': {
+                title: 'Distribusi Tingkat Pendidikan Dalam KK',
+                sub: 'Grafik Jenjang Pendidikan Tertinggi yang Ditamatkan',
+                labels: ['SD / Sederajat', 'SMP / Sederajat', 'SMA / SMK / MA', 'Diploma / Sarjana (D3/S1)', 'Tidak / Belum Sekolah'],
+                values: [504, 415, 385, 118, 60],
+                colors: ['#0284c7', '#0d9488', '#16a34a', '#ca8a04', '#94a3b8']
+            },
+            'pekerjaan': {
+                title: 'Mata Pencaharian & Sektor Pekerjaan',
+                sub: 'Grafik Distribusi Profesi dan Lapangan Usaha',
+                labels: ['Petani Kakao & Cengkeh', 'Nelayan Pesisir', 'IKM Hasil Kebun & Kelapa', 'Pedagang / UMKM', 'Lainnya / Jasa'],
+                values: [652, 385, 192, 148, 105],
+                colors: ['#7A0C2E', '#0284c7', '#d97706', '#7c3aed', '#64748b']
+            },
+            'status-perkawinan': {
+                title: 'Komposisi Status Perkawinan Penduduk',
+                sub: 'Grafik Status Pernikahan Administrasi Kependudukan',
+                labels: ['Kawin / Menikah', 'Belum Kawin', 'Cerai Hidup', 'Cerai Mati'],
+                values: [792, 582, 58, 50],
+                colors: ['#059669', '#3b82f6', '#f59e0b', '#ef4444']
+            },
+            'agama': {
+                title: 'Komposisi Penduduk Menurut Agama',
+                sub: 'Grafik Kerukunan Umat Beragama Desa',
+                labels: ['Islam', 'Kristen Protestan', 'Katolik', 'Lainnya'],
+                values: [1475, 7, 0, 0],
+                colors: ['#7A0C2E', '#0284c7', '#8b5cf6', '#f59e0b']
+            },
+            'jenis-kelamin': {
+                title: 'Rasio Jenis Kelamin (Sex Ratio)',
+                sub: 'Grafik Perbandingan Laki-Laki & Perempuan',
+                labels: ['Laki-Laki', 'Perempuan'],
+                values: [748, 734],
+                colors: ['#005ea6', '#e11d48']
+            },
+            'golongan-darah': {
+                title: 'Inventarisasi Golongan Darah Warga',
+                sub: 'Grafik Kesiapsiagaan Donor Darah Desa',
+                labels: ['Golongan A', 'Golongan B', 'Golongan AB', 'Golongan O', 'Belum Diketahui'],
+                values: [310, 355, 132, 474, 211],
+                colors: ['#ef4444', '#f97316', '#8b5cf6', '#10b981', '#94a3b8']
+            },
+            'dusun': {
+                title: 'Distribusi Penduduk Menurut Dusun',
+                sub: 'Grafik Sebaran Penduduk Tiap Wilayah Dusun',
+                labels: ['Dusun I Koroha Raya', 'Dusun II Pantai Subur', 'Dusun III Lembah Kakao'],
+                values: [512, 488, 482],
+                colors: ['#7A0C2E', '#0284c7', '#d97706']
+            },
+            'bantuan-sosial': {
+                title: 'Penerima Bantuan Sosial Pemerintah',
+                sub: 'Grafik Transparansi Keluarga Penerima Manfaat (KPM)',
+                labels: ['Penerima PKH', 'Penerima BPNT Sembako', 'BLT Dana Desa', 'Bantuan Bibit Sambung Pucuk', 'Keluarga Mandiri (Non-Bansos)'],
+                values: [49, 76, 40, 88, 119],
+                colors: ['#dc2626', '#ea580c', '#ca8a04', '#16a34a', '#0284c7']
+            },
+            'komoditas': {
+                title: 'Potensi Sektor Basis & Komoditas Unggulan',
+                sub: 'Grafik Luas Perkebunan & Klaster Industri Desa',
+                labels: ['Kakao Sambung Pucuk (360 Ha)', 'Cengkeh Lereng Bukit (120 Ha)', 'Perikanan & Rumput Laut (25 Ha)', 'Kelapa Dalam (85 Ha)', 'IKM Olahan Pangan (12 Unit)'],
+                values: [360, 120, 25, 85, 12],
+                colors: ['#7A0C2E', '#059669', '#d97706', '#0284c7', '#8b5cf6']
+            }
+        }
+    },
+    malamala: {
+        name: 'Kelurahan Mala-Mala',
+        kec: 'Kodeoha',
+        totalJiwa: 2194,
+        totalKk: 669,
+        dusunCount: 4,
+        kategori: {
+            'umur-kategori': {
+                title: 'Demografi Berdasar Umur (Kategori)',
+                sub: 'Grafik Umur (Kategori)',
+                labels: ['Anak-Anak (0 - 17 Th)', 'Dewasa (18 - 49 Th)', 'Tua (50 - 59 Th)', 'Tua Sekali (60+ Th)', 'Belum Mengisi'],
+                values: [486, 1054, 302, 184, 168],
+                colors: ['#60a5fa', '#1e293b', '#4ade80', '#fb923c', '#818cf8']
+            },
+            'umur-rentang': {
+                title: 'Demografi Berdasar Umur (Rentang)',
+                sub: 'Grafik Rentang Usia Sensus Penduduk',
+                labels: ['0 - 14 Th', '15 - 24 Th', '25 - 54 Th', '55 - 64 Th', '65+ Th'],
+                values: [450, 448, 860, 252, 184],
+                colors: ['#38bdf8', '#0ea5e9', '#059669', '#f59e0b', '#64748b']
+            },
+            'pendidikan': {
+                title: 'Distribusi Tingkat Pendidikan Dalam KK',
+                sub: 'Grafik Jenjang Pendidikan Tertinggi yang Ditamatkan',
+                labels: ['SD / Sederajat', 'SMP / Sederajat', 'SMA / SMK / MA', 'Diploma / Sarjana (D3/S1)', 'Tidak / Belum Sekolah'],
+                values: [746, 614, 570, 186, 78],
+                colors: ['#0284c7', '#0d9488', '#16a34a', '#ca8a04', '#94a3b8']
+            },
+            'pekerjaan': {
+                title: 'Mata Pencaharian & Sektor Pekerjaan',
+                sub: 'Grafik Distribusi Profesi dan Lapangan Usaha',
+                labels: ['Pedagang / Jasa & UMKM', 'PNS / TNI / Polri / Guru', 'Petani Kakao & Holti', 'Nelayan Pesisir', 'Buruh / Karyawan'],
+                values: [921, 307, 438, 285, 243],
+                colors: ['#7A0C2E', '#0284c7', '#d97706', '#7c3aed', '#64748b']
+            },
+            'status-perkawinan': {
+                title: 'Komposisi Status Perkawinan Penduduk',
+                sub: 'Grafik Status Pernikahan Administrasi Kependudukan',
+                labels: ['Kawin / Menikah', 'Belum Kawin', 'Cerai Hidup', 'Cerai Mati'],
+                values: [1174, 862, 88, 70],
+                colors: ['#059669', '#3b82f6', '#f59e0b', '#ef4444']
+            },
+            'agama': {
+                title: 'Komposisi Penduduk Menurut Agama',
+                sub: 'Grafik Kerukunan Umat Beragama Desa',
+                labels: ['Islam', 'Kristen Protestan', 'Katolik', 'Lainnya'],
+                values: [2176, 18, 0, 0],
+                colors: ['#7A0C2E', '#0284c7', '#8b5cf6', '#f59e0b']
+            },
+            'jenis-kelamin': {
+                title: 'Rasio Jenis Kelamin (Sex Ratio)',
+                sub: 'Grafik Perbandingan Laki-Laki & Perempuan',
+                labels: ['Laki-Laki', 'Perempuan'],
+                values: [1108, 1086],
+                colors: ['#005ea6', '#e11d48']
+            },
+            'golongan-darah': {
+                title: 'Inventarisasi Golongan Darah Warga',
+                sub: 'Grafik Kesiapsiagaan Donor Darah Desa',
+                labels: ['Golongan A', 'Golongan B', 'Golongan AB', 'Golongan O', 'Belum Diketahui'],
+                values: [460, 526, 195, 701, 312],
+                colors: ['#ef4444', '#f97316', '#8b5cf6', '#10b981', '#94a3b8']
+            },
+            'dusun': {
+                title: 'Distribusi Penduduk Menurut Lingkungan',
+                sub: 'Grafik Sebaran Penduduk Tiap Wilayah Lingkungan',
+                labels: ['Lingkungan I Pasar Lama', 'Lingkungan II Bahari', 'Lingkungan III Perbukitan', 'Lingkungan IV Pelayanan'],
+                values: [582, 554, 542, 516],
+                colors: ['#7A0C2E', '#0284c7', '#d97706', '#6366f1']
+            },
+            'bantuan-sosial': {
+                title: 'Penerima Bantuan Sosial Pemerintah',
+                sub: 'Grafik Transparansi Keluarga Penerima Manfaat (KPM)',
+                labels: ['Penerima PKH', 'Penerima BPNT Sembako', 'BLT Kelurahan', 'Bantuan Modal UMKM', 'Keluarga Mandiri (Non-Bansos)'],
+                values: [68, 110, 55, 120, 316],
+                colors: ['#dc2626', '#ea580c', '#ca8a04', '#16a34a', '#0284c7']
+            },
+            'komoditas': {
+                title: 'Potensi Sektor Basis & Komoditas Unggulan',
+                sub: 'Grafik Luas Perkebunan & Klaster Industri Kelurahan',
+                labels: ['Sentra Perdagangan & UMKM (140 Unit)', 'Perkebunan Kakao (210 Ha)', 'Industri Olahan Ikan (24 Unit)', 'Perikanan Tangkap (30 Perahu)', 'Jasa & Pergudangan'],
+                values: [140, 210, 24, 30, 45],
+                colors: ['#7A0C2E', '#059669', '#d97706', '#0284c7', '#8b5cf6']
+            }
+        }
+    }
+};
+
+let currentDesaChartType = 'bar';
+let currentDesaChartCategory = 'umur-kategori';
+let currentDesaChartInstance = null;
+let currentDesaPortalChartInstance = null;
+
+function renderDesaInteractiveChart(villageKey, categoryKey, chartType) {
+    if (villageKey) {
+        window.currentTargetVillage = villageKey;
+        window.currentVillageKey = villageKey;
+    }
+    const vKey = villageKey || window.currentTargetVillage || window.currentVillageKey || 'lapolu';
+    const cKey = categoryKey || currentDesaChartCategory || 'umur-kategori';
+    const cType = chartType || currentDesaChartType || 'bar';
+
+    currentDesaChartCategory = cKey;
+    currentDesaChartType = cType;
+
+    const vStats = VILLAGE_DETAILED_STATS[vKey] || VILLAGE_DETAILED_STATS.lapolu;
+    const catData = vStats.kategori[cKey] || vStats.kategori['umur-kategori'];
+
+    // List of targets: Main Dashboard (#view-dashboard) and Village Portal (#view-portal-desa)
+    const targets = [
+        {
+            canvasId: 'desaGraphicCanvas',
+            chipsId: 'desaChartSummaryChips',
+            titleId: 'desaChartMainTitle',
+            subId: 'desaChartSubTitle',
+            vNameId: 'desaChartActiveVillageName',
+            vJiwaId: 'desaChartTotalJiwaBadge',
+            vKkId: 'desaChartTotalKkBadge',
+            bannerPillId: 'bannerActiveDesaPill',
+            btnBarId: 'btnToggleBarGraph',
+            btnPieId: 'btnTogglePieGraph',
+            pillPrefix: 'btnPill-',
+            catPrefix: 'catBtn-',
+            getInst: () => currentDesaChartInstance,
+            setInst: (inst) => { currentDesaChartInstance = inst; }
+        },
+        {
+            canvasId: 'portalDesaGraphicCanvas',
+            chipsId: 'portalDesaChartSummaryChips',
+            titleId: 'portalDesaChartMainTitle',
+            subId: 'portalDesaChartSubTitle',
+            vNameId: 'portalDesaChartActiveVillageName',
+            vJiwaId: 'portalDesaChartTotalJiwaBadge',
+            vKkId: 'portalDesaChartTotalKkBadge',
+            bannerPillId: 'portalBannerActiveDesaPill',
+            btnBarId: 'portalBtnToggleBarGraph',
+            btnPieId: 'portalBtnTogglePieGraph',
+            pillPrefix: 'portalBtnPill-',
+            catPrefix: 'portalCatBtn-',
+            getInst: () => currentDesaPortalChartInstance,
+            setInst: (inst) => { currentDesaPortalChartInstance = inst; }
+        }
+    ];
+
+    targets.forEach(t => {
+        // 1. Text & Titles
+        const titleEl = document.getElementById(t.titleId);
+        const subEl = document.getElementById(t.subId);
+        const vNameBadge = document.getElementById(t.vNameId);
+        const totalJiwaBadge = document.getElementById(t.vJiwaId);
+        const totalKkBadge = document.getElementById(t.vKkId);
+        const bannerDesaPill = document.getElementById(t.bannerPillId);
+
+        if (titleEl) titleEl.textContent = catData.title;
+        if (vNameBadge) vNameBadge.textContent = vStats.name;
+        if (totalJiwaBadge) totalJiwaBadge.textContent = vStats.totalJiwa.toLocaleString('id-ID');
+        if (totalKkBadge) totalKkBadge.textContent = vStats.totalKk.toLocaleString('id-ID');
+        if (bannerDesaPill) bannerDesaPill.textContent = `${vStats.name.toUpperCase()} (KEC. ${vStats.kec.toUpperCase()})`;
+
+        // 2. Toggle Buttons
+        const btnBar = document.getElementById(t.btnBarId);
+        const btnPie = document.getElementById(t.btnPieId);
+
+        if (btnBar && btnPie) {
+            if (cType === 'bar') {
+                btnBar.className = 'px-4 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 border border-[#7A0C2E] bg-[#7A0C2E] text-white shadow-md cursor-pointer';
+                btnPie.className = 'px-4 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 border border-transparent bg-transparent text-slate-600 hover:text-emerald-800 hover:bg-white cursor-pointer';
+            } else {
+                btnPie.className = 'px-4 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 border border-[#7A0C2E] bg-[#7A0C2E] text-white shadow-md cursor-pointer';
+                btnBar.className = 'px-4 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 border border-transparent bg-transparent text-slate-600 hover:text-emerald-800 hover:bg-white cursor-pointer';
+            }
+        }
+
+        // 3. Pills in Banner
+        const pubPills = ['dusun', 'umur-rentang', 'pendidikan', 'umur-kategori', 'pekerjaan', 'status-perkawinan', 'agama', 'jenis-kelamin'];
+        pubPills.forEach(pillKey => {
+            const pillBtn = document.getElementById(t.pillPrefix + pillKey);
+            if (pillBtn) {
+                if (pillKey === cKey) {
+                    pillBtn.className = 'btn-pub-pill active group';
+                } else {
+                    pillBtn.className = 'btn-pub-pill group';
+                }
+            }
+        });
+
+        // 4. Sidebar Category Buttons
+        const allCatKeys = ['umur-rentang', 'umur-kategori', 'pendidikan', 'pekerjaan', 'status-perkawinan', 'agama', 'jenis-kelamin', 'golongan-darah', 'dusun', 'bantuan-sosial', 'komoditas'];
+        allCatKeys.forEach(k => {
+            const catBtn = document.getElementById(t.catPrefix + k);
+            if (catBtn) {
+                if (k === cKey) {
+                    catBtn.className = 'chart-cat-item active';
+                } else {
+                    catBtn.className = 'chart-cat-item';
+                }
+            }
+        });
+
+        // 5. Canvas Chart.js
+        const canvas = document.getElementById(t.canvasId);
+        if (canvas && typeof Chart !== 'undefined') {
+            const oldInst = t.getInst();
+            if (oldInst) {
+                try { oldInst.destroy(); } catch (e) {}
+            }
+
+            const ctx = canvas.getContext('2d');
+            const isBar = (cType === 'bar');
+            let newChart;
+
+            if (isBar) {
+                newChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: catData.labels,
+                        datasets: [{
+                            label: 'Jumlah (Jiwa)',
+                            data: catData.values,
+                            backgroundColor: catData.colors,
+                            borderColor: '#ffffff',
+                            borderWidth: 2,
+                            borderRadius: 8,
+                            maxBarThickness: 65
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: { duration: 600 },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: '#0f172a',
+                                titleFont: { size: 13, weight: 'bold' },
+                                bodyFont: { size: 12 },
+                                padding: 12,
+                                cornerRadius: 10,
+                                callbacks: {
+                                    label: function(context) {
+                                        const val = context.raw;
+                                        const total = catData.values.reduce((a, b) => a + b, 0);
+                                        const pct = total > 0 ? ((val / total) * 100).toFixed(1) : 0;
+                                        return ` ${val.toLocaleString('id-ID')} (${pct}%)`;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                ticks: {
+                                    font: { size: 10.5, weight: 'bold' },
+                                    color: '#334155'
+                                }
+                            },
+                            y: {
+                                grid: { color: '#f1f5f9' },
+                                ticks: {
+                                    font: { size: 10, weight: '600' },
+                                    color: '#64748b',
+                                    callback: v => v >= 1000 ? (v/1000) + 'k' : v
+                                }
+                            }
+                        }
+                    }
+                });
+            } else {
+                newChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: catData.labels,
+                        datasets: [{
+                            data: catData.values,
+                            backgroundColor: catData.colors,
+                            borderColor: '#ffffff',
+                            borderWidth: 3,
+                            hoverOffset: 12
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: { duration: 600 },
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    boxWidth: 14,
+                                    padding: 14,
+                                    font: { size: 11, weight: 'bold' },
+                                    color: '#1e293b'
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: '#0f172a',
+                                titleFont: { size: 13, weight: 'bold' },
+                                bodyFont: { size: 12 },
+                                padding: 12,
+                                cornerRadius: 10,
+                                callbacks: {
+                                    label: function(context) {
+                                        const val = context.raw;
+                                        const total = catData.values.reduce((a, b) => a + b, 0);
+                                        const pct = total > 0 ? ((val / total) * 100).toFixed(1) : 0;
+                                        return ` ${context.label}: ${val.toLocaleString('id-ID')} (${pct}%)`;
+                                    }
+                                }
+                            }
+                        },
+                        cutout: '52%'
+                    }
+                });
+            }
+            t.setInst(newChart);
+        }
+
+        // 6. Chips Summary
+        const chipsContainer = document.getElementById(t.chipsId);
+        if (chipsContainer) {
+            const total = catData.values.reduce((a, b) => a + b, 0);
+            chipsContainer.innerHTML = catData.labels.map((lbl, idx) => {
+                const val = catData.values[idx] || 0;
+                const pct = total > 0 ? ((val / total) * 100).toFixed(1) : 0;
+                const color = catData.colors[idx] || '#10b981';
+                return `
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/90 flex flex-col justify-between hover:bg-slate-100 transition">
+                        <div class="flex items-center gap-1.5 mb-1">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${color}"></span>
+                            <span class="text-[11px] font-bold text-slate-700 truncate" title="${lbl}">${lbl}</span>
+                        </div>
+                        <div class="flex items-baseline justify-between mt-1">
+                            <span class="text-sm font-black text-slate-900">${val.toLocaleString('id-ID')}</span>
+                            <span class="text-[10.5px] font-extrabold text-emerald-800 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">${pct}%</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+    });
+}
+
+function switchDesaChartType(type) {
+    currentDesaChartType = type;
+    renderDesaInteractiveChart(window.currentTargetVillage, currentDesaChartCategory, type);
+}
+
+function selectDesaChartCategory(categoryKey) {
+    currentDesaChartCategory = categoryKey;
+    renderDesaInteractiveChart(window.currentTargetVillage, categoryKey, currentDesaChartType);
+    
+    // Smooth scroll ke area grafik jika diklik dari banner publikasi
+    const chartCard = document.getElementById('sectionDataGrafikDesa') || document.getElementById('portalSectionDataGrafikDesa');
+    if (chartCard && window.innerWidth < 1024) {
+        chartCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
+
+// Global expose
+window.VILLAGE_DETAILED_STATS = VILLAGE_DETAILED_STATS;
+window.renderDesaInteractiveChart = renderDesaInteractiveChart;
+window.switchDesaChartType = switchDesaChartType;
+window.selectDesaChartCategory = selectDesaChartCategory;
+
+
+// ==============================================================
+// 10. DEDICATED FULL-WIDTH VILLAGE PORTAL CONTROLLER (KELOPAK 02)
+// ==============================================================
+function openDedicatedVillagePortal(desaKey = 'lapolu') {
+    currentPortalDesaKey = desaKey;
+    currentPortalActiveMenu = 'profil';
+    currentPortalActiveSub = 'profil';
+
+    const landing = document.getElementById('mainPortalLanding') || document.querySelector('main');
+    const dedicatedView = document.getElementById('view-portal-profil-desa');
+    const topNav = document.getElementById('mainDescanNavbar') || document.querySelector('header');
+
+    if (landing) landing.style.display = 'none';
+    if (topNav) topNav.style.display = 'none';
+
+    if (dedicatedView) {
+        dedicatedView.classList.remove('hidden');
+        dedicatedView.style.display = 'block';
+        initVillageHeader(desaKey, 'dedicatedVillageHeaderWrapper');
+        renderVillageMainLayout(desaKey, 'profil', 'profil');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+        // Fallback: navigate to dedicated page or switch tab
+        window.location.href = '/desacan-menu';
+    }
+}
+
+function closeDedicatedVillagePortal() {
+    const landing = document.getElementById('mainPortalLanding') || document.querySelector('main');
+    const dedicatedView = document.getElementById('view-portal-profil-desa');
+    const topNav = document.getElementById('mainDescanNavbar') || document.querySelector('header');
+
+    if (dedicatedView) {
+        dedicatedView.classList.add('hidden');
+        dedicatedView.style.display = 'none';
+    }
+    if (landing) landing.style.display = '';
+    if (topNav) topNav.style.display = '';
+
+    const statSec = document.getElementById('statistik-penduduk');
+    if (statSec) {
+        statSec.scrollIntoView({ behavior: 'smooth' });
+    } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+}
+
+function switchDedicatedVillage(desaKey) {
+    currentPortalDesaKey = desaKey;
+    initVillageHeader(desaKey, 'dedicatedVillageHeaderWrapper');
+    renderVillageMainLayout(desaKey, currentPortalActiveMenu || 'profil', currentPortalActiveSub || 'profil');
+    const selector = document.getElementById('villagePortalSwitcherSelect');
+    if (selector) selector.value = desaKey;
+}
+
+function handleCommentSubmit(event) {
+    if (event) event.preventDefault();
+    const commentBox = document.getElementById('commentSuccessToast');
+    if (commentBox) {
+        commentBox.classList.remove('hidden');
+        setTimeout(() => commentBox.classList.add('hidden'), 5000);
+    } else {
+        alert('Terima kasih! Komentar Anda telah terkirim dan akan ditinjau oleh Administrator.');
+    }
+    event.target.reset();
+}
+
+function switchAgendaTab(tabKey) {
+    const btnBaru = document.getElementById('tabAgendaBaru');
+    const btnLama = document.getElementById('tabAgendaLama');
+    const content = document.getElementById('agendaContentList');
+    if (!content) return;
+    const d = getActiveDesaData();
+
+    if (tabKey === 'baru') {
+        if (btnBaru) {
+            btnBaru.className = 'flex-1 py-2.5 text-center text-emerald-800 border-b-2 border-emerald-600 bg-white font-bold';
+        }
+        if (btnLama) {
+            btnLama.className = 'flex-1 py-2.5 text-center text-slate-500 hover:text-slate-800 font-bold';
+        }
+        content.innerHTML = `
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+                <div class="flex items-center gap-1.5 text-emerald-800 font-extrabold">
+                    <i class="bi bi-calendar-event"></i>
+                    <span>30 Oktober 2026</span>
+                </div>
+                <div class="font-bold text-slate-900 leading-snug">Kunjungan Peserta Pelatihan Balai Pemerintah Desa</div>
+                <div class="text-[11px] text-slate-500">Waktu: 09:00 WITA • Lokasi: Balai Pertemuan Desa</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+                <div class="flex items-center gap-1.5 text-emerald-800 font-extrabold">
+                    <i class="bi bi-calendar-event"></i>
+                    <span>15 November 2026</span>
+                </div>
+                <div class="font-bold text-slate-900 leading-snug">Sosialisasi Pembinaan Statistik Sektoral BPS DESCAN</div>
+                <div class="text-[11px] text-slate-500">Waktu: 08:30 WITA • Lokasi: Kantor Desa ${d.name}</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+                <div class="flex items-center gap-1.5 text-emerald-800 font-extrabold">
+                    <i class="bi bi-calendar-event"></i>
+                    <span>22 Desember 2026</span>
+                </div>
+                <div class="font-bold text-slate-900 leading-snug">Musyawarah Perencanaan Pembangunan Desa (Musrenbangdes)</div>
+                <div class="text-[11px] text-slate-500">Waktu: 10:00 WITA • Lokasi: Aula Serbaguna</div>
+            </div>
+        `;
+    } else {
+        if (btnLama) {
+            btnLama.className = 'flex-1 py-2.5 text-center text-emerald-800 border-b-2 border-emerald-600 bg-white font-bold';
+        }
+        if (btnBaru) {
+            btnBaru.className = 'flex-1 py-2.5 text-center text-slate-500 hover:text-slate-800 font-bold';
+        }
+        content.innerHTML = `
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1 opacity-80">
+                <div class="flex items-center gap-1.5 text-slate-500 font-extrabold">
+                    <i class="bi bi-calendar-check"></i>
+                    <span>10 September 2026 (Selesai)</span>
+                </div>
+                <div class="font-bold text-slate-800 leading-snug">Bimbingan Teknis Metadata Statistik Desa Cantik</div>
+                <div class="text-[11px] text-slate-500">Waktu: 09:00 WITA • BPS Kabupaten Kolaka Utara</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1 opacity-80">
+                <div class="flex items-center gap-1.5 text-slate-500 font-extrabold">
+                    <i class="bi bi-calendar-check"></i>
+                    <span>14 Agustus 2026 (Selesai)</span>
+                </div>
+                <div class="font-bold text-slate-800 leading-snug">Rembuk Stunting &amp; Verifikasi Data Balita Terintegrasi</div>
+                <div class="text-[11px] text-slate-500">Waktu: 08:30 WITA • Posyandu Desa ${d.name}</div>
+            </div>
+        `;
+    }
 }
