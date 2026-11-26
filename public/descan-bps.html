@@ -2171,15 +2171,28 @@
                         </span>
                     </td>
                     <td class="py-3.5 px-4">
-                        <div class="w-36 space-y-1">
-                            <div class="flex justify-between text-[10px] font-bold">
-                                <span class="text-[#6B7D71]">${v.kegiatanSelesai} / ${v.kegiatanTotal} Sesi</span>
-                                <span class="text-[#246B45] font-black">${v.progresKegiatan}%</span>
-                            </div>
-                            <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                                <div class="h-full bg-gradient-to-r from-[#246B45] to-[#38875B]" style="width: ${v.progresKegiatan}%"></div>
-                            </div>
-                        </div>
+                        ${(() => {
+                            let progColor = 'from-[#16A34A] to-[#22C55E]';
+                            let progTxt = 'text-[#15803D]';
+                            if (v.progresKegiatan < 70) {
+                                progColor = 'from-[#D97706] to-[#FBBF24]';
+                                progTxt = 'text-[#B45309]';
+                            } else if (v.progresKegiatan < 85) {
+                                progColor = 'from-[#0284C7] to-[#38BDF8]';
+                                progTxt = 'text-[#0284C7]';
+                            }
+                            return `
+                                <div class="w-36 space-y-1">
+                                    <div class="flex justify-between text-[10px] font-bold">
+                                        <span class="text-[#6B7D71]">${v.kegiatanSelesai} / ${v.kegiatanTotal} Sesi</span>
+                                        <span class="${progTxt} font-black">${v.progresKegiatan}%</span>
+                                    </div>
+                                    <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                                        <div class="h-full bg-gradient-to-r ${progColor} transition-all duration-700" style="width: ${v.progresKegiatan}%"></div>
+                                    </div>
+                                </div>
+                            `;
+                        })()}
                     </td>
                     <td class="py-3.5 px-4 text-center">
                         <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 font-black text-xs">
@@ -2187,12 +2200,19 @@
                         </span>
                     </td>
                     <td class="py-3.5 px-4">
-                        <div class="flex items-center gap-2">
-                            <span class="font-black text-[#24352B]">${v.kelengkapanData}%</span>
-                            <div class="w-14 h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                                <div class="h-full bg-gradient-to-r from-emerald-500 to-teal-500" style="width: ${v.kelengkapanData}%"></div>
-                            </div>
-                        </div>
+                        ${(() => {
+                            let kColor = 'from-emerald-500 to-teal-500';
+                            if (v.kelengkapanData < 70) kColor = 'from-amber-500 to-yellow-400';
+                            else if (v.kelengkapanData < 85) kColor = 'from-sky-500 to-blue-500';
+                            return `
+                                <div class="flex items-center gap-2">
+                                    <span class="font-black text-[#24352B]">${v.kelengkapanData}%</span>
+                                    <div class="w-14 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                                        <div class="h-full bg-gradient-to-r ${kColor} transition-all duration-700" style="width: ${v.kelengkapanData}%"></div>
+                                    </div>
+                                </div>
+                            `;
+                        })()}
                     </td>
                     <td class="py-3.5 px-4 text-slate-500 text-[11px] font-medium">
                         ${v.updateTerakhir}
@@ -2227,38 +2247,100 @@
                 const completeCnt = pillars.filter(([_, ready]) => ready).length;
                 const pct = Math.round((completeCnt / pillars.length) * 100);
 
+                // Variasi warna visual harmonis & makna indikator (Hijau: Lengkap, Biru: Menengah, Amber: Perhatian)
+                let tierBorderClass = 'border-slate-200/90 hover:border-[#246B45]/60';
+                let tierBadgeClass = 'bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]';
+                let tierStatusText = 'Data Lengkap';
+                let progressGradient = 'from-[#16A34A] to-[#22C55E]';
+                let pctTextClass = 'text-[#15803D]';
+                let accentTop = 'bg-[#16A34A]';
+
+                if (pct < 70) {
+                    // Rendah / Butuh Perhatian (< 70%) - Aksen amber lembut
+                    tierBorderClass = 'border-amber-200/80 hover:border-amber-400';
+                    tierBadgeClass = 'bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]';
+                    tierStatusText = 'Butuh Perhatian';
+                    progressGradient = 'from-[#D97706] to-[#FBBF24]';
+                    pctTextClass = 'text-[#B45309]';
+                    accentTop = 'bg-[#D97706]';
+                } else if (pct < 85) {
+                    // Menengah (70% - 84%) - Aksen biru modern
+                    tierBorderClass = 'border-sky-200/80 hover:border-sky-400';
+                    tierBadgeClass = 'bg-[#F0F9FF] text-[#0369A1] border-[#BAE6FD]';
+                    tierStatusText = 'Progres Baik';
+                    progressGradient = 'from-[#0284C7] to-[#38BDF8]';
+                    pctTextClass = 'text-[#0284C7]';
+                    accentTop = 'bg-[#0284C7]';
+                } else {
+                    // Tinggi / Lengkap (>= 85%) - Aksen hijau lembut / soft sage
+                    tierBorderClass = 'border-[#D1DCD3] hover:border-[#16A34A]';
+                    tierBadgeClass = 'bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]';
+                    tierStatusText = 'Sangat Lengkap';
+                    progressGradient = 'from-[#246B45] to-[#38875B]';
+                    pctTextClass = 'text-[#15803D]';
+                    accentTop = 'bg-[#246B45]';
+                }
+
                 return `
-                    <div class="bps-card p-4 sm:p-5 border border-[#E1EAE3] hover:shadow-md transition space-y-3.5">
-                        <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
-                            <div>
-                                <h4 class="font-extrabold text-sm text-[#24352B]">${v.name}</h4>
-                                <span class="text-[10.5px] text-slate-400 font-semibold">Kec. ${v.kec} • Skor LKE: <strong class="text-[#246B45]">${v.skorLke}%</strong></span>
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border ${tierBorderClass} shadow-2xs hover:shadow-md hover:-translate-y-1 transition-all duration-300 space-y-3.5 relative overflow-hidden group">
+                        <!-- Top Accent Highlight -->
+                        <div class="absolute top-0 left-0 right-0 h-1 ${accentTop} opacity-85 group-hover:opacity-100 transition-opacity"></div>
+
+                        <!-- Card Header: Nama Desa, Status, Kecamatan, Skor LKE -->
+                        <div class="flex items-start justify-between pb-3 border-b border-slate-100/90 pt-0.5">
+                            <div class="min-w-0 pr-2">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <h4 class="font-black text-sm text-[#24352B] truncate group-hover:text-[#246B45] transition-colors">${v.name}</h4>
+                                    <span class="text-[9.5px] font-black px-2 py-0.5 rounded-full ${tierBadgeClass} border shrink-0">${tierStatusText}</span>
+                                </div>
+                                <div class="flex items-center gap-2 mt-1 text-[11px] text-slate-500 font-medium">
+                                    <span>Kec. ${v.kec}</span>
+                                    <span class="text-slate-300">•</span>
+                                    <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-slate-700 font-bold text-[10px]">
+                                        LKE: <strong class="text-[#246B45]">${v.skorLke}%</strong>
+                                    </span>
+                                </div>
                             </div>
-                            <div class="text-right">
-                                <span class="text-xs font-black text-emerald-700">${pct}%</span>
-                                <span class="text-[9px] text-slate-400 block">${completeCnt}/7 Pilar</span>
+                            <div class="text-right shrink-0">
+                                <span class="text-base font-black ${pctTextClass} tracking-tight">${pct}%</span>
+                                <span class="text-[10px] text-slate-400 font-bold block">${completeCnt}/7 Pilar</span>
                             </div>
                         </div>
 
-                        <!-- Progress Bar -->
-                        <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-                            <div class="h-full bg-gradient-to-r from-[#246B45] to-[#38875B]" style="width: ${pct}%"></div>
+                        <!-- Progress Bar with Smooth Animated Fill -->
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-[10.5px] font-semibold text-slate-500">
+                                <span>Kesiapan Pilar SDI</span>
+                                <span class="font-bold text-slate-700">${completeCnt} dari 7 Selesai</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden p-0.5 border border-slate-200/60 shadow-inner">
+                                <div class="h-full bg-gradient-to-r ${progressGradient} rounded-full transition-all duration-1000 ease-out" style="width: ${pct}%"></div>
+                            </div>
                         </div>
 
                         <!-- 7 Pillars Checklist Grid -->
                         <div class="grid grid-cols-2 gap-1.5 text-[10.5px]">
                             ${pillars.map(([name, ready]) => `
-                                <div class="p-1.5 rounded-lg flex items-center justify-between gap-1.5 ${ready ? 'bg-emerald-50/60 text-emerald-800' : 'bg-slate-50 text-slate-400'}">
-                                    <span class="truncate">${name}</span>
-                                    <i class="bi ${ready ? 'bi-check-circle-fill text-emerald-600' : 'bi-dash-circle text-slate-300'} shrink-0 text-xs"></i>
+                                <div class="p-1.5 px-2 rounded-xl flex items-center justify-between gap-1.5 border transition-all ${
+                                    ready 
+                                        ? 'bg-[#ECFDF5]/80 text-[#065F46] border-[#A7F3D0]/60 hover:bg-[#ECFDF5]' 
+                                        : 'bg-[#F8FAFC] text-[#64748B] border-slate-200 hover:bg-slate-100/70'
+                                }">
+                                    <span class="truncate font-medium">${name}</span>
+                                    <i class="bi ${ready ? 'bi-check-circle-fill text-[#10B981]' : 'bi-dash-circle text-slate-300'} shrink-0 text-xs"></i>
                                 </div>
                             `).join('')}
                         </div>
 
-                        <div class="pt-1 flex items-center justify-between text-[10.5px]">
-                            <span class="text-slate-400 font-medium">Update: ${v.updateTerakhir.split(',')[0]}</span>
-                            <button type="button" onclick="openBpsVillageDetail('${v.key}')" class="text-[#246B45] font-extrabold hover:underline">
-                                Rincian Pilar →
+                        <!-- Divider & Footer: Waktu Update & Tombol Rincian Pilar -->
+                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[10.5px]">
+                            <span class="text-slate-400 font-medium flex items-center gap-1">
+                                <i class="bi bi-clock-history text-slate-400 text-xs"></i>
+                                ${v.updateTerakhir.split(',')[0]}
+                            </span>
+                            <button type="button" onclick="openBpsVillageDetail('${v.key}')" class="text-[#246B45] hover:text-[#194D35] font-extrabold flex items-center gap-1 group/btn cursor-pointer py-1 px-2 rounded-lg hover:bg-[#DCEFE3]/50 transition">
+                                <span>Rincian Pilar</span>
+                                <i class="bi bi-arrow-right text-xs group-hover/btn:translate-x-0.5 transition-transform"></i>
                             </button>
                         </div>
                     </div>
@@ -2699,20 +2781,32 @@
                 ? VILLAGES_DATA 
                 : VILLAGES_DATA.filter(v => v.kec.toLowerCase() === filterKec.toLowerCase());
 
-            tbody.innerHTML = filtered.map((v, idx) => `
-                <tr class="hover:bg-sky-50/40 transition">
+            tbody.innerHTML = filtered.map((v, idx) => {
+                const numScore = parseInt(v.score) || 0;
+                let sColor = 'from-[#16A34A] to-[#22C55E]';
+                let sTxt = 'text-[#15803D]';
+                if (numScore < 70) {
+                    sColor = 'from-[#D97706] to-[#FBBF24]';
+                    sTxt = 'text-[#B45309]';
+                } else if (numScore < 85) {
+                    sColor = 'from-[#0284C7] to-[#38BDF8]';
+                    sTxt = 'text-[#0284C7]';
+                }
+
+                return `
+                <tr class="hover:bg-slate-50/80 transition">
                     <td class="py-3.5 px-4 font-black text-[#24352B]">
                         <div class="flex items-center gap-2">
-                            <span class="w-6 h-6 rounded-lg bg-rose-50 text-[#246B45] border border-rose-200 flex items-center justify-center text-[10px] font-black">${idx + 1}</span>
+                            <span class="w-6 h-6 rounded-lg bg-[#DCEFE3] text-[#194D35] border border-[#A8C8B1] flex items-center justify-center text-[10px] font-black">${idx + 1}</span>
                             <span>${v.name}</span>
                         </div>
                     </td>
                     <td class="py-3.5 px-4 text-[#6B7D71] font-medium">Kec. ${v.kec}</td>
                     <td class="py-3.5 px-4">
                         <div class="flex items-center gap-2">
-                            <span class="font-extrabold text-[#246B45]">${v.score}</span>
+                            <span class="font-extrabold ${sTxt}">${v.score}</span>
                             <div class="w-16 h-2 rounded-full bg-slate-100 overflow-hidden">
-                                <div class="h-full bg-gradient-to-r from-[#246B45] to-[#38875B]" style="width: ${v.score}"></div>
+                                <div class="h-full bg-gradient-to-r ${sColor} transition-all duration-700" style="width: ${v.score}"></div>
                             </div>
                         </div>
                     </td>
