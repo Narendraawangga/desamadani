@@ -159,6 +159,13 @@
                     <span class="dc-ico"><i class="bi bi-headset"></i></span>
                     <span class="flex-1 truncate">Layanan PST BPS</span>
                 </button>
+                <a href="/descan/bps" onclick="if(window.location.protocol==='file:'||window.location.pathname.endsWith('.html'))this.href='descan-bps.html';" id="nav-admin-bps-link" class="nav-tab flex items-center justify-between text-[#24352B] hover:text-[#246B45]">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="dc-ico"><i class="bi bi-shield-shaded text-[#246B45]"></i></span>
+                        <span class="flex-1 truncate">Portal Admin BPS</span>
+                    </div>
+                    <span class="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-[#DCEFE3] text-[#194D35] border border-[#A8C8B1]">Admin</span>
+                </a>
             </div>
         </div>
 

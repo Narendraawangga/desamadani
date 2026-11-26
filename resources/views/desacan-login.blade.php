@@ -24,13 +24,15 @@
                     },
                     colors: {
                         theme: {
-                            rose: '#9F1239',
-                            crimson: '#BE123C',
-                            darkRose: '#881337',
-                            ice: '#E0F2FE',
-                            iceLight: '#F0F9FF',
-                            iceBorder: '#BAE6FD',
-                            iceAccent: '#0284C7'
+                            forest: '#246B45',
+                            primary: '#38875B',
+                            deep: '#194D35',
+                            mint: '#DCEFE3',
+                            sage: '#A8C8B1',
+                            bpsBg: '#F5F9F6',
+                            bpsBorder: '#E1EAE3',
+                            bpsText: '#24352B',
+                            bpsMuted: '#6B7D71'
                         }
                     }
                 }
@@ -42,22 +44,36 @@
     <script src="/js/descan-auth.js"></script>
 
     <style>
+        :root {
+            --bps-forest: #246B45;
+            --bps-primary: #38875B;
+            --bps-deep: #194D35;
+            --bps-mint: #DCEFE3;
+            --bps-sage: #A8C8B1;
+            --bps-bg: #F5F9F6;
+            --bps-card: #FFFFFF;
+            --bps-border: #E1EAE3;
+            --bps-text: #24352B;
+            --bps-muted: #6B7D71;
+        }
+
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background: radial-gradient(circle at 10% 20%, #4C0519 0%, #1E293B 60%, #0F172A 100%);
+            background-color: var(--bps-bg);
+            color: var(--bps-text);
             min-height: 100vh;
             overflow-x: hidden;
         }
 
         .bg-grid-mesh {
-            background-image: radial-gradient(rgba(224, 242, 254, 0.1) 1px, transparent 1px);
+            background-image: radial-gradient(rgba(36, 107, 69, 0.08) 1px, transparent 1px);
             background-size: 28px 28px;
         }
 
         .card-surface {
             background: #FFFFFF;
-            border: 1px solid #BAE6FD;
-            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+            border: 1px solid var(--bps-border);
+            box-shadow: 0 20px 45px -15px rgba(25, 77, 53, 0.08);
         }
 
         .role-tab-btn {
@@ -65,10 +81,10 @@
             cursor: pointer;
         }
         .role-tab-btn.active {
-            background: linear-gradient(135deg, #9F1239 0%, #BE123C 100%);
+            background: var(--bps-forest);
             color: #FFFFFF !important;
-            box-shadow: 0 4px 15px rgba(159, 18, 57, 0.35);
-            border-color: #9F1239;
+            box-shadow: 0 4px 12px rgba(36, 107, 69, 0.25);
+            border-color: var(--bps-forest);
         }
 
         .btn-shimmer-sweep {
@@ -82,7 +98,7 @@
             left: -100%;
             width: 60%;
             height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
             transform: skewX(-20deg);
             animation: btnGleam 5s ease-in-out infinite;
         }
@@ -92,7 +108,7 @@
         }
 
         .shimmer-top-bar {
-            background: linear-gradient(90deg, #9F1239, #BE123C, #0284C7, #BAE6FD, #9F1239);
+            background: linear-gradient(90deg, #194D35, #246B45, #38875B, #A8C8B1, #DCEFE3, #246B45);
             background-size: 300% 100%;
             animation: shimmerFlow 7s ease infinite;
         }
@@ -103,37 +119,37 @@
         }
     </style>
 </head>
-<body class="text-slate-800 flex flex-col justify-between p-4 sm:p-6 lg:p-8 min-h-screen relative">
+<body class="flex flex-col justify-between p-4 sm:p-6 lg:p-8 min-h-screen relative">
 
     <!-- Subtle Ambient Grid Mesh -->
-    <div class="pointer-events-none fixed inset-0 z-0 bg-grid-mesh opacity-60"></div>
+    <div class="pointer-events-none fixed inset-0 z-0 bg-grid-mesh opacity-70"></div>
 
-    <!-- Ambient Glowing Orbs -->
-    <div class="pointer-events-none fixed -top-24 -left-24 w-96 h-96 bg-rose-500/20 rounded-full blur-3xl z-0"></div>
-    <div class="pointer-events-none fixed -bottom-24 -right-24 w-96 h-96 bg-sky-500/20 rounded-full blur-3xl z-0"></div>
+    <!-- Soft Sage/Mint Ambient Background Glows -->
+    <div class="pointer-events-none fixed -top-24 -left-24 w-96 h-96 bg-[#DCEFE3]/50 rounded-full blur-3xl z-0"></div>
+    <div class="pointer-events-none fixed -bottom-24 -right-24 w-96 h-96 bg-[#A8C8B1]/30 rounded-full blur-3xl z-0"></div>
 
     <!-- TOP HEADER -->
     <header class="relative z-10 w-full max-w-5xl mx-auto flex items-center justify-between pb-4 sm:pb-6">
         <a href="/descan" class="flex items-center gap-3 group">
-            <div class="flex items-center gap-2 bg-white/10 backdrop-blur-md px-3 py-2 rounded-2xl border border-white/20 shadow-lg group-hover:scale-105 transition-all">
-                <img src="/images/logo_kolaka_utara.png" alt="Pemkab Kolaka Utara" class="h-9 w-auto object-contain drop-shadow" title="Pemerintah Kabupaten Kolaka Utara">
-                <div class="h-6 w-[1.5px] bg-white/30"></div>
-                <img src="/images/logo_bps.png" alt="BPS Kolut" class="h-8 w-auto object-contain drop-shadow" title="Badan Pusat Statistik Kolaka Utara">
+            <div class="flex items-center gap-2 bg-white px-3 py-2 rounded-2xl border border-[#E1EAE3] shadow-xs group-hover:shadow-sm transition-all">
+                <img src="/images/logo_kolaka_utara.png" alt="Pemkab Kolaka Utara" class="h-9 w-auto object-contain" title="Pemerintah Kabupaten Kolaka Utara">
+                <div class="h-6 w-[1.5px] bg-[#E1EAE3]"></div>
+                <img src="/images/logo_bps.png" alt="BPS Kolut" class="h-8 w-auto object-contain" title="Badan Pusat Statistik Kolaka Utara">
             </div>
             <div>
-                <div class="text-xl sm:text-2xl font-black tracking-widest text-white leading-none flex items-center gap-2">
+                <div class="text-xl sm:text-2xl font-black tracking-widest text-[#194D35] leading-none flex items-center gap-2">
                     <span>DESCAN</span>
-                    <span class="text-[9px] px-2 py-0.5 rounded-full bg-rose-500/30 text-rose-200 font-extrabold border border-rose-400/40">PORTAL RESMI</span>
+                    <span class="text-[9px] px-2 py-0.5 rounded-full bg-[#DCEFE3] text-[#194D35] font-extrabold border border-[#A8C8B1]">PORTAL RESMI</span>
                 </div>
-                <div class="text-[10px] text-sky-200 font-bold tracking-wider uppercase mt-1">
+                <div class="text-[10px] text-[#6B7D71] font-bold tracking-wider uppercase mt-1">
                     Desa Cantik • BPS Kolaka Utara
                 </div>
             </div>
         </a>
 
         <div class="flex items-center gap-2">
-            <a href="/descan" class="px-4 py-2 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs backdrop-blur-md transition-all flex items-center gap-2 shadow-xs hover:shadow-md cursor-pointer">
-                <i class="bi bi-arrow-left"></i>
+            <a href="/descan" class="px-4 py-2 rounded-2xl bg-white hover:bg-[#F5F9F6] border border-[#E1EAE3] text-[#24352B] hover:text-[#246B45] font-bold text-xs transition-all flex items-center gap-2 shadow-2xs hover:shadow-xs cursor-pointer">
+                <i class="bi bi-arrow-left text-[#246B45]"></i>
                 <span class="hidden sm:inline">Kembali ke Beranda Publik</span>
                 <span class="sm:hidden">Beranda</span>
             </a>
@@ -144,36 +160,39 @@
     <main class="relative z-10 w-full max-w-5xl mx-auto my-auto py-2 sm:py-4">
         <div class="card-surface rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
             
-            <!-- LEFT PANEL: IDENTITAS ROLE & HERO -->
-            <div id="loginLeftPanel" class="lg:col-span-5 bg-gradient-to-b from-[#881337] via-[#4C0519] to-slate-950 text-white p-6 sm:p-8 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-rose-900/40 relative overflow-hidden">
+            <!-- LEFT PANEL: IDENTITAS ROLE & HERO (FOREST GREEN) -->
+            <div id="loginLeftPanel" class="lg:col-span-5 bg-gradient-to-br from-[#194D35] via-[#246B45] to-[#153F2B] text-white p-6 sm:p-8 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[#194D35]/50 relative overflow-hidden">
                 
+                <!-- Background Glow -->
+                <div class="absolute -right-12 -top-12 w-48 h-48 bg-[#DCEFE3]/15 rounded-full blur-2xl pointer-events-none"></div>
+
                 <div class="relative z-10 space-y-4">
-                    <div class="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-rose-200 bg-rose-950/60 px-3 py-1 rounded-full border border-rose-500/30">
-                        <span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span>
+                    <div class="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-[#DCEFE3] bg-white/10 px-3 py-1 rounded-full border border-white/15 backdrop-blur-xs">
+                        <span class="w-2 h-2 rounded-full bg-[#A8C8B1] animate-pulse"></span>
                         <span id="roleBadgeLabel">PORTAL RESMI ADMIN BPS</span>
                     </div>
 
                     <!-- Hero Visual Card -->
-                    <div class="relative w-full h-44 sm:h-52 rounded-2xl overflow-hidden border-2 border-white/20 shadow-2xl group">
-                        <img id="roleHeroPhoto" src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1000&q=80" alt="Hero Photo" class="w-full h-full object-cover">
-                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/40 to-transparent flex flex-col justify-end p-4">
-                            <span class="text-[10px] font-bold text-sky-300 uppercase tracking-wider" id="roleSubtitle">Kabupaten Kolaka Utara</span>
+                    <div class="relative w-full h-44 sm:h-52 rounded-2xl overflow-hidden border border-white/20 shadow-lg group bg-white/5">
+                        <img id="roleHeroPhoto" src="/images/logo_bps.png" alt="Hero Photo" class="w-full h-full object-contain p-4 bg-white/95">
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#194D35]/95 via-[#194D35]/40 to-transparent flex flex-col justify-end p-4">
+                            <span class="text-[10px] font-bold text-[#DCEFE3] uppercase tracking-wider" id="roleSubtitle">Kabupaten Kolaka Utara</span>
                             <h2 id="roleTitle" class="text-xl sm:text-2xl font-black text-white leading-tight">BPS Kabupaten Kolaka Utara</h2>
                         </div>
                     </div>
 
                     <!-- Role Description -->
                     <div class="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 space-y-1.5">
-                        <span class="text-[10px] font-black uppercase tracking-wider text-rose-300 block" id="roleKeyInfoLabel">Tanggung Jawab Utama</span>
-                        <p id="roleDescription" class="text-xs text-slate-200 leading-relaxed font-medium">
-                            Monitoring pemenuhan 44 indikator Desa Cantik, evaluasi Lembar Kerja Evaluasi (LKE), mengunggah modul materi pembinaan, dan mengunggah video mikrolearning edukasi.
+                        <span class="text-[10px] font-black uppercase tracking-wider text-[#DCEFE3] block" id="roleKeyInfoLabel">Tanggung Jawab Utama</span>
+                        <p id="roleDescription" class="text-xs text-[#E1EAE3] leading-relaxed font-medium">
+                            Monitoring pemenuhan 44 indikator Desa Cantik, evaluasi Lembar Kerja Evaluasi (LKE), mengunggah modul materi pembinaan, dan mengunggah video edukasi mikrolearning.
                         </p>
                     </div>
                 </div>
 
-                <div class="relative z-10 pt-4 mt-4 border-t border-rose-900/50 text-[11px] text-slate-400 font-medium flex items-center justify-between">
+                <div class="relative z-10 pt-4 mt-4 border-t border-white/15 text-[11px] text-[#A8C8B1] font-medium flex items-center justify-between">
                     <span>© 2026 BPS Kolaka Utara</span>
-                    <span class="inline-flex items-center gap-1 text-[10px] text-sky-300 font-bold"><i class="bi bi-shield-check"></i> SSL Terverifikasi</span>
+                    <span class="inline-flex items-center gap-1 text-[10px] text-[#DCEFE3] font-bold"><i class="bi bi-shield-check"></i> SSL Terverifikasi</span>
                 </div>
             </div>
 
@@ -186,13 +205,13 @@
 
                         <!-- ROLE SWITCHER TABS (BPS vs OPERATOR DESA) -->
                         <div>
-                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 block mb-2">Pilih Peran Akun Masuk:</span>
-                            <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-[#F0F9FF] border border-[#BAE6FD]">
-                                <button type="button" onclick="selectRole('bps')" id="roleTabBps" class="role-tab-btn active py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-2 border border-transparent">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#6B7D71] block mb-2">Pilih Peran Akun Masuk:</span>
+                            <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-[#F5F9F6] border border-[#E1EAE3]">
+                                <button type="button" onclick="selectRole('bps')" id="roleTabBps" class="role-tab-btn active py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-2 border border-[#246B45] bg-[#246B45] text-white shadow-xs">
                                     <i class="bi bi-building-fill text-sm"></i>
                                     <span>Admin BPS</span>
                                 </button>
-                                <button type="button" onclick="selectRole('operator')" id="roleTabOperator" class="role-tab-btn py-2.5 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-[#9F1239] flex items-center justify-center gap-2 border border-transparent">
+                                <button type="button" onclick="selectRole('operator')" id="roleTabOperator" class="role-tab-btn py-2.5 px-3 rounded-xl text-xs font-bold text-[#6B7D71] hover:text-[#24352B] flex items-center justify-center gap-2 border border-transparent">
                                     <i class="bi bi-house-door-fill text-sm"></i>
                                     <span>Operator Desa</span>
                                 </button>
@@ -201,14 +220,14 @@
 
                         <!-- Header Form -->
                         <div>
-                            <h1 class="text-2xl font-black text-slate-900 tracking-tight" id="formHeaderTitle">Masuk ke Portal Admin BPS</h1>
-                            <p class="text-xs text-slate-500 mt-1" id="formHeaderSubtitle">Gunakan kredensial pembina BPS Kolaka Utara untuk melanjutkan.</p>
+                            <h1 class="text-2xl font-black text-[#24352B] tracking-tight" id="formHeaderTitle">Masuk ke Portal Admin BPS</h1>
+                            <p class="text-xs text-[#6B7D71] mt-1" id="formHeaderSubtitle">Gunakan kredensial resmi pembina BPS Kolaka Utara untuk melanjutkan.</p>
                         </div>
 
                         <!-- VILLAGE SELECTOR (Only shown when Operator Desa is active) -->
-                        <div id="villageSelectorContainer" class="hidden space-y-1.5 p-3.5 rounded-2xl bg-sky-50/60 border border-[#BAE6FD]">
-                            <label for="selVillage" class="block text-xs font-extrabold text-slate-800">Pilih Desa Binaan:</label>
-                            <select id="selVillage" onchange="onVillageSelected(this.value)" class="w-full px-3 py-2.5 rounded-xl border border-[#BAE6FD] bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#9F1239]/20 focus:border-[#9F1239]">
+                        <div id="villageSelectorContainer" class="hidden space-y-1.5 p-3.5 rounded-2xl bg-[#F5F9F6] border border-[#E1EAE3]">
+                            <label for="selVillage" class="block text-xs font-extrabold text-[#24352B]">Pilih Desa Binaan:</label>
+                            <select id="selVillage" onchange="onVillageSelected(this.value)" class="w-full px-3 py-2.5 rounded-xl border border-[#E1EAE3] bg-white text-xs font-bold text-[#24352B] focus:outline-none focus:ring-2 focus:ring-[#38875B]/20 focus:border-[#38875B] transition">
                                 <option value="kamisi">1. Desa Kamisi (Kec. Kodeoha - Bahari Mandiri)</option>
                                 <option value="koroha">2. Desa Koroha (Kec. Kodeoha - Maritim Mandiri)</option>
                                 <option value="malamala">3. Kelurahan Mala-Mala (Kec. Kodeoha - Perkotaan Mandiri)</option>
@@ -228,20 +247,20 @@
 
                             <!-- Email -->
                             <div>
-                                <label for="inpEmail" class="block text-xs font-bold text-slate-700 mb-1.5">Alamat Email Resmi</label>
+                                <label for="inpEmail" class="block text-xs font-bold text-[#24352B] mb-1.5">Alamat Email Resmi</label>
                                 <div class="relative">
-                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm"><i class="bi bi-envelope-fill"></i></span>
-                                    <input type="email" id="inpEmail" required autocomplete="off" placeholder="admin@bps.go.id" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#9F1239]/20 focus:border-[#9F1239] transition">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#6B7D71] text-sm"><i class="bi bi-envelope-fill"></i></span>
+                                    <input type="email" id="inpEmail" required autocomplete="off" placeholder="admin.bps@descan.bps.go.id" class="w-full pl-10 pr-4 py-3 rounded-xl border border-[#E1EAE3] bg-white text-xs sm:text-sm font-semibold text-[#24352B] focus:outline-none focus:ring-2 focus:ring-[#38875B]/20 focus:border-[#38875B] transition">
                                 </div>
                             </div>
 
                             <!-- Password -->
                             <div>
-                                <label for="inpPassword" class="block text-xs font-bold text-slate-700 mb-1.5">Kata Sandi</label>
+                                <label for="inpPassword" class="block text-xs font-bold text-[#24352B] mb-1.5">Kata Sandi</label>
                                 <div class="relative">
-                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm"><i class="bi bi-lock-fill"></i></span>
-                                    <input type="password" id="inpPassword" required autocomplete="new-password" placeholder="Masukkan kata sandi" class="w-full pl-10 pr-12 py-3 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#9F1239]/20 focus:border-[#9F1239] transition">
-                                    <button type="button" onclick="togglePassVisibility()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 text-sm cursor-pointer" title="Lihat/Sembunyikan Sandi">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#6B7D71] text-sm"><i class="bi bi-lock-fill"></i></span>
+                                    <input type="password" id="inpPassword" required autocomplete="new-password" placeholder="Masukkan kata sandi" class="w-full pl-10 pr-12 py-3 rounded-xl border border-[#E1EAE3] bg-white text-xs sm:text-sm font-semibold text-[#24352B] focus:outline-none focus:ring-2 focus:ring-[#38875B]/20 focus:border-[#38875B] transition">
+                                    <button type="button" onclick="togglePassVisibility()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#6B7D71] hover:text-[#24352B] text-sm cursor-pointer" title="Lihat/Sembunyikan Sandi">
                                         <i id="eyePassIcon" class="bi bi-eye"></i>
                                     </button>
                                 </div>
@@ -249,19 +268,19 @@
 
                             <!-- Submit Button -->
                             <div class="pt-2">
-                                <button type="submit" id="btnSubmitLogin" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#9F1239] to-[#BE123C] hover:from-[#881337] hover:to-[#9F1239] text-white font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 cursor-pointer btn-shimmer-sweep active:scale-[0.99]">
+                                <button type="submit" id="btnSubmitLogin" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#246B45] via-[#38875B] to-[#246B45] hover:from-[#194D35] hover:to-[#246B45] text-white font-black text-xs sm:text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 cursor-pointer btn-shimmer-sweep active:scale-[0.99]">
                                     <span id="btnSubmitText">Masuk ke Portal Admin BPS →</span>
                                 </button>
                             </div>
                         </form>
 
                         <!-- Quick Demo / Autofill Actions -->
-                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-                            <button type="button" onclick="autoFillCredentials()" class="flex-1 py-2 rounded-xl bg-[#F0F9FF] hover:bg-[#E0F2FE] border border-[#BAE6FD] text-[#0284C7] font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+                        <div class="pt-2 border-t border-[#E1EAE3] flex items-center justify-between gap-2">
+                            <button type="button" onclick="autoFillCredentials()" class="flex-1 py-2 rounded-xl bg-[#F5F9F6] hover:bg-[#DCEFE3] border border-[#E1EAE3] text-[#246B45] font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
                                 <i class="bi bi-lightning-charge-fill text-amber-500"></i>
                                 <span>Isi Sandi Otomatis</span>
                             </button>
-                            <a href="/descan" class="py-2 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 font-bold text-xs transition text-center cursor-pointer">
+                            <a href="/descan" class="py-2 px-3 rounded-xl bg-white hover:bg-[#F5F9F6] border border-[#E1EAE3] text-[#6B7D71] hover:text-[#24352B] font-bold text-xs transition text-center cursor-pointer">
                                 Mode Publik
                             </a>
                         </div>
@@ -274,12 +293,12 @@
     </main>
 
     <!-- FOOTER -->
-    <footer class="relative z-10 w-full max-w-5xl mx-auto text-center text-xs text-sky-200/80 pt-4">
+    <footer class="relative z-10 w-full max-w-5xl mx-auto text-center text-xs text-[#6B7D71] pt-4">
         © 2026 Badan Pusat Statistik Kabupaten Kolaka Utara • Program Desa Cinta Statistik (DESCAN)
     </footer>
 
     <!-- TOAST -->
-    <div id="loginToast" class="fixed bottom-6 right-6 z-50 hidden px-5 py-3 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-2xl border border-slate-700 animate-bounce"></div>
+    <div id="loginToast" class="fixed bottom-6 right-6 z-50 hidden px-5 py-3 rounded-2xl bg-[#194D35] text-white text-xs font-bold shadow-2xl border border-[#38875B] animate-bounce"></div>
 
     <!-- SCRIPT LOGIC -->
     <script>
@@ -308,15 +327,19 @@
             if (errBox) errBox.classList.add('hidden');
             if (passInp) passInp.value = '';
 
+            const activeTabClass = 'role-tab-btn active py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-2 border border-[#246B45] bg-[#246B45] text-white shadow-xs';
+            const inactiveTabClass = 'role-tab-btn py-2.5 px-3 rounded-xl text-xs font-bold text-[#6B7D71] hover:text-[#24352B] flex items-center justify-center gap-2 border border-transparent';
+            const submitBtnClass = 'w-full py-3.5 rounded-xl bg-gradient-to-r from-[#246B45] via-[#38875B] to-[#246B45] hover:from-[#194D35] hover:to-[#246B45] text-white font-black text-xs sm:text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 cursor-pointer btn-shimmer-sweep active:scale-[0.99]';
+
             if (role === 'bps') {
-                tabBps.className = 'role-tab-btn active py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-2 border border-transparent';
-                tabOperator.className = 'role-tab-btn py-2.5 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-[#9F1239] flex items-center justify-center gap-2 border border-transparent';
+                tabBps.className = activeTabClass;
+                tabOperator.className = inactiveTabClass;
                 villageContainer.classList.add('hidden');
 
                 formHeaderTitle.textContent = 'Masuk ke Portal Admin BPS';
                 formHeaderSubtitle.textContent = 'Gunakan kredensial resmi pembina BPS Kolaka Utara untuk melanjutkan.';
                 btnSubmitText.textContent = 'Masuk ke Portal Admin BPS →';
-                btnSubmitLogin.className = 'w-full py-3.5 rounded-xl bg-gradient-to-r from-[#9F1239] to-[#BE123C] hover:from-[#881337] hover:to-[#9F1239] text-white font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 cursor-pointer btn-shimmer-sweep active:scale-[0.99]';
+                btnSubmitLogin.className = submitBtnClass;
 
                 roleBadge.textContent = 'PORTAL RESMI ADMIN BPS';
                 rolePhoto.src = '/images/logo_bps.png';
@@ -327,14 +350,14 @@
                 const bpsAcc = DESCAN_ACCOUNTS.bps;
                 if (emailInp && bpsAcc) emailInp.value = bpsAcc.email;
             } else {
-                tabOperator.className = 'role-tab-btn active py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-2 border border-transparent';
-                tabBps.className = 'role-tab-btn py-2.5 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-[#9F1239] flex items-center justify-center gap-2 border border-transparent';
+                tabOperator.className = activeTabClass;
+                tabBps.className = inactiveTabClass;
                 villageContainer.classList.remove('hidden');
 
                 formHeaderTitle.textContent = 'Masuk ke Portal Operator Desa';
                 formHeaderSubtitle.textContent = 'Pilih desa binaan dan masukkan sandi operator untuk melanjutkan.';
                 btnSubmitText.textContent = 'Masuk ke Portal Operator Desa →';
-                btnSubmitLogin.className = 'w-full py-3.5 rounded-xl bg-gradient-to-r from-[#0284C7] to-[#0369A1] hover:from-[#0369A1] hover:to-[#075985] text-white font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 cursor-pointer btn-shimmer-sweep active:scale-[0.99]';
+                btnSubmitLogin.className = submitBtnClass;
 
                 onVillageSelected(currentDesaKey);
             }

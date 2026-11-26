@@ -1355,16 +1355,26 @@
                                             <p class="text-xs text-slate-500 mt-0.5">Distribusi Demografi Berdasarkan Struktur Umur &amp; Jenis Kelamin (BPS 2026)</p>
                                         </div>
                                     </div>
-                                    <!-- Legend Badges & Reset Focus -->
+                                    <!-- Toggle Options: Piramida 2 Sisi | Bar Graph | Pie Graph & Export Menu (Sendangsari Style) -->
                                     <div class="flex items-center gap-2 flex-wrap sm:justify-end">
-                                        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-blue-50 border border-blue-100 text-[#0284c7] text-[11px] font-black">
-                                            <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-blue-600 to-sky-500"></span>
-                                            <span>Laki-laki (Kiri)</span>
+                                        <!-- Sendangsari Style Segmented Control -->
+                                        <div class="inline-flex p-1 bg-slate-100/90 rounded-2xl border border-slate-200/80 shrink-0 shadow-inner">
+                                            <button type="button" id="btnDemografiPiramida" onclick="setDemografiChartType('piramida')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer bg-[#0d5c3a] text-white shadow-xs">
+                                                <i class="bi bi-distribute-horizontal text-xs"></i>
+                                                <span>Piramida</span>
+                                            </button>
+                                            <button type="button" id="btnDemografiBar" onclick="setDemografiChartType('bar')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer text-slate-600 hover:text-slate-900">
+                                                <i class="bi bi-bar-chart-fill text-xs text-slate-500"></i>
+                                                <span>Bar Graph</span>
+                                            </button>
+                                            <button type="button" id="btnDemografiPie" onclick="setDemografiChartType('pie')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer text-slate-600 hover:text-slate-900">
+                                                <i class="bi bi-pie-chart-fill text-xs text-slate-500"></i>
+                                                <span>Pie Graph</span>
+                                            </button>
                                         </div>
-                                        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-rose-50 border border-rose-100 text-[#e11d48] text-[11px] font-black">
-                                            <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-rose-500 to-pink-500"></span>
-                                            <span>Perempuan (Kanan)</span>
-                                        </div>
+                                        <button type="button" onclick="exportDemografiChart()" title="Cetak / Unduh Data Demografi" class="p-1.5 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-600 text-sm cursor-pointer transition">
+                                            <i class="bi bi-list"></i>
+                                        </button>
                                         <button type="button" id="btnResetPyramidFocus" onclick="resetPyramidHighlight()" class="hidden text-[10.5px] font-bold text-slate-500 hover:text-emerald-700 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
                                             <i class="bi bi-arrow-counterclockwise mr-0.5"></i> Reset Fokus
                                         </button>
@@ -1449,8 +1459,18 @@
                                     </div>
                                 </div>
 
-                                <!-- The Two-Sided Population Pyramid Container -->
-                                <div class="relative w-full pt-1 select-none">
+                                <!-- Gender Legend when in Pyramid Mode -->
+                                <div id="pyramidGenderLegends" class="flex items-center justify-end gap-2.5 pt-1 text-[11px] font-bold">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200/80">
+                                        <span class="w-2 h-2 rounded-full bg-blue-600"></span> Laki-laki (Sisi Kiri)
+                                    </span>
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200/80">
+                                        <span class="w-2 h-2 rounded-full bg-rose-500"></span> Perempuan (Sisi Kanan)
+                                    </span>
+                                </div>
+
+                                <!-- View 1: The Two-Sided Population Pyramid Container -->
+                                <div id="demografiPiramidaView" class="relative w-full pt-1 select-none">
                                     <!-- Column Headers -->
                                     <div class="grid grid-cols-12 gap-1 pb-1.5 text-[10px] font-black text-slate-400 uppercase tracking-wider text-center border-b border-slate-100">
                                         <div class="col-span-5 text-right pr-2 text-blue-600">Laki-laki (Jiwa &amp; %)</div>
@@ -1466,6 +1486,21 @@
                                     <!-- Bottom Horizontal Scale Axis Ticks -->
                                     <div id="pyramidAxisTicks" class="grid grid-cols-12 gap-1 pt-2 border-t border-slate-200 text-[9px] font-extrabold text-slate-400 text-center">
                                         <!-- Dynamic Axis Ticks via JS -->
+                                    </div>
+                                </div>
+
+                                <!-- View 2: Demografi Bar Graph View (Sendangsari Style Horizontal Cohort Bars) -->
+                                <div id="demografiBarView" class="w-full space-y-2 pt-2 min-h-[380px] hidden">
+                                    <!-- Injected via JS -->
+                                </div>
+
+                                <!-- View 3: Demografi Pie Graph View (Sendangsari Style Multi-Cohort Pie Chart) -->
+                                <div id="demografiPieView" class="w-full flex-col items-center justify-center pt-2 min-h-[380px] hidden">
+                                    <div class="h-64 sm:h-72 w-full max-w-sm sm:max-w-md relative flex items-center justify-center mx-auto">
+                                        <canvas id="demografiPieCanvas"></canvas>
+                                    </div>
+                                    <div id="demografiPieLegend" class="w-full grid grid-cols-2 sm:grid-cols-3 gap-1.5 pt-3">
+                                        <!-- Injected via JS -->
                                     </div>
                                 </div>
                             </div>
@@ -1496,15 +1531,20 @@
                                             <p class="text-xs text-slate-500 mt-0.5">Distribusi Lapangan Usaha Utama Warga (PODES 2025)</p>
                                         </div>
                                     </div>
-                                    <!-- Segmented Control: Pie Graph (Default) vs Bar Graph -->
-                                    <div class="inline-flex p-1 bg-slate-100/90 rounded-2xl border border-slate-200/80 shrink-0 shadow-inner">
-                                        <button type="button" id="btnKomoditasPie" onclick="setKomoditasChartType('pie')" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer bg-emerald-800 text-white shadow-xs">
-                                            <i class="bi bi-pie-chart-fill text-xs text-emerald-300"></i>
-                                            <span>Pie Graph</span>
-                                        </button>
-                                        <button type="button" id="btnKomoditasBar" onclick="setKomoditasChartType('bar')" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer text-slate-600 hover:text-slate-900">
-                                            <i class="bi bi-bar-chart-fill text-xs text-slate-500"></i>
-                                            <span>Bar Graph</span>
+                                    <!-- Segmented Control: Bar Graph vs Pie Graph (Sendangsari Reference) -->
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <div class="inline-flex p-1 bg-slate-100/90 rounded-2xl border border-slate-200/80 shrink-0 shadow-inner">
+                                            <button type="button" id="btnKomoditasBar" onclick="setKomoditasChartType('bar')" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer text-slate-600 hover:text-slate-900">
+                                                <i class="bi bi-bar-chart-fill text-xs text-slate-500"></i>
+                                                <span>Bar Graph</span>
+                                            </button>
+                                            <button type="button" id="btnKomoditasPie" onclick="setKomoditasChartType('pie')" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer bg-[#0d5c3a] text-white shadow-xs">
+                                                <i class="bi bi-pie-chart-fill text-xs text-emerald-300"></i>
+                                                <span>Pie Graph</span>
+                                            </button>
+                                        </div>
+                                        <button type="button" onclick="exportKomoditasChart()" title="Cetak / Unduh Data Komoditas" class="p-1.5 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-600 text-sm cursor-pointer transition">
+                                            <i class="bi bi-list"></i>
                                         </button>
                                     </div>
                                 </div>
@@ -10369,6 +10409,164 @@ function triggerPubDownload() {
             if (!selectedPyramidAge) {
                 previewPyramidAge(peakCohort.age, peakCohort.m, peakCohort.f, peakCohort.total, peakCohort.pct);
             }
+
+            // 5. Render Sendangsari-style Bar Graph & Pie Graph Views
+            renderDemografiBarView(sData, multiplier, totalPopNum, totalAll, maxCohortVal);
+            renderDemografiPieView(sData, multiplier, totalPopNum, totalAll);
+
+            // 6. Synchronize active view
+            setDemografiChartType(currentDemografiChartType);
+        }
+
+        function renderDemografiBarView(sData, multiplier, totalPopNum, totalAll, maxCohortVal) {
+            const barContainer = document.getElementById('demografiBarView');
+            if (!barContainer || !sData || !sData.piramida) return;
+
+            let html = '';
+            // Render cohorts from 0-4 up to 65+ (or as ordered)
+            const cohorts = [...sData.piramida].reverse(); // young to older
+            cohorts.forEach((item, idx) => {
+                const mCount = Math.round(item.m * multiplier);
+                const fCount = Math.round(item.f * multiplier);
+                const totalCohort = mCount + fCount;
+                const cohortPct = totalAll > 0 ? ((totalCohort / totalAll) * 100).toFixed(1) : 0;
+                const barWidth = Math.min(100, Math.max(5, (totalCohort / (maxCohortVal * 2 || 1)) * 100));
+                const color = demografiAgePalette[idx % demografiAgePalette.length];
+
+                html += `
+                <div class="demografi-bar-item p-2.5 rounded-2xl border border-slate-200/80 hover:border-emerald-300 hover:bg-emerald-50/40 transition-all cursor-pointer group shadow-2xs"
+                     onclick="selectPyramidAge('${item.age}', ${mCount}, ${fCount}, ${totalCohort}, '${cohortPct}')">
+                    <div class="flex items-center justify-between text-xs font-black text-slate-800 mb-1.5">
+                        <div class="flex items-center gap-2 truncate">
+                            <span class="w-6 h-6 rounded-lg text-white flex items-center justify-center text-[10px] font-black shrink-0 shadow-2xs" style="background-color: ${color};">
+                                ${idx + 1}
+                            </span>
+                            <span class="font-extrabold text-slate-900">${item.age} Tahun</span>
+                            <span class="text-[10px] font-semibold text-slate-400">(${mCount} L / ${fCount} P)</span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="text-[11px] font-semibold text-slate-500">${totalCohort.toLocaleString('id-ID')} Jiwa</span>
+                            <span class="px-2 py-0.5 rounded-full text-white text-[11px] font-black shadow-2xs" style="background-color: ${color};">
+                                ${cohortPct}%
+                            </span>
+                        </div>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden shadow-inner flex">
+                        <div class="h-full rounded-l-full transition-all duration-500 ease-out bg-gradient-to-r from-blue-600 to-sky-500"
+                             style="width: ${totalCohort > 0 ? ((mCount/totalCohort) * barWidth) : 0}%;"
+                             title="Laki-laki: ${mCount} Jiwa"></div>
+                        <div class="h-full rounded-r-full transition-all duration-500 ease-out bg-gradient-to-r from-pink-500 to-rose-500"
+                             style="width: ${totalCohort > 0 ? ((fCount/totalCohort) * barWidth) : 0}%;"
+                             title="Perempuan: ${fCount} Jiwa"></div>
+                    </div>
+                </div>`;
+            });
+
+            barContainer.innerHTML = html;
+        }
+
+        function renderDemografiPieView(sData, multiplier, totalPopNum, totalAll) {
+            const canvas = document.getElementById('demografiPieCanvas');
+            const legendContainer = document.getElementById('demografiPieLegend');
+            if (!canvas || !sData || !sData.piramida) return;
+
+            const cohorts = [...sData.piramida].reverse(); // from 0-4 to 65+
+            const labels = [];
+            const dataCounts = [];
+            const backgroundColors = [];
+
+            cohorts.forEach((item, idx) => {
+                const mCount = Math.round(item.m * multiplier);
+                const fCount = Math.round(item.f * multiplier);
+                const totalCohort = mCount + fCount;
+                const color = demografiAgePalette[idx % demografiAgePalette.length];
+                labels.push(`${item.age} Thn`);
+                dataCounts.push(totalCohort);
+                backgroundColors.push(color);
+            });
+
+            if (typeof Chart !== 'undefined') {
+                if (demografiPieChartInstance) {
+                    try { demografiPieChartInstance.destroy(); } catch(e){}
+                }
+                const ctx = canvas.getContext('2d');
+                demografiPieChartInstance = new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: dataCounts,
+                            backgroundColor: backgroundColors,
+                            borderWidth: 2,
+                            borderColor: '#ffffff',
+                            hoverOffset: 12
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: {
+                            animateRotate: true,
+                            animateScale: true,
+                            duration: 750
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: '#0f172a',
+                                titleFont: { size: 12, weight: 'bold' },
+                                bodyFont: { size: 11 },
+                                padding: 10,
+                                cornerRadius: 10,
+                                callbacks: {
+                                    label: function(ctx) {
+                                        const idx = ctx.dataIndex;
+                                        const c = cohorts[idx];
+                                        const val = ctx.parsed;
+                                        const pct = totalAll > 0 ? ((val / totalAll) * 100).toFixed(1) : 0;
+                                        const m = Math.round(c.m * multiplier);
+                                        const f = Math.round(c.f * multiplier);
+                                        return ` ${c.age} Tahun: ${val.toLocaleString('id-ID')} Jiwa (${pct}%) [L: ${m}, P: ${f}]`;
+                                    }
+                                }
+                            }
+                        },
+                        onClick: function(e, elements) {
+                            if (elements && elements.length > 0) {
+                                const idx = elements[0].index;
+                                const c = cohorts[idx];
+                                const m = Math.round(c.m * multiplier);
+                                const f = Math.round(c.f * multiplier);
+                                const tot = m + f;
+                                const pct = totalAll > 0 ? ((tot / totalAll) * 100).toFixed(1) : 0;
+                                selectPyramidAge(c.age, m, f, tot, pct);
+                            }
+                        }
+                    }
+                });
+            }
+
+            if (legendContainer) {
+                let legendHtml = '';
+                cohorts.forEach((item, idx) => {
+                    const mCount = Math.round(item.m * multiplier);
+                    const fCount = Math.round(item.f * multiplier);
+                    const totalCohort = mCount + fCount;
+                    const pct = totalAll > 0 ? ((totalCohort / totalAll) * 100).toFixed(1) : 0;
+                    const color = demografiAgePalette[idx % demografiAgePalette.length];
+
+                    legendHtml += `
+                    <div class="flex items-center justify-between p-1.5 px-2 rounded-xl bg-slate-50 hover:bg-emerald-50/60 border border-slate-100 transition cursor-pointer text-xs group"
+                         onclick="selectPyramidAge('${item.age}', ${mCount}, ${fCount}, ${totalCohort}, '${pct}')">
+                        <div class="flex items-center gap-1.5 truncate">
+                            <span class="w-3 h-3 rounded-full shrink-0 shadow-2xs group-hover:scale-110 transition-transform" style="background-color: ${color};"></span>
+                            <span class="font-extrabold text-slate-800 text-[11px] truncate">${item.age} Thn</span>
+                        </div>
+                        <span class="font-black text-slate-700 text-[10.5px] shrink-0 ml-1">${pct}%</span>
+                    </div>`;
+                });
+                legendContainer.innerHTML = legendHtml;
+            }
         }
 
         function getAgeGroupStatusText(age) {
@@ -10458,7 +10656,7 @@ function triggerPubDownload() {
 
             if (type === 'pie') {
                 if (btnPie) {
-                    btnPie.className = 'flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer bg-emerald-800 text-white shadow-xs';
+                    btnPie.className = 'flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer bg-[#0d5c3a] text-white shadow-xs';
                     const icon = btnPie.querySelector('i');
                     if (icon) icon.className = 'bi bi-pie-chart-fill text-xs text-emerald-300';
                 }
@@ -10482,7 +10680,7 @@ function triggerPubDownload() {
                 }
             } else {
                 if (btnBar) {
-                    btnBar.className = 'flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer bg-emerald-800 text-white shadow-xs';
+                    btnBar.className = 'flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer bg-[#0d5c3a] text-white shadow-xs';
                     const icon = btnBar.querySelector('i');
                     if (icon) icon.className = 'bi bi-bar-chart-fill text-xs text-emerald-300';
                 }
