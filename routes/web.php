@@ -152,8 +152,13 @@ Route::get('/desacan/menu', function () {
     return view('desacan-menu');
 });
 
-Route::get('/desacan/desa/{slug?}', function () {
-    return view('desacan-menu');
+Route::get('/descan/statistik', function () {
+    return view('descan-statistik');
 });
+
+Route::get('/desacan/statistik', function () {
+    return view('descan-statistik');
+});
+
 
 
