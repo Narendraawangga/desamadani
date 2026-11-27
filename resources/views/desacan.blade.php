@@ -222,13 +222,13 @@
         }
 
         
-                        /* ============================================================== */
+                                /* ============================================================== */
         /* CIRCULAR VILLAGE SHOWCASE (COVERFLOW / ORBITAL CAROUSEL)       */
         /* ============================================================== */
         .showcase-stage-wrapper {
             position: relative;
             width: 100%;
-            height: 610px;
+            height: 660px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -238,14 +238,14 @@
 
         @media (max-width: 1023px) {
             .showcase-stage-wrapper {
-                height: 550px;
+                height: 590px;
                 perspective: 1000px;
             }
         }
 
         @media (max-width: 639px) {
             .showcase-stage-wrapper {
-                height: 500px;
+                height: 520px;
                 perspective: 800px;
             }
         }
@@ -254,18 +254,19 @@
             position: absolute;
             left: 50%;
             top: 50%;
-            width: 410px;
-            height: 530px;
+            width: 470px;
+            height: 590px;
             border-radius: 28px;
             overflow: hidden;
             display: flex;
             flex-direction: column;
             transform-style: preserve-3d;
-            transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), 
-                        opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), 
-                        box-shadow 0.65s ease,
+            transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), 
+                        opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), 
+                        filter 0.7s cubic-bezier(0.16, 1, 0.3, 1), 
+                        box-shadow 0.7s ease,
                         border-color 0.4s ease;
-            will-change: transform, opacity, box-shadow;
+            will-change: transform, opacity, filter, box-shadow;
             user-select: none;
             background-color: #FFFFFF;
             border: 1px solid #E2E8F0;
@@ -274,23 +275,24 @@
 
         @media (max-width: 1023px) {
             .showcase-card {
-                width: 350px;
-                height: 480px;
+                width: 380px;
+                height: 520px;
                 border-radius: 24px;
             }
         }
 
         @media (max-width: 639px) {
             .showcase-card {
-                width: 295px;
-                height: 440px;
+                width: 310px;
+                height: 460px;
                 border-radius: 22px;
             }
         }
 
         .showcase-card.is-active {
             border-color: #E8CDD5;
-            box-shadow: 0 25px 60px -15px rgba(90, 24, 51, 0.18), 0 0 0 2px rgba(123, 35, 70, 0.25);
+            box-shadow: 0 30px 70px -15px rgba(90, 24, 51, 0.22), 0 0 0 2px rgba(123, 35, 70, 0.32);
+            filter: blur(0px) !important;
             cursor: default;
         }
 
@@ -299,8 +301,10 @@
         }
 
         .showcase-card:not(.is-active):hover {
-            box-shadow: 0 20px 45px -10px rgba(90, 24, 51, 0.14);
+            box-shadow: 0 20px 45px -10px rgba(90, 24, 51, 0.16);
             border-color: #C98C9E;
+            filter: blur(2px) !important;
+            opacity: 0.85 !important;
         }
 
         .btn-burgundy {
@@ -755,7 +759,7 @@
 
         </section>
 
-                                        <!-- ============================================================== -->
+                                                <!-- ============================================================== -->
         <!-- 3. 6 DESA BINAAN CIRCULAR SHOWCASE (WHITE BG & SOLID INFO CARD) -->
         <!-- ============================================================== -->
         <section id="desa" class="w-full bg-white border-y border-slate-200/80 py-16 sm:py-24 relative overflow-hidden select-none">
@@ -855,8 +859,8 @@
                     <!-- 6 Natural Photo Cards with Solid White Bottom Info Panel -->
                     <!-- 0: Desa Kamisi -->
                     <div id="showcaseCard-0" class="showcase-card group" onclick="onShowcaseCardClick(0)">
-                        <!-- Photo Section (Pure natural colors, NO overlay, NO gradient) -->
-                        <div class="relative w-full h-[260px] sm:h-[275px] overflow-hidden bg-slate-100 shrink-0">
+                        <!-- Photo Section (Pure natural colors, NO overlay, NO gradient, enlarged dominant view) -->
+                        <div class="relative w-full h-[285px] sm:h-[305px] lg:h-[325px] overflow-hidden bg-slate-100 shrink-0">
                             <img src="/images/desa/kamisi.jpg" alt="Foto Asli Desa Kamisi" class="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80';">
                         </div>
 
@@ -877,7 +881,7 @@
                                     <div class="text-[10px] font-black uppercase tracking-wider text-[#912F52]">
                                         Bahari Mandiri • Perikanan Pesisir
                                     </div>
-                                    <h3 class="text-2xl sm:text-[25px] font-black text-[#292329] tracking-tight leading-tight group-hover:text-[#7B2346] transition-colors">
+                                    <h3 class="text-2xl sm:text-[26px] font-black text-[#292329] tracking-tight leading-tight group-hover:text-[#7B2346] transition-colors">
                                         Desa Kamisi
                                     </h3>
                                     <p class="text-xs text-[#6B7280] leading-relaxed font-medium line-clamp-2">
@@ -912,7 +916,7 @@
 
                     <!-- 1: Kelurahan Mala-Mala -->
                     <div id="showcaseCard-1" class="showcase-card group" onclick="onShowcaseCardClick(1)">
-                        <div class="relative w-full h-[260px] sm:h-[275px] overflow-hidden bg-slate-100 shrink-0">
+                        <div class="relative w-full h-[285px] sm:h-[305px] lg:h-[325px] overflow-hidden bg-slate-100 shrink-0">
                             <img src="/images/desa/malamala.jpg" alt="Foto Asli Kelurahan Mala-Mala" class="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1577495508048-b635879837f1?auto=format&fit=crop&w=800&q=80';">
                         </div>
 
@@ -932,7 +936,7 @@
                                     <div class="text-[10px] font-black uppercase tracking-wider text-[#912F52]">
                                         Pusat Kecamatan • Layanan Publik
                                     </div>
-                                    <h3 class="text-2xl sm:text-[25px] font-black text-[#292329] tracking-tight leading-tight group-hover:text-[#7B2346] transition-colors">
+                                    <h3 class="text-2xl sm:text-[26px] font-black text-[#292329] tracking-tight leading-tight group-hover:text-[#7B2346] transition-colors">
                                         Kelurahan Mala-Mala
                                     </h3>
                                     <p class="text-xs text-[#6B7280] leading-relaxed font-medium line-clamp-2">
@@ -967,7 +971,7 @@
 
                     <!-- 2: Desa Lapolu -->
                     <div id="showcaseCard-2" class="showcase-card group" onclick="onShowcaseCardClick(2)">
-                        <div class="relative w-full h-[260px] sm:h-[275px] overflow-hidden bg-slate-100 shrink-0">
+                        <div class="relative w-full h-[285px] sm:h-[305px] lg:h-[325px] overflow-hidden bg-slate-100 shrink-0">
                             <img src="/images/desa/lapolu.jpg" alt="Foto Asli Desa Lapolu" class="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80';">
                         </div>
 
@@ -987,7 +991,7 @@
                                     <div class="text-[10px] font-black uppercase tracking-wider text-[#912F52]">
                                         75 IKM • Agrowisata Cengkeh
                                     </div>
-                                    <h3 class="text-2xl sm:text-[25px] font-black text-[#292329] tracking-tight leading-tight group-hover:text-[#7B2346] transition-colors">
+                                    <h3 class="text-2xl sm:text-[26px] font-black text-[#292329] tracking-tight leading-tight group-hover:text-[#7B2346] transition-colors">
                                         Desa Lapolu
                                     </h3>
                                     <p class="text-xs text-[#6B7280] leading-relaxed font-medium line-clamp-2">
@@ -1022,7 +1026,7 @@
 
                     <!-- 3: Desa Tanggeawo -->
                     <div id="showcaseCard-3" class="showcase-card group" onclick="onShowcaseCardClick(3)">
-                        <div class="relative w-full h-[260px] sm:h-[275px] overflow-hidden bg-slate-100 shrink-0">
+                        <div class="relative w-full h-[285px] sm:h-[305px] lg:h-[325px] overflow-hidden bg-slate-100 shrink-0">
                             <img src="/images/desa/tanggeawo.jpg" alt="Foto Asli Desa Tanggeawo" class="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=800&q=80';">
                         </div>
 
@@ -1042,7 +1046,7 @@
                                     <div class="text-[10px] font-black uppercase tracking-wider text-[#912F52]">
                                         Ketahanan Pangan • Tani Kakao
                                     </div>
-                                    <h3 class="text-2xl sm:text-[25px] font-black text-[#292329] tracking-tight leading-tight group-hover:text-[#7B2346] transition-colors">
+                                    <h3 class="text-2xl sm:text-[26px] font-black text-[#292329] tracking-tight leading-tight group-hover:text-[#7B2346] transition-colors">
                                         Desa Tanggeawo
                                     </h3>
                                     <p class="text-xs text-[#6B7280] leading-relaxed font-medium line-clamp-2">
@@ -1077,7 +1081,7 @@
 
                     <!-- 4: Desa Mattiro Bulu -->
                     <div id="showcaseCard-4" class="showcase-card group" onclick="onShowcaseCardClick(4)">
-                        <div class="relative w-full h-[260px] sm:h-[275px] overflow-hidden bg-slate-100 shrink-0">
+                        <div class="relative w-full h-[285px] sm:h-[305px] lg:h-[325px] overflow-hidden bg-slate-100 shrink-0">
                             <img src="/images/desa/mattirobulu.jpg" alt="Foto Asli Desa Mattiro Bulu" class="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1516253593875-bd7ba052fbc5?auto=format&fit=crop&w=800&q=80';">
                         </div>
 
@@ -1097,7 +1101,7 @@
                                     <div class="text-[10px] font-black uppercase tracking-wider text-[#912F52]">
                                         Minyak Nilam • Agroindustri
                                     </div>
-                                    <h3 class="text-2xl sm:text-[25px] font-black text-[#292329] tracking-tight leading-tight group-hover:text-[#7B2346] transition-colors">
+                                    <h3 class="text-2xl sm:text-[26px] font-black text-[#292329] tracking-tight leading-tight group-hover:text-[#7B2346] transition-colors">
                                         Desa Mattiro Bulu
                                     </h3>
                                     <p class="text-xs text-[#6B7280] leading-relaxed font-medium line-clamp-2">
@@ -1132,7 +1136,7 @@
 
                     <!-- 5: Desa Koroha -->
                     <div id="showcaseCard-5" class="showcase-card group" onclick="onShowcaseCardClick(5)">
-                        <div class="relative w-full h-[260px] sm:h-[275px] overflow-hidden bg-slate-100 shrink-0">
+                        <div class="relative w-full h-[285px] sm:h-[305px] lg:h-[325px] overflow-hidden bg-slate-100 shrink-0">
                             <img src="/images/desa/koroha.jpg" alt="Foto Asli Desa Koroha" class="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80';">
                         </div>
 
@@ -1152,7 +1156,7 @@
                                     <div class="text-[10px] font-black uppercase tracking-wider text-[#912F52]">
                                         Maritim • Kakao Sambung Pucuk
                                     </div>
-                                    <h3 class="text-2xl sm:text-[25px] font-black text-[#292329] tracking-tight leading-tight group-hover:text-[#7B2346] transition-colors">
+                                    <h3 class="text-2xl sm:text-[26px] font-black text-[#292329] tracking-tight leading-tight group-hover:text-[#7B2346] transition-colors">
                                         Desa Koroha
                                     </h3>
                                     <p class="text-xs text-[#6B7280] leading-relaxed font-medium line-clamp-2">
@@ -2951,7 +2955,7 @@
 
     <script src="/js/desa-portal.js"></script>
 
-        <!-- ============================================================== -->
+            <!-- ============================================================== -->
     <!-- SCRIPT LOGIC: CIRCULAR VILLAGE SHOWCASE CONTROLLER             -->
     <!-- ============================================================== -->
     <script>
@@ -3048,33 +3052,40 @@
             const total = SHOWCASE_VILLAGES.length;
             const w = window.innerWidth;
 
-            let spacing1 = 370;
-            let spacing2 = 660;
-            let scaleSide1 = 0.84;
-            let scaleSide2 = 0.68;
-            let opacitySide1 = 0.70;
-            let opacitySide2 = 0.30;
-            let rotY1 = 14;
-            let rotY2 = 22;
+            // Geometry & Depth-of-Field Spacing
+            let spacing1 = 430;
+            let spacing2 = 740;
+            let scaleSide1 = 0.76;
+            let scaleSide2 = 0.58;
+            let opacitySide1 = 0.62;
+            let opacitySide2 = 0.28;
+            let blurSide1 = '4px';
+            let blurSide2 = '8px';
+            let rotY1 = 16;
+            let rotY2 = 24;
 
             if (w < 640) {
-                spacing1 = 205;
-                spacing2 = 380;
-                scaleSide1 = 0.80;
-                scaleSide2 = 0.60;
-                opacitySide1 = 0.45;
+                spacing1 = 225;
+                spacing2 = 410;
+                scaleSide1 = 0.70;
+                scaleSide2 = 0.52;
+                opacitySide1 = 0.40;
                 opacitySide2 = 0.0;
-                rotY1 = 10;
-                rotY2 = 18;
-            } else if (w < 1024) {
-                spacing1 = 290;
-                spacing2 = 520;
-                scaleSide1 = 0.82;
-                scaleSide2 = 0.65;
-                opacitySide1 = 0.60;
-                opacitySide2 = 0.20;
+                blurSide1 = '5px';
+                blurSide2 = '10px';
                 rotY1 = 12;
                 rotY2 = 20;
+            } else if (w < 1024) {
+                spacing1 = 330;
+                spacing2 = 580;
+                scaleSide1 = 0.72;
+                scaleSide2 = 0.54;
+                opacitySide1 = 0.55;
+                opacitySide2 = 0.20;
+                blurSide1 = '4px';
+                blurSide2 = '8px';
+                rotY1 = 14;
+                rotY2 = 22;
             }
 
             SHOWCASE_VILLAGES.forEach((_, i) => {
@@ -3089,68 +3100,82 @@
                 let ty = 0;
                 let scale = 1;
                 let opacity = 1;
+                let blur = '0px';
                 let zIndex = 10;
                 let rotY = 0;
                 let pointerEvents = 'auto';
 
                 if (diff === 0) {
+                    // Active center focal card (Maximum prominence & razor-sharp)
                     tx = 0;
                     ty = 0;
                     scale = 1;
                     opacity = 1;
-                    zIndex = 30;
+                    blur = '0px';
+                    zIndex = 40;
                     rotY = 0;
                     card.classList.add('is-active');
                     card.setAttribute('aria-hidden', 'false');
                 } else if (diff === 1) {
+                    // Immediate Right 1 (Scale-down & blurred)
                     tx = spacing1;
-                    ty = 12;
+                    ty = 16;
                     scale = scaleSide1;
                     opacity = opacitySide1;
+                    blur = blurSide1;
                     zIndex = 20;
                     rotY = -rotY1;
                     card.classList.remove('is-active');
                     card.setAttribute('aria-hidden', 'true');
                 } else if (diff === -1) {
+                    // Immediate Left 1 (Scale-down & blurred)
                     tx = -spacing1;
-                    ty = 12;
+                    ty = 16;
                     scale = scaleSide1;
                     opacity = opacitySide1;
+                    blur = blurSide1;
                     zIndex = 20;
                     rotY = rotY1;
                     card.classList.remove('is-active');
                     card.setAttribute('aria-hidden', 'true');
                 } else if (diff === 2) {
+                    // Far Right 2 (Deep scale-down & heavier blur)
                     tx = spacing2;
-                    ty = 24;
+                    ty = 30;
                     scale = scaleSide2;
                     opacity = opacitySide2;
+                    blur = blurSide2;
                     zIndex = 10;
                     rotY = -rotY2;
                     card.classList.remove('is-active');
                     card.setAttribute('aria-hidden', 'true');
                 } else if (diff === -2) {
+                    // Far Left 2 (Deep scale-down & heavier blur)
                     tx = -spacing2;
-                    ty = 24;
+                    ty = 30;
                     scale = scaleSide2;
                     opacity = opacitySide2;
+                    blur = blurSide2;
                     zIndex = 10;
                     rotY = rotY2;
                     card.classList.remove('is-active');
                     card.setAttribute('aria-hidden', 'true');
                 } else {
+                    // Hidden Back Card
                     tx = 0;
-                    ty = 40;
-                    scale = 0.5;
+                    ty = 50;
+                    scale = 0.45;
                     opacity = 0;
+                    blur = '14px';
                     zIndex = 0;
                     pointerEvents = 'none';
                     card.classList.remove('is-active');
                     card.setAttribute('aria-hidden', 'true');
                 }
 
-                card.style.transform = `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(${scale}) perspective(1000px) rotateY(${rotY}deg)`;
+                card.style.transform = `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(${scale}) perspective(1200px) rotateY(${rotY}deg)`;
                 card.style.opacity = opacity;
+                card.style.filter = `blur(${blur})`;
                 card.style.zIndex = zIndex;
                 card.style.pointerEvents = pointerEvents;
             });
