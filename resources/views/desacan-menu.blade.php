@@ -907,12 +907,12 @@
         </div>
     </aside>
 
-    <!-- Tombol Buka Sidebar (>) Muncul di Ujung Kiri saat Sidebar Tertutup -->
+    <!-- Tombol Buka Sidebar (>) Muncul di Ujung Kiri saat Sidebar Tertutup / di Mobile -->
     <button type="button" id="btnFloatingSidebarOpen" onclick="toggleDcSidebar()" 
-        class="hidden fixed left-0 top-14 sm:top-16 z-40 bg-white hover:bg-emerald-50 text-[#0f6b4a] border-y border-r border-emerald-300 shadow-lg py-3 px-2.5 rounded-r-2xl transition-all duration-300 cursor-pointer active:scale-95 group flex items-center gap-1.5" 
+        class="fixed left-0 top-4 sm:top-6 z-40 bg-[#121417] hover:bg-black text-white shadow-lg py-2.5 px-3 rounded-r-full transition-all duration-300 cursor-pointer active:scale-95 group flex items-center gap-1.5 border-y border-r border-slate-700 lg:hidden" 
         title="Buka Sidebar Navigasi">
-        <i class="bi bi-chevron-right text-sm font-black text-emerald-600 group-hover:translate-x-0.5 transition-transform"></i>
-        <span class="text-[10px] font-black uppercase tracking-wider text-emerald-800 pr-1 hidden sm:inline">Menu</span>
+        <i class="bi bi-list text-base"></i>
+        <span class="text-xs font-semibold pr-0.5">Menu</span>
     </button>
 
     
@@ -1026,114 +1026,7 @@
     </div>
 
     <!-- MAIN CONTAINER (Revealed ONLY after authentication for this village) -->
-        <!-- MAIN CONTENT AREA (BERSIH, TANPA SIDEBAR BERULANG, 100% LEGA & MODERN) -->
-    
-    <!-- ============================================================== -->
-    <!-- DESCAN TOP NAVBAR (Deep Wine Maroon #7A0C3C / #800040 & Blush)  -->
-    <!-- Menampilkan Identitas Desa, Status & Simulator Peran Pengguna    -->
-    <!-- ============================================================== -->
-    <header id="dcTopNavbar" class="w-full bg-[#7A0C3C] text-white shadow-md sticky top-0 z-30 border-b border-[#BE185D]/30 transition-all">
-        <div class="max-w-[1700px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
-            
-            <!-- Sisi Kiri: Toggle Sidebar, Logo & Desa Info -->
-            <div class="flex items-center gap-3 min-w-0">
-                <button type="button" onclick="toggleDcSidebar()" class="lg:hidden p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition active:scale-95" title="Buka Sidebar">
-                    <i class="bi bi-list text-lg"></i>
-                </button>
-
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-9 h-9 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
-                        <i class="bi bi-flower1 text-[#FDA4AF] text-lg"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs sm:text-sm font-black tracking-wide uppercase truncate" id="topNavDesaName">Desa Cantik</span>
-                            <span class="text-[9.5px] px-2 py-0.5 rounded-full bg-[#BE185D] text-white font-extrabold uppercase tracking-wider hidden sm:inline" id="topNavBadgeStatus">Mandiri</span>
-                        </div>
-                        <p class="text-[10px] text-rose-200/90 truncate hidden md:block">
-                            BPS Kabupaten Kolaka Utara • Portal Pembinaan Statistik Sektoral
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Sisi Tengah: Navigasi Menu Header Cepat & Lengkap (Desktop) -->
-            <nav class="hidden xl:flex items-center gap-1 bg-black/25 rounded-2xl p-1 border border-white/20 backdrop-blur-md shadow-inner">
-                <button type="button" onclick="switchNavMenu('dashboard')" id="topMenu-dashboard" class="px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-white/20 shadow-xs transition flex items-center gap-1.5 cursor-pointer">
-                    <i class="bi bi-house-door-fill text-xs"></i>
-                    <span>Beranda</span>
-                </button>
-                <button type="button" onclick="switchNavMenu('dashboard'); setTimeout(() => scrollToDashSection('sectionDataGrafikDesa'), 150);" id="topMenu-grafik" class="px-3 py-1.5 rounded-xl text-xs font-bold text-white/80 hover:text-white hover:bg-white/15 transition flex items-center gap-1.5 cursor-pointer">
-                    <i class="bi bi-bar-chart-line-fill text-xs"></i>
-                    <span>Dashboard &amp; Grafik</span>
-                </button>
-                <a href="/descan" onclick="exitToDescanDashboard(event)" id="topMenu-desa" class="px-3 py-1.5 rounded-xl text-xs font-bold text-white/80 hover:text-white hover:bg-white/15 transition flex items-center gap-1.5 cursor-pointer" title="Pilih 6 Desa Binaan">
-                    <i class="bi bi-grid-fill text-xs"></i>
-                    <span>6 Desa Binaan</span>
-                </a>
-                <button type="button" onclick="switchNavMenu('output')" id="topMenu-output" class="px-3 py-1.5 rounded-xl text-xs font-bold text-white/80 hover:text-white hover:bg-white/15 transition flex items-center gap-1.5 cursor-pointer">
-                    <i class="bi bi-file-earmark-bar-graph-fill text-xs"></i>
-                    <span>Output Program</span>
-                </button>
-                <button type="button" onclick="switchNavMenu('galeri')" id="topMenu-galeri" class="px-3 py-1.5 rounded-xl text-xs font-bold text-white/80 hover:text-white hover:bg-white/15 transition flex items-center gap-1.5 cursor-pointer">
-                    <i class="bi bi-images text-xs"></i>
-                    <span>Galeri</span>
-                </button>
-                <button type="button" onclick="switchNavMenu('berita')" id="topMenu-berita" class="px-3 py-1.5 rounded-xl text-xs font-bold text-white/80 hover:text-white hover:bg-white/15 transition flex items-center gap-1.5 cursor-pointer">
-                    <i class="bi bi-newspaper text-xs"></i>
-                    <span>Berita</span>
-                </button>
-            </nav>
-
-            <!-- Sisi Kanan: Simulator 4 Peran & Aksi Cepat -->
-            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-                
-                <!-- SIMULATOR PERAN PENGGUNA (ROLE SWITCHER SESUAI SRS) -->
-                <div class="relative group/role">
-                    <div class="flex items-center bg-black/25 rounded-2xl p-1 border border-white/20 backdrop-blur-md shadow-inner">
-                        <div class="flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold text-rose-100">
-                            <i class="bi bi-person-badge-fill text-[#FDA4AF]"></i>
-                            <span class="hidden sm:inline">Peran:</span>
-                        </div>
-                        
-                        <!-- Role Selector Segmented Buttons (SRS 4 Peran Resmi) -->
-                        <div class="flex items-center gap-1 text-[11px] font-bold" id="roleSwitcherButtonGroup">
-                            <button type="button" onclick="window.switchDescanRole('super_admin')" id="roleBtn-super_admin" class="role-switch-btn px-2.5 py-1 rounded-xl transition-all cursor-pointer text-white/80 hover:text-white hover:bg-white/10 flex items-center gap-1" title="Super Admin: Akses Master Kontrol">
-                                <span>👑</span>
-                                <span class="hidden md:inline">Super Admin</span>
-                            </button>
-                            <button type="button" onclick="window.switchDescanRole('admin_bps')" id="roleBtn-admin_bps" class="role-switch-btn px-2.5 py-1 rounded-xl transition-all cursor-pointer text-white/80 hover:text-white hover:bg-white/10 flex items-center gap-1" title="Admin BPS: Akses Pembinaan, Evaluasi LKE & Verifikasi">
-                                <span>🏛️</span>
-                                <span class="hidden md:inline">Admin BPS</span>
-                            </button>
-                            <button type="button" onclick="window.switchDescanRole('operator_desa')" id="roleBtn-operator_desa" class="role-switch-btn px-2.5 py-1 rounded-xl transition-all cursor-pointer bg-white text-[#7A0C3C] font-black shadow-xs flex items-center gap-1" title="Admin Operator Desa: Akses Pengisian, Pengesahan & Pengunggahan">
-                                <span>🌾</span>
-                                <span class="hidden md:inline">Admin Operator Desa</span>
-                            </button>
-                            <button type="button" onclick="window.switchDescanRole('publik')" id="roleBtn-publik" class="role-switch-btn px-2.5 py-1 rounded-xl transition-all cursor-pointer text-white/80 hover:text-white hover:bg-white/10 flex items-center gap-1" title="Publik: Akses Mode Peninjau Terbuka">
-                                <span>🌐</span>
-                                <span class="hidden md:inline">Publik</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Active Role Live Badge -->
-                <div class="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/20 text-xs font-bold text-white shadow-2xs">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" id="roleLiveDot"></span>
-                    <span id="roleLiveBadgeText">Admin Operator Desa</span>
-                </div>
-
-                <!-- Tombol Kembali ke 6 Desa -->
-                <a href="/descan" class="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs" title="Kembali ke Pilihan Desa / Portal DESCAN">
-                    <i class="bi bi-arrow-left"></i>
-                    <span class="hidden sm:inline">6 Desa</span>
-                </a>
-            </div>
-
-        </div>
-    </header>
-
+    <!-- MAIN CONTENT AREA (BERSIH, TANPA HEADER MERAH/SIDEBAR BERULANG, 100% LEGA & MODERN) -->
     <main id="mainMenuContent" class="w-full flex-1 bg-[#FFF9FA] py-5 sm:py-6">
         <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
