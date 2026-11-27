@@ -416,9 +416,6 @@
                 <a href="#desa" class="nav-link">
                     6 Desa Binaan
                 </a>
-                <a href="#output" class="nav-link">
-                    Output
-                </a>
                 <a href="#galeri" onclick="openDescanGaleriModal(event)" class="nav-link cursor-pointer">
                     Galeri
                 </a>
@@ -450,7 +447,6 @@
             <a href="#beranda" onclick="toggleMobileDescanPillNav()" class="block px-4 py-2 rounded-xl text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] font-semibold text-xs transition">Beranda</a>
             <a href="#dashboard" onclick="toggleMobileDescanPillNav()" class="block px-4 py-2 rounded-xl text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] font-semibold text-xs transition">Dashboard &amp; Grafik</a>
             <a href="#desa" onclick="toggleMobileDescanPillNav()" class="block px-4 py-2 rounded-xl text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] font-semibold text-xs transition">6 Desa Binaan</a>
-            <a href="#output" onclick="toggleMobileDescanPillNav()" class="block px-4 py-2 rounded-xl text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] font-semibold text-xs transition">Output Program</a>
             <a href="#galeri" onclick="openDescanGaleriModal(event); toggleMobileDescanPillNav();" class="block px-4 py-2 rounded-xl text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] font-semibold text-xs transition">Galeri Kegiatan</a>
             <div class="border-t border-slate-100 pt-1.5 mt-1">
                 <a href="/portal" class="block px-4 py-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-50 font-semibold text-xs transition flex items-center gap-1.5">
@@ -1377,69 +1373,7 @@
             </div>
         </section>
 
-        <!-- ============================================================== -->
-        <!-- 4. OUTPUT PROGRAM & PUBLIKASI RESMI                            -->
-        <!-- ============================================================== -->
-        <section id="output" class="w-full max-w-6xl mx-auto px-6 lg:px-10 py-16 sm:py-20 space-y-10">
-            <div class="text-center max-w-2xl mx-auto space-y-2">
-                <span class="px-3 py-1 rounded-full bg-[#FFF1F2] text-[#7A0C3C] text-[11px] font-black uppercase tracking-wider border border-[#FDA4AF]/60">
-                    Diseminasi Resmi BPS
-                </span>
-                <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-                    Output &amp; Produk Statistik Desa
-                </h2>
-                <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
-                    Akses publikasi statistik sektoral, buku monografi komparatif, dan infografis indikator makro.
-                </p>
-            </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <!-- Monografi -->
-                <div class="p-6 rounded-3xl bg-white border border-slate-200 shadow-2xs flex flex-col justify-between space-y-4">
-                    <div class="space-y-2">
-                        <div class="w-12 h-12 rounded-2xl bg-[#FFF1F2] border border-[#FDA4AF] text-[#7A0C3C] flex items-center justify-center text-xl">
-                            <i class="bi bi-file-earmark-spreadsheet-fill"></i>
-                        </div>
-                        <h4 class="font-black text-slate-900 text-base">Monografi 44 Tabel PODES 2025</h4>
-                        <p class="text-xs text-slate-500 leading-relaxed">Kompilasi komprehensif data potensi desa se-Kecamatan Kodeoha &amp; Tiwu berkaidah Satu Data Indonesia.</p>
-                    </div>
-                    <a href="/descan/menu?desa=kamisi" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-[#FFF1F2] text-slate-700 hover:text-[#7A0C3C] font-bold text-xs transition flex items-center justify-center gap-1.5">
-                        <i class="bi bi-eye"></i>
-                        <span>Lihat Monografi</span>
-                    </a>
-                </div>
-
-                <!-- Publikasi Sektoral -->
-                <div class="p-6 rounded-3xl bg-white border border-slate-200 shadow-2xs flex flex-col justify-between space-y-4">
-                    <div class="space-y-2">
-                        <div class="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200 text-blue-700 flex items-center justify-center text-xl">
-                            <i class="bi bi-journal-bookmark-fill"></i>
-                        </div>
-                        <h4 class="font-black text-slate-900 text-base">Publikasi Statistik Sektoral 2026</h4>
-                        <p class="text-xs text-slate-500 leading-relaxed">Buku publikasi statistik resmi hasil pendataan mandiri agen statistik desa binaan BPS Kolaka Utara.</p>
-                    </div>
-                    <a href="/descan/menu?desa=kamisi" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 font-bold text-xs transition flex items-center justify-center gap-1.5">
-                        <i class="bi bi-download"></i>
-                        <span>Unduh PDF Resmi</span>
-                    </a>
-                </div>
-
-                <!-- Infografis -->
-                <div class="p-6 rounded-3xl bg-white border border-slate-200 shadow-2xs flex flex-col justify-between space-y-4">
-                    <div class="space-y-2">
-                        <div class="w-12 h-12 rounded-2xl bg-purple-50 border border-purple-200 text-purple-700 flex items-center justify-center text-xl">
-                            <i class="bi bi-image-fill"></i>
-                        </div>
-                        <h4 class="font-black text-slate-900 text-base">Infografis Potensi IMK &amp; Kakao</h4>
-                        <p class="text-xs text-slate-500 leading-relaxed">Visualisasi ringkas sarana ekonomi, distribusi penyerapan tenaga kerja, dan komoditas unggulan.</p>
-                    </div>
-                    <a href="/descan/menu?desa=kamisi" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-purple-50 text-slate-700 hover:text-purple-700 font-bold text-xs transition flex items-center justify-center gap-1.5">
-                        <i class="bi bi-zoom-in"></i>
-                        <span>Buka Visual Infografis</span>
-                    </a>
-                </div>
-            </div>
-        </section>
 
     </main>
 
@@ -2916,7 +2850,7 @@
             const navLinks = document.querySelectorAll('#descanNavLinks .nav-link');
             if (!navLinks.length) return;
 
-            const sections = ['beranda', 'dashboard', 'desa', 'output'];
+            const sections = ['beranda', 'dashboard', 'desa'];
             function updateActiveNav() {
                 let current = 'beranda';
                 sections.forEach(id => {

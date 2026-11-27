@@ -1027,11 +1027,11 @@
                                         <span>Ganti Desa Binaan</span>
                                     </button>
                                     <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
-                                        <button type="button" onclick="switchNavMenu('output')" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs backdrop-blur-md border border-white/20 transition cursor-pointer">
+                                        <button type="button" onclick="switchNavMenu('output')" id="header-nav-output" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs backdrop-blur-md border border-white/20 transition cursor-pointer">
                                             <i class="bi bi-file-earmark-bar-graph-fill text-emerald-300"></i>
                                             <span>Output Desa</span>
                                         </button>
-                                        <button type="button" onclick="switchNavMenu('galeri')" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs backdrop-blur-md border border-white/20 transition cursor-pointer">
+                                        <button type="button" onclick="switchNavMenu('galeri')" id="header-nav-galeri" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs backdrop-blur-md border border-white/20 transition cursor-pointer">
                                             <i class="bi bi-images text-purple-300"></i>
                                             <span>Galeri Foto</span>
                                         </button>
@@ -5716,9 +5716,9 @@
             const tagEl = document.getElementById('pubModalTag');
             const titleEl = document.getElementById('pubModalTitle');
             const bodyEl = document.getElementById('pubModalBody');
-            const curVillage = currentTargetVillage || currentVillageKey || 'lapolu';
-            const vData = (typeof villagesData !== 'undefined' && villagesData[curVillage]) ? villagesData[curVillage] : (villagesData?.lapolu || {});
-            const vTitle = vData.title || 'Desa Lapolu';
+            const curVillage = currentVillageKey || currentTargetVillage || 'kamisi';
+            const vData = (typeof villagesData !== 'undefined' && villagesData[curVillage]) ? villagesData[curVillage] : (villagesData?.kamisi || {});
+            const vTitle = vData.title || 'Desa Kamisi';
             const sData = (typeof getSectoralData === 'function') ? getSectoralData(curVillage) : (descanSectoralData[curVillage] || {});
 
             if (!modal) return;
@@ -6025,7 +6025,7 @@
         // OUTPUT DESA & DOWNLOAD DOKUMEN SISTEM
         // ==============================================================
         function downloadOutputDoc(type) {
-            const curVillage = currentTargetVillage || 'kamisi';
+            const curVillage = currentVillageKey || currentTargetVillage || 'kamisi';
             const vData = villagesData[curVillage] || villagesData.kamisi || {};
             const vTitle = vData.title || 'Desa Kamisi';
             const slug = vTitle.replace(/\s+/g, '_');
@@ -9346,6 +9346,34 @@ function triggerPubDownload() {
                     if (chevronEl) chevronEl.style.transform = 'rotate(180deg)';
                 }
             }
+            const dBtnData = document.getElementById('nav-' + menuKey + '-data');
+            if (dBtnData) {
+                dBtnData.classList.add('active');
+            }
+
+            // Sync Output section titles and items when output tab is activated
+            if (menuKey === 'output') {
+                const curKey = currentVillageKey || currentTargetVillage || 'kamisi';
+                const curData = (typeof villagesData !== 'undefined' && villagesData[curKey]) ? villagesData[curKey] : (villagesData?.kamisi || {});
+                const outBadge = document.getElementById('outputVillageBadge');
+                if (outBadge) outBadge.textContent = `${curData.title || 'Desa Binaan'} • Kec. ${curData.kec || 'Kodeoha'}`;
+
+                const docMonografi = document.getElementById('outputDocTitleMonografi');
+                if (docMonografi) docMonografi.textContent = `Monografi ${curData.title || 'Desa'}`;
+
+                const docTabel = document.getElementById('outputDocTitleTabel');
+                if (docTabel) docTabel.textContent = `Tabel Statistik Sektoral ${curData.title || 'Desa'}`;
+
+                const docStatistik = document.getElementById('outputDocTitleStatistik');
+                if (docStatistik) docStatistik.textContent = `Publikasi Statistik & Indikator Makro ${curData.title || 'Desa'}`;
+
+                const docLeaflet = document.getElementById('outputDocTitleLeaflet');
+                if (docLeaflet) docLeaflet.textContent = `Leaflet Infografis Tematik ${curData.title || 'Desa'}`;
+
+                if (typeof renderVillageOperatorOutputs === 'function') {
+                    renderVillageOperatorOutputs();
+                }
+            }
 
             // Update Header Output & Galeri Button Active State
             const headerOutputBtn = document.getElementById('header-nav-output');
@@ -12105,6 +12133,28 @@ function triggerPubDownload() {
             }
             if ((currentNavMenu === 'beranda' || currentNavMenu === 'portal') && typeof renderVillageMainLayout === 'function') {
                 renderVillageMainLayout(key, 'beranda', 'beranda');
+            }
+
+            // 5. Update Output Desa Documents & Status per Village
+            const curDesaTitle = data.title || 'Desa Binaan';
+            const curDesaKec = data.kec || 'Kodeoha';
+            const outBadge = document.getElementById('outputVillageBadge');
+            if (outBadge) outBadge.textContent = `${curDesaTitle} • Kec. ${curDesaKec}`;
+
+            const docMonografi = document.getElementById('outputDocTitleMonografi');
+            if (docMonografi) docMonografi.textContent = `Monografi ${curDesaTitle}`;
+
+            const docTabel = document.getElementById('outputDocTitleTabel');
+            if (docTabel) docTabel.textContent = `Tabel Statistik Sektoral ${curDesaTitle}`;
+
+            const docStatistik = document.getElementById('outputDocTitleStatistik');
+            if (docStatistik) docStatistik.textContent = `Publikasi Statistik & Indikator Makro ${curDesaTitle}`;
+
+            const docLeaflet = document.getElementById('outputDocTitleLeaflet');
+            if (docLeaflet) docLeaflet.textContent = `Leaflet Infografis Tematik ${curDesaTitle}`;
+
+            if (typeof renderVillageOperatorOutputs === 'function') {
+                renderVillageOperatorOutputs();
             }
         }
 
@@ -15152,7 +15202,7 @@ Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara - Satu Data Indonesia
             const size = document.getElementById('outSize').value.trim() || '2.5 MB (PDF)';
             const summary = document.getElementById('outSummary').value.trim();
 
-            const currentDesa = (typeof activeVillageKey !== 'undefined' ? activeVillageKey : 'kamisi').toLowerCase();
+            const currentDesa = (currentVillageKey || currentTargetVillage || (typeof activeVillageKey !== 'undefined' ? activeVillageKey : 'kamisi')).toLowerCase();
             const desaInfo = (typeof DESCAN_ACCOUNTS !== 'undefined' && DESCAN_ACCOUNTS[currentDesa]) ? DESCAN_ACCOUNTS[currentDesa] : { desaName: 'Desa Binaan', kecamatan: 'Kolaka Utara' };
 
             let outputs = (typeof getVillageOutputs === 'function') ? getVillageOutputs() : [];
@@ -15187,7 +15237,7 @@ Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara - Satu Data Indonesia
             const container = document.getElementById('villageOperatorOutputsList');
             if (!container) return;
 
-            const currentDesa = (typeof activeVillageKey !== 'undefined' ? activeVillageKey : 'kamisi').toLowerCase();
+            const currentDesa = (currentVillageKey || currentTargetVillage || (typeof activeVillageKey !== 'undefined' ? activeVillageKey : 'kamisi')).toLowerCase();
             const allOutputs = (typeof getVillageOutputs === 'function') ? getVillageOutputs() : [];
             const myOutputs = allOutputs.filter(o => (o.desaKey || '').toLowerCase() === currentDesa);
 

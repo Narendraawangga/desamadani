@@ -31,7 +31,7 @@
                     <span class="truncate">Menu Utama</span>
                 </span>
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <span class="text-[9px] font-bold text-[#2D3B2D] bg-[#E6ECE6] border border-[#CBD5C8] px-1.5 py-0.5 rounded">3</span>
+                    <span class="text-[9px] font-bold text-[#2D3B2D] bg-[#E6ECE6] border border-[#CBD5C8] px-1.5 py-0.5 rounded">4</span>
                     <i class="bi bi-chevron-down group-chevron text-[#3B4D3B]" id="dcChevron-utama"></i>
                 </div>
             </button>
@@ -43,6 +43,11 @@
                 <button type="button" onclick="switchNavMenu('tentang')" id="nav-tentang" class="nav-tab">
                     <span class="dc-ico"><i class="bi bi-buildings-fill"></i></span>
                     <span class="flex-1 truncate">Profil Desa</span>
+                </button>
+                <button type="button" onclick="switchNavMenu('output')" id="nav-output" class="nav-tab">
+                    <span class="dc-ico"><i class="bi bi-file-earmark-bar-graph-fill text-[#246B45]"></i></span>
+                    <span class="flex-1 truncate font-bold">Output Desa</span>
+                    <span class="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-[#DCEFE3] text-[#194D35] border border-[#A8C8B1]">4 Dok</span>
                 </button>
                 <button type="button" onclick="switchNavMenu('galeri')" id="nav-galeri" class="nav-tab">
                     <span class="dc-ico"><i class="bi bi-images"></i></span>
@@ -131,6 +136,11 @@
                 <button type="button" onclick="switchNavMenu('publikasi')" id="nav-publikasi" class="nav-tab">
                     <span class="dc-ico"><i class="bi bi-file-earmark-bar-graph-fill"></i></span>
                     <span class="flex-1 truncate">Publikasi &amp; Infografis</span>
+                </button>
+                <button type="button" onclick="switchNavMenu('output')" id="nav-output-data" class="nav-tab">
+                    <span class="dc-ico"><i class="bi bi-folder2-open text-[#246B45]"></i></span>
+                    <span class="flex-1 truncate">Output &amp; Dokumen Desa</span>
+                    <span class="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-[#DCEFE3] text-[#194D35] border border-[#A8C8B1]">SDI</span>
                 </button>
             </div>
         </div>
