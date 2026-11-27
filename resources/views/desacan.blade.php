@@ -261,10 +261,16 @@
             display: flex;
             flex-direction: column;
             transform-style: preserve-3d;
-            transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), 
-                        opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), 
-                        filter 0.7s cubic-bezier(0.16, 1, 0.3, 1), 
-                        box-shadow 0.7s ease,
+            transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1), 
+                        opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), 
+                        filter 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+                        -webkit-filter 0.75s cubic-bezier(0.16, 1, 0.3, 1), 
+                        box-shadow 0.75s ease,
+                        border-color 0.4s ease;
+            -webkit-transition: -webkit-transform 0.75s cubic-bezier(0.16, 1, 0.3, 1), 
+                        opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), 
+                        -webkit-filter 0.75s cubic-bezier(0.16, 1, 0.3, 1), 
+                        box-shadow 0.75s ease,
                         border-color 0.4s ease;
             will-change: transform, opacity, filter, box-shadow;
             user-select: none;
@@ -293,6 +299,7 @@
             border-color: #E8CDD5;
             box-shadow: 0 30px 70px -15px rgba(90, 24, 51, 0.22), 0 0 0 2px rgba(123, 35, 70, 0.32);
             filter: blur(0px) !important;
+            -webkit-filter: blur(0px) !important;
             cursor: default;
         }
 
@@ -304,6 +311,7 @@
             box-shadow: 0 20px 45px -10px rgba(90, 24, 51, 0.16);
             border-color: #C98C9E;
             filter: blur(2px) !important;
+            -webkit-filter: blur(2px) !important;
             opacity: 0.85 !important;
         }
 
@@ -3055,12 +3063,12 @@
             // Geometry & Depth-of-Field Spacing
             let spacing1 = 430;
             let spacing2 = 740;
-            let scaleSide1 = 0.76;
-            let scaleSide2 = 0.58;
-            let opacitySide1 = 0.62;
-            let opacitySide2 = 0.28;
-            let blurSide1 = '4px';
-            let blurSide2 = '8px';
+            let scaleSide1 = 0.72;
+            let scaleSide2 = 0.52;
+            let opacitySide1 = 0.55;
+            let opacitySide2 = 0.22;
+            let blurSide1 = '5px';
+            let blurSide2 = '10px';
             let rotY1 = 16;
             let rotY2 = 24;
 
@@ -3176,6 +3184,7 @@
                 card.style.transform = `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(${scale}) perspective(1200px) rotateY(${rotY}deg)`;
                 card.style.opacity = opacity;
                 card.style.filter = `blur(${blur})`;
+                card.style.webkitFilter = `blur(${blur})`;
                 card.style.zIndex = zIndex;
                 card.style.pointerEvents = pointerEvents;
             });
