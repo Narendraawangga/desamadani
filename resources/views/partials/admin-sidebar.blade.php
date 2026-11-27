@@ -74,6 +74,20 @@
                         <span>Master Data Desa</span>
                     </span>
                 </button>
+                @if(!$admin->isOperatorDesa())
+                    <button type="button" onclick="switchAdminTab('kecamatan')" id="tabBtnKecamatan" class="sidebar-nav-link w-100 text-start">
+                        <span class="d-flex align-items-center gap-2.5">
+                            <i class="bi bi-map fs-6"></i>
+                            <span>Master Kecamatan</span>
+                        </span>
+                    </button>
+                    <button type="button" onclick="switchAdminTab('aggregate')" id="tabBtnAggregate" class="sidebar-nav-link w-100 text-start">
+                        <span class="d-flex align-items-center gap-2.5">
+                            <i class="bi bi-sliders2-vertical fs-6"></i>
+                            <span>Ringkasan Portal</span>
+                        </span>
+                    </button>
+                @endif
                 @if($admin->isAdmin())
                     <button type="button" onclick="openSyncSpreadsheetModal()" class="sidebar-nav-link w-100 text-start">
                         <span class="d-flex align-items-center gap-2.5">
