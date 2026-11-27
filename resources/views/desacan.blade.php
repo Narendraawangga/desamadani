@@ -2655,20 +2655,32 @@
             showToast(`Menampilkan analitik ${vKey === 'all' ? 'semua desa' : 'Desa ' + (villagesMeta[vKey]?.name || vKey)}...`, '📈');
         }
 
-        // Handle Card Access (Redirect ke Login Resmi Desa)
+        // Handle Card Access (Langsung Buka Dashboard Desa Tanpa Sandi)
         function handleDesaCardAccess(e, desaKey) {
             if (e) {
                 e.preventDefault();
                 e.stopPropagation();
             }
-            if (typeof clearDescanAuth === 'function') {
-                clearDescanAuth();
+            const targetKey = desaKey || 'kamisi';
+            if (typeof autoLoginDesa === 'function') {
+                autoLoginDesa(targetKey);
+            } else if (typeof DESCAN_ACCOUNTS !== 'undefined' && DESCAN_ACCOUNTS[targetKey]) {
+                const acc = DESCAN_ACCOUNTS[targetKey];
+                try {
+                    const session = {
+                        desaKey: targetKey,
+                        desaName: acc.desaName,
+                        rep: acc.rep,
+                        avatar: acc.avatar,
+                        email: acc.email,
+                        role: 'Admin Operator Desa',
+                        loginAt: new Date().toISOString()
+                    };
+                    localStorage.setItem('descan_auth_session', JSON.stringify(session));
+                    sessionStorage.setItem('descan_auth_session', JSON.stringify(session));
+                } catch(err) {}
             }
-            try {
-                localStorage.removeItem('descan_auth_session');
-                sessionStorage.removeItem('descan_auth_session');
-            } catch(err) {}
-            window.location.href = `/descan/login?desa=${desaKey}`;
+            window.location.href = `/descan/menu?desa=${targetKey}`;
         }
 
         // ==============================================================

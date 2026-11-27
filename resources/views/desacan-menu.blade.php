@@ -112,8 +112,15 @@
             --dc-mint: #BE185D; 
             --dc-mint-bg: #FFF1F2; 
         }
-        body { background-color: #FFF9FA; }
-        body.dc-shell { transition: padding-left .25s ease; }
+        body { 
+            background-color: #070b14 !important; 
+            color: #f1f5f9 !important; 
+        }
+        body.dc-shell { 
+            background-color: #070b14 !important; 
+            color: #f1f5f9 !important;
+            transition: padding-left .25s ease; 
+        }
         
         #dcSidebar { 
             position: fixed; 
@@ -121,14 +128,14 @@
             bottom: 0; 
             left: 0; 
             width: var(--dc-sidebar-w); 
-            background: #ffffff; 
-            border-right: 1px solid var(--dc-line); 
-            border-top-right-radius: 20px;
-            border-bottom-right-radius: 20px;
+            background: #070b14 !important; 
+            border-right: 1px solid #1e293b !important; 
+            border-top-right-radius: 24px;
+            border-bottom-right-radius: 24px;
             z-index: 50; 
             display: flex; 
             flex-direction: column; 
-            box-shadow: 4px 0 24px rgba(15, 31, 26, 0.05);
+            box-shadow: 4px 0 24px rgba(0, 0, 0, 0.4);
             transition: transform .28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow .28s ease; 
         }
         @media (min-width: 1024px) {
@@ -136,30 +143,11 @@
             body.dc-shell.sidebar-collapsed { padding-left: 0 !important; }
             #dcSidebar { transform: translateX(0); }
             body.dc-shell.sidebar-collapsed #dcSidebar { transform: translateX(-100%) !important; }
+            body.dc-shell.sidebar-collapsed #btnFloatingSidebarOpen { display: flex !important; }
         }
         @media (max-width: 1023px) { 
-            #dcSidebar { transform: translateX(-100%); border-radius: 0 20px 20px 0; } 
-            #dcSidebar.open { transform: translateX(0); box-shadow: 0 0 50px rgba(0,0,0,.25); } 
-        }
-
-        /* ============================================================== */
-        /* MINIMALIST SLEEK SIDEBAR - EXACT MATCH TO REFERENCE IMAGE      */
-        /* ============================================================== */
-        #dcSidebar { 
-            position: fixed; 
-            top: 0; 
-            bottom: 0; 
-            left: 0; 
-            width: var(--dc-sidebar-w); 
-            background: #eceef2 !important; 
-            border-right: 1px solid #e2e8f0 !important; 
-            border-top-right-radius: 24px;
-            border-bottom-right-radius: 24px;
-            z-index: 50; 
-            display: flex; 
-            flex-direction: column; 
-            box-shadow: 4px 0 24px rgba(15, 23, 42, 0.04);
-            transition: transform .28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow .28s ease; 
+            #dcSidebar { transform: translateX(-100%); border-radius: 0 24px 24px 0; } 
+            #dcSidebar.open { transform: translateX(0); box-shadow: 0 0 50px rgba(0,0,0,.6); } 
         }
 
         /* Top-level Nav Pill Button */
@@ -169,12 +157,12 @@
             justify-content: space-between !important;
             width: 100% !important;
             padding: 0.6rem 0.95rem !important;
-            border-radius: 9999px !important; /* Full rounded pill */
+            border-radius: 9999px !important;
             font-size: 0.85rem !important;
             font-weight: 500 !important;
-            color: #3f3f46 !important; /* Zinc-700 */
+            color: #94a3b8 !important; /* Muted slate */
             background: transparent !important;
-            border: none !important;
+            border: 1px solid transparent !important;
             cursor: pointer !important;
             transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1) !important;
             text-decoration: none !important;
@@ -185,34 +173,40 @@
 
         /* Hover on inactive top-level item */
         .nav-tab:hover:not(.active), .nav-parent-btn:hover:not(.parent-active) {
-            background: rgba(225, 229, 236, 0.75) !important;
-            color: #18181b !important;
+            background: rgba(30, 41, 59, 0.7) !important;
+            color: #ffffff !important;
         }
 
-        /* Active Standalone Top-Level Item: Deep Black Capsule Pill */
+        /* Active Standalone Top-Level Item: Dark Card with Neon Lime Border & Glow */
         .nav-tab.active:not(.nav-sub-item) {
-            background: #111317 !important;
+            background: #0f172a !important;
             color: #ffffff !important;
-            font-weight: 600 !important;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+            font-weight: 700 !important;
+            border: 1px solid rgba(132, 204, 22, 0.5) !important;
+            box-shadow: 0 0 15px rgba(132, 204, 22, 0.18) !important;
         }
         .nav-tab.active:not(.nav-sub-item) i, 
-        .nav-tab.active:not(.nav-sub-item) .nav-icon-wrap,
+        .nav-tab.active:not(.nav-sub-item) .nav-icon-wrap {
+            color: #a3e635 !important;
+        }
         .nav-tab.active:not(.nav-sub-item) .nav-text {
             color: #ffffff !important;
         }
 
-        /* Active Parent Accordion Item: Black Capsule Pill */
+        /* Active Parent Accordion Item: Dark Card with Lime Accent */
         .nav-parent-btn.parent-active {
-            background: #111317 !important;
+            background: #0f172a !important;
             color: #ffffff !important;
-            font-weight: 600 !important;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+            font-weight: 700 !important;
+            border: 1px solid rgba(132, 204, 22, 0.5) !important;
+            box-shadow: 0 0 15px rgba(132, 204, 22, 0.18) !important;
         }
         .nav-parent-btn.parent-active i, 
         .nav-parent-btn.parent-active .nav-icon-wrap, 
-        .nav-parent-btn.parent-active .nav-text, 
         .nav-parent-btn.parent-active .nav-toggle-icon {
+            color: #a3e635 !important;
+        }
+        .nav-parent-btn.parent-active .nav-text {
             color: #ffffff !important;
         }
 
@@ -224,12 +218,12 @@
             align-items: center;
             justify-content: center;
             font-size: 1.15rem;
-            color: #52525b;
+            color: #64748b;
             flex-shrink: 0;
             transition: color 0.18s ease;
         }
         .nav-tab:hover .nav-icon-wrap, .nav-parent-btn:hover .nav-icon-wrap {
-            color: #18181b;
+            color: #ffffff;
         }
 
         /* Text label */
@@ -244,10 +238,10 @@
             width: 20px;
             height: 20px;
             border-radius: 9999px;
-            background: #18181b;
-            color: #ffffff;
+            background: #a3e635;
+            color: #070b14;
             font-size: 10px;
-            font-weight: 700;
+            font-weight: 900;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -257,8 +251,8 @@
         /* Toggle Icon (+ / —) */
         .nav-toggle-icon {
             font-size: 0.95rem;
-            font-weight: 600;
-            color: #71717a;
+            font-weight: 700;
+            color: #64748b;
             font-family: monospace, sans-serif;
             transition: color 0.18s ease;
         }
@@ -268,7 +262,7 @@
             position: relative;
             margin-left: 1.55rem;
             padding-left: 0.75rem;
-            border-left: 1.5px solid #cbd5e1;
+            border-left: 1.5px solid #1e293b;
             padding-top: 0.2rem;
             padding-bottom: 0.35rem;
             display: flex;
@@ -286,9 +280,9 @@
             border-radius: 9999px !important;
             font-size: 0.8rem !important;
             font-weight: 500 !important;
-            color: #52525b !important;
+            color: #94a3b8 !important;
             background: transparent !important;
-            border: none !important;
+            border: 1px solid transparent !important;
             cursor: pointer !important;
             transition: all 0.18s ease !important;
             position: relative !important;
@@ -296,19 +290,19 @@
             text-decoration: none !important;
         }
         .nav-sub-item:hover:not(.active) {
-            background: rgba(225, 229, 236, 0.75) !important;
-            color: #18181b !important;
+            background: rgba(30, 41, 59, 0.7) !important;
+            color: #ffffff !important;
         }
 
-        /* Active Sub-Item: Floating White Pill with Shadow */
+        /* Active Sub-Item: Vibrant Neon Lime Pill matching Profil Desa */
         .nav-sub-item.active {
-            background: #ffffff !important;
-            color: #09090b !important;
-            font-weight: 600 !important;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+            background: #a3e635 !important;
+            color: #070b14 !important;
+            font-weight: 900 !important;
+            box-shadow: 0 0 15px rgba(163, 230, 53, 0.35) !important;
         }
         .nav-sub-item.active i, .nav-sub-item.active span {
-            color: #09090b !important;
+            color: #070b14 !important;
         }
 
         /* Node dot indicator connecting active sub-item to the tree line */
@@ -318,10 +312,140 @@
             left: -15.5px;
             top: 50%;
             transform: translateY(-50%);
-            width: 5px;
-            height: 5px;
+            width: 6px;
+            height: 6px;
             border-radius: 50%;
-            background: #09090b;
+            background: #a3e635;
+            box-shadow: 0 0 8px #a3e635;
+        }
+
+        /* ============================================================== */
+        /* UNIFIED SCI-FI DARK THEME FOR ALL MENU VIEWS                   */
+        /* Synchronized with Profil Desa & Reference Image Palette        */
+        /* ============================================================== */
+        body.dc-shell {
+            background-color: #070b14 !important;
+            color: #e2e8f0 !important;
+        }
+
+        #mainMenuContent {
+            background-color: #070b14 !important;
+        }
+
+        /* Light Cards transformed to Sci-Fi Dark Slate Glass Cards */
+        .menu-view-container:not(#view-tentang) .bg-white,
+        .menu-view-container:not(#view-tentang) .dc-card {
+            background-color: #0d1527 !important;
+            border-color: #1e293b !important;
+            color: #f1f5f9 !important;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+        }
+
+        .menu-view-container:not(#view-tentang) .text-slate-900,
+        .menu-view-container:not(#view-tentang) .text-slate-800,
+        .menu-view-container:not(#view-tentang) .text-gray-900,
+        .menu-view-container:not(#view-tentang) .text-gray-800 {
+            color: #ffffff !important;
+        }
+
+        .menu-view-container:not(#view-tentang) .text-slate-700,
+        .menu-view-container:not(#view-tentang) .text-slate-600,
+        .menu-view-container:not(#view-tentang) .text-gray-700,
+        .menu-view-container:not(#view-tentang) .text-gray-600 {
+            color: #cbd5e1 !important;
+        }
+
+        .menu-view-container:not(#view-tentang) .text-slate-500,
+        .menu-view-container:not(#view-tentang) .text-slate-400,
+        .menu-view-container:not(#view-tentang) .text-gray-500,
+        .menu-view-container:not(#view-tentang) .text-gray-400 {
+            color: #94a3b8 !important;
+        }
+
+        .menu-view-container:not(#view-tentang) .bg-slate-50,
+        .menu-view-container:not(#view-tentang) .bg-slate-100,
+        .menu-view-container:not(#view-tentang) .bg-gray-50,
+        .menu-view-container:not(#view-tentang) .bg-gray-100,
+        .menu-view-container:not(#view-tentang) .bg-slate-50\/70,
+        .menu-view-container:not(#view-tentang) .bg-slate-50\/80 {
+            background-color: #070b14 !important;
+            border-color: #1e293b !important;
+        }
+
+        .menu-view-container:not(#view-tentang) .border-slate-200,
+        .menu-view-container:not(#view-tentang) .border-slate-100,
+        .menu-view-container:not(#view-tentang) .border-gray-200,
+        .menu-view-container:not(#view-tentang) .border-gray-100,
+        .menu-view-container:not(#view-tentang) .border-slate-200\/80,
+        .menu-view-container:not(#view-tentang) .border-slate-200\/90 {
+            border-color: #1e293b !important;
+        }
+
+        /* Neon Lime / Emerald Badges & Accents */
+        .menu-view-container:not(#view-tentang) .text-emerald-700,
+        .menu-view-container:not(#view-tentang) .text-emerald-600,
+        .menu-view-container:not(#view-tentang) .text-[#005ea6],
+        .menu-view-container:not(#view-tentang) .text-[#7A0C3C] {
+            color: #a3e635 !important;
+        }
+
+        .menu-view-container:not(#view-tentang) .bg-emerald-50,
+        .menu-view-container:not(#view-tentang) .bg-blue-50,
+        .menu-view-container:not(#view-tentang) .bg-rose-50,
+        .menu-view-container:not(#view-tentang) .bg-emerald-100 {
+            background-color: rgba(132, 204, 22, 0.12) !important;
+            border-color: rgba(132, 204, 22, 0.3) !important;
+            color: #a3e635 !important;
+        }
+
+        .menu-view-container:not(#view-tentang) .bg-emerald-600,
+        .menu-view-container:not(#view-tentang) .bg-emerald-500,
+        .menu-view-container:not(#view-tentang) .bg-[#005ea6],
+        .menu-view-container:not(#view-tentang) .bg-[#7A0C3C] {
+            background-color: #84cc16 !important;
+            color: #070b14 !important;
+            font-weight: 800 !important;
+        }
+
+        /* Hero Banner Gradient Harmonization */
+        .menu-view-container:not(#view-tentang) .bg-gradient-to-br,
+        .menu-view-container:not(#view-tentang) .bg-gradient-to-r {
+            background-image: linear-gradient(135deg, #0b1120 0%, #070b14 60%, #0f172a 100%) !important;
+            border-color: #1e293b !important;
+        }
+
+        /* Table Harmonization */
+        .menu-view-container:not(#view-tentang) table {
+            background-color: #0b0f19 !important;
+            color: #cbd5e1 !important;
+        }
+        .menu-view-container:not(#view-tentang) thead,
+        .menu-view-container:not(#view-tentang) th {
+            background-color: #0f172a !important;
+            color: #a3e635 !important;
+            border-color: #1e293b !important;
+        }
+        .menu-view-container:not(#view-tentang) td {
+            border-color: #1e293b !important;
+            color: #e2e8f0 !important;
+        }
+        .menu-view-container:not(#view-tentang) tr:hover td {
+            background-color: #131d33 !important;
+        }
+
+        /* Form Inputs Harmonization */
+        .menu-view-container:not(#view-tentang) input:not([type="checkbox"]):not([type="radio"]),
+        .menu-view-container:not(#view-tentang) select,
+        .menu-view-container:not(#view-tentang) textarea {
+            background-color: #070b14 !important;
+            border-color: #334155 !important;
+            color: #f8fafc !important;
+        }
+        .menu-view-container:not(#view-tentang) input:focus,
+        .menu-view-container:not(#view-tentang) select:focus,
+        .menu-view-container:not(#view-tentang) textarea:focus {
+            border-color: #a3e635 !important;
+            box-shadow: 0 0 0 2px rgba(163, 230, 53, 0.25) !important;
         }
         /* Custom Modern Scrollbar for Sidebar Links */
         #topNavMenuLinks::-webkit-scrollbar { width: 4px; }
@@ -761,22 +885,22 @@
     <!-- Bootstrap Icons (CDN Resmi v1.11.3) -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
-<body class="dc-shell min-h-screen text-slate-800 flex flex-col justify-between selection:bg-teal-100 selection:text-teal-900">
+<body class="dc-shell min-h-screen text-slate-100 bg-[#070b14] flex flex-col justify-between selection:bg-lime-500/30 selection:text-lime-200">
 
     <!-- ===== SIDEBAR DESCAN (MINIMALIST SLEEK MODERN STYLE - SESUAI GAMBAR REFERENSI) ===== -->
-    <div id="dcBackdrop" onclick="toggleDcSidebar()" class="hidden fixed inset-0 bg-black/40 backdrop-blur-2xs z-40 lg:hidden"></div>
-    <aside id="dcSidebar" class="bg-[#eceef2] border-r border-slate-200/80">
+    <div id="dcBackdrop" onclick="toggleDcSidebar()" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-40 lg:hidden"></div>
+    <aside id="dcSidebar" class="bg-[#070b14] border-r border-slate-800">
         <!-- 1. Header Sidebar -->
-        <div class="px-4 py-3.5 flex items-center justify-between border-b border-slate-200/70 bg-[#eceef2] relative">
-            <div class="flex items-center gap-2 bg-white px-2.5 py-1.5 rounded-full border border-slate-200 shadow-2xs shrink-0">
+        <div class="px-4 py-3.5 flex items-center justify-between border-b border-slate-800 bg-[#070b14] relative">
+            <div class="flex items-center gap-2 bg-[#0d1527] px-2.5 py-1.5 rounded-full border border-slate-800 shadow-2xs shrink-0">
                 <img src="/images/logo_kolaka_utara.png" alt="Pemkab Kolaka Utara" class="h-6 w-auto object-contain" title="Pemerintah Kabupaten Kolaka Utara">
                 <img src="/images/logo_bps.png" alt="BPS Kolut" class="h-6 w-auto object-contain" title="Badan Pusat Statistik Kolaka Utara">
-                <div class="h-4 w-[1px] bg-slate-200"></div>
+                <div class="h-4 w-[1px] bg-slate-700"></div>
                 <img src="/logo-descan.png" alt="Desa Cantik" class="h-6 w-auto object-contain" title="Desa Cantik">
             </div>
             
             <button type="button" onclick="toggleDcSidebar()" id="btnSidebarClose" 
-                class="w-7 h-7 rounded-full border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center transition shadow-2xs active:scale-95 cursor-pointer shrink-0" 
+                class="w-7 h-7 rounded-full border border-slate-800 hover:border-slate-700 bg-[#0d1527] hover:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition shadow-2xs active:scale-95 cursor-pointer shrink-0" 
                 title="Tutup / Sembunyikan Sidebar">
                 <i class="bi bi-chevron-left text-xs font-bold"></i>
             </button>
@@ -894,14 +1018,14 @@
 
         </div>
 
-        <!-- 3. Footer Sidebar: Floating White Pills -->
-        <div class="p-3 border-t border-slate-200/70 bg-[#eceef2] space-y-2 shrink-0 z-20 relative rounded-br-[24px]">
-            <a href="/descan" onclick="exitToDescanDashboard(event)" class="w-full flex items-center justify-center gap-2 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-full py-2 cursor-pointer transition shadow-2xs hover:shadow-xs group active:scale-98">
-                <i class="bi bi-grid-3x3-gap text-xs text-slate-500 group-hover:scale-110 transition-transform"></i>
+        <!-- 3. Footer Sidebar: Floating Dark Pills -->
+        <div class="p-3 border-t border-slate-800 bg-[#070b14] space-y-2 shrink-0 z-20 relative rounded-br-[24px]">
+            <a href="/descan" onclick="exitToDescanDashboard(event)" class="w-full flex items-center justify-center gap-2 text-xs font-semibold text-slate-200 hover:text-white bg-[#0d1527] hover:bg-slate-800 border border-slate-800 rounded-full py-2 cursor-pointer transition shadow-2xs hover:shadow-xs group active:scale-98">
+                <i class="bi bi-grid-3x3-gap text-xs text-lime-400 group-hover:scale-110 transition-transform"></i>
                 <span>Kembali ke 6 Desa</span>
             </a>
-            <button type="button" onclick="logoutFromMenu()" class="w-full flex items-center justify-center gap-2 text-xs font-semibold text-rose-700 hover:text-rose-800 bg-rose-50/80 hover:bg-rose-100/90 border border-rose-200/80 rounded-full py-2 cursor-pointer transition shadow-2xs group active:scale-98">
-                <i class="bi bi-box-arrow-right text-xs text-rose-500 group-hover:translate-x-0.5 transition-transform"></i>
+            <button type="button" onclick="logoutFromMenu()" class="w-full flex items-center justify-center gap-2 text-xs font-semibold text-rose-400 hover:text-rose-300 bg-rose-950/30 hover:bg-rose-950/50 border border-rose-900/50 rounded-full py-2 cursor-pointer transition shadow-2xs group active:scale-98">
+                <i class="bi bi-box-arrow-right text-xs text-rose-400 group-hover:translate-x-0.5 transition-transform"></i>
                 <span>Keluar Akun</span>
             </button>
         </div>
@@ -909,10 +1033,10 @@
 
     <!-- Tombol Buka Sidebar (>) Muncul di Ujung Kiri saat Sidebar Tertutup / di Mobile -->
     <button type="button" id="btnFloatingSidebarOpen" onclick="toggleDcSidebar()" 
-        class="fixed left-0 top-4 sm:top-6 z-40 bg-[#121417] hover:bg-black text-white shadow-lg py-2.5 px-3 rounded-r-full transition-all duration-300 cursor-pointer active:scale-95 group flex items-center gap-1.5 border-y border-r border-slate-700 lg:hidden" 
+        class="fixed left-0 top-4 sm:top-6 z-40 bg-[#0d1527] hover:bg-slate-800 text-lime-400 shadow-lg py-2.5 px-3 rounded-r-full transition-all duration-300 cursor-pointer active:scale-95 group flex items-center gap-1.5 border-y border-r border-slate-800 lg:hidden" 
         title="Buka Sidebar Navigasi">
         <i class="bi bi-list text-base"></i>
-        <span class="text-xs font-semibold pr-0.5">Menu</span>
+        <span class="text-xs font-semibold pr-0.5 text-slate-200">Menu</span>
     </button>
 
     
@@ -1027,7 +1151,7 @@
 
     <!-- MAIN CONTAINER (Revealed ONLY after authentication for this village) -->
     <!-- MAIN CONTENT AREA (BERSIH, TANPA HEADER MERAH/SIDEBAR BERULANG, 100% LEGA & MODERN) -->
-    <main id="mainMenuContent" class="w-full flex-1 bg-[#FFF9FA] py-5 sm:py-6">
+    <main id="mainMenuContent" class="w-full flex-1 bg-[#070b14] py-5 sm:py-6">
         <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
                 <!-- ===================================================================== -->

@@ -436,12 +436,12 @@
                                 </div>
                             </div>
 
-                            <!-- Password (Stagger 3) -->
+                            <!-- Password (Stagger 3 - Opsional / Bebas Sandi) -->
                             <div class="motion-stagger-3">
-                                <label for="inpPassword" class="block text-xs font-bold text-slate-700 mb-1.5">Kata Sandi</label>
+                                <label for="inpPassword" class="block text-xs font-bold text-slate-700 mb-1.5">Kata Sandi (Opsional)</label>
                                 <div class="relative group">
                                     <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-[#7A0C3C] text-sm transition-colors"><i class="bi bi-lock-fill"></i></span>
-                                    <input type="password" id="inpPassword" required autocomplete="new-password" placeholder="Masukkan kata sandi" class="w-full pl-10 pr-12 py-3 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#BE185D]/40 focus:border-[#BE185D] transition-all duration-200">
+                                    <input type="password" id="inpPassword" autocomplete="new-password" placeholder="Masuk tanpa sandi" class="w-full pl-10 pr-12 py-3 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#BE185D]/40 focus:border-[#BE185D] transition-all duration-200">
                                     <button type="button" onclick="togglePassVisibility()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 text-sm cursor-pointer transition-colors" title="Lihat/Sembunyikan Sandi"><i id="eyePassIcon" class="bi bi-eye"></i></button>
                                 </div>
                             </div>
@@ -621,36 +621,23 @@
             e.preventDefault();
             const emailInp = document.getElementById('inpEmail');
             const passInp = document.getElementById('inpPassword');
-            const errBox = document.getElementById('loginErrorAlert');
-            const errText = document.getElementById('loginErrorText');
 
             const email = emailInp ? emailInp.value : '';
             const pass = passInp ? passInp.value : '';
 
             const result = validateDescanLogin(email, pass, currentSelectedDesa);
+            const targetDesa = (result && result.success && result.account) ? result.account.desaKey : (currentSelectedDesa || 'kamisi');
 
-            if (!result.success) {
-                if (result.mismatch && result.account) {
-                    if (errBox && errText) {
-                        errText.innerHTML = `Akun ini terdaftar sebagai <b>${result.account.desaName}</b>.<br><a href="javascript:void(0)" onclick="selectLoginDesa('${result.account.desaKey}'); autoFillActiveCredentials();" class="underline font-bold text-blue-700">Klik di sini untuk beralih ke ${result.account.desaName}</a>`;
-                        errBox.classList.remove('hidden');
-                    }
-                } else {
-                    if (errBox && errText) {
-                        errText.textContent = result.message || 'Email atau kata sandi tidak cocok untuk desa ini.';
-                        errBox.classList.remove('hidden');
-                    }
-                }
-                return;
+            if (typeof autoLoginDesa === 'function') {
+                autoLoginDesa(targetDesa);
             }
 
-            // Success! Session is already saved by validateDescanLogin in localStorage & sessionStorage
-            if (errBox) errBox.classList.add('hidden');
-            showLoginToast(`✓ Berhasil login sebagai ${result.account.desaName}! Mengarahkan ke dashboard...`);
+            const desaName = (result && result.account) ? result.account.desaName : 'Desa';
+            showLoginToast(`✓ Berhasil masuk sebagai ${desaName}! Mengarahkan ke dashboard...`);
 
             setTimeout(() => {
-                window.location.href = `/descan/menu?desa=${result.account.desaKey}&menu=dashboard`;
-            }, 700);
+                window.location.href = `/descan/menu?desa=${targetDesa}&menu=dashboard`;
+            }, 400);
         }
 
         function showLoginToast(msg) {
@@ -664,15 +651,17 @@
 
         // Init on load
         document.addEventListener('DOMContentLoaded', () => {
-            if (typeof clearDescanAuth === 'function') clearDescanAuth();
-            try {
-                localStorage.removeItem('descan_auth_session');
-                sessionStorage.removeItem('descan_auth_session');
-            } catch(e) {}
-
             const params = new URLSearchParams(window.location.search);
-            const desaParam = (params.get('desa') || 'kamisi').toLowerCase();
-            selectLoginDesa(desaParam);
+            const desaParam = (params.get('desa') || '').toLowerCase();
+            
+            // Jika ada parameter desa langsung auto-login tanpa sandi
+            if (desaParam && (typeof DESCAN_ACCOUNTS !== 'undefined' && DESCAN_ACCOUNTS[desaParam])) {
+                if (typeof autoLoginDesa === 'function') autoLoginDesa(desaParam);
+                window.location.href = `/descan/menu?desa=${desaParam}&menu=dashboard`;
+                return;
+            }
+
+            selectLoginDesa(desaParam || 'kamisi');
 
             // Pastikan password selalu kosong saat halaman dimuat
             const passInp = document.getElementById('inpPassword');
