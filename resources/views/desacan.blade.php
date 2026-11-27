@@ -65,29 +65,80 @@
             line-height: 1.6;
         }
 
-        /* Floating Pill Capsule Navbar (Haven Reference Style) */
+        /* Navigation Pill & Links (Burgundy Identity) */
+        .navbar-capsule {
+            background-color: #FFFCFA;
+            border: 1px solid rgba(232, 205, 213, 0.85);
+            box-shadow: 0 10px 30px -5px rgba(90, 24, 51, 0.08), 0 2px 8px -2px rgba(0, 0, 0, 0.03);
+        }
+
         .nav-link {
             position: relative;
-            font-weight: 500;
-            font-size: 13.5px;
-            color: #4b5563;
-            padding: 6px 14px;
+            font-weight: 600;
+            font-size: 13px;
+            color: #292329;
+            padding: 6px 13px;
             border-radius: 9999px;
-            transition: all 0.2s ease;
+            transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
             text-decoration: none;
             display: inline-flex;
             align-items: center;
+            justify-content: center;
+            white-space: nowrap;
         }
         .nav-link:hover {
-            color: #0f172a;
-            background: rgba(0, 0, 0, 0.04);
+            color: #912F52;
+            background: #F7F3EF;
         }
         .nav-link.active {
-            color: #7A0C3C !important;
+            color: #7B2346 !important;
             font-weight: 700 !important;
-            background: #FFF1F2 !important;
-            border: 1px solid rgba(253, 164, 175, 0.6) !important;
-            box-shadow: 0 1px 3px rgba(122, 12, 60, 0.08);
+            background: #E8CDD5 !important;
+            border: 1px solid rgba(201, 140, 158, 0.45) !important;
+            box-shadow: 0 2px 6px rgba(123, 35, 70, 0.12);
+        }
+
+        .nav-link-portal {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #292329;
+            padding: 6px 12px;
+            border-radius: 9999px;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .nav-link-portal:hover {
+            color: #912F52;
+            background: #F7F3EF;
+        }
+
+        .btn-nav-login {
+            background-color: #5A1833;
+            color: #FFFFFF !important;
+            font-weight: 700;
+            font-size: 12.5px;
+            padding: 6.5px 18px;
+            border-radius: 9999px;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px -2px rgba(90, 24, 51, 0.25);
+        }
+        .btn-nav-login:hover {
+            background-color: #7B2346;
+            color: #FFFFFF !important;
+            box-shadow: 0 6px 18px -2px rgba(123, 35, 70, 0.35);
+            transform: translateY(-1px);
+        }
+        .btn-nav-login:active {
+            transform: translateY(0);
         }
 
         /* Hero */
@@ -509,24 +560,26 @@
 <body class="min-h-screen flex flex-col justify-between selection:bg-emerald-200 selection:text-emerald-950">
 
     <!-- ============================================================== -->
-    <!-- FLOATING CAPSULE NAVBAR (PRESISI SEPERTI GAMBAR REFERENSI HAVEN)-->
+    <!-- FLOATING CAPSULE NAVBAR (PORTAL DESA CANTIK - 6 MENU RESMI)    -->
+    <!-- 1. Beranda | 2. Dashboard | 3. 6 Desa Binaan | 4. Galeri      -->
+    <!-- 5. Portal Madani | 6. Login                                    -->
     <!-- ============================================================== -->
-    <header class="fixed top-3 sm:top-5 z-50 left-1/2 -translate-x-1/2 w-[94%] max-w-5xl transition-all duration-300">
-        <div class="bg-white/95 backdrop-blur-md border border-slate-200/80 rounded-full px-3.5 sm:px-6 py-2 sm:py-2.5 shadow-[0_10px_35px_rgba(0,0,0,0.07)] flex items-center justify-between gap-3 sm:gap-6">
+    <header class="fixed top-3 sm:top-5 z-50 left-1/2 -translate-x-1/2 w-[94%] max-w-[880px] transition-all duration-300">
+        <div class="navbar-capsule backdrop-blur-md rounded-full px-3.5 sm:px-5 py-2 flex items-center justify-between gap-2 sm:gap-4 select-none">
             
-            <!-- Sisi Kiri: Logo & Brand (Persis seperti Ikon Geometris + Haven) -->
-            <a href="/descan" class="flex items-center gap-2.5 group shrink-0 select-none">
-                <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-[#7A0C3C] via-[#9F1239] to-[#BE185D] text-white flex items-center justify-center font-black text-sm shadow-xs group-hover:scale-105 transition-transform">
-                    <i class="bi bi-flower1 text-[#FCE7F3] text-base"></i>
+            <!-- Bagian Kiri: Logo Descan dan Identitas Desa Cantik -->
+            <a href="/descan" class="flex items-center gap-2 group shrink-0" title="Beranda Desa Cantik">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-[#5A1833] via-[#7B2346] to-[#912F52] text-white flex items-center justify-center font-black text-sm shadow-xs group-hover:scale-105 transition-transform shrink-0">
+                    <i class="bi bi-flower1 text-[#F7F3EF] text-base"></i>
                 </div>
                 <div class="flex items-center gap-1.5">
-                    <span class="text-slate-900 font-extrabold text-[15px] sm:text-base tracking-tight group-hover:text-[#7A0C3C] transition-colors">Descan</span>
-                    <span class="hidden xl:inline text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#FFF1F2] text-[#7A0C3C] border border-[#FDA4AF]/50">Desa Cantik</span>
+                    <span class="text-[#292329] font-extrabold text-[15px] sm:text-base tracking-tight group-hover:text-[#7B2346] transition-colors">Descan</span>
+                    <span class="hidden sm:inline text-[9.5px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#F7F3EF] text-[#7B2346] border border-[#E8CDD5]">Desa Cantik</span>
                 </div>
             </a>
 
-            <!-- Sisi Tengah: Menu Navigasi Horizontal (Home, Usecases, Pricing, Careers, Contact) -->
-            <nav id="descanNavLinks" class="hidden md:flex items-center gap-1 lg:gap-2">
+            <!-- Bagian Tengah: Beranda, Dashboard, 6 Desa Binaan, dan Galeri -->
+            <nav id="descanNavLinks" class="hidden md:flex items-center gap-1 lg:gap-1.5 shrink-0">
                 <a href="#beranda" class="nav-link">
                     Beranda
                 </a>
@@ -541,37 +594,48 @@
                 </a>
             </nav>
 
-            <!-- Sisi Kanan: Tombol Login Kapsul Hitam (Persis seperti Gambar Referensi) -->
-            <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <!-- Bagian Kanan: Portal Madani dan Tombol Login -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 <!-- Tautan Balik ke Portal Utama Desa Madani -->
-                <a href="/portal" class="hidden lg:inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-[#7A0C3C] transition-colors px-2 py-1" title="Kembali ke Portal Utama Desa Madani">
-                    <i class="bi bi-arrow-left text-xs"></i>
+                <a href="/portal" class="hidden md:inline-flex nav-link-portal" title="Kembali ke Portal Madani">
+                    <i class="bi bi-arrow-left text-xs text-[#7B2346]"></i>
                     <span>Portal Madani</span>
                 </a>
 
-                <!-- Tombol Login Kapsul Hitam Presisi Sesuai Referensi -->
-                <a href="/descan/login" class="rounded-full bg-[#1E1B1E] hover:bg-[#7A0C3C] text-white font-semibold text-xs sm:text-[13px] px-5 py-1.5 sm:px-6 sm:py-2 transition-all shadow-sm hover:shadow-md active:scale-95 flex items-center justify-center">
+                <!-- Tombol Login Kapsul Deep Burgundy -->
+                <a href="/descan/login" class="btn-nav-login">
                     <span>Login</span>
                 </a>
 
                 <!-- Mobile Hamburger Toggle Button -->
-                <button type="button" onclick="toggleMobileDescanPillNav()" class="md:hidden w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-lg transition cursor-pointer" aria-label="Toggle Navigation">
+                <button type="button" onclick="toggleMobileDescanPillNav()" class="md:hidden w-8 h-8 rounded-full bg-[#F7F3EF] hover:bg-[#E8CDD5] text-[#292329] flex items-center justify-center text-lg transition cursor-pointer" aria-label="Toggle Navigation">
                     <i class="bi bi-list" id="mobileNavToggleIcon"></i>
                 </button>
             </div>
 
         </div>
 
-        <!-- Mobile Floating Menu Dropdown (Animasi Halus & Responsif) -->
-        <div id="mobileDescanDropdown" class="hidden md:hidden mt-2 p-3 bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl shadow-xl space-y-1 animate-in fade-in slide-in-from-top-2 duration-200">
-            <a href="#beranda" onclick="toggleMobileDescanPillNav()" class="block px-4 py-2 rounded-xl text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] font-semibold text-xs transition">Beranda</a>
-            <a href="#dashboard" onclick="toggleMobileDescanPillNav()" class="block px-4 py-2 rounded-xl text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] font-semibold text-xs transition">Dashboard &amp; Grafik</a>
-            <a href="#desa" onclick="toggleMobileDescanPillNav()" class="block px-4 py-2 rounded-xl text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] font-semibold text-xs transition">6 Desa Binaan</a>
-            <a href="#galeri" onclick="openDescanGaleriModal(event); toggleMobileDescanPillNav();" class="block px-4 py-2 rounded-xl text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] font-semibold text-xs transition">Galeri Kegiatan</a>
-            <div class="border-t border-slate-100 pt-1.5 mt-1">
-                <a href="/portal" class="block px-4 py-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-50 font-semibold text-xs transition flex items-center gap-1.5">
-                    <i class="bi bi-arrow-left-circle"></i>
-                    <span>Kembali ke Portal Desa Madani</span>
+        <!-- Mobile Floating Menu Dropdown (Susunan Vertikal 6 Menu Resmi) -->
+        <div id="mobileDescanDropdown" class="hidden md:hidden mt-2 p-3 bg-[#FFFCFA]/95 backdrop-blur-md border border-[#E8CDD5] rounded-2xl shadow-xl space-y-1 animate-in fade-in slide-in-from-top-2 duration-200">
+            <a href="#beranda" onclick="toggleMobileDescanPillNav()" class="block px-4 py-2.5 rounded-xl text-[#292329] hover:text-[#7B2346] hover:bg-[#E8CDD5]/50 font-semibold text-xs transition">
+                Beranda
+            </a>
+            <a href="#dashboard" onclick="toggleMobileDescanPillNav()" class="block px-4 py-2.5 rounded-xl text-[#292329] hover:text-[#7B2346] hover:bg-[#E8CDD5]/50 font-semibold text-xs transition">
+                Dashboard
+            </a>
+            <a href="#desa" onclick="toggleMobileDescanPillNav()" class="block px-4 py-2.5 rounded-xl text-[#292329] hover:text-[#7B2346] hover:bg-[#E8CDD5]/50 font-semibold text-xs transition">
+                6 Desa Binaan
+            </a>
+            <a href="#galeri" onclick="openDescanGaleriModal(event); toggleMobileDescanPillNav();" class="block px-4 py-2.5 rounded-xl text-[#292329] hover:text-[#7B2346] hover:bg-[#E8CDD5]/50 font-semibold text-xs transition">
+                Galeri
+            </a>
+            <div class="border-t border-[#E8CDD5]/80 pt-1.5 mt-1 space-y-1.5">
+                <a href="/portal" onclick="toggleMobileDescanPillNav()" class="block px-4 py-2.5 rounded-xl text-[#292329] hover:text-[#912F52] hover:bg-[#F7F3EF] font-semibold text-xs transition flex items-center justify-between">
+                    <span>Portal Madani</span>
+                    <i class="bi bi-arrow-left text-xs text-[#7B2346]"></i>
+                </a>
+                <a href="/descan/login" onclick="toggleMobileDescanPillNav()" class="w-full text-center block px-4 py-2.5 rounded-xl bg-[#5A1833] hover:bg-[#7B2346] text-white font-bold text-xs transition shadow-xs">
+                    Login
                 </a>
             </div>
         </div>
