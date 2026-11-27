@@ -332,33 +332,63 @@
             background-color: #070b14 !important;
         }
 
-        /* Light Cards transformed to Sci-Fi Dark Slate Glass Cards */
+                /* Light Cards transformed to Sci-Fi Dark Slate Glass Cards */
         .menu-view-container:not(#view-tentang) .bg-white,
-        .menu-view-container:not(#view-tentang) .dc-card {
+        .menu-view-container:not(#view-tentang) .dc-card,
+        .menu-view-container:not(#view-tentang) .custom-card,
+        .menu-view-container:not(#view-tentang) .dc-quick,
+        .menu-view-container:not(#view-tentang) .dc-agenda,
+        .menu-view-container:not(#view-tentang) [style*="background: #fff"],
+        .menu-view-container:not(#view-tentang) [style*="background:#fff"],
+        .menu-view-container:not(#view-tentang) [style*="background: white"],
+        .menu-view-container:not(#view-tentang) [style*="background:white"],
+        .menu-view-container:not(#view-tentang) [style*="background: #fafafa"],
+        .menu-view-container:not(#view-tentang) [style*="background:#fafafa"] {
             background-color: #0d1527 !important;
             border-color: #1e293b !important;
             color: #f1f5f9 !important;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
         }
 
+        /* All Headings & Bold Text - Pure Crisp White */
+        .menu-view-container:not(#view-tentang) h1,
+        .menu-view-container:not(#view-tentang) h2,
+        .menu-view-container:not(#view-tentang) h3,
+        .menu-view-container:not(#view-tentang) h4,
+        .menu-view-container:not(#view-tentang) h5,
+        .menu-view-container:not(#view-tentang) h6,
+        .menu-view-container:not(#view-tentang) b,
+        .menu-view-container:not(#view-tentang) strong,
         .menu-view-container:not(#view-tentang) .text-slate-900,
         .menu-view-container:not(#view-tentang) .text-slate-800,
         .menu-view-container:not(#view-tentang) .text-gray-900,
-        .menu-view-container:not(#view-tentang) .text-gray-800 {
+        .menu-view-container:not(#view-tentang) .text-gray-800,
+        .menu-view-container:not(#view-tentang) .text-zinc-900,
+        .menu-view-container:not(#view-tentang) .text-zinc-800,
+        .menu-view-container:not(#view-tentang) .text-black,
+        .menu-view-container:not(#view-tentang) .text-slate-950,
+        .menu-view-container:not(#view-tentang) [style*="color: #000"],
+        .menu-view-container:not(#view-tentang) [style*="color: #111"],
+        .menu-view-container:not(#view-tentang) [style*="color: #333"] {
             color: #ffffff !important;
         }
 
+        /* Body & Muted Text */
         .menu-view-container:not(#view-tentang) .text-slate-700,
         .menu-view-container:not(#view-tentang) .text-slate-600,
         .menu-view-container:not(#view-tentang) .text-gray-700,
-        .menu-view-container:not(#view-tentang) .text-gray-600 {
+        .menu-view-container:not(#view-tentang) .text-gray-600,
+        .menu-view-container:not(#view-tentang) .text-zinc-700,
+        .menu-view-container:not(#view-tentang) .text-zinc-600 {
             color: #cbd5e1 !important;
         }
 
         .menu-view-container:not(#view-tentang) .text-slate-500,
         .menu-view-container:not(#view-tentang) .text-slate-400,
         .menu-view-container:not(#view-tentang) .text-gray-500,
-        .menu-view-container:not(#view-tentang) .text-gray-400 {
+        .menu-view-container:not(#view-tentang) .text-gray-400,
+        .menu-view-container:not(#view-tentang) .text-zinc-500,
+        .menu-view-container:not(#view-tentang) .text-zinc-400 {
             color: #94a3b8 !important;
         }
 
@@ -366,6 +396,8 @@
         .menu-view-container:not(#view-tentang) .bg-slate-100,
         .menu-view-container:not(#view-tentang) .bg-gray-50,
         .menu-view-container:not(#view-tentang) .bg-gray-100,
+        .menu-view-container:not(#view-tentang) .bg-zinc-50,
+        .menu-view-container:not(#view-tentang) .bg-zinc-100,
         .menu-view-container:not(#view-tentang) .bg-slate-50\/70,
         .menu-view-container:not(#view-tentang) .bg-slate-50\/80 {
             background-color: #070b14 !important;
@@ -376,28 +408,102 @@
         .menu-view-container:not(#view-tentang) .border-slate-100,
         .menu-view-container:not(#view-tentang) .border-gray-200,
         .menu-view-container:not(#view-tentang) .border-gray-100,
+        .menu-view-container:not(#view-tentang) .border-zinc-200,
         .menu-view-container:not(#view-tentang) .border-slate-200\/80,
         .menu-view-container:not(#view-tentang) .border-slate-200\/90 {
             border-color: #1e293b !important;
         }
 
-        /* Neon Lime / Emerald Badges & Accents */
+        /* High-Contrast Badges & Accents */
         .menu-view-container:not(#view-tentang) .text-emerald-700,
         .menu-view-container:not(#view-tentang) .text-emerald-600,
+        .menu-view-container:not(#view-tentang) .text-emerald-800,
+        .menu-view-container:not(#view-tentang) .text-green-700,
+        .menu-view-container:not(#view-tentang) .text-green-800,
         .menu-view-container:not(#view-tentang) .text-[#005ea6],
         .menu-view-container:not(#view-tentang) .text-[#7A0C3C] {
             color: #a3e635 !important;
         }
 
         .menu-view-container:not(#view-tentang) .bg-emerald-50,
-        .menu-view-container:not(#view-tentang) .bg-blue-50,
-        .menu-view-container:not(#view-tentang) .bg-rose-50,
-        .menu-view-container:not(#view-tentang) .bg-emerald-100 {
-            background-color: rgba(132, 204, 22, 0.12) !important;
-            border-color: rgba(132, 204, 22, 0.3) !important;
+        .menu-view-container:not(#view-tentang) .bg-emerald-100,
+        .menu-view-container:not(#view-tentang) .bg-green-50,
+        .menu-view-container:not(#view-tentang) .bg-green-100 {
+            background-color: rgba(132, 204, 22, 0.15) !important;
+            border-color: rgba(132, 204, 22, 0.35) !important;
             color: #a3e635 !important;
         }
 
+        /* Amber / Warning Badges */
+        .menu-view-container:not(#view-tentang) .bg-amber-50,
+        .menu-view-container:not(#view-tentang) .bg-amber-100,
+        .menu-view-container:not(#view-tentang) .bg-yellow-50,
+        .menu-view-container:not(#view-tentang) .bg-yellow-100 {
+            background-color: rgba(245, 158, 11, 0.18) !important;
+            border-color: rgba(245, 158, 11, 0.4) !important;
+            color: #fde047 !important;
+        }
+        .menu-view-container:not(#view-tentang) .text-amber-800,
+        .menu-view-container:not(#view-tentang) .text-amber-700,
+        .menu-view-container:not(#view-tentang) .text-amber-600,
+        .menu-view-container:not(#view-tentang) .text-yellow-800,
+        .menu-view-container:not(#view-tentang) .text-yellow-700 {
+            color: #fde047 !important;
+        }
+
+        /* Blue / Sky Badges */
+        .menu-view-container:not(#view-tentang) .bg-blue-50,
+        .menu-view-container:not(#view-tentang) .bg-blue-100,
+        .menu-view-container:not(#view-tentang) .bg-sky-50,
+        .menu-view-container:not(#view-tentang) .bg-sky-100 {
+            background-color: rgba(14, 165, 233, 0.18) !important;
+            border-color: rgba(14, 165, 233, 0.4) !important;
+            color: #7dd3fc !important;
+        }
+        .menu-view-container:not(#view-tentang) .text-blue-800,
+        .menu-view-container:not(#view-tentang) .text-blue-700,
+        .menu-view-container:not(#view-tentang) .text-sky-800,
+        .menu-view-container:not(#view-tentang) .text-sky-700 {
+            color: #7dd3fc !important;
+        }
+
+        /* Rose / Red / Pink Badges */
+        .menu-view-container:not(#view-tentang) .bg-rose-50,
+        .menu-view-container:not(#view-tentang) .bg-rose-100,
+        .menu-view-container:not(#view-tentang) .bg-red-50,
+        .menu-view-container:not(#view-tentang) .bg-red-100,
+        .menu-view-container:not(#view-tentang) .bg-pink-50,
+        .menu-view-container:not(#view-tentang) .bg-pink-100 {
+            background-color: rgba(244, 63, 94, 0.18) !important;
+            border-color: rgba(244, 63, 94, 0.4) !important;
+            color: #fda4af !important;
+        }
+        .menu-view-container:not(#view-tentang) .text-rose-800,
+        .menu-view-container:not(#view-tentang) .text-rose-700,
+        .menu-view-container:not(#view-tentang) .text-red-800,
+        .menu-view-container:not(#view-tentang) .text-red-700,
+        .menu-view-container:not(#view-tentang) .text-pink-800,
+        .menu-view-container:not(#view-tentang) .text-pink-700 {
+            color: #fda4af !important;
+        }
+
+        /* Purple / Indigo Badges */
+        .menu-view-container:not(#view-tentang) .bg-purple-50,
+        .menu-view-container:not(#view-tentang) .bg-purple-100,
+        .menu-view-container:not(#view-tentang) .bg-indigo-50,
+        .menu-view-container:not(#view-tentang) .bg-indigo-100 {
+            background-color: rgba(168, 85, 247, 0.18) !important;
+            border-color: rgba(168, 85, 247, 0.4) !important;
+            color: #d8b4fe !important;
+        }
+        .menu-view-container:not(#view-tentang) .text-purple-800,
+        .menu-view-container:not(#view-tentang) .text-purple-700,
+        .menu-view-container:not(#view-tentang) .text-indigo-800,
+        .menu-view-container:not(#view-tentang) .text-indigo-700 {
+            color: #d8b4fe !important;
+        }
+
+        /* Primary Action Buttons */
         .menu-view-container:not(#view-tentang) .bg-emerald-600,
         .menu-view-container:not(#view-tentang) .bg-emerald-500,
         .menu-view-container:not(#view-tentang) .bg-[#005ea6],
@@ -414,16 +520,22 @@
             border-color: #1e293b !important;
         }
 
-        /* Table Harmonization */
+        /* Table Harmonization & High Contrast */
         .menu-view-container:not(#view-tentang) table {
             background-color: #0b0f19 !important;
             color: #cbd5e1 !important;
+            border-color: #1e293b !important;
         }
         .menu-view-container:not(#view-tentang) thead,
         .menu-view-container:not(#view-tentang) th {
             background-color: #0f172a !important;
             color: #a3e635 !important;
             border-color: #1e293b !important;
+            font-weight: 700 !important;
+        }
+        .menu-view-container:not(#view-tentang) tbody,
+        .menu-view-container:not(#view-tentang) tfoot {
+            background-color: transparent !important;
         }
         .menu-view-container:not(#view-tentang) td {
             border-color: #1e293b !important;
@@ -431,6 +543,11 @@
         }
         .menu-view-container:not(#view-tentang) tr:hover td {
             background-color: #131d33 !important;
+        }
+        .menu-view-container:not(#view-tentang) tr[style*="background"],
+        .menu-view-container:not(#view-tentang) td[style*="background"] {
+            background-color: #0f172a !important;
+            color: #ffffff !important;
         }
 
         /* Form Inputs Harmonization */
@@ -446,6 +563,36 @@
         .menu-view-container:not(#view-tentang) textarea:focus {
             border-color: #a3e635 !important;
             box-shadow: 0 0 0 2px rgba(163, 230, 53, 0.25) !important;
+        }
+
+        /* Global Modals Harmonization */
+        [id$="Modal"] .bg-white,
+        [id$="Modal"] .custom-card {
+            background-color: #0d1527 !important;
+            border-color: #1e293b !important;
+            color: #f1f5f9 !important;
+        }
+        [id$="Modal"] .text-slate-900,
+        [id$="Modal"] .text-slate-800,
+        [id$="Modal"] .text-gray-900,
+        [id$="Modal"] .text-gray-800 {
+            color: #ffffff !important;
+        }
+        [id$="Modal"] .text-slate-700,
+        [id$="Modal"] .text-slate-600,
+        [id$="Modal"] .text-gray-700 {
+            color: #cbd5e1 !important;
+        }
+        [id$="Modal"] .text-slate-500,
+        [id$="Modal"] .text-slate-400 {
+            color: #94a3b8 !important;
+        }
+        [id$="Modal"] input,
+        [id$="Modal"] select,
+        [id$="Modal"] textarea {
+            background-color: #070b14 !important;
+            border-color: #334155 !important;
+            color: #f8fafc !important;
         }
         /* Custom Modern Scrollbar for Sidebar Links */
         #topNavMenuLinks::-webkit-scrollbar { width: 4px; }
@@ -15458,9 +15605,9 @@ window.printBeritaAcaraLke = function() {
                 <p><strong>Drs. H. M. ARMIN, M.Si</strong><br>Kepala Desa Kamisi</p>
             </div>
         </div>
-        <script>
+        <scr' + 'ipt>
             window.onload = function() { window.print(); };
-        </script>
+        </scr' + 'ipt>
     </body>
     </html>
     `;
