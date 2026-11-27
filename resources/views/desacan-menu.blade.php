@@ -143,7 +143,7 @@
         }
 
         /* ============================================================== */
-        /* MODERN FLOW UI SIDEBAR - ATTRACTIVE 3D & HARMONIZED STYLING    */
+        /* MINIMALIST SLEEK SIDEBAR - EXACT MATCH TO REFERENCE IMAGE      */
         /* ============================================================== */
         #dcSidebar { 
             position: fixed; 
@@ -151,215 +151,177 @@
             bottom: 0; 
             left: 0; 
             width: var(--dc-sidebar-w); 
-            background: linear-gradient(180deg, #ffffff 0%, #FFF9FA 60%, #FFF1F2 100%); 
-            border-right: 1px solid rgba(122, 12, 60, 0.12); 
+            background: #eceef2 !important; 
+            border-right: 1px solid #e2e8f0 !important; 
             border-top-right-radius: 24px;
             border-bottom-right-radius: 24px;
             z-index: 50; 
             display: flex; 
             flex-direction: column; 
-            box-shadow: 4px 0 28px -4px rgba(15, 31, 26, 0.06), 1px 0 3px rgba(15, 31, 26, 0.02);
+            box-shadow: 4px 0 24px rgba(15, 23, 42, 0.04);
             transition: transform .28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow .28s ease; 
         }
 
-        /* ============================================================== */
-        /* MINIMALIST MODERN SIDEBAR - CLEAN, COMPACT & REFINED           */
-        /* ============================================================== */
-        /* Section Heading Labels (Aligned with menu item padding px-3) */
-        .dc-nav-label { 
-            display: flex; 
-            align-items: center; 
-            gap: 0.45rem; 
-            font-size: 9.5px; 
-            font-weight: 800; 
-            letter-spacing: 0.1em; 
-            text-transform: uppercase; 
-            color: #881337 !important; 
-            padding: 0 0.65rem !important; 
-            margin-top: 0.65rem !important; /* Dirapatkan dari 1.5rem (24px) ke ~10px */
-            margin-bottom: 0.18rem !important; 
-        }
-        .dc-nav-label:first-child, .dc-nav-label.mt-first { 
-            margin-top: 0.25rem !important; 
-        }
-        .dc-nav-label::before { 
-            content: ""; 
-            width: 10px; 
-            height: 2px; 
-            border-radius: 99px; 
-            background: #BE185D !important; 
-            flex-shrink: 0; 
-        }
-
-        /* Nav Tab & Action Items: Padding vertikal kompak py-1.5 px-2.5 & margin rapat */
-        .nav-tab, .dc-nav-item {
-            display: flex !important; 
-            align-items: center !important; 
-            gap: 0.6rem !important; /* gap-2.5 antara kotak ikon dan teks label */
-            width: 100% !important; 
-            text-align: left !important;
-            padding: 0.35rem 0.65rem !important; /* py-1.5 px-2.5 kompak anti-terpotong */
-            border-radius: 0.55rem !important; /* rounded-lg */
-            margin-bottom: 0.15rem !important; /* space-y rapat */
-            font-size: 0.815rem !important; /* ~13px tajam terbaca */
-            font-weight: 500 !important; 
-            color: #334155 !important;
-            background: transparent !important; 
-            border: 1px solid transparent !important; 
-            cursor: pointer !important; 
-            transition: all .16s ease-in-out !important;
-            position: relative !important;
+        /* Top-level Nav Pill Button */
+        .nav-tab, .nav-parent-btn {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            width: 100% !important;
+            padding: 0.6rem 0.95rem !important;
+            border-radius: 9999px !important; /* Full rounded pill */
+            font-size: 0.85rem !important;
+            font-weight: 500 !important;
+            color: #3f3f46 !important; /* Zinc-700 */
+            background: transparent !important;
+            border: none !important;
+            cursor: pointer !important;
+            transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1) !important;
+            text-decoration: none !important;
+            outline: none !important;
             box-shadow: none !important;
-            transform: none !important;
+            margin-bottom: 0.2rem !important;
         }
 
-        /* 1. Kotak Ikon Menu: 25px x 25px, rounded-lg (7px), Flat & Modern */
-        .dc-ico { 
-            width: 25px !important; 
-            height: 25px !important; 
-            min-width: 25px !important;
-            border-radius: 7px !important; 
-            display: inline-flex !important; 
-            align-items: center !important; 
-            justify-content: center !important; 
-            flex-shrink: 0 !important; 
-            background: #FFF1F2 !important; 
-            border: 1px solid #FCE7F3 !important; 
-            box-shadow: none !important; 
-            color: #7A0C3C !important; 
-            transition: all .16s ease-in-out !important; 
-        }
-        .dc-ico i, .dc-ico svg { 
-            font-size: 13px !important; 
-            width: 13px !important;
-            height: 13px !important;
-            line-height: 1 !important; 
-            display: flex !important; 
-            align-items: center !important; 
-            justify-content: center !important; 
-            color: inherit !important;
-            transition: transform .16s ease, color .16s ease !important;
+        /* Hover on inactive top-level item */
+        .nav-tab:hover:not(.active), .nav-parent-btn:hover:not(.parent-active) {
+            background: rgba(225, 229, 236, 0.75) !important;
+            color: #18181b !important;
         }
 
-        /* Hover State: Blush Soft (#FFF1F2) & Rose Accent (#BE185D) */
-        .nav-tab:hover:not(.active), .dc-nav-item:hover { 
-            background: #FFF1F2 !important; 
-            color: #7A0C3C !important; 
-            border-color: #FDA4AF !important;
-            box-shadow: none !important;
-            transform: none !important;
-        }
-        .nav-tab:hover:not(.active) .dc-ico, .dc-nav-item:hover .dc-ico { 
-            background: #FCE7F3 !important; 
-            border-color: #FDA4AF !important;
-            color: #881337 !important; 
-            box-shadow: none !important;
-        }
-        .nav-tab:hover:not(.active) .dc-ico i, .dc-nav-item:hover .dc-ico i {
-            transform: scale(1.1) !important;
-        }
-
-        /* Active State: Wine Rose Solid & Soft Blush Background */
-        .nav-tab.active { 
-            background: #800040 !important; 
-            color: #ffffff !important; 
-            font-weight: 700 !important; 
-            border: 1px solid #7A0C3C !important; 
-            box-shadow: 0 3px 12px rgba(122, 12, 60, 0.25) !important; 
-            transform: none !important;
-        }
-        .nav-tab.active .dc-ico { 
-            background: #7A0C3C !important; 
-            color: #ffffff !important; 
-            border: 1px solid #BE185D !important;
-            box-shadow: 0 2px 8px rgba(122, 12, 60, 0.3) !important;
-        }
-        .nav-tab.active .dc-ico i {
+        /* Active Standalone Top-Level Item: Deep Black Capsule Pill */
+        .nav-tab.active:not(.nav-sub-item) {
+            background: #111317 !important;
             color: #ffffff !important;
-        }
-        .nav-tab.active .dc-caret {
-            color: #ffffff !important;
-        }
-        .nav-tab.active::after {
-            display: none !important;
-        }
-
-        /* Active Parent State (Saat Submenu Dipilih) */
-        .nav-tab.has-active { 
-            background: #f0fdf4 !important; 
-            color: #065f46 !important; 
             font-weight: 600 !important;
-            border: 1px solid #dcfce7 !important; 
-            box-shadow: none !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
         }
-        .nav-tab.has-active .dc-ico { 
-            background: #0f6b4a !important; 
-            color: #ffffff !important; 
-            border: 1px solid #0f6b4a !important;
-            box-shadow: 0 2px 6px rgba(15, 107, 74, 0.22) !important;
-        }
-        .nav-tab.has-active .dc-ico i {
+        .nav-tab.active:not(.nav-sub-item) i, 
+        .nav-tab.active:not(.nav-sub-item) .nav-icon-wrap,
+        .nav-tab.active:not(.nav-sub-item) .nav-text {
             color: #ffffff !important;
         }
-        .nav-tab.has-active .dc-caret {
-            color: #0f6b4a !important;
+
+        /* Active Parent Accordion Item: Black Capsule Pill */
+        .nav-parent-btn.parent-active {
+            background: #111317 !important;
+            color: #ffffff !important;
+            font-weight: 600 !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+        }
+        .nav-parent-btn.parent-active i, 
+        .nav-parent-btn.parent-active .nav-icon-wrap, 
+        .nav-parent-btn.parent-active .nav-text, 
+        .nav-parent-btn.parent-active .nav-toggle-icon {
+            color: #ffffff !important;
         }
 
-        /* Caret for collapsible menu */
-        .dc-caret { 
-            margin-left: auto; 
-            font-size: .75rem; 
-            color: #94a3b8; 
-            transition: transform .2s ease, color .2s ease; 
+        /* Icon Wrapper */
+        .nav-icon-wrap {
+            width: 22px;
+            height: 22px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            font-size: 1.15rem;
+            color: #52525b;
+            flex-shrink: 0;
+            transition: color 0.18s ease;
         }
-        .dc-caret.open { transform: rotate(180deg); color: #0f6b4a; }
+        .nav-tab:hover .nav-icon-wrap, .nav-parent-btn:hover .nav-icon-wrap {
+            color: #18181b;
+        }
 
-        /* Submenu Items (Indented with Connecting Line) */
-        .dc-sub { 
-            margin: .25rem 0 .4rem 1.25rem !important; 
-            padding-left: .75rem !important; 
-            border-left: 1.5px solid #FCE7F3 !important; 
+        /* Text label */
+        .nav-text {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: inherit;
         }
-        .dc-sub-item { 
-            display: flex !important; 
-            align-items: center !important; 
-            gap: .5rem !important; 
-            width: 100% !important; 
-            text-align: left !important; 
-            padding: .45rem .65rem !important; 
-            border-radius: .5rem !important; 
-            font-size: .8rem !important; 
-            font-weight: 500 !important; 
-            color: #64748b !important; 
-            background: transparent !important; 
-            border: 1px solid transparent !important; 
-            cursor: pointer !important; 
-            margin-bottom: .15rem !important; 
-            transition: all .18s ease !important; 
+
+        /* Dark Badge Pill (Messages Counter) */
+        .nav-badge-pill {
+            width: 20px;
+            height: 20px;
+            border-radius: 9999px;
+            background: #18181b;
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
         }
-        .dc-sub-item i {
-            transition: transform .18s ease, color .18s ease !important;
+
+        /* Toggle Icon (+ / —) */
+        .nav-toggle-icon {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #71717a;
+            font-family: monospace, sans-serif;
+            transition: color 0.18s ease;
         }
-        .dc-sub-item:hover { 
-            background: #f1f5f9 !important; 
-            color: #0f6b4a !important; 
-            transform: translateX(3px) !important;
+
+        /* Sub-item Tree Container with Left Connector Line */
+        .nav-sub-tree {
+            position: relative;
+            margin-left: 1.55rem;
+            padding-left: 0.75rem;
+            border-left: 1.5px solid #cbd5e1;
+            padding-top: 0.2rem;
+            padding-bottom: 0.35rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
         }
-        .dc-sub-item:hover i {
-            color: #0f6b4a !important;
-            transform: scale(1.15) !important;
+
+        /* Sub-item Pill */
+        .nav-sub-item {
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.65rem !important;
+            width: 100% !important;
+            padding: 0.48rem 0.85rem !important;
+            border-radius: 9999px !important;
+            font-size: 0.8rem !important;
+            font-weight: 500 !important;
+            color: #52525b !important;
+            background: transparent !important;
+            border: none !important;
+            cursor: pointer !important;
+            transition: all 0.18s ease !important;
+            position: relative !important;
+            text-align: left !important;
+            text-decoration: none !important;
         }
-        .dc-sub-item.active { 
-            background: #FCE7F3 !important; 
-            color: #881337 !important; 
-            font-weight: 700 !important; 
-            border-color: #FDA4AF !important;
+        .nav-sub-item:hover:not(.active) {
+            background: rgba(225, 229, 236, 0.75) !important;
+            color: #18181b !important;
         }
-        .dc-sub-item.active i {
-            color: #0f6b4a !important;
+
+        /* Active Sub-Item: Floating White Pill with Shadow */
+        .nav-sub-item.active {
+            background: #ffffff !important;
+            color: #09090b !important;
+            font-weight: 600 !important;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+        }
+        .nav-sub-item.active i, .nav-sub-item.active span {
+            color: #09090b !important;
+        }
+
+        /* Node dot indicator connecting active sub-item to the tree line */
+        .nav-sub-item.active::before {
+            content: "";
+            position: absolute;
+            left: -15.5px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #09090b;
         }
         /* Custom Modern Scrollbar for Sidebar Links */
         #topNavMenuLinks::-webkit-scrollbar { width: 4px; }
@@ -801,110 +763,145 @@
 </head>
 <body class="dc-shell min-h-screen text-slate-800 flex flex-col justify-between selection:bg-teal-100 selection:text-teal-900">
 
-    <!-- ===== SIDEBAR DESCAN (Harmonized Light Style - Sinkron Sempurna dengan Dashboard) ===== -->
+    <!-- ===== SIDEBAR DESCAN (MINIMALIST SLEEK MODERN STYLE - SESUAI GAMBAR REFERENSI) ===== -->
     <div id="dcBackdrop" onclick="toggleDcSidebar()" class="hidden fixed inset-0 bg-black/40 backdrop-blur-2xs z-40 lg:hidden"></div>
-    <aside id="dcSidebar">
-        <!-- 1. Header Sidebar: Penempatan Logo BPS & Kolaka Utara + Tombol Tutup Sidebar -->
-        <div class="px-3.5 py-3.5 flex items-center justify-between border-b border-[#e5e9e7] bg-gradient-to-r from-emerald-50/50 via-white to-white relative">
-            <div class="flex items-center gap-2 bg-white/95 px-2.5 py-1.5 rounded-2xl border border-slate-200/90 shadow-2xs shrink-0 ring-1 ring-slate-900/5">
-                <img src="/images/logo_kolaka_utara.png" alt="Pemkab Kolaka Utara" class="h-7 w-auto object-contain" title="Pemerintah Kabupaten Kolaka Utara">
-                <img src="/images/logo_bps.png" alt="BPS Kolut" class="h-7 w-auto object-contain" title="Badan Pusat Statistik Kolaka Utara">
-                <div class="h-5 w-[1px] bg-slate-200"></div>
-                <img src="/logo-descan.png" alt="Desa Cantik" class="h-7 w-auto object-contain" title="Desa Cantik - Desa Cinta Statistik">
+    <aside id="dcSidebar" class="bg-[#eceef2] border-r border-slate-200/80">
+        <!-- 1. Header Sidebar -->
+        <div class="px-4 py-3.5 flex items-center justify-between border-b border-slate-200/70 bg-[#eceef2] relative">
+            <div class="flex items-center gap-2 bg-white px-2.5 py-1.5 rounded-full border border-slate-200 shadow-2xs shrink-0">
+                <img src="/images/logo_kolaka_utara.png" alt="Pemkab Kolaka Utara" class="h-6 w-auto object-contain" title="Pemerintah Kabupaten Kolaka Utara">
+                <img src="/images/logo_bps.png" alt="BPS Kolut" class="h-6 w-auto object-contain" title="Badan Pusat Statistik Kolaka Utara">
+                <div class="h-4 w-[1px] bg-slate-200"></div>
+                <img src="/logo-descan.png" alt="Desa Cantik" class="h-6 w-auto object-contain" title="Desa Cantik">
             </div>
             
-            <!-- Tombol Tutup/Sembunyikan Sidebar di Ujung Sidebar (<) -->
             <button type="button" onclick="toggleDcSidebar()" id="btnSidebarClose" 
-                class="w-7 h-7 rounded-xl border border-slate-200/90 hover:border-emerald-300 bg-white hover:bg-emerald-50 text-slate-400 hover:text-emerald-700 flex items-center justify-center transition shadow-2xs active:scale-95 cursor-pointer shrink-0 ml-1" 
+                class="w-7 h-7 rounded-full border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center transition shadow-2xs active:scale-95 cursor-pointer shrink-0" 
                 title="Tutup / Sembunyikan Sidebar">
-                <i class="bi bi-chevron-left text-xs font-black"></i>
+                <i class="bi bi-chevron-left text-xs font-bold"></i>
             </button>
         </div>
 
-        <!-- 2. Daftar Menu Navigasi Sidebar (Modern Flow UI Light Style - Rapi, Terstruktur, Terbaca Jelas) -->
-        <div id="topNavMenuLinks" class="flex-1 overflow-y-auto px-2.5 py-1.5 space-y-0.5">
-            <!-- Kelompok 1: MENU UTAMA -->
-            <div class="dc-nav-label mt-first">Menu Utama</div>
+        <!-- 2. Daftar Menu Navigasi Sidebar (Direct 1:1 match to Reference Image) -->
+        <div id="topNavMenuLinks" class="flex-1 overflow-y-auto px-3.5 py-3 space-y-1">
+            
+            <!-- 1. Home / Beranda -->
             <button type="button" onclick="switchNavMenu('dashboard')" id="nav-dashboard" class="nav-tab active">
-                <span class="dc-ico"><i class="bi bi-house-door-fill"></i></span>
-                <span>Beranda</span>
-            </button>
-            <button type="button" onclick="switchNavMenu('tentang')" id="nav-tentang" class="nav-tab">
-                <span class="dc-ico"><i class="bi bi-buildings-fill"></i></span>
-                <span>Profil Desa</span>
-            </button>
-            <button type="button" onclick="switchNavMenu('galeri')" id="nav-galeri" class="nav-tab">
-                <span class="dc-ico"><i class="bi bi-images"></i></span>
-                <span>Galeri Foto</span>
-            </button>
-            <button type="button" onclick="switchNavMenu('berita')" id="nav-berita" class="nav-tab">
-                <span class="dc-ico"><i class="bi bi-newspaper"></i></span>
-                <span>Berita &amp; Kegiatan</span>
-            </button>
-
-            <!-- Kelompok 2: KAPASITAS & EDUKASI -->
-            <div class="dc-nav-label">Kapasitas &amp; Edukasi</div>
-            <button type="button" onclick="switchNavMenu('video')" id="nav-video" class="nav-tab">
-                <span class="dc-ico"><i class="bi bi-play-circle-fill"></i></span>
-                <span>Video Mikrolearning</span>
-            </button>
-            <button type="button" onclick="switchNavMenu('pretest')" id="nav-pretest" class="nav-tab">
-                <span class="dc-ico"><i class="bi bi-patch-question-fill"></i></span>
-                <span>Pre-test &amp; Post-test</span>
-            </button>
-            <button type="button" onclick="switchNavMenu('buku')" id="nav-buku" class="nav-tab">
-                <span class="dc-ico"><i class="bi bi-journal-bookmark-fill"></i></span>
-                <span>Buku Pedoman</span>
-            </button>
-
-            <!-- Kelompok 3: ADMINISTRASI & DATA -->
-            <div class="dc-nav-label">Administrasi &amp; Data</div>
-            <button type="button" onclick="switchNavMenu('podes')" id="nav-podes" class="nav-tab">
-                <span class="dc-ico"><i class="bi bi-pencil-square"></i></span>
-                <span>Pengisian Data PODES</span>
-            </button>
-            <button type="button" onclick="switchNavMenu('monitoring')" id="nav-monitoring" class="nav-tab">
-                <span class="dc-ico"><i class="bi bi-clipboard-data-fill"></i></span>
-                <span>Monitoring</span>
-            </button>
-            <button type="button" onclick="switchNavMenu('publikasi')" id="nav-publikasi" class="nav-tab">
-                <span class="dc-ico"><i class="bi bi-file-earmark-bar-graph-fill"></i></span>
-                <span>Publikasi &amp; Infografis</span>
-            </button>
-            <button type="button" onclick="switchNavMenu('kades')" id="nav-kades" class="nav-tab">
-                <span class="dc-ico"><i class="bi bi-person-check-fill text-[#BE185D]"></i></span>
-                <span>Otorisasi Kepala Desa</span>
-                <span class="ml-auto text-[9px] px-1.5 py-0.5 rounded-full bg-[#BE185D] text-white font-extrabold uppercase tracking-wider">Kades</span>
-            </button>
-
-            <!-- Kelompok 4: LAYANAN -->
-            <div class="dc-nav-label">Layanan</div>
-            <button type="button" onclick="openPstModal()" id="nav-pst" class="nav-tab">
-                <span class="dc-ico"><i class="bi bi-headset"></i></span>
-                <span>Layanan PST</span>
-            </button>
-        </div>
-
-        <!-- 3. Footer Sidebar: Mini Status SDI, Akses Kembali ke 6 Desa & Keluar Akun (Solid White & Anti-Overlap) -->
-        <div class="p-2.5 border-t border-slate-200 bg-white space-y-1.5 shrink-0 z-20 relative rounded-br-[24px]">
-            <!-- Mini Live Status Satu Data Indonesia (Burgundy Rose Theme) -->
-            <div class="px-2.5 py-1.5 rounded-xl bg-[#FFF1F2] border border-[#FDA4AF]/50 shadow-2xs flex items-center justify-between">
-                <div class="flex items-center gap-2 min-w-0">
-                    <div class="w-2 h-2 rounded-full bg-[#BE185D] animate-ping shrink-0"></div>
-                    <div class="truncate leading-tight">
-                        <div class="text-[9.5px] font-extrabold text-[#7A0C3C] uppercase tracking-wider">Satu Data Indonesia</div>
-                        <div class="text-[8.5px] text-[#9F1239] font-medium">BPS Kolaka Utara 2026</div>
-                    </div>
+                <div class="flex items-center gap-3">
+                    <span class="nav-icon-wrap"><i class="bi bi-house"></i></span>
+                    <span class="nav-text">Home</span>
                 </div>
-                <span class="text-[8.5px] font-black text-[#7A0C3C] bg-[#FCE7F3] border border-[#FDA4AF] px-1.5 py-0.5 rounded-full shrink-0">Aktif</span>
+            </button>
+
+            <!-- 2. Messages / Berita & Kegiatan (with Pink Dot & Dark Badge 2) -->
+            <button type="button" onclick="switchNavMenu('berita')" id="nav-berita" class="nav-tab">
+                <div class="flex items-center gap-3">
+                    <span class="nav-icon-wrap relative">
+                        <i class="bi bi-chat-square-text"></i>
+                        <span class="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-pink-500 ring-2 ring-[#eceef2]"></span>
+                    </span>
+                    <span class="nav-text">Messages</span>
+                </div>
+                <span class="nav-badge-pill">2</span>
+            </button>
+
+            <!-- 3. Integrations / Kapasitas & Edukasi (Accordion with + / -) -->
+            <div class="nav-group-container">
+                <button type="button" onclick="toggleSidebarAccordion('edukasi')" id="parent-edukasi" class="nav-parent-btn">
+                    <div class="flex items-center gap-3">
+                        <span class="nav-icon-wrap"><i class="bi bi-plus-square"></i></span>
+                        <span class="nav-text">Integrations</span>
+                    </div>
+                    <span id="toggle-icon-edukasi" class="nav-toggle-icon">+</span>
+                </button>
+                <div id="tree-edukasi" class="nav-sub-tree hidden">
+                    <button type="button" onclick="switchNavMenu('video')" id="nav-video" class="nav-sub-item">
+                        <i class="bi bi-folder2 text-sm"></i>
+                        <span>Video Mikrolearning</span>
+                    </button>
+                    <button type="button" onclick="switchNavMenu('pretest')" id="nav-pretest" class="nav-sub-item">
+                        <i class="bi bi-folder2 text-sm"></i>
+                        <span>Pre-test &amp; Post-test</span>
+                    </button>
+                    <button type="button" onclick="switchNavMenu('buku')" id="nav-buku" class="nav-sub-item">
+                        <i class="bi bi-folder2 text-sm"></i>
+                        <span>Buku Pedoman</span>
+                    </button>
+                </div>
             </div>
 
-            <a href="/descan" onclick="exitToDescanDashboard(event)" class="w-full flex items-center justify-center gap-2 text-[11.5px] font-bold text-slate-700 hover:text-emerald-800 bg-white hover:bg-emerald-50/90 border border-slate-200/90 hover:border-emerald-300 rounded-xl py-1.5 cursor-pointer transition shadow-2xs hover:shadow-xs group active:scale-98">
-                <i class="bi bi-grid-3x3-gap-fill text-xs text-emerald-600 group-hover:scale-110 transition-transform"></i>
+            <!-- 4. Finance / Profil Desa (Monografi & Keuangan) -->
+            <button type="button" onclick="switchNavMenu('tentang')" id="nav-tentang" class="nav-tab">
+                <div class="flex items-center gap-3">
+                    <span class="nav-icon-wrap"><i class="bi bi-credit-card-2-front"></i></span>
+                    <span class="nav-text">Finance</span>
+                </div>
+            </button>
+
+            <!-- 5. Threads / Data & PODES (Active Accordion Group with Connector Tree) -->
+            <div class="nav-group-container">
+                <button type="button" onclick="toggleSidebarAccordion('data')" id="parent-data" class="nav-parent-btn">
+                    <div class="flex items-center gap-3">
+                        <span class="nav-icon-wrap"><i class="bi bi-inbox"></i></span>
+                        <span class="nav-text">Threads</span>
+                    </div>
+                    <span id="toggle-icon-data" class="nav-toggle-icon">+</span>
+                </button>
+                <div id="tree-data" class="nav-sub-tree hidden">
+                    <button type="button" onclick="switchNavMenu('podes')" id="nav-podes" class="nav-sub-item">
+                        <i class="bi bi-folder2 text-sm"></i>
+                        <span>Pengisian PODES</span>
+                    </button>
+                    <button type="button" onclick="switchNavMenu('monitoring')" id="nav-monitoring" class="nav-sub-item">
+                        <i class="bi bi-folder2 text-sm"></i>
+                        <span>Monitoring Data SDI</span>
+                    </button>
+                    <button type="button" onclick="switchNavMenu('publikasi')" id="nav-publikasi" class="nav-sub-item">
+                        <i class="bi bi-folder2 text-sm"></i>
+                        <span>Publikasi &amp; Infografis</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 6. Contacts / Otorisasi Kades -->
+            <button type="button" onclick="switchNavMenu('kades')" id="nav-kades" class="nav-tab">
+                <div class="flex items-center gap-3">
+                    <span class="nav-icon-wrap"><i class="bi bi-person-badge"></i></span>
+                    <span class="nav-text">Contacts</span>
+                </div>
+            </button>
+
+            <!-- 7. Explore / Layanan PST & Galeri (with +) -->
+            <div class="nav-group-container">
+                <button type="button" onclick="toggleSidebarAccordion('explore')" id="parent-explore" class="nav-parent-btn">
+                    <div class="flex items-center gap-3">
+                        <span class="nav-icon-wrap"><i class="bi bi-compass"></i></span>
+                        <span class="nav-text">Explore</span>
+                    </div>
+                    <span id="toggle-icon-explore" class="nav-toggle-icon">+</span>
+                </button>
+                <div id="tree-explore" class="nav-sub-tree hidden">
+                    <button type="button" onclick="switchNavMenu('galeri')" id="nav-galeri" class="nav-sub-item">
+                        <i class="bi bi-images text-sm"></i>
+                        <span>Galeri Foto Wilayah</span>
+                    </button>
+                    <button type="button" onclick="openPstModal()" id="nav-pst" class="nav-sub-item">
+                        <i class="bi bi-headset text-sm"></i>
+                        <span>Layanan Konsultasi PST</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 3. Footer Sidebar: Floating White Pills -->
+        <div class="p-3 border-t border-slate-200/70 bg-[#eceef2] space-y-2 shrink-0 z-20 relative rounded-br-[24px]">
+            <a href="/descan" onclick="exitToDescanDashboard(event)" class="w-full flex items-center justify-center gap-2 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-full py-2 cursor-pointer transition shadow-2xs hover:shadow-xs group active:scale-98">
+                <i class="bi bi-grid-3x3-gap text-xs text-slate-500 group-hover:scale-110 transition-transform"></i>
                 <span>Kembali ke 6 Desa</span>
             </a>
-            <button type="button" onclick="logoutFromMenu()" class="w-full flex items-center justify-center gap-2 text-[11.5px] font-bold text-rose-700 hover:text-rose-800 bg-rose-50/80 hover:bg-rose-100 border border-rose-200/90 rounded-xl py-1.5 cursor-pointer transition shadow-2xs group active:scale-98">
-                <i class="bi bi-box-arrow-right text-xs text-rose-600 group-hover:translate-x-0.5 transition-transform"></i>
+            <button type="button" onclick="logoutFromMenu()" class="w-full flex items-center justify-center gap-2 text-xs font-semibold text-rose-700 hover:text-rose-800 bg-rose-50/80 hover:bg-rose-100/90 border border-rose-200/80 rounded-full py-2 cursor-pointer transition shadow-2xs group active:scale-98">
+                <i class="bi bi-box-arrow-right text-xs text-rose-500 group-hover:translate-x-0.5 transition-transform"></i>
                 <span>Keluar Akun</span>
             </button>
         </div>
@@ -10055,10 +10052,41 @@ function triggerPubDownload() {
             }
             currentNavMenu = menuKey;
 
-            // Update Top Nav Tabs & Sidebar
-            document.querySelectorAll('.nav-tab').forEach(el => {
+            // Update Top Nav Tabs & Minimalist Sidebar
+            document.querySelectorAll('.nav-tab, .nav-sub-item').forEach(el => {
                 el.classList.remove('active');
             });
+            document.querySelectorAll('.nav-parent-btn').forEach(el => {
+                el.classList.remove('parent-active');
+            });
+
+            const dataSubMenus = ['podes', 'monitoring', 'publikasi'];
+            const edukasiSubMenus = ['video', 'pretest', 'buku'];
+            const exploreSubMenus = ['galeri', 'pst'];
+
+            if (dataSubMenus.includes(menuKey)) {
+                const p = document.getElementById('parent-data');
+                const t = document.getElementById('tree-data');
+                const icon = document.getElementById('toggle-icon-data');
+                if (p) p.classList.add('parent-active');
+                if (t) t.classList.remove('hidden');
+                if (icon) icon.textContent = '—';
+            } else if (edukasiSubMenus.includes(menuKey)) {
+                const p = document.getElementById('parent-edukasi');
+                const t = document.getElementById('tree-edukasi');
+                const icon = document.getElementById('toggle-icon-edukasi');
+                if (p) p.classList.add('parent-active');
+                if (t) t.classList.remove('hidden');
+                if (icon) icon.textContent = '—';
+            } else if (exploreSubMenus.includes(menuKey)) {
+                const p = document.getElementById('parent-explore');
+                const t = document.getElementById('tree-explore');
+                const icon = document.getElementById('toggle-icon-explore');
+                if (p) p.classList.add('parent-active');
+                if (t) t.classList.remove('hidden');
+                if (icon) icon.textContent = '—';
+            }
+
             const dBtn = document.getElementById('nav-' + menuKey);
             if (dBtn) {
                 dBtn.classList.add('active');
@@ -10184,6 +10212,23 @@ function triggerPubDownload() {
             } catch(e) {}
 
             window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleSidebarAccordion(groupKey) {
+            const tree = document.getElementById('tree-' + groupKey);
+            const toggle = document.getElementById('toggle-icon-' + groupKey);
+            const parent = document.getElementById('parent-' + groupKey);
+            if (!tree) return;
+            const isHidden = tree.classList.contains('hidden');
+            if (isHidden) {
+                tree.classList.remove('hidden');
+                if (toggle) toggle.textContent = '—';
+                if (parent) parent.classList.add('parent-active');
+            } else {
+                tree.classList.add('hidden');
+                if (toggle) toggle.textContent = '+';
+                if (parent) parent.classList.remove('parent-active');
+            }
         }
 
         let isMainVideoMuted = true;
