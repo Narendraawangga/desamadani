@@ -906,127 +906,147 @@
             </button>
         </div>
 
-        <!-- 2. Daftar Menu Navigasi Sidebar (Direct 1:1 match to Reference Image) -->
+        <!-- 2. Daftar Menu Navigasi Sidebar (Nama Menu Asli Bahasa Indonesia & Bilingual EN Support) -->
         <div id="topNavMenuLinks" class="flex-1 overflow-y-auto px-3.5 py-3 space-y-1">
             
-            <!-- 1. Home / Beranda -->
+            <!-- 1. Beranda -->
             <button type="button" onclick="switchNavMenu('dashboard')" id="nav-dashboard" class="nav-tab active">
                 <div class="flex items-center gap-3">
                     <span class="nav-icon-wrap"><i class="bi bi-house"></i></span>
-                    <span class="nav-text">Home</span>
+                    <span class="nav-text" id="i18n-dashboard">Beranda</span>
                 </div>
             </button>
 
-            <!-- 2. Messages / Berita & Kegiatan (with Pink Dot & Dark Badge 2) -->
+            <!-- 2. Profil Desa -->
+            <button type="button" onclick="switchNavMenu('tentang')" id="nav-tentang" class="nav-tab">
+                <div class="flex items-center gap-3">
+                    <span class="nav-icon-wrap"><i class="bi bi-buildings"></i></span>
+                    <span class="nav-text" id="i18n-tentang">Profil Desa</span>
+                </div>
+            </button>
+
+            <!-- 3. Berita & Kegiatan (with Pink Dot & Dark Badge 2) -->
             <button type="button" onclick="switchNavMenu('berita')" id="nav-berita" class="nav-tab">
                 <div class="flex items-center gap-3">
                     <span class="nav-icon-wrap relative">
-                        <i class="bi bi-chat-square-text"></i>
-                        <span class="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-pink-500 ring-2 ring-[#eceef2]"></span>
+                        <i class="bi bi-newspaper"></i>
+                        <span class="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-pink-500 ring-2 ring-[#070b14]"></span>
                     </span>
-                    <span class="nav-text">Messages</span>
+                    <span class="nav-text" id="i18n-berita">Berita & Kegiatan</span>
                 </div>
                 <span class="nav-badge-pill">2</span>
             </button>
 
-            <!-- 3. Integrations / Kapasitas & Edukasi (Accordion with + / -) -->
+            <!-- 4. Kapasitas & Edukasi (Accordion with + / -) -->
             <div class="nav-group-container">
                 <button type="button" onclick="toggleSidebarAccordion('edukasi')" id="parent-edukasi" class="nav-parent-btn">
                     <div class="flex items-center gap-3">
-                        <span class="nav-icon-wrap"><i class="bi bi-plus-square"></i></span>
-                        <span class="nav-text">Integrations</span>
+                        <span class="nav-icon-wrap"><i class="bi bi-mortarboard"></i></span>
+                        <span class="nav-text" id="i18n-edukasi">Kapasitas & Edukasi</span>
                     </div>
                     <span id="toggle-icon-edukasi" class="nav-toggle-icon">+</span>
                 </button>
                 <div id="tree-edukasi" class="nav-sub-tree hidden">
                     <button type="button" onclick="switchNavMenu('video')" id="nav-video" class="nav-sub-item">
-                        <i class="bi bi-folder2 text-sm"></i>
-                        <span>Video Mikrolearning</span>
+                        <i class="bi bi-play-circle text-sm"></i>
+                        <span id="i18n-video">Video Mikrolearning</span>
                     </button>
                     <button type="button" onclick="switchNavMenu('pretest')" id="nav-pretest" class="nav-sub-item">
-                        <i class="bi bi-folder2 text-sm"></i>
-                        <span>Pre-test &amp; Post-test</span>
+                        <i class="bi bi-patch-question text-sm"></i>
+                        <span id="i18n-pretest">Pre-test & Post-test</span>
                     </button>
                     <button type="button" onclick="switchNavMenu('buku')" id="nav-buku" class="nav-sub-item">
-                        <i class="bi bi-folder2 text-sm"></i>
-                        <span>Buku Pedoman</span>
+                        <i class="bi bi-journal-bookmark text-sm"></i>
+                        <span id="i18n-buku">Buku Pedoman</span>
                     </button>
                 </div>
             </div>
 
-            <!-- 4. Finance / Profil Desa (Monografi & Keuangan) -->
-            <button type="button" onclick="switchNavMenu('tentang')" id="nav-tentang" class="nav-tab">
-                <div class="flex items-center gap-3">
-                    <span class="nav-icon-wrap"><i class="bi bi-credit-card-2-front"></i></span>
-                    <span class="nav-text">Finance</span>
-                </div>
-            </button>
-
-            <!-- 5. Threads / Data & PODES (Active Accordion Group with Connector Tree) -->
+            <!-- 5. Administrasi & Data (Accordion with + / -) -->
             <div class="nav-group-container">
                 <button type="button" onclick="toggleSidebarAccordion('data')" id="parent-data" class="nav-parent-btn">
                     <div class="flex items-center gap-3">
-                        <span class="nav-icon-wrap"><i class="bi bi-inbox"></i></span>
-                        <span class="nav-text">Threads</span>
+                        <span class="nav-icon-wrap"><i class="bi bi-clipboard-data"></i></span>
+                        <span class="nav-text" id="i18n-data">Administrasi & Data</span>
                     </div>
                     <span id="toggle-icon-data" class="nav-toggle-icon">+</span>
                 </button>
                 <div id="tree-data" class="nav-sub-tree hidden">
                     <button type="button" onclick="switchNavMenu('podes')" id="nav-podes" class="nav-sub-item">
-                        <i class="bi bi-folder2 text-sm"></i>
-                        <span>Pengisian PODES</span>
+                        <i class="bi bi-pencil-square text-sm"></i>
+                        <span id="i18n-podes">Pengisian Data PODES</span>
                     </button>
                     <button type="button" onclick="switchNavMenu('monitoring')" id="nav-monitoring" class="nav-sub-item">
-                        <i class="bi bi-folder2 text-sm"></i>
-                        <span>Monitoring Data SDI</span>
+                        <i class="bi bi-graph-up-arrow text-sm"></i>
+                        <span id="i18n-monitoring">Monitoring Data SDI</span>
                     </button>
                     <button type="button" onclick="switchNavMenu('publikasi')" id="nav-publikasi" class="nav-sub-item">
-                        <i class="bi bi-folder2 text-sm"></i>
-                        <span>Publikasi &amp; Infografis</span>
+                        <i class="bi bi-file-earmark-bar-graph text-sm"></i>
+                        <span id="i18n-publikasi">Publikasi & Infografis</span>
                     </button>
                 </div>
             </div>
 
-            <!-- 6. Contacts / Otorisasi Kades -->
+            <!-- 6. Otorisasi Kepala Desa -->
             <button type="button" onclick="switchNavMenu('kades')" id="nav-kades" class="nav-tab">
                 <div class="flex items-center gap-3">
-                    <span class="nav-icon-wrap"><i class="bi bi-person-badge"></i></span>
-                    <span class="nav-text">Contacts</span>
+                    <span class="nav-icon-wrap"><i class="bi bi-person-check"></i></span>
+                    <span class="nav-text" id="i18n-kades">Otorisasi Kepala Desa</span>
                 </div>
             </button>
 
-            <!-- 7. Explore / Layanan PST & Galeri (with +) -->
+            <!-- 7. Eksplorasi & Layanan (Accordion with + / -) -->
             <div class="nav-group-container">
                 <button type="button" onclick="toggleSidebarAccordion('explore')" id="parent-explore" class="nav-parent-btn">
                     <div class="flex items-center gap-3">
                         <span class="nav-icon-wrap"><i class="bi bi-compass"></i></span>
-                        <span class="nav-text">Explore</span>
+                        <span class="nav-text" id="i18n-explore">Eksplorasi & Layanan</span>
                     </div>
                     <span id="toggle-icon-explore" class="nav-toggle-icon">+</span>
                 </button>
                 <div id="tree-explore" class="nav-sub-tree hidden">
                     <button type="button" onclick="switchNavMenu('galeri')" id="nav-galeri" class="nav-sub-item">
                         <i class="bi bi-images text-sm"></i>
-                        <span>Galeri Foto Wilayah</span>
+                        <span id="i18n-galeri">Galeri Foto Wilayah</span>
                     </button>
                     <button type="button" onclick="openPstModal()" id="nav-pst" class="nav-sub-item">
                         <i class="bi bi-headset text-sm"></i>
-                        <span>Layanan Konsultasi PST</span>
+                        <span id="i18n-pst">Layanan Konsultasi PST</span>
                     </button>
                 </div>
             </div>
 
         </div>
 
-        <!-- 3. Footer Sidebar: Floating Dark Pills -->
+        <!-- 3. Footer Sidebar: Language Toggle & Floating Dark Pills -->
         <div class="p-3 border-t border-slate-800 bg-[#070b14] space-y-2 shrink-0 z-20 relative rounded-br-[24px]">
+            <!-- Language Switcher Pill (Bilingual ID / EN) -->
+            <div class="px-2.5 py-1.5 rounded-full bg-[#0d1527] border border-slate-800 flex items-center justify-between text-xs">
+                <span class="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5 pl-1">
+                    <i class="bi bi-translate text-lime-400"></i>
+                    <span id="i18n-langLabel">Bahasa:</span>
+                </span>
+                <div class="flex items-center gap-1 bg-[#070b14] p-0.5 rounded-full border border-slate-800">
+                    <button type="button" onclick="setAppLanguage('id')" id="btnLangId" 
+                        class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold transition cursor-pointer bg-[#a3e635] text-[#070b14] shadow-xs" 
+                        title="Bahasa Indonesia">
+                        ID
+                    </button>
+                    <button type="button" onclick="setAppLanguage('en')" id="btnLangEn" 
+                        class="px-2.5 py-0.5 rounded-full text-[10px] font-bold text-slate-400 hover:text-white transition cursor-pointer" 
+                        title="English">
+                        EN
+                    </button>
+                </div>
+            </div>
+
             <a href="/descan" onclick="exitToDescanDashboard(event)" class="w-full flex items-center justify-center gap-2 text-xs font-semibold text-slate-200 hover:text-white bg-[#0d1527] hover:bg-slate-800 border border-slate-800 rounded-full py-2 cursor-pointer transition shadow-2xs hover:shadow-xs group active:scale-98">
                 <i class="bi bi-grid-3x3-gap text-xs text-lime-400 group-hover:scale-110 transition-transform"></i>
-                <span>Kembali ke 6 Desa</span>
+                <span id="i18n-back6desa">Kembali ke 6 Desa</span>
             </a>
             <button type="button" onclick="logoutFromMenu()" class="w-full flex items-center justify-center gap-2 text-xs font-semibold text-rose-400 hover:text-rose-300 bg-rose-950/30 hover:bg-rose-950/50 border border-rose-900/50 rounded-full py-2 cursor-pointer transition shadow-2xs group active:scale-98">
                 <i class="bi bi-box-arrow-right text-xs text-rose-400 group-hover:translate-x-0.5 transition-transform"></i>
-                <span>Keluar Akun</span>
+                <span id="i18n-logout">Keluar Akun</span>
             </button>
         </div>
     </aside>
@@ -10247,6 +10267,85 @@ function triggerPubDownload() {
                 if (parent) parent.classList.remove('parent-active');
             }
         }
+
+        /* ============================================================== */
+        /* BILINGUAL LANGUAGE SWITCHER (ID / EN) UNTUK SIDEBAR DESA      */
+        /* ============================================================== */
+        const I18N_SIDEBAR = {
+            id: {
+                dashboard: 'Beranda',
+                tentang: 'Profil Desa',
+                berita: 'Berita & Kegiatan',
+                edukasi: 'Kapasitas & Edukasi',
+                video: 'Video Mikrolearning',
+                pretest: 'Pre-test & Post-test',
+                buku: 'Buku Pedoman',
+                data: 'Administrasi & Data',
+                podes: 'Pengisian Data PODES',
+                monitoring: 'Monitoring Data SDI',
+                publikasi: 'Publikasi & Infografis',
+                kades: 'Otorisasi Kepala Desa',
+                explore: 'Eksplorasi & Layanan',
+                galeri: 'Galeri Foto Wilayah',
+                pst: 'Layanan Konsultasi PST',
+                back6desa: 'Kembali ke 6 Desa',
+                logout: 'Keluar Akun',
+                langLabel: 'Bahasa:'
+            },
+            en: {
+                dashboard: 'Home',
+                tentang: 'Village Profile',
+                berita: 'News & Events',
+                edukasi: 'Capacity & Education',
+                video: 'Microlearning Videos',
+                pretest: 'Pre & Post Test',
+                buku: 'Guideline Books',
+                data: 'Administration & Data',
+                podes: 'PODES Data Entry',
+                monitoring: 'SDI Data Monitoring',
+                publikasi: 'Publications & Infographics',
+                kades: 'Village Head Authorization',
+                explore: 'Explore & Services',
+                galeri: 'Village Photo Gallery',
+                pst: 'PST Consultation',
+                back6desa: 'Back to 6 Villages',
+                logout: 'Log Out',
+                langLabel: 'Language:'
+            }
+        };
+
+        function setAppLanguage(lang) {
+            if (!I18N_SIDEBAR[lang]) lang = 'id';
+            try {
+                localStorage.setItem('descan_sidebar_lang', lang);
+            } catch (e) {}
+
+            const dict = I18N_SIDEBAR[lang];
+            for (const key in dict) {
+                const el = document.getElementById('i18n-' + key);
+                if (el) el.textContent = dict[key];
+            }
+
+            const btnId = document.getElementById('btnLangId');
+            const btnEn = document.getElementById('btnLangEn');
+            if (btnId && btnEn) {
+                if (lang === 'id') {
+                    btnId.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold transition cursor-pointer bg-[#a3e635] text-[#070b14] shadow-xs';
+                    btnEn.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold text-slate-400 hover:text-white transition cursor-pointer';
+                } else {
+                    btnEn.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold transition cursor-pointer bg-[#a3e635] text-[#070b14] shadow-xs';
+                    btnId.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold text-slate-400 hover:text-white transition cursor-pointer';
+                }
+            }
+        }
+
+        // Inisialisasi bahasa saat DOM dimuat
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                const initLang = localStorage.getItem('descan_sidebar_lang') || 'id';
+                setAppLanguage(initLang);
+            } catch(e) {}
+        });
 
         let isMainVideoMuted = true;
         function toggleMainVideoSound() {
