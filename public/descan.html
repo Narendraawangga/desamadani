@@ -221,6 +221,123 @@
             border-color: rgba(123, 35, 70, 0.4);
         }
 
+        
+        /* ============================================================== */
+        /* CIRCULAR VILLAGE SHOWCASE (ORBITAL THEME)                      */
+        /* ============================================================== */
+        .orbit-stage-wrapper {
+            position: relative;
+            width: 100%;
+            min-height: 720px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: visible;
+        }
+
+        @media (max-width: 1023px) {
+            .orbit-stage-wrapper {
+                min-height: 640px;
+            }
+        }
+
+        @media (max-width: 639px) {
+            .orbit-stage-wrapper {
+                min-height: 580px;
+            }
+        }
+
+        .orbit-node {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            transition: left 0.75s cubic-bezier(0.16, 1, 0.3, 1), 
+                        top 0.75s cubic-bezier(0.16, 1, 0.3, 1), 
+                        transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+                        opacity 0.4s ease;
+            will-change: left, top, transform;
+            cursor: pointer;
+            user-select: none;
+            z-index: 15;
+        }
+
+        .orbit-node:hover {
+            transform: translate(-50%, -50%) scale(1.12);
+            z-index: 28;
+        }
+
+        .orbit-node.is-active {
+            transform: translate(-50%, -50%) scale(1.24);
+            z-index: 29;
+        }
+
+        .orbit-node .node-ring {
+            border: 3.5px solid #E8CDD5;
+            box-shadow: 0 10px 25px -4px rgba(90, 24, 51, 0.16);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .orbit-node:hover .node-ring {
+            border-color: #912F52;
+            box-shadow: 0 12px 30px -4px rgba(123, 35, 70, 0.3);
+        }
+
+        .orbit-node.is-active .node-ring {
+            border-color: #7B2346;
+            box-shadow: 0 0 0 5px rgba(232, 205, 213, 0.8), 0 16px 40px -6px rgba(123, 35, 70, 0.45);
+        }
+
+        .orbit-node .node-badge {
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .orbit-node.is-active .node-badge {
+            background-color: #5A1833 !important;
+            color: #FFFFFF !important;
+            border-color: #7B2346 !important;
+            box-shadow: 0 4px 14px rgba(90, 24, 51, 0.25);
+        }
+
+        .orbit-beacon-pulse {
+            animation: beaconGleam 2.2s infinite cubic-bezier(0.4, 0, 0.6, 1);
+        }
+
+        @keyframes beaconGleam {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.4); opacity: 0; }
+        }
+
+        .orbit-center-card {
+            background-color: #FFFCFA;
+            border: 1.5px solid #E8CDD5;
+            box-shadow: 0 25px 60px -15px rgba(90, 24, 51, 0.16), 0 0 0 1px rgba(201, 140, 158, 0.2);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .orbit-center-card:hover {
+            border-color: rgba(123, 35, 70, 0.45);
+            box-shadow: 0 30px 70px -12px rgba(90, 24, 51, 0.22), 0 0 0 1px rgba(123, 35, 70, 0.3);
+        }
+
+        .orbit-card-content-fade {
+            animation: orbitCardFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes orbitCardFade {
+            from { opacity: 0.4; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-burgundy {
+            background: linear-gradient(135deg, #7B2346 0%, #912F52 50%, #5A1833 100%);
+            color: #FFFFFF;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .btn-burgundy:hover {
+            background: linear-gradient(135deg, #5A1833 0%, #7B2346 100%);
+            box-shadow: 0 10px 24px -4px rgba(123, 35, 70, 0.38);
+        }
+
         /* BURGUNDY EDITORIAL SHOWCASE UTILITIES */
         .editorial-card {
             background-color: #FFFCFA;
@@ -676,29 +793,30 @@
 
         </section>
 
-                <!-- ============================================================== -->
-        <!-- 3. 6 DESA BINAAN EDITORIAL SHOWCASE (BURGUNDY THEME)           -->
+                        <!-- ============================================================== -->
+        <!-- 3. 6 DESA BINAAN CIRCULAR ORBIT SHOWCASE (BURGUNDY THEME)      -->
         <!-- ============================================================== -->
-        <section id="desa" class="w-full bg-[#F7F3EF] border-y border-[#E8CDD5]/80 py-16 sm:py-24 relative overflow-hidden">
+        <section id="desa" class="w-full bg-[#F7F3EF] border-y border-[#E8CDD5]/80 py-16 sm:py-24 relative overflow-hidden select-none">
             
-            <!-- Ambient Subtle Background Elements -->
+            <!-- Ambient Subtle Background Elements & Constellation Glows -->
             <div class="pointer-events-none absolute -top-40 -right-40 w-96 h-96 bg-[#E8CDD5]/40 rounded-full blur-3xl z-0"></div>
             <div class="pointer-events-none absolute -bottom-40 -left-40 w-96 h-96 bg-[#C98C9E]/25 rounded-full blur-3xl z-0"></div>
+            <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(#C98C9E_0.8px,transparent_0.8px)] [background-size:32px_32px] opacity-25"></div>
 
-            <div class="w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 space-y-12 relative z-10">
+            <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-10 relative z-10">
                 
                 <!-- Section Header: Editorial Typography & Burgundy Summary Chips -->
                 <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[#E8CDD5]">
                     <div class="space-y-3 max-w-2xl">
                         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E8CDD5]/60 text-[#5A1833] text-xs font-black uppercase tracking-wider border border-[#C98C9E]/50 shadow-2xs">
-                            <i class="bi bi-geo-alt-fill text-[#7B2346]"></i>
-                            <span>Direktori Wilayah Binaan Resmi BPS</span>
+                            <i class="bi bi-circle-half text-[#7B2346]"></i>
+                            <span>Circular Village Showcase • Orbit Interaktif</span>
                         </div>
                         <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-[#292329] tracking-tight leading-tight">
                             6 Desa Percontohan <span class="bg-gradient-to-r from-[#5A1833] via-[#7B2346] to-[#912F52] bg-clip-text text-transparent">Desa Cantik</span>
                         </h2>
                         <p class="text-xs sm:text-sm text-[#827780] leading-relaxed font-medium">
-                            Jelajahi monografi terpadu, sintesis 44 variabel PODES, literasi aparatur desa, serta bukti dukung implementasi Satu Data Indonesia di 6 lokus binaan percontohan BPS Kabupaten Kolaka Utara.
+                            Jelajahi ekosistem 6 desa binaan Desa Cantik BPS Kolaka Utara dalam orbit interaktif. Gulir (scroll) halaman atau klik satelit desa untuk memutar fokus.
                         </p>
                     </div>
 
@@ -723,412 +841,231 @@
                     </div>
                 </div>
 
-                <!-- EDITORIAL ASYMMETRIC SHOWCASE -->
-                <div class="space-y-8">
+                <!-- ============================================================== -->
+                <!-- CIRCULAR ORBIT SHOWCASE STAGE                                 -->
+                <!-- ============================================================== -->
+                <div id="orbitStageWrapper" class="orbit-stage-wrapper relative w-full flex items-center justify-center">
                     
-                    <!-- ============================================================== -->
-                    <!-- TIER 1: FEATURED VILLAGE HERO SHOWCASE (DESA KAMISI)           -->
-                    <!-- ============================================================== -->
-                    <div class="showcase-scroll-reveal editorial-card rounded-3xl overflow-hidden group grid grid-cols-1 lg:grid-cols-12" data-stagger="0">
-                        <!-- Dominant Cinematic Photo (7 Cols Desktop) -->
-                        <div class="lg:col-span-7 relative min-h-[300px] sm:min-h-[380px] lg:min-h-[440px] overflow-hidden bg-[#292329]">
-                            <img src="/images/desa/kamisi.jpg" 
-                                 alt="Panorama Pesisir Desa Kamisi" 
-                                 loading="lazy" 
-                                 onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=85';"
-                                 class="w-full h-full object-cover object-center editorial-img-zoom">
-                            <div class="absolute inset-0 bg-gradient-to-t from-[#5A1833]/90 via-[#5A1833]/30 to-black/25 pointer-events-none"></div>
+                    <!-- SVG Orbit Paths (Concentric Elliptical Rings) -->
+                    <svg class="pointer-events-none absolute inset-0 w-full h-full z-0 overflow-visible" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="orbitGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#C98C9E" stop-opacity="0.6"/>
+                                <stop offset="50%" stop-color="#7B2346" stop-opacity="0.3"/>
+                                <stop offset="100%" stop-color="#E8CDD5" stop-opacity="0.5"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Main Outer Dashed Orbit Track -->
+                        <ellipse id="svgOrbitTrack" cx="50%" cy="50%" rx="380" ry="270" fill="none" stroke="url(#orbitGrad)" stroke-width="2" stroke-dasharray="8 8"></ellipse>
+                        <!-- Inner Decorative Ring -->
+                        <ellipse id="svgOrbitInner" cx="50%" cy="50%" rx="310" ry="210" fill="none" stroke="#C98C9E" stroke-opacity="0.18" stroke-width="1"></ellipse>
+                        <!-- Ambient Halo Core -->
+                        <circle cx="50%" cy="50%" r="180" fill="#E8CDD5" fill-opacity="0.12"></circle>
+                    </svg>
 
-                            <!-- Floating Badges Top -->
-                            <div class="absolute top-4 inset-x-4 sm:inset-x-6 flex items-center justify-between z-10">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#292329]/75 backdrop-blur-md text-white text-[11px] font-bold border border-white/20 shadow-xs">
-                                    <i class="bi bi-geo-alt-fill text-[#C98C9E] text-xs"></i>
-                                    <span>Kec. Kodeoha</span>
-                                </span>
-                                <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#7B2346] text-white text-[11px] font-black border border-[#E8CDD5]/60 shadow-md">
-                                    <span class="w-2 h-2 rounded-full bg-[#E8CDD5] animate-pulse"></span>
-                                    <span>Featured • 98% Selesai</span>
-                                </span>
-                            </div>
-
-                            <!-- Floating Badges Bottom -->
-                            <div class="absolute bottom-4 inset-x-4 sm:inset-x-6 z-10 flex items-center justify-between flex-wrap gap-2">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/20 backdrop-blur-md text-white text-[11px] font-bold border border-white/20">
-                                    <i class="bi bi-water text-cyan-200"></i> Bahari Mandiri
-                                </span>
-                                <span class="text-[11px] font-black text-rose-100 tracking-wider uppercase bg-[#5A1833]/80 backdrop-blur-md px-3 py-1 rounded-xl border border-white/15">
-                                    43 / 44 Indikator SDI
-                                </span>
+                    <!-- ========================================================== -->
+                    <!-- SATELLITE ORBIT NODES (6 DESA BINAAN)                       -->
+                    <!-- Positioned dynamically around 360 degrees by JavaScript    -->
+                    <!-- ========================================================== -->
+                    <div id="orbitNodesContainer" class="absolute inset-0 pointer-events-none z-20">
+                        
+                        <!-- 0: Desa Kamisi -->
+                        <div class="orbit-node pointer-events-auto group" id="orbitNode-0" onclick="selectOrbitVillage(0)" data-index="0" title="Klik untuk fokus ke Desa Kamisi">
+                            <div class="relative flex flex-col items-center">
+                                <div class="node-ring w-20 h-20 sm:w-24 sm:h-24 lg:w-26 lg:h-26 rounded-full overflow-hidden bg-[#292329] relative">
+                                    <img src="/images/desa/kamisi.jpg" alt="Desa Kamisi" class="w-full h-full object-cover object-center transform group-hover:scale-110 transition duration-500" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=400&q=80';">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-[#5A1833]/80 via-transparent to-transparent pointer-events-none"></div>
+                                    <span class="active-beacon hidden absolute top-1.5 right-1.5 w-3 h-3 rounded-full bg-[#E8CDD5] border-2 border-[#7B2346] shadow-sm"><span class="absolute inset-0 rounded-full bg-rose-400 orbit-beacon-pulse"></span></span>
+                                </div>
+                                <div class="node-badge mt-2 px-2.5 py-0.5 rounded-full bg-white/95 backdrop-blur-xs border border-[#E8CDD5] text-[#5A1833] text-[10px] sm:text-[11px] font-black shadow-xs flex items-center gap-1">
+                                    <span>Desa Kamisi</span>
+                                    <span class="text-[9px] text-[#7B2346] font-extrabold bg-[#E8CDD5]/60 px-1 py-0.2 rounded">98%</span>
+                                </div>
                             </div>
                         </div>
 
-                        <!-- Editorial Content Panel (5 Cols Desktop) -->
-                        <div class="lg:col-span-5 p-6 sm:p-8 lg:p-10 flex flex-col justify-between space-y-6 bg-[#FFFCFA]">
-                            <div class="space-y-4">
-                                <div class="space-y-1.5">
-                                    <span class="text-[11px] font-black uppercase tracking-widest text-[#912F52]">
-                                        Pilot Utama Mandiri
-                                    </span>
-                                    <h3 class="text-2xl sm:text-3xl lg:text-4xl font-black text-[#5A1833] tracking-tight leading-tight">
-                                        Desa Kamisi
-                                    </h3>
-                                    <p class="text-xs text-[#827780] font-semibold">
-                                        Kecamatan Kodeoha • Kabupaten Kolaka Utara
-                                    </p>
+                        <!-- 1: Kelurahan Mala-Mala -->
+                        <div class="orbit-node pointer-events-auto group" id="orbitNode-1" onclick="selectOrbitVillage(1)" data-index="1" title="Klik untuk fokus ke Kelurahan Mala-Mala">
+                            <div class="relative flex flex-col items-center">
+                                <div class="node-ring w-20 h-20 sm:w-24 sm:h-24 lg:w-26 lg:h-26 rounded-full overflow-hidden bg-[#292329] relative">
+                                    <img src="/images/desa/malamala.jpg" alt="Kelurahan Mala-Mala" class="w-full h-full object-cover object-center transform group-hover:scale-110 transition duration-500" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1577495508048-b635879837f1?auto=format&fit=crop&w=400&q=80';">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-[#5A1833]/80 via-transparent to-transparent pointer-events-none"></div>
+                                    <span class="active-beacon hidden absolute top-1.5 right-1.5 w-3 h-3 rounded-full bg-[#E8CDD5] border-2 border-[#7B2346] shadow-sm"><span class="absolute inset-0 rounded-full bg-rose-400 orbit-beacon-pulse"></span></span>
                                 </div>
-                                <p class="text-xs sm:text-sm text-[#292329]/80 leading-relaxed font-medium">
-                                    Wilayah pesisir Teluk Bone dengan bentang alam maritim dan lereng agraris produktif. Menjadi sentra perikanan tangkap teri tradisional terpadu serta pionir integrasi Satu Data Indonesia di Kolaka Utara dengan kepatuhan indikator tertinggi.
-                                </p>
-                            </div>
-
-                            <div class="space-y-5 pt-4 border-t border-[#E8CDD5]">
-                                <!-- Progress Bar Burgundy -->
-                                <div class="space-y-2">
-                                    <div class="flex items-center justify-between text-xs">
-                                        <span class="text-[11px] font-bold text-[#827780] flex items-center gap-1.5">
-                                            <i class="bi bi-patch-check-fill text-[#7B2346]"></i> Kepatuhan Desa Cantik
-                                        </span>
-                                        <span class="text-xs font-black text-[#7B2346]">98% Selesai</span>
-                                    </div>
-                                    <div class="w-full h-2.5 rounded-full bg-[#E8CDD5]/60 overflow-hidden p-0.5 border border-[#E8CDD5]">
-                                        <div class="h-full rounded-full bg-gradient-to-r from-[#7B2346] via-[#912F52] to-[#5A1833] transition-all duration-1000 ease-out shadow-xs" style="width: 98%;"></div>
-                                    </div>
+                                <div class="node-badge mt-2 px-2.5 py-0.5 rounded-full bg-white/95 backdrop-blur-xs border border-[#E8CDD5] text-[#5A1833] text-[10px] sm:text-[11px] font-black shadow-xs flex items-center gap-1">
+                                    <span>Kel. Mala-Mala</span>
+                                    <span class="text-[9px] text-[#7B2346] font-extrabold bg-[#E8CDD5]/60 px-1 py-0.2 rounded">93%</span>
                                 </div>
-
-                                <!-- Action Button -->
-                                <a href="/descan/menu?desa=kamisi" 
-                                   onclick="navigateToVillage(event, '/descan/menu?desa=kamisi')" 
-                                   class="group/btn relative w-full py-3.5 px-5 rounded-2xl btn-burgundy font-black text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer shadow-md active:scale-[0.99] overflow-hidden">
-                                    <span class="relative z-10">Buka Portal Desa Kamisi</span>
-                                    <i class="bi bi-arrow-right text-sm transition-transform duration-300 group-hover/btn:translate-x-1.5 relative z-10"></i>
-                                    <div class="absolute inset-0 bg-white/10 opacity-0 group-hover/btn:opacity-100 transition-opacity pointer-events-none"></div>
-                                </a>
                             </div>
                         </div>
+
+                        <!-- 2: Desa Lapolu -->
+                        <div class="orbit-node pointer-events-auto group" id="orbitNode-2" onclick="selectOrbitVillage(2)" data-index="2" title="Klik untuk fokus ke Desa Lapolu">
+                            <div class="relative flex flex-col items-center">
+                                <div class="node-ring w-20 h-20 sm:w-24 sm:h-24 lg:w-26 lg:h-26 rounded-full overflow-hidden bg-[#292329] relative">
+                                    <img src="/images/desa/lapolu.jpg" alt="Desa Lapolu" class="w-full h-full object-cover object-center transform group-hover:scale-110 transition duration-500" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=400&q=80';">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-[#5A1833]/80 via-transparent to-transparent pointer-events-none"></div>
+                                    <span class="active-beacon hidden absolute top-1.5 right-1.5 w-3 h-3 rounded-full bg-[#E8CDD5] border-2 border-[#7B2346] shadow-sm"><span class="absolute inset-0 rounded-full bg-rose-400 orbit-beacon-pulse"></span></span>
+                                </div>
+                                <div class="node-badge mt-2 px-2.5 py-0.5 rounded-full bg-white/95 backdrop-blur-xs border border-[#E8CDD5] text-[#5A1833] text-[10px] sm:text-[11px] font-black shadow-xs flex items-center gap-1">
+                                    <span>Desa Lapolu</span>
+                                    <span class="text-[9px] text-[#7B2346] font-extrabold bg-[#E8CDD5]/60 px-1 py-0.2 rounded">86%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3: Desa Tanggeawo -->
+                        <div class="orbit-node pointer-events-auto group" id="orbitNode-3" onclick="selectOrbitVillage(3)" data-index="3" title="Klik untuk fokus ke Desa Tanggeawo">
+                            <div class="relative flex flex-col items-center">
+                                <div class="node-ring w-20 h-20 sm:w-24 sm:h-24 lg:w-26 lg:h-26 rounded-full overflow-hidden bg-[#292329] relative">
+                                    <img src="/images/desa/tanggeawo.jpg" alt="Desa Tanggeawo" class="w-full h-full object-cover object-center transform group-hover:scale-110 transition duration-500" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=400&q=80';">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-[#5A1833]/80 via-transparent to-transparent pointer-events-none"></div>
+                                    <span class="active-beacon hidden absolute top-1.5 right-1.5 w-3 h-3 rounded-full bg-[#E8CDD5] border-2 border-[#7B2346] shadow-sm"><span class="absolute inset-0 rounded-full bg-rose-400 orbit-beacon-pulse"></span></span>
+                                </div>
+                                <div class="node-badge mt-2 px-2.5 py-0.5 rounded-full bg-white/95 backdrop-blur-xs border border-[#E8CDD5] text-[#5A1833] text-[10px] sm:text-[11px] font-black shadow-xs flex items-center gap-1">
+                                    <span>Desa Tanggeawo</span>
+                                    <span class="text-[9px] text-[#7B2346] font-extrabold bg-[#E8CDD5]/60 px-1 py-0.2 rounded">82%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4: Desa Mattiro Bulu -->
+                        <div class="orbit-node pointer-events-auto group" id="orbitNode-4" onclick="selectOrbitVillage(4)" data-index="4" title="Klik untuk fokus ke Desa Mattiro Bulu">
+                            <div class="relative flex flex-col items-center">
+                                <div class="node-ring w-20 h-20 sm:w-24 sm:h-24 lg:w-26 lg:h-26 rounded-full overflow-hidden bg-[#292329] relative">
+                                    <img src="/images/desa/mattirobulu.jpg" alt="Desa Mattiro Bulu" class="w-full h-full object-cover object-center transform group-hover:scale-110 transition duration-500" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1516253593875-bd7ba052fbc5?auto=format&fit=crop&w=400&q=80';">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-[#5A1833]/80 via-transparent to-transparent pointer-events-none"></div>
+                                    <span class="active-beacon hidden absolute top-1.5 right-1.5 w-3 h-3 rounded-full bg-[#E8CDD5] border-2 border-[#7B2346] shadow-sm"><span class="absolute inset-0 rounded-full bg-rose-400 orbit-beacon-pulse"></span></span>
+                                </div>
+                                <div class="node-badge mt-2 px-2.5 py-0.5 rounded-full bg-white/95 backdrop-blur-xs border border-[#E8CDD5] text-[#5A1833] text-[10px] sm:text-[11px] font-black shadow-xs flex items-center gap-1">
+                                    <span>Desa Mattiro Bulu</span>
+                                    <span class="text-[9px] text-[#7B2346] font-extrabold bg-[#E8CDD5]/60 px-1 py-0.2 rounded">77%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 5: Desa Koroha -->
+                        <div class="orbit-node pointer-events-auto group" id="orbitNode-5" onclick="selectOrbitVillage(5)" data-index="5" title="Klik untuk fokus ke Desa Koroha">
+                            <div class="relative flex flex-col items-center">
+                                <div class="node-ring w-20 h-20 sm:w-24 sm:h-24 lg:w-26 lg:h-26 rounded-full overflow-hidden bg-[#292329] relative">
+                                    <img src="/images/desa/koroha.jpg" alt="Desa Koroha" class="w-full h-full object-cover object-center transform group-hover:scale-110 transition duration-500" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=400&q=80';">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-[#5A1833]/80 via-transparent to-transparent pointer-events-none"></div>
+                                    <span class="active-beacon hidden absolute top-1.5 right-1.5 w-3 h-3 rounded-full bg-[#E8CDD5] border-2 border-[#7B2346] shadow-sm"><span class="absolute inset-0 rounded-full bg-rose-400 orbit-beacon-pulse"></span></span>
+                                </div>
+                                <div class="node-badge mt-2 px-2.5 py-0.5 rounded-full bg-white/95 backdrop-blur-xs border border-[#E8CDD5] text-[#5A1833] text-[10px] sm:text-[11px] font-black shadow-xs flex items-center gap-1">
+                                    <span>Desa Koroha</span>
+                                    <span class="text-[9px] text-[#912F52] font-extrabold bg-[#E8CDD5]/60 px-1 py-0.2 rounded">68%</span>
+                                </div>
+                            </div>
+                        </div>
+
                     </div>
 
-                    <!-- ============================================================== -->
-                    <!-- TIER 2: THE DUO HORIZONTAL SPLIT (MALA-MALA & LAPOLU)          -->
-                    <!-- ============================================================== -->
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+                    <!-- ========================================================== -->
+                    <!-- CENTRAL HUB FOCUS CARD (DESA AKTIF TERPILIH)                -->
+                    <!-- ========================================================== -->
+                    <div id="orbitCenterCard" class="orbit-center-card relative z-30 w-full max-w-[340px] sm:max-w-[400px] lg:max-w-[430px] rounded-3xl p-5 sm:p-6 bg-[#FFFCFA] flex flex-col justify-between">
                         
-                        <!-- 2. KELURAHAN MALA-MALA (Kec. Kodeoha - 93% Selesai) -->
-                        <div class="showcase-scroll-reveal editorial-card rounded-3xl overflow-hidden group grid grid-cols-1 sm:grid-cols-12" data-stagger="100">
-                            <!-- Image Left -->
-                            <div class="sm:col-span-5 relative h-56 sm:h-full min-h-[220px] overflow-hidden bg-[#292329]">
-                                <img src="/images/desa/malamala.jpg" 
-                                     alt="Kelurahan Mala-Mala" 
-                                     loading="lazy" 
-                                     onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1577495508048-b635879837f1?auto=format&fit=crop&w=800&q=80';"
-                                     class="w-full h-full object-cover object-center editorial-img-zoom">
-                                <div class="absolute inset-0 bg-gradient-to-t from-[#5A1833]/90 via-[#5A1833]/30 to-black/20 pointer-events-none"></div>
+                        <!-- Top Metadata Row -->
+                        <div class="flex items-center justify-between pb-3 border-b border-[#E8CDD5]">
+                            <span id="centerKicker" class="text-[10px] font-black uppercase tracking-widest text-[#912F52] bg-[#E8CDD5]/50 px-2.5 py-1 rounded-full border border-[#C98C9E]/40">
+                                LOKUS ORBIT 01 / 06
+                            </span>
+                            <span id="centerIndexBadge" class="text-xs font-black text-[#5A1833] tracking-wider font-cinzel">
+                                01 / 06
+                            </span>
+                        </div>
 
-                                <div class="absolute top-3.5 inset-x-3.5 flex items-center justify-between z-10">
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#292329]/75 backdrop-blur-md text-white text-[10px] font-bold border border-white/20">
+                        <!-- Dynamic Content Container (Fades on transition) -->
+                        <div id="centerContentBox" class="space-y-4 pt-3.5 orbit-card-content-fade">
+                            
+                            <!-- Hero Photo with cinematic aspect -->
+                            <div class="relative w-full h-40 sm:h-48 rounded-2xl overflow-hidden bg-[#292329] shadow-inner group">
+                                <img id="centerHeroImg" src="/images/desa/kamisi.jpg" alt="Foto Fokus Desa" class="w-full h-full object-cover object-center transform transition duration-700 ease-out group-hover:scale-106">
+                                <div class="absolute inset-0 bg-gradient-to-t from-[#5A1833]/90 via-[#5A1833]/25 to-black/20 pointer-events-none"></div>
+                                
+                                <!-- Floating Overlays on Photo -->
+                                <div class="absolute top-3 inset-x-3 flex items-center justify-between z-10">
+                                    <span id="centerKecBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#292329]/80 backdrop-blur-md text-white text-[10px] font-bold border border-white/20">
                                         <i class="bi bi-geo-alt-fill text-[#C98C9E]"></i>
                                         <span>Kec. Kodeoha</span>
                                     </span>
-                                    <span class="px-2.5 py-0.5 rounded-full bg-[#7B2346] text-white text-[10px] font-black border border-[#E8CDD5]/60 shadow-xs">
-                                        93% Selesai
+                                    <span id="centerProgressBadge" class="px-2.5 py-0.5 rounded-full bg-[#7B2346] text-white text-[10px] font-black border border-[#E8CDD5]/60 shadow-xs">
+                                        98% Selesai
                                     </span>
                                 </div>
-                                <div class="absolute bottom-3 inset-x-3.5 z-10">
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/20 backdrop-blur-md text-white text-[10px] font-bold border border-white/15">
-                                        Pilot Pelayanan Kota
+
+                                <div class="absolute bottom-2.5 inset-x-3 z-10">
+                                    <span id="centerPillarBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-white/20 backdrop-blur-md text-white text-[10.5px] font-bold border border-white/15">
+                                        Bahari Mandiri
                                     </span>
                                 </div>
                             </div>
 
-                            <!-- Content Right -->
-                            <div class="sm:col-span-7 p-6 sm:p-7 flex flex-col justify-between space-y-4 bg-[#FFFCFA]">
-                                <div class="space-y-2">
-                                    <div>
-                                        <span class="text-[10px] font-black uppercase tracking-wider text-[#912F52]">Pusat Pelayanan Kecamatan</span>
-                                        <h3 class="text-xl sm:text-2xl font-black text-[#5A1833] tracking-tight">
-                                            Kelurahan Mala-Mala
-                                        </h3>
-                                    </div>
-                                    <p class="text-xs text-[#292329]/80 leading-relaxed font-medium line-clamp-3">
-                                        Pusat pelayanan administrasi publik dan fasilitas perkotaan kecamatan terpadu, menjadi role model pengolahan data kependudukan, survei kebutuhan data, serta keterbukaan profil kelurahan.
-                                    </p>
+                            <!-- Title & Potensi -->
+                            <div class="space-y-1.5">
+                                <h3 id="centerTitle" class="text-2xl sm:text-3xl font-black text-[#5A1833] tracking-tight leading-tight">
+                                    Desa Kamisi
+                                </h3>
+                                <p id="centerDesc" class="text-xs text-[#292329]/80 leading-relaxed font-medium line-clamp-2">
+                                    Sentra perikanan tangkap teri terpadu Teluk Bone serta perkebunan kakao dan kelapa rakyat dengan kepatuhan data tertinggi.
+                                </p>
+                            </div>
+
+                            <!-- Progress Bar Tracker -->
+                            <div class="space-y-1.5 pt-1">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="text-[10.5px] font-bold text-[#827780] flex items-center gap-1.5">
+                                        <i class="bi bi-patch-check-fill text-[#7B2346]"></i> Kepatuhan Desa Cantik
+                                    </span>
+                                    <span id="centerIndikatorText" class="text-xs font-black text-[#7B2346]">43/44 Indikator (98%)</span>
                                 </div>
-
-                                <div class="space-y-3.5 pt-3 border-t border-[#E8CDD5]">
-                                    <div class="space-y-1.5">
-                                        <div class="flex items-center justify-between text-xs">
-                                            <span class="text-[10.5px] font-bold text-[#827780]">Kepatuhan LKE (41/44)</span>
-                                            <span class="text-[11px] font-black text-[#7B2346]">93%</span>
-                                        </div>
-                                        <div class="w-full h-2 rounded-full bg-[#E8CDD5]/60 overflow-hidden p-0.5 border border-[#E8CDD5]">
-                                            <div class="h-full rounded-full bg-gradient-to-r from-[#7B2346] to-[#912F52]" style="width: 93%;"></div>
-                                        </div>
-                                    </div>
-
-                                    <a href="/descan/menu?desa=malamala" 
-                                       onclick="navigateToVillage(event, '/descan/menu?desa=malamala')" 
-                                       class="group/btn relative w-full py-2.5 px-4 rounded-xl btn-burgundy font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-xs active:scale-[0.99] overflow-hidden">
-                                        <span>Buka Portal Kel. Mala-Mala</span>
-                                        <i class="bi bi-arrow-right text-xs transition-transform duration-300 group-hover/btn:translate-x-1"></i>
-                                    </a>
+                                <div class="w-full h-2 rounded-full bg-[#E8CDD5]/60 overflow-hidden p-0.5 border border-[#E8CDD5]">
+                                    <div id="centerProgressBar" class="h-full rounded-full bg-gradient-to-r from-[#7B2346] via-[#912F52] to-[#5A1833] transition-all duration-700 ease-out" style="width: 98%;"></div>
                                 </div>
                             </div>
+
                         </div>
 
-                        <!-- 3. DESA LAPOLU (Kec. Tiwu - 86% Selesai) -->
-                        <div class="showcase-scroll-reveal editorial-card rounded-3xl overflow-hidden group grid grid-cols-1 sm:grid-cols-12" data-stagger="150">
-                            <!-- Image Left -->
-                            <div class="sm:col-span-5 relative h-56 sm:h-full min-h-[220px] overflow-hidden bg-[#292329]">
-                                <img src="/images/desa/lapolu.jpg" 
-                                     alt="Desa Lapolu" 
-                                     loading="lazy" 
-                                     onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80';"
-                                     class="w-full h-full object-cover object-center editorial-img-zoom">
-                                <div class="absolute inset-0 bg-gradient-to-t from-[#5A1833]/90 via-[#5A1833]/30 to-black/20 pointer-events-none"></div>
+                        <!-- Action Toolbar (Prev, Buka Portal, Next) -->
+                        <div class="pt-4 mt-3 border-t border-[#E8CDD5] flex items-center gap-2">
+                            <button type="button" onclick="navigateOrbit(-1)" class="w-10 h-10 rounded-xl bg-white hover:bg-[#E8CDD5]/40 border border-[#E8CDD5] text-[#7B2346] flex items-center justify-center transition shadow-2xs cursor-pointer active:scale-95 shrink-0" title="Desa Sebelumnya (Panah Kiri)">
+                                <i class="bi bi-chevron-left text-xs font-black"></i>
+                            </button>
 
-                                <div class="absolute top-3.5 inset-x-3.5 flex items-center justify-between z-10">
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#292329]/75 backdrop-blur-md text-white text-[10px] font-bold border border-white/20">
-                                        <i class="bi bi-geo-alt-fill text-[#C98C9E]"></i>
-                                        <span>Kec. Tiwu</span>
-                                    </span>
-                                    <span class="px-2.5 py-0.5 rounded-full bg-[#7B2346] text-white text-[10px] font-black border border-[#E8CDD5]/60 shadow-xs">
-                                        86% Selesai
-                                    </span>
-                                </div>
-                                <div class="absolute bottom-3 inset-x-3.5 z-10">
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/20 backdrop-blur-md text-white text-[10px] font-bold border border-white/15">
-                                        Klaster 75 IKM & Cengkeh
-                                    </span>
-                                </div>
-                            </div>
+                            <a id="centerCtaLink" href="/descan/menu?desa=kamisi" 
+                               onclick="navigateToVillage(event, this.href)" 
+                               class="group/btn flex-1 py-2.5 px-3 rounded-xl btn-burgundy text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer shadow-md active:scale-[0.99] overflow-hidden">
+                                <span class="relative z-10" id="centerBtnText">Buka Portal Desa Kamisi</span>
+                                <i class="bi bi-arrow-right text-xs transition-transform duration-300 group-hover/btn:translate-x-1 relative z-10"></i>
+                            </a>
 
-                            <!-- Content Right -->
-                            <div class="sm:col-span-7 p-6 sm:p-7 flex flex-col justify-between space-y-4 bg-[#FFFCFA]">
-                                <div class="space-y-2">
-                                    <div>
-                                        <span class="text-[10px] font-black uppercase tracking-wider text-[#912F52]">Agrowisata & Sentra Cengkeh</span>
-                                        <h3 class="text-xl sm:text-2xl font-black text-[#5A1833] tracking-tight">
-                                            Desa Lapolu
-                                        </h3>
-                                    </div>
-                                    <p class="text-xs text-[#292329]/80 leading-relaxed font-medium line-clamp-3">
-                                        Sentra perkebunan cengkeh perbukitan subur dengan klaster 75 industri kecil menengah binaan aktif, memiliki integritas metadata PODES dan hilirisasi agro yang solid.
-                                    </p>
-                                </div>
-
-                                <div class="space-y-3.5 pt-3 border-t border-[#E8CDD5]">
-                                    <div class="space-y-1.5">
-                                        <div class="flex items-center justify-between text-xs">
-                                            <span class="text-[10.5px] font-bold text-[#827780]">Kepatuhan LKE (38/44)</span>
-                                            <span class="text-[11px] font-black text-[#7B2346]">86%</span>
-                                        </div>
-                                        <div class="w-full h-2 rounded-full bg-[#E8CDD5]/60 overflow-hidden p-0.5 border border-[#E8CDD5]">
-                                            <div class="h-full rounded-full bg-gradient-to-r from-[#7B2346] to-[#912F52]" style="width: 86%;"></div>
-                                        </div>
-                                    </div>
-
-                                    <a href="/descan/menu?desa=lapolu" 
-                                       onclick="navigateToVillage(event, '/descan/menu?desa=lapolu')" 
-                                       class="group/btn relative w-full py-2.5 px-4 rounded-xl btn-burgundy font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-xs active:scale-[0.99] overflow-hidden">
-                                        <span>Buka Portal Desa Lapolu</span>
-                                        <i class="bi bi-arrow-right text-xs transition-transform duration-300 group-hover/btn:translate-x-1"></i>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <!-- ============================================================== -->
-                    <!-- TIER 3: THE EDITORIAL TRIPTYCH (TANGGEAWO, MATTIRO BULU, KOROHA) -->
-                    <!-- ============================================================== -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-                        
-                        <!-- 4. DESA TANGGEAWO (Kec. Tiwu - 82% Selesai) -->
-                        <div class="showcase-scroll-reveal editorial-card rounded-3xl overflow-hidden group flex flex-col justify-between" data-stagger="200">
-                            <div>
-                                <!-- Image with 16:10 aspect -->
-                                <div class="relative w-full aspect-[16/10] overflow-hidden bg-[#292329]">
-                                    <img src="/images/desa/tanggeawo.jpg" 
-                                         alt="Desa Tanggeawo" 
-                                         loading="lazy" 
-                                         onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=800&q=80';"
-                                         class="w-full h-full object-cover object-center editorial-img-zoom">
-                                    <div class="absolute inset-0 bg-gradient-to-t from-[#5A1833]/90 via-[#5A1833]/25 to-black/20 pointer-events-none"></div>
-
-                                    <div class="absolute top-3.5 inset-x-3.5 flex items-center justify-between z-10">
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#292329]/75 backdrop-blur-md text-white text-[10px] font-bold border border-white/20">
-                                            <i class="bi bi-geo-alt-fill text-[#C98C9E]"></i>
-                                            <span>Kec. Tiwu</span>
-                                        </span>
-                                        <span class="px-2.5 py-0.5 rounded-full bg-[#7B2346] text-white text-[10px] font-black border border-[#E8CDD5]/60 shadow-xs">
-                                            82% Selesai
-                                        </span>
-                                    </div>
-                                    <div class="absolute bottom-3 inset-x-3.5 z-10">
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/20 backdrop-blur-md text-white text-[10px] font-bold border border-white/15">
-                                            Agrikultur & Kakao
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <!-- Text Content -->
-                                <div class="p-6 space-y-2.5 bg-[#FFFCFA]">
-                                    <span class="text-[10px] font-black uppercase tracking-wider text-[#912F52]">Ketahanan Pangan & Hortikultura</span>
-                                    <h3 class="text-xl font-black text-[#5A1833] tracking-tight">
-                                        Desa Tanggeawo
-                                    </h3>
-                                    <p class="text-xs text-[#292329]/80 leading-relaxed font-medium line-clamp-3">
-                                        Lumbung agrikultur dan perkebunan kakao terpadu, aktif menyelenggarakan sensus tani mikro dan pendataan potensi ketahanan pangan desa secara mandiri.
-                                    </p>
-                                </div>
-                            </div>
-
-                            <!-- Bottom Progress & Action -->
-                            <div class="p-6 pt-0 space-y-3.5 bg-[#FFFCFA]">
-                                <div class="space-y-1.5 pt-3 border-t border-[#E8CDD5]">
-                                    <div class="flex items-center justify-between text-xs">
-                                        <span class="text-[10.5px] font-bold text-[#827780]">Kepatuhan LKE (36/44)</span>
-                                        <span class="text-[11px] font-black text-[#7B2346]">82%</span>
-                                    </div>
-                                    <div class="w-full h-2 rounded-full bg-[#E8CDD5]/60 overflow-hidden p-0.5 border border-[#E8CDD5]">
-                                        <div class="h-full rounded-full bg-gradient-to-r from-[#7B2346] to-[#912F52]" style="width: 82%;"></div>
-                                    </div>
-                                </div>
-
-                                <a href="/descan/menu?desa=tanggeawo" 
-                                   onclick="navigateToVillage(event, '/descan/menu?desa=tanggeawo')" 
-                                   class="group/btn relative w-full py-2.5 px-4 rounded-xl btn-burgundy font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-xs active:scale-[0.99] overflow-hidden">
-                                    <span>Buka Portal Desa Tanggeawo</span>
-                                    <i class="bi bi-arrow-right text-xs transition-transform duration-300 group-hover/btn:translate-x-1"></i>
-                                </a>
-                            </div>
-                        </div>
-
-                        <!-- 5. DESA MATTIRO BULU (Kec. Tiwu - 77% Selesai) -->
-                        <div class="showcase-scroll-reveal editorial-card rounded-3xl overflow-hidden group flex flex-col justify-between" data-stagger="250">
-                            <div>
-                                <!-- Image with 16:10 aspect -->
-                                <div class="relative w-full aspect-[16/10] overflow-hidden bg-[#292329]">
-                                    <img src="/images/desa/mattirobulu.jpg" 
-                                         alt="Desa Mattiro Bulu" 
-                                         loading="lazy" 
-                                         onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1516253593875-bd7ba052fbc5?auto=format&fit=crop&w=800&q=80';"
-                                         class="w-full h-full object-cover object-center editorial-img-zoom">
-                                    <div class="absolute inset-0 bg-gradient-to-t from-[#5A1833]/90 via-[#5A1833]/25 to-black/20 pointer-events-none"></div>
-
-                                    <div class="absolute top-3.5 inset-x-3.5 flex items-center justify-between z-10">
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#292329]/75 backdrop-blur-md text-white text-[10px] font-bold border border-white/20">
-                                            <i class="bi bi-geo-alt-fill text-[#C98C9E]"></i>
-                                            <span>Kec. Tiwu</span>
-                                        </span>
-                                        <span class="px-2.5 py-0.5 rounded-full bg-[#7B2346] text-white text-[10px] font-black border border-[#E8CDD5]/60 shadow-xs">
-                                            77% Selesai
-                                        </span>
-                                    </div>
-                                    <div class="absolute bottom-3 inset-x-3.5 z-10">
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/20 backdrop-blur-md text-white text-[10px] font-bold border border-white/15">
-                                            Minyak Nilam & Ternak
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <!-- Text Content -->
-                                <div class="p-6 space-y-2.5 bg-[#FFFCFA]">
-                                    <span class="text-[10px] font-black uppercase tracking-wider text-[#912F52]">Agroindustri & Hilirisasi</span>
-                                    <h3 class="text-xl font-black text-[#5A1833] tracking-tight">
-                                        Desa Mattiro Bulu
-                                    </h3>
-                                    <p class="text-xs text-[#292329]/80 leading-relaxed font-medium line-clamp-3">
-                                        Sentra penyulingan minyak nilam rakyat dan peternakan dataran, aktif mengintegrasikan data rantai nilai komoditas unggulan ke portal Satu Data BPS.
-                                    </p>
-                                </div>
-                            </div>
-
-                            <!-- Bottom Progress & Action -->
-                            <div class="p-6 pt-0 space-y-3.5 bg-[#FFFCFA]">
-                                <div class="space-y-1.5 pt-3 border-t border-[#E8CDD5]">
-                                    <div class="flex items-center justify-between text-xs">
-                                        <span class="text-[10.5px] font-bold text-[#827780]">Kepatuhan LKE (34/44)</span>
-                                        <span class="text-[11px] font-black text-[#7B2346]">77%</span>
-                                    </div>
-                                    <div class="w-full h-2 rounded-full bg-[#E8CDD5]/60 overflow-hidden p-0.5 border border-[#E8CDD5]">
-                                        <div class="h-full rounded-full bg-gradient-to-r from-[#7B2346] to-[#912F52]" style="width: 77%;"></div>
-                                    </div>
-                                </div>
-
-                                <a href="/descan/menu?desa=mattirobulu" 
-                                   onclick="navigateToVillage(event, '/descan/menu?desa=mattirobulu')" 
-                                   class="group/btn relative w-full py-2.5 px-4 rounded-xl btn-burgundy font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-xs active:scale-[0.99] overflow-hidden">
-                                    <span>Buka Portal Desa Mattiro Bulu</span>
-                                    <i class="bi bi-arrow-right text-xs transition-transform duration-300 group-hover/btn:translate-x-1"></i>
-                                </a>
-                            </div>
-                        </div>
-
-                        <!-- 6. DESA KOROHA (Kec. Kodeoha - 68% Selesai) -->
-                        <div class="showcase-scroll-reveal editorial-card rounded-3xl overflow-hidden group flex flex-col justify-between" data-stagger="300">
-                            <div>
-                                <!-- Image with 16:10 aspect -->
-                                <div class="relative w-full aspect-[16/10] overflow-hidden bg-[#292329]">
-                                    <img src="/images/desa/koroha.jpg" 
-                                         alt="Desa Koroha" 
-                                         loading="lazy" 
-                                         onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80';"
-                                         class="w-full h-full object-cover object-center editorial-img-zoom">
-                                    <div class="absolute inset-0 bg-gradient-to-t from-[#5A1833]/90 via-[#5A1833]/25 to-black/20 pointer-events-none"></div>
-
-                                    <div class="absolute top-3.5 inset-x-3.5 flex items-center justify-between z-10">
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#292329]/75 backdrop-blur-md text-white text-[10px] font-bold border border-white/20">
-                                            <i class="bi bi-geo-alt-fill text-[#C98C9E]"></i>
-                                            <span>Kec. Kodeoha</span>
-                                        </span>
-                                        <span class="px-2.5 py-0.5 rounded-full bg-[#912F52] text-white text-[10px] font-black border border-[#E8CDD5]/60 shadow-xs">
-                                            68% Terbina
-                                        </span>
-                                    </div>
-                                    <div class="absolute bottom-3 inset-x-3.5 z-10">
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/20 backdrop-blur-md text-white text-[10px] font-bold border border-white/15">
-                                            Maritim & Kakao Pucuk
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <!-- Text Content -->
-                                <div class="p-6 space-y-2.5 bg-[#FFFCFA]">
-                                    <span class="text-[10px] font-black uppercase tracking-wider text-[#912F52]">Perikanan & Kakao Rakyat</span>
-                                    <h3 class="text-xl font-black text-[#5A1833] tracking-tight">
-                                        Desa Koroha
-                                    </h3>
-                                    <p class="text-xs text-[#292329]/80 leading-relaxed font-medium line-clamp-3">
-                                        Kawasan maritim perikanan tangkap Teluk Bone yang berpadu dengan sentra perkebunan kakao sambung pucuk dan kelapa produktif binaan BPS.
-                                    </p>
-                                </div>
-                            </div>
-
-                            <!-- Bottom Progress & Action -->
-                            <div class="p-6 pt-0 space-y-3.5 bg-[#FFFCFA]">
-                                <div class="space-y-1.5 pt-3 border-t border-[#E8CDD5]">
-                                    <div class="flex items-center justify-between text-xs">
-                                        <span class="text-[10.5px] font-bold text-[#827780]">Kepatuhan LKE (30/44)</span>
-                                        <span class="text-[11px] font-black text-[#912F52]">68%</span>
-                                    </div>
-                                    <div class="w-full h-2 rounded-full bg-[#E8CDD5]/60 overflow-hidden p-0.5 border border-[#E8CDD5]">
-                                        <div class="h-full rounded-full bg-gradient-to-r from-[#912F52] to-[#C98C9E]" style="width: 68%;"></div>
-                                    </div>
-                                </div>
-
-                                <a href="/descan/menu?desa=koroha" 
-                                   onclick="navigateToVillage(event, '/descan/menu?desa=koroha')" 
-                                   class="group/btn relative w-full py-2.5 px-4 rounded-xl btn-burgundy font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-xs active:scale-[0.99] overflow-hidden">
-                                    <span>Buka Portal Desa Koroha</span>
-                                    <i class="bi bi-arrow-right text-xs transition-transform duration-300 group-hover/btn:translate-x-1"></i>
-                                </a>
-                            </div>
+                            <button type="button" onclick="navigateOrbit(1)" class="w-10 h-10 rounded-xl bg-white hover:bg-[#E8CDD5]/40 border border-[#E8CDD5] text-[#7B2346] flex items-center justify-center transition shadow-2xs cursor-pointer active:scale-95 shrink-0" title="Desa Berikutnya (Panah Kanan)">
+                                <i class="bi bi-chevron-right text-xs font-black"></i>
+                            </button>
                         </div>
 
                     </div>
 
                 </div>
+
+                <!-- Orbit Pagination Dots & Scroll Guidance Footer -->
+                <div class="flex flex-col items-center justify-center gap-3 pt-2">
+                    <div id="orbitPillNav" class="flex items-center gap-2">
+                        <button type="button" onclick="selectOrbitVillage(0)" id="orbitDot-0" class="w-8 h-2.5 rounded-full bg-[#7B2346] transition-all duration-300 cursor-pointer" title="Desa Kamisi"></button>
+                        <button type="button" onclick="selectOrbitVillage(1)" id="orbitDot-1" class="w-2.5 h-2.5 rounded-full bg-[#E8CDD5] hover:bg-[#C98C9E] transition-all duration-300 cursor-pointer" title="Kel. Mala-Mala"></button>
+                        <button type="button" onclick="selectOrbitVillage(2)" id="orbitDot-2" class="w-2.5 h-2.5 rounded-full bg-[#E8CDD5] hover:bg-[#C98C9E] transition-all duration-300 cursor-pointer" title="Desa Lapolu"></button>
+                        <button type="button" onclick="selectOrbitVillage(3)" id="orbitDot-3" class="w-2.5 h-2.5 rounded-full bg-[#E8CDD5] hover:bg-[#C98C9E] transition-all duration-300 cursor-pointer" title="Desa Tanggeawo"></button>
+                        <button type="button" onclick="selectOrbitVillage(4)" id="orbitDot-4" class="w-2.5 h-2.5 rounded-full bg-[#E8CDD5] hover:bg-[#C98C9E] transition-all duration-300 cursor-pointer" title="Desa Mattiro Bulu"></button>
+                        <button type="button" onclick="selectOrbitVillage(5)" id="orbitDot-5" class="w-2.5 h-2.5 rounded-full bg-[#E8CDD5] hover:bg-[#C98C9E] transition-all duration-300 cursor-pointer" title="Desa Koroha"></button>
+                    </div>
+
+                    <div class="flex items-center gap-2 text-[11px] font-bold text-[#827780]">
+                        <i class="bi bi-arrow-repeat text-[#7B2346] animate-spin" style="animation-duration: 8s;"></i>
+                        <span>Scroll halaman / mouse wheel di area orbit, swipe, atau klik titik desa untuk rotasi halus</span>
+                    </div>
+                </div>
+
             </div>
         </section>
 
@@ -2875,5 +2812,304 @@
     <div id="descanNavTransitionOverlay" class="fixed inset-0 bg-slate-950/20 backdrop-blur-[2px] z-[9999] pointer-events-none opacity-0 transition-opacity duration-200"></div>
 
     <script src="/js/desa-portal.js"></script>
+
+    <!-- ============================================================== -->
+    <!-- SCRIPT LOGIC: CIRCULAR ORBIT SHOWCASE CONTROLLER               -->
+    <!-- ============================================================== -->
+    <script>
+        const ORBIT_VILLAGES = [
+            {
+                key: 'kamisi',
+                name: 'Desa Kamisi',
+                kec: 'Kec. Kodeoha',
+                kategori: 'Pilot Utama Mandiri',
+                progress: 98,
+                terisi: 43,
+                total: 44,
+                statusLabel: '98% Selesai',
+                pillar: 'Bahari Mandiri',
+                desc: 'Sentra perikanan tangkap teri terpadu Teluk Bone serta perkebunan kakao dan kelapa rakyat dengan kepatuhan data tertinggi.',
+                photo: '/images/desa/kamisi.jpg',
+                fallback: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80',
+                url: '/descan/menu?desa=kamisi'
+            },
+            {
+                key: 'malamala',
+                name: 'Kelurahan Mala-Mala',
+                kec: 'Kec. Kodeoha',
+                kategori: 'Pusat Pemerintahan Kecamatan',
+                progress: 93,
+                terisi: 41,
+                total: 44,
+                statusLabel: '93% Selesai',
+                pillar: 'Pelayanan Publik & Kota',
+                desc: 'Pusat pelayanan administrasi dan fasilitas perkotaan kecamatan terpadu, menjadi role model pengolahan data kependudukan digital.',
+                photo: '/images/desa/malamala.jpg',
+                fallback: 'https://images.unsplash.com/photo-1577495508048-b635879837f1?auto=format&fit=crop&w=800&q=80',
+                url: '/descan/menu?desa=malamala'
+            },
+            {
+                key: 'lapolu',
+                name: 'Desa Lapolu',
+                kec: 'Kec. Tiwu',
+                kategori: 'Sentra 75 IKM & Agrowisata Cengkeh',
+                progress: 86,
+                terisi: 38,
+                total: 44,
+                statusLabel: '86% Selesai',
+                pillar: 'Klaster 75 IKM & Cengkeh',
+                desc: 'Sentra perkebunan cengkeh dataran tinggi dengan klaster 75 industri kecil menengah binaan aktif dan integritas metadata PODES solid.',
+                photo: '/images/desa/lapolu.jpg',
+                fallback: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80',
+                url: '/descan/menu?desa=lapolu'
+            },
+            {
+                key: 'tanggeawo',
+                name: 'Desa Tanggeawo',
+                kec: 'Kec. Tiwu',
+                kategori: 'Ketahanan Pangan & Kakao',
+                progress: 82,
+                terisi: 36,
+                total: 44,
+                statusLabel: '82% Selesai',
+                pillar: 'Agrikultur & Kakao',
+                desc: 'Lumbung agrikultur dan perkebunan kakao terpadu, aktif menyelenggarakan sensus tani mikro dan pendataan potensi ketahanan pangan.',
+                photo: '/images/desa/tanggeawo.jpg',
+                fallback: 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=800&q=80',
+                url: '/descan/menu?desa=tanggeawo'
+            },
+            {
+                key: 'mattirobulu',
+                name: 'Desa Mattiro Bulu',
+                kec: 'Kec. Tiwu',
+                kategori: 'Minyak Nilam & Agroindustri',
+                progress: 77,
+                terisi: 34,
+                total: 44,
+                statusLabel: '77% Selesai',
+                pillar: 'Minyak Nilam & Ternak',
+                desc: 'Sentra penyulingan minyak nilam rakyat dan peternakan dataran, aktif mengintegrasikan data rantai nilai komoditas ekspor ke Satu Data.',
+                photo: '/images/desa/mattirobulu.jpg',
+                fallback: 'https://images.unsplash.com/photo-1516253593875-bd7ba052fbc5?auto=format&fit=crop&w=800&q=80',
+                url: '/descan/menu?desa=mattirobulu'
+            },
+            {
+                key: 'koroha',
+                name: 'Desa Koroha',
+                kec: 'Kec. Kodeoha',
+                kategori: 'Maritim & Kakao Sambung Pucuk',
+                progress: 68,
+                terisi: 30,
+                total: 44,
+                statusLabel: '68% Terbina',
+                pillar: 'Perikanan & Kakao Pucuk',
+                desc: 'Kawasan maritim perikanan tangkap Teluk Bone yang berpadu dengan sentra perkebunan kakao sambung pucuk dan kelapa binaan BPS.',
+                photo: '/images/desa/koroha.jpg',
+                fallback: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80',
+                url: '/descan/menu?desa=koroha'
+            }
+        ];
+
+        let activeOrbitIndex = 0;
+        let orbitCurrentRotation = -90; // Start with active index 0 at top apex (-90 deg)
+        let isOrbitAnimating = false;
+
+        function getOrbitRadii() {
+            const w = window.innerWidth;
+            if (w < 640) {
+                return { rx: 145, ry: 135 };
+            } else if (w < 1024) {
+                return { rx: 270, ry: 205 };
+            } else {
+                return { rx: 380, ry: 265 };
+            }
+        }
+
+        function renderOrbitNodesPosition() {
+            const radii = getOrbitRadii();
+            const svgTrack = document.getElementById('svgOrbitTrack');
+            const svgInner = document.getElementById('svgOrbitInner');
+            if (svgTrack) {
+                svgTrack.setAttribute('rx', radii.rx);
+                svgTrack.setAttribute('ry', radii.ry);
+            }
+            if (svgInner) {
+                svgInner.setAttribute('rx', Math.max(100, radii.rx - 65));
+                svgInner.setAttribute('ry', Math.max(80, radii.ry - 55));
+            }
+
+            ORBIT_VILLAGES.forEach((v, i) => {
+                const nodeEl = document.getElementById('orbitNode-' + i);
+                if (!nodeEl) return;
+
+                // Base angle for node i + global rotation offset
+                const angleDeg = (i * 60) + orbitCurrentRotation;
+                const angleRad = angleDeg * (Math.PI / 180);
+
+                const x = Math.round(radii.rx * Math.cos(angleRad));
+                const y = Math.round(radii.ry * Math.sin(angleRad));
+
+                nodeEl.style.left = 'calc(50% + ' + x + 'px)';
+                nodeEl.style.top = 'calc(50% + ' + y + 'px)';
+
+                // Active styling
+                const isActive = (i === activeOrbitIndex);
+                if (isActive) {
+                    nodeEl.classList.add('is-active');
+                    const beacon = nodeEl.querySelector('.active-beacon');
+                    if (beacon) beacon.classList.remove('hidden');
+                } else {
+                    nodeEl.classList.remove('is-active');
+                    const beacon = nodeEl.querySelector('.active-beacon');
+                    if (beacon) beacon.classList.add('hidden');
+                }
+            });
+
+            // Update Pagination Dots
+            ORBIT_VILLAGES.forEach((_, i) => {
+                const dot = document.getElementById('orbitDot-' + i);
+                if (dot) {
+                    if (i === activeOrbitIndex) {
+                        dot.className = 'w-8 h-2.5 rounded-full bg-[#7B2346] shadow-xs transition-all duration-300 cursor-pointer';
+                    } else {
+                        dot.className = 'w-2.5 h-2.5 rounded-full bg-[#E8CDD5] hover:bg-[#C98C9E] transition-all duration-300 cursor-pointer';
+                    }
+                }
+            });
+        }
+
+        function selectOrbitVillage(index) {
+            if (index < 0) index = ORBIT_VILLAGES.length - 1;
+            if (index >= ORBIT_VILLAGES.length) index = 0;
+            activeOrbitIndex = index;
+
+            // Rotate so selected village moves to top spotlight (-90 deg)
+            orbitCurrentRotation = -90 - (index * 60);
+
+            // Update Center Card Data with smooth animation
+            updateOrbitCenterCard(ORBIT_VILLAGES[index], index);
+
+            // Re-render satellite positions
+            renderOrbitNodesPosition();
+        }
+
+        function navigateOrbit(direction) {
+            selectOrbitVillage(activeOrbitIndex + direction);
+        }
+
+        function updateOrbitCenterCard(data, idx) {
+            const kicker = document.getElementById('centerKicker');
+            const idxBadge = document.getElementById('centerIndexBadge');
+            const img = document.getElementById('centerHeroImg');
+            const title = document.getElementById('centerTitle');
+            const kecBadge = document.getElementById('centerKecBadge');
+            const progBadge = document.getElementById('centerProgressBadge');
+            const pillarBadge = document.getElementById('centerPillarBadge');
+            const desc = document.getElementById('centerDesc');
+            const indText = document.getElementById('centerIndikatorText');
+            const pBar = document.getElementById('centerProgressBar');
+            const cta = document.getElementById('centerCtaLink');
+            const btnText = document.getElementById('centerBtnText');
+
+            const contentBox = document.getElementById('centerContentBox');
+            if (contentBox) {
+                contentBox.classList.remove('orbit-card-content-fade');
+                void contentBox.offsetWidth; // trigger reflow
+                contentBox.classList.add('orbit-card-content-fade');
+            }
+
+            const numStr = String(idx + 1).padStart(2, '0');
+            if (kicker) kicker.textContent = 'LOKUS ORBIT ' + numStr + ' / 06';
+            if (idxBadge) idxBadge.textContent = numStr + ' / 06';
+
+            if (img) {
+                img.src = data.photo;
+                img.onerror = function() { this.src = data.fallback; };
+            }
+
+            if (title) title.textContent = data.name;
+            if (kecBadge) kecBadge.innerHTML = '<i class="bi bi-geo-alt-fill text-[#C98C9E]"></i> ' + data.kec;
+            if (progBadge) progBadge.textContent = data.statusLabel;
+            if (pillarBadge) pillarBadge.textContent = data.pillar || data.kategori;
+            if (desc) desc.textContent = data.desc;
+            if (indText) indText.textContent = data.terisi + '/' + data.total + ' Indikator (' + data.progress + '%)';
+            if (pBar) pBar.style.width = data.progress + '%';
+
+            if (cta) {
+                const isStatic = (window.location.protocol === 'file:' || window.location.pathname.endsWith('.html'));
+                cta.href = isStatic ? ('descan-menu.html?desa=' + data.key) : ('/descan/menu?desa=' + data.key);
+            }
+            if (btnText) btnText.textContent = 'Buka Portal ' + data.name;
+        }
+
+        // Initialize Orbit Controller on Page Load
+        document.addEventListener('DOMContentLoaded', () => {
+            selectOrbitVillage(0);
+            window.addEventListener('resize', renderOrbitNodesPosition);
+
+            // Wheel / Scroll-Driven Interaction on Orbit Stage
+            const orbitWrapper = document.getElementById('orbitStageWrapper');
+            if (orbitWrapper) {
+                let wheelDeltaAccumulator = 0;
+                let wheelThrottle = false;
+
+                orbitWrapper.addEventListener('wheel', (e) => {
+                    e.preventDefault();
+                    if (wheelThrottle) return;
+
+                    wheelDeltaAccumulator += e.deltaY;
+                    if (Math.abs(wheelDeltaAccumulator) >= 50) {
+                        wheelThrottle = true;
+                        if (wheelDeltaAccumulator > 0) {
+                            navigateOrbit(1);
+                        } else {
+                            navigateOrbit(-1);
+                        }
+                        wheelDeltaAccumulator = 0;
+                        setTimeout(() => { wheelThrottle = false; }, 350);
+                    }
+                }, { passive: false });
+
+                // Touch swipe support for mobile
+                let touchStartX = 0;
+                let touchStartY = 0;
+                orbitWrapper.addEventListener('touchstart', (e) => {
+                    touchStartX = e.touches[0].clientX;
+                    touchStartY = e.touches[0].clientY;
+                }, { passive: true });
+
+                orbitWrapper.addEventListener('touchend', (e) => {
+                    const touchEndX = e.changedTouches[0].clientX;
+                    const touchEndY = e.changedTouches[0].clientY;
+                    const diffX = touchEndX - touchStartX;
+                    const diffY = touchEndY - touchStartY;
+
+                    if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 40) {
+                        if (diffX < 0) {
+                            navigateOrbit(1);
+                        } else {
+                            navigateOrbit(-1);
+                        }
+                    }
+                }, { passive: true });
+            }
+
+            // Keyboard navigation (Left / Right Arrow) when Section is in viewport
+            window.addEventListener('keydown', (e) => {
+                const sec = document.getElementById('desa');
+                if (!sec) return;
+                const rect = sec.getBoundingClientRect();
+                const inView = (rect.top <= window.innerHeight * 0.7 && rect.bottom >= window.innerHeight * 0.3);
+                if (inView) {
+                    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                        navigateOrbit(1);
+                    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                        navigateOrbit(-1);
+                    }
+                }
+            });
+        });
+    </script>
+
 </body>
 </html>
