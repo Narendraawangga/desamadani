@@ -15605,14 +15605,15 @@ window.printBeritaAcaraLke = function() {
                 <p><strong>Drs. H. M. ARMIN, M.Si</strong><br>Kepala Desa Kamisi</p>
             </div>
         </div>
-        <scr' + 'ipt>
-            window.onload = function() { window.print(); };
-        </scr' + 'ipt>
     </body>
     </html>
     `;
     printWindow.document.write(htmlContent);
     printWindow.document.close();
+    printWindow.focus();
+    setTimeout(() => {
+        try { printWindow.print(); } catch(e) {}
+    }, 500);
 };
 
 document.addEventListener('DOMContentLoaded', function() {
