@@ -3640,8 +3640,8 @@
     <!-- MODAL GALERI FOTO & DOKUMENTASI DESA CANTIK KOLAKA UTARA       -->
     <!-- Bebas dari navbar duplikat, z-index aman, dan filter bersih    -->
     <!-- ============================================================== -->
-    <div id="descanGaleriModal" class="fixed inset-0 z-[9999] hidden items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-md overflow-y-auto" style="z-index: 9999;">
-        <div class="relative w-full max-w-5xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-6 flex flex-col max-h-[92vh] animate-in fade-in zoom-in duration-200">
+    <div id="descanGaleriModal" class="fixed inset-0 z-[9999] hidden flex-col w-full h-full min-h-screen bg-white overflow-hidden" style="z-index: 9999;">
+        <div class="relative w-full h-full bg-white overflow-hidden flex flex-col">
             <!-- Modal Header (Ringkas, Elegan, Bebas Navbar Duplikat) -->
             <div class="bg-gradient-to-r from-emerald-800 via-teal-800 to-[#0b2545] text-white p-5 sm:p-6 flex items-center justify-between shrink-0 shadow-md">
                 <div class="flex items-center gap-3.5">

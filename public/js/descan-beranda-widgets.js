@@ -703,16 +703,15 @@
         if (!modal) {
             modal = document.createElement('div');
             modal.id = 'descanArticleModal';
-            modal.className = 'fixed inset-0 z-[100] hidden items-center justify-center p-2 sm:p-5 bg-slate-950/75 backdrop-blur-sm';
-            modal.addEventListener('click', function (e) {
-                if (e.target === modal) closeArticleModal();
-            });
+            modal.className = 'fixed inset-0 z-[100] hidden flex flex-col w-full h-full min-h-screen bg-white overflow-hidden';
             document.addEventListener('keydown', function (e) {
                 if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
                     closeArticleModal();
                 }
             });
             document.body.appendChild(modal);
+        } else {
+            modal.className = 'fixed inset-0 z-[100] hidden flex flex-col w-full h-full min-h-screen bg-white overflow-hidden';
         }
 
         const relatedArticles = ARTICLES.filter(a => a.id !== art.id);
@@ -721,25 +720,28 @@
         const tagList = Array.isArray(art.tags) ? art.tags : ['Desa Cantik', 'BPS Kolaka Utara'];
 
         modal.innerHTML = `
-            <div class="bg-white rounded-2xl sm:rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200 animate-[fadeIn_0.2s_ease-out]">
-                <!-- Top Sticky Editorial Header -->
-                <div class="px-5 sm:px-8 py-3.5 bg-white border-b border-slate-200 flex items-center justify-between gap-4 shrink-0">
-                    <nav class="flex items-center gap-2 text-[11px] sm:text-xs font-semibold text-slate-500 overflow-hidden">
-                        <button type="button" onclick="window.DescanBerandaWidgets.closeArticleModal()" class="hover:text-emerald-700 transition cursor-pointer shrink-0">Beranda</button>
-                        <i class="bi bi-chevron-right text-[10px] text-slate-400 shrink-0"></i>
-                        <span class="truncate">Berita &amp; Kegiatan</span>
-                        <i class="bi bi-chevron-right text-[10px] text-slate-400 shrink-0"></i>
-                        <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 font-bold shrink-0">${escapeHtml(art.kategori)}</span>
-                    </nav>
-                    <button type="button" onclick="window.DescanBerandaWidgets.closeArticleModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer shrink-0">
-                        <i class="bi bi-x-lg text-xs"></i>
-                        <span class="hidden sm:inline">Tutup</span>
-                    </button>
-                </div>
+            <div class="w-full h-full flex flex-col bg-white overflow-hidden animate-[fadeIn_0.15s_ease-out]">
+                <!-- Top Sticky Editorial Header (Full Width Edge to Edge) -->
+                <header class="w-full bg-white border-b border-slate-200 shrink-0 sticky top-0 z-30 shadow-xs">
+                    <div class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
+                        <nav class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-500 overflow-hidden">
+                            <button type="button" onclick="window.DescanBerandaWidgets.closeArticleModal()" class="hover:text-emerald-700 transition cursor-pointer shrink-0">Beranda</button>
+                            <i class="bi bi-chevron-right text-[10px] text-slate-400 shrink-0"></i>
+                            <button type="button" onclick="window.DescanBerandaWidgets.closeArticleModal(); document.getElementById('berita')?.scrollIntoView({behavior:'smooth'});" class="hover:text-emerald-700 transition cursor-pointer truncate">Berita &amp; Kegiatan</button>
+                            <i class="bi bi-chevron-right text-[10px] text-slate-400 shrink-0"></i>
+                            <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200/60 shrink-0">${escapeHtml(art.kategori)}</span>
+                        </nav>
+                        <button type="button" onclick="window.DescanBerandaWidgets.closeArticleModal()" class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 text-xs sm:text-sm font-bold transition cursor-pointer shrink-0 shadow-2xs">
+                            <i class="bi bi-x-lg text-xs"></i>
+                            <span>Tutup</span>
+                        </button>
+                    </div>
+                </header>
 
-                <!-- Scrollable Article Body -->
-                <div class="overflow-y-auto flex-1 px-5 sm:px-8 py-6 sm:py-8">
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Scrollable Article Body (Full Viewport Height Edge to Edge) -->
+                <main class="overflow-y-auto flex-1 w-full bg-[#FAFCFB]">
+                    <div class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
                         <!-- Main News Column (8 cols) -->
                         <article class="lg:col-span-8 space-y-5">
                             <!-- Title & Byline -->
@@ -862,12 +864,13 @@
                         </aside>
                     </div>
                 </div>
-            </div>
+            </main>
+        </div>
         `;
         modal.classList.remove('hidden');
         modal.classList.add('flex');
         document.body.style.overflow = 'hidden';
-        const scrollBody = modal.querySelector('.overflow-y-auto');
+        const scrollBody = modal.querySelector('main') || modal.querySelector('.overflow-y-auto');
         if (scrollBody) scrollBody.scrollTop = 0;
     }
 
