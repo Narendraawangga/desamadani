@@ -3572,7 +3572,7 @@
                 <!-- 2. PROFIL DESA (LUNAGROW FUTURISTIC SCI-FI THEME - KHUSUS PROFIL DESA) -->
                 <!-- ===================================================================== -->
                 <div id="view-tentang" class="menu-view-container hidden animate-in fade-in duration-300">
-                    <div class="bg-[#070b14] text-slate-100 rounded-3xl p-4 sm:p-7 lg:p-10 border border-slate-800/90 shadow-2xl space-y-12 sm:space-y-16 overflow-hidden relative font-sans">
+                    <div class="w-full text-slate-100 space-y-12 sm:space-y-16 relative font-sans">
                         
                         <!-- Ambient Top Glow Effects -->
                         <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[360px] bg-gradient-to-b from-lime-500/15 via-emerald-500/5 to-transparent blur-3xl pointer-events-none rounded-full"></div>
@@ -3582,7 +3582,7 @@
                         <!-- ================================================================= -->
                         <!-- 1. TOP SCI-FI HERO / BIODOME PANORAMA                             -->
                         <!-- ================================================================= -->
-                        <div class="relative w-full rounded-3xl overflow-hidden border border-slate-800 bg-gradient-to-b from-slate-900/90 via-slate-950 to-[#070b14] p-6 sm:p-8 lg:p-12 shadow-2xl">
+                        <div class="relative w-full rounded-3xl overflow-hidden bg-gradient-to-b from-slate-900/40 via-slate-950/80 to-[#070b14] p-6 sm:p-8 lg:p-12">
                             <!-- Background Panoramic Image Layer with Space-Age Vignette -->
                             <div class="absolute inset-0 z-0 opacity-25 mix-blend-luminosity overflow-hidden">
                                 <img id="profil3dLandscapeBg" src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1800&q=85" alt="Panorama Desa" class="w-full h-full object-cover">
@@ -3594,7 +3594,7 @@
                                 <div class="lg:col-span-7 space-y-6">
                                     <!-- Category Pill -->
                                     <div class="flex flex-wrap items-center gap-2.5">
-                                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/90 border border-slate-700/80 text-white text-[11px] font-bold backdrop-blur-md shadow-md">
+                                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/90  text-white text-[11px] font-bold backdrop-blur-md shadow-md">
                                             <span class="w-2 h-2 rounded-full bg-lime-400 animate-pulse"></span>
                                             <span>BPS KOLAKA UTARA • DESA CANTIK 2026</span>
                                         </div>
@@ -3624,31 +3624,31 @@
                                             <span>Jelajahi Potensi Desa</span>
                                             <i class="bi bi-arrow-right font-black"></i>
                                         </button>
-                                        <button type="button" onclick="openPublikasiDocModal('monografi')" class="px-5 py-3.5 rounded-full bg-slate-900/90 hover:bg-slate-800 text-slate-200 hover:text-white font-bold text-xs sm:text-sm border border-slate-700/80 transition-all flex items-center gap-2 cursor-pointer active:scale-95">
+                                        <button type="button" onclick="openPublikasiDocModal('monografi')" class="px-5 py-3.5 rounded-full bg-slate-900/90 hover:bg-slate-800 text-slate-200 hover:text-white font-bold text-xs sm:text-sm  transition-all flex items-center gap-2 cursor-pointer active:scale-95">
                                             <i class="bi bi-file-earmark-pdf-fill text-rose-500"></i>
                                             <span>Buku Monografi (PDF)</span>
                                         </button>
-                                        <button type="button" onclick="openGaleriDesaModal()" class="px-4 py-3.5 rounded-full bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white font-bold text-xs sm:text-sm border border-slate-700/80 transition-all flex items-center gap-2 cursor-pointer active:scale-95">
+                                        <button type="button" onclick="openGaleriDesaModal()" class="px-4 py-3.5 rounded-full bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white font-bold text-xs sm:text-sm  transition-all flex items-center gap-2 cursor-pointer active:scale-95">
                                             <i class="bi bi-images text-amber-400"></i>
                                             <span>Galeri Foto</span>
                                         </button>
                                     </div>
 
                                     <!-- 4 Mini Feature Pills -->
-                                    <div class="pt-4 border-t border-slate-800/80 grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-[11px] font-semibold text-slate-300">
-                                        <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/60 border border-slate-800">
+                                    <div class="pt-4 border-t border-white/5 grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-[11px] font-semibold text-slate-300">
+                                        <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/50">
                                             <i class="bi bi-patch-check-fill text-lime-400 text-sm"></i>
                                             <span>100% Basis SDI</span>
                                         </div>
-                                        <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/60 border border-slate-800">
+                                        <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/50">
                                             <i class="bi bi-geo-alt-fill text-lime-400 text-sm"></i>
                                             <span>Presisi Spasial</span>
                                         </div>
-                                        <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/60 border border-slate-800">
+                                        <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/50">
                                             <i class="bi bi-bar-chart-fill text-lime-400 text-sm"></i>
                                             <span>44 Indikator PODES</span>
                                         </div>
-                                        <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/60 border border-slate-800">
+                                        <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/50">
                                             <i class="bi bi-shield-lock-fill text-lime-400 text-sm"></i>
                                             <span>Desil Terverifikasi</span>
                                         </div>
@@ -3657,9 +3657,9 @@
 
                                 <!-- Right Column: Biodome Visual Card & Quick HUD Metrics -->
                                 <div class="lg:col-span-5 flex flex-col items-center justify-center">
-                                    <div class="relative w-full max-w-sm rounded-3xl p-5 bg-gradient-to-br from-slate-800/80 via-slate-900/90 to-black border border-slate-700 shadow-2xl space-y-4 backdrop-blur-xl group">
+                                    <div class="relative w-full max-w-sm rounded-3xl p-5 bg-gradient-to-br from-slate-900/70 via-slate-950/80 to-black space-y-4 backdrop-blur-xl group">
                                         <!-- Glowing Capsule Ring & Avatar -->
-                                        <div class="relative w-full h-48 sm:h-56 rounded-2xl overflow-hidden border border-slate-700/80 bg-slate-950">
+                                        <div class="relative w-full h-48 sm:h-56 rounded-2xl overflow-hidden bg-slate-950">
                                             <img id="profil3dHeroPhoto" src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80" alt="Foto Desa" onclick="openGaleriDesaModal()" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 cursor-pointer">
                                             <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent"></div>
                                             <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-slate-900/90 border border-lime-400/40 text-[10px] font-black text-lime-400 flex items-center gap-1.5 backdrop-blur-md">
@@ -3670,19 +3670,19 @@
 
                                         <!-- Quick HUD Metrics Grid -->
                                         <div class="grid grid-cols-2 gap-2 text-xs">
-                                            <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
+                                            <div class="p-2.5 rounded-xl bg-slate-900/50">
                                                 <span class="text-slate-400 text-[10px] block font-semibold">Luas Wilayah</span>
                                                 <b id="profil3dLuas" class="text-lime-400 font-black text-sm">14,80 km²</b>
                                             </div>
-                                            <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
+                                            <div class="p-2.5 rounded-xl bg-slate-900/50">
                                                 <span class="text-slate-400 text-[10px] block font-semibold">Total Penduduk</span>
                                                 <b id="profil3dPop" class="text-white font-black text-sm">1.576 Jiwa</b>
                                             </div>
-                                            <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
+                                            <div class="p-2.5 rounded-xl bg-slate-900/50">
                                                 <span class="text-slate-400 text-[10px] block font-semibold">Kepala Keluarga</span>
                                                 <b id="profil3dKK" class="text-white font-black text-sm">394 KK</b>
                                             </div>
-                                            <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
+                                            <div class="p-2.5 rounded-xl bg-slate-900/50">
                                                 <span class="text-slate-400 text-[10px] block font-semibold">Struktur Wilayah</span>
                                                 <b id="profil3dDusunCount" class="text-slate-300 font-bold text-xs truncate block">3 Dusun • 8 RT</b>
                                             </div>
@@ -3695,9 +3695,9 @@
                         <!-- ================================================================= -->
                         <!-- 2. STRATEGIC STORY & INOVASI DESA (From Lunar Labs to Your Home) -->
                         <!-- ================================================================= -->
-                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-slate-900/60 rounded-3xl p-6 sm:p-8 lg:p-10 border border-slate-800/80">
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-slate-900/40 rounded-3xl p-6 sm:p-8 lg:p-10">
                             <!-- Left: Satellite/Aerial Landscape Image -->
-                            <div class="lg:col-span-5 relative rounded-2xl overflow-hidden border border-slate-800 group h-64 sm:h-72 lg:h-80 bg-slate-950">
+                            <div class="lg:col-span-5 relative rounded-2xl overflow-hidden group h-64 sm:h-72 lg:h-80 bg-slate-950">
                                 <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80" alt="Bentang Alam Desa" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-80">
                                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent"></div>
                                 <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between text-[11px] text-slate-300">
@@ -3737,28 +3737,28 @@
 
                                 <!-- 4 Bullets: Keunggulan Sektoral Desa -->
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs">
-                                    <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                                    <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-900/50">
                                         <i class="bi bi-check-circle-fill text-lime-400 text-base shrink-0 mt-0.5"></i>
                                         <div>
                                             <div class="font-bold text-white text-[11.5px]">Standardisasi Satu Data (SDI)</div>
                                             <div class="text-[10.5px] text-slate-400 mt-0.5">Struktur variabel terintegrasi kaidah statistik nasional BPS.</div>
                                         </div>
                                     </div>
-                                    <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                                    <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-900/50">
                                         <i class="bi bi-check-circle-fill text-lime-400 text-base shrink-0 mt-0.5"></i>
                                         <div>
                                             <div class="font-bold text-white text-[11.5px]">Validasi Lapangan Terpadu</div>
                                             <div class="text-[10.5px] text-slate-400 mt-0.5">Pemeriksaan faktual door-to-door oleh kader agen statistik.</div>
                                         </div>
                                     </div>
-                                    <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                                    <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-900/50">
                                         <i class="bi bi-check-circle-fill text-lime-400 text-base shrink-0 mt-0.5"></i>
                                         <div>
                                             <div class="font-bold text-white text-[11.5px]">Geotagging Spasial SLS</div>
                                             <div class="text-[10.5px] text-slate-400 mt-0.5">Peta tematik batas dusun dan sebaran fasilitas dasar presisi.</div>
                                         </div>
                                     </div>
-                                    <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                                    <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-900/50">
                                         <i class="bi bi-check-circle-fill text-lime-400 text-base shrink-0 mt-0.5"></i>
                                         <div>
                                             <div class="font-bold text-white text-[11.5px]">Intervensi Bansos Tepat Sasaran</div>
@@ -3794,7 +3794,7 @@
                             <!-- 3 Sci-Fi Klaster Cards Grid -->
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                                 <!-- Card 1: Klaster Agrikultur / Perkebunan Kakao -->
-                                <div class="bg-gradient-to-b from-slate-900/90 to-slate-950 rounded-3xl p-6 border border-slate-800 hover:border-slate-700 transition-all duration-300 flex flex-col justify-between space-y-5 group">
+                                <div class="bg-gradient-to-b from-slate-900/60 to-slate-950 rounded-3xl p-6 hover:bg-slate-900/80 transition-all duration-300 flex flex-col justify-between space-y-5 group">
                                     <div class="space-y-4">
                                         <div class="flex items-center justify-between">
                                             <span class="text-[10px] font-black uppercase tracking-wider text-slate-400">Klaster 01</span>
@@ -3803,7 +3803,7 @@
                                         <h3 class="text-lg font-black text-white group-hover:text-lime-400 transition-colors">
                                             Sentra Perkebunan &amp; Kakao
                                         </h3>
-                                        <div class="relative h-44 rounded-2xl overflow-hidden border border-slate-800 bg-slate-950">
+                                        <div class="relative h-44 rounded-2xl overflow-hidden bg-slate-950">
                                             <img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=600&q=80" alt="Kakao & Cengkeh" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
                                             <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent"></div>
                                         </div>
@@ -3811,7 +3811,7 @@
                                             Budidaya kakao sambung pucuk bersertifikat, cengkeh rakyat berstandar ekspor, dan hamparan produktif desa.
                                         </p>
                                     </div>
-                                    <div class="pt-4 border-t border-slate-800 flex items-center justify-between">
+                                    <div class="pt-4 border-t border-white/5 flex items-center justify-between">
                                         <div>
                                             <span class="text-[10px] text-slate-500 font-bold block uppercase">Hamparan Sektor</span>
                                             <span id="profil3dAgri" class="text-sm font-black text-lime-400">190 Ha Produktif</span>
@@ -3823,7 +3823,7 @@
                                 </div>
 
                                 <!-- Card 2: Klaster Maritim & Pesisir (MOST POPULAR) -->
-                                <div class="bg-gradient-to-b from-slate-900 via-slate-900/95 to-slate-950 rounded-3xl p-6 border-2 border-lime-400/60 shadow-[0_0_30px_rgba(163,230,53,0.15)] transition-all duration-300 flex flex-col justify-between space-y-5 relative group">
+                                <div class="bg-gradient-to-b from-slate-900/80 via-slate-900/95 to-slate-950 rounded-3xl p-6 ring-1 ring-lime-400/40 shadow-[0_0_25px_rgba(163,230,53,0.12)] transition-all duration-300 flex flex-col justify-between space-y-5 relative group">
                                     <!-- Neon Pill Badge -->
                                     <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-lime-400 text-slate-950 font-black text-[10.5px] uppercase tracking-wider shadow-lg">
                                         Sektor Unggulan • Podes 2025
@@ -3837,7 +3837,7 @@
                                         <h3 class="text-lg font-black text-white group-hover:text-lime-400 transition-colors">
                                             Perikanan Tangkap &amp; Teri
                                         </h3>
-                                        <div class="relative h-44 rounded-2xl overflow-hidden border border-slate-800 bg-slate-950">
+                                        <div class="relative h-44 rounded-2xl overflow-hidden bg-slate-950">
                                             <img src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=600&q=80" alt="Perikanan Tangkap" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
                                             <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent"></div>
                                         </div>
@@ -3845,7 +3845,7 @@
                                             Armada tangkap tradisional Teluk Bone, pengeringan teri kualitas premium, dan budidaya laut terintegrasi.
                                         </p>
                                     </div>
-                                    <div class="pt-4 border-t border-slate-800 flex items-center justify-between">
+                                    <div class="pt-4 border-t border-white/5 flex items-center justify-between">
                                         <div>
                                             <span class="text-[10px] text-slate-400 font-bold block uppercase">Komoditas Basis</span>
                                             <span id="profil3dKomoditas" class="text-sm font-black text-lime-400">85 Armada Tangkap</span>
@@ -3857,7 +3857,7 @@
                                 </div>
 
                                 <!-- Card 3: Klaster IKM & BUMDes Mandiri -->
-                                <div class="bg-gradient-to-b from-slate-900/90 to-slate-950 rounded-3xl p-6 border border-slate-800 hover:border-slate-700 transition-all duration-300 flex flex-col justify-between space-y-5 group">
+                                <div class="bg-gradient-to-b from-slate-900/60 to-slate-950 rounded-3xl p-6 hover:bg-slate-900/80 transition-all duration-300 flex flex-col justify-between space-y-5 group">
                                     <div class="space-y-4">
                                         <div class="flex items-center justify-between">
                                             <span class="text-[10px] font-black uppercase tracking-wider text-slate-400">Klaster 03</span>
@@ -3866,7 +3866,7 @@
                                         <h3 class="text-lg font-black text-white group-hover:text-lime-400 transition-colors">
                                             IKM Olahan &amp; Pasar Desa
                                         </h3>
-                                        <div class="relative h-44 rounded-2xl overflow-hidden border border-slate-800 bg-slate-950">
+                                        <div class="relative h-44 rounded-2xl overflow-hidden bg-slate-950">
                                             <img src="https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?auto=format&fit=crop&w=600&q=80" alt="Industri Olahan" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
                                             <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent"></div>
                                         </div>
@@ -3874,7 +3874,7 @@
                                             Pemberdayaan industri olahan kopi &amp; cokelat lokal, digitalisasi kios pasar desa, dan penguatan unit BUMDes.
                                         </p>
                                     </div>
-                                    <div class="pt-4 border-t border-slate-800 flex items-center justify-between">
+                                    <div class="pt-4 border-t border-white/5 flex items-center justify-between">
                                         <div>
                                             <span class="text-[10px] text-slate-500 font-bold block uppercase">Unit Usaha BUMDes</span>
                                             <span class="text-sm font-black text-lime-400">75 Unit Terdaftar</span>
@@ -3904,7 +3904,7 @@
                             </div>
 
                             <!-- High-Tech Dark Matrix Table -->
-                            <div class="overflow-x-auto rounded-3xl border border-slate-800 bg-slate-900/60 p-2 sm:p-4">
+                            <div class="overflow-x-auto rounded-3xl bg-slate-900/40 p-2 sm:p-4">
                                 <table class="w-full text-left text-xs text-slate-300 border-separate border-spacing-y-2">
                                     <thead>
                                         <tr class="text-[10.5px] font-black uppercase tracking-wider text-slate-400">
@@ -3932,7 +3932,7 @@
                                             </td>
                                         </tr>
                                         <!-- Row 2: HIGHLIGHTED ROW (Green Glowing Border) -->
-                                        <tr class="bg-slate-900/90 border-2 border-lime-400/80 shadow-[0_0_20px_rgba(163,230,53,0.15)] rounded-2xl">
+                                        <tr class="bg-slate-900/80 ring-1 ring-lime-400/50 shadow-[0_0_15px_rgba(163,230,53,0.12)] rounded-2xl">
                                             <td class="py-4 px-4 font-black text-white rounded-l-2xl flex items-center gap-2">
                                                 <span class="w-2 h-2 rounded-full bg-lime-400 animate-pulse"></span>
                                                 <span class="text-lime-300">Dusun II (Sentra Perkebunan Kakao)</span>
@@ -3965,19 +3965,19 @@
 
                             <!-- Batas Wilayah 4 Arah (Batas Compass Cards) -->
                             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                                <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-1">
+                                <div class="p-3.5 rounded-2xl bg-slate-900/50 space-y-1">
                                     <span class="text-slate-500 text-[10px] font-black uppercase block">Batas Utara (N)</span>
                                     <span id="profil3dBatasUtara" class="font-bold text-white truncate block">Desa Koroha</span>
                                 </div>
-                                <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-1">
+                                <div class="p-3.5 rounded-2xl bg-slate-900/50 space-y-1">
                                     <span class="text-slate-500 text-[10px] font-black uppercase block">Batas Timur (E)</span>
                                     <span id="profil3dBatasTimur" class="font-bold text-white truncate block">Pegunungan Kodeoha</span>
                                 </div>
-                                <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-1">
+                                <div class="p-3.5 rounded-2xl bg-slate-900/50 space-y-1">
                                     <span class="text-slate-500 text-[10px] font-black uppercase block">Batas Selatan (S)</span>
                                     <span id="profil3dBatasSelatan" class="font-bold text-white truncate block">Kecamatan Tiwu</span>
                                 </div>
-                                <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-1">
+                                <div class="p-3.5 rounded-2xl bg-slate-900/50 space-y-1">
                                     <span class="text-slate-500 text-[10px] font-black uppercase block">Batas Barat (W)</span>
                                     <span id="profil3dBatasBarat" class="font-bold text-white truncate block">Pesisir Teluk Bone</span>
                                 </div>
@@ -3987,7 +3987,7 @@
                             <div id="profil3dDusunList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
 
                             <!-- Interactive WebGIS Map embedded -->
-                            <div id="sectionPeta" class="rounded-3xl border border-slate-800 bg-slate-900/90 p-5 sm:p-6 space-y-4">
+                            <div id="sectionPeta" class="rounded-3xl bg-slate-900/60 p-5 sm:p-6 space-y-4">
                                 <div class="flex items-center justify-between">
                                     <div class="flex items-center gap-2">
                                         <span class="w-2.5 h-2.5 rounded-full bg-lime-400 animate-pulse"></span>
@@ -3995,12 +3995,12 @@
                                             Peta Spasial WebGIS Tematik Dusun &amp; Batas Desa
                                         </h3>
                                     </div>
-                                    <button type="button" onclick="resetThematicMapView()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-lime-400 border border-slate-700 flex items-center gap-1.5 cursor-pointer">
+                                    <button type="button" onclick="resetThematicMapView()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-lime-400  flex items-center gap-1.5 cursor-pointer">
                                         <i class="bi bi-arrows-fullscreen"></i>
                                         <span>Reset Peta</span>
                                     </button>
                                 </div>
-                                <div class="relative w-full h-72 sm:h-80 rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 shadow-inner">
+                                <div class="relative w-full h-72 sm:h-80 rounded-2xl overflow-hidden bg-slate-950 shadow-inner">
                                     <div id="thematicVillageMap" class="w-full h-full z-0"></div>
                                 </div>
                                 <div class="flex items-center justify-between text-[11px] text-slate-400">
@@ -4029,8 +4029,8 @@
                             <!-- 4 Step Cards Grid -->
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                                 <!-- Step 01 -->
-                                <div class="bg-slate-900/80 rounded-3xl p-5 border border-slate-800 hover:border-lime-500/50 transition-all space-y-4 group">
-                                    <div class="relative h-32 rounded-2xl overflow-hidden bg-slate-950 border border-slate-800">
+                                <div class="bg-slate-900/50 rounded-3xl p-5 hover:bg-slate-900/80 transition-all space-y-4 group">
+                                    <div class="relative h-32 rounded-2xl overflow-hidden bg-slate-950">
                                         <img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=400&q=80" alt="Pendataan Lapangan" class="w-full h-full object-cover opacity-75 group-hover:scale-105 transition-transform duration-500">
                                         <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent"></div>
                                         <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-lime-400 text-slate-950 font-black text-xs shadow-md">
@@ -4048,8 +4048,8 @@
                                 </div>
 
                                 <!-- Step 02 -->
-                                <div class="bg-slate-900/80 rounded-3xl p-5 border border-slate-800 hover:border-lime-500/50 transition-all space-y-4 group">
-                                    <div class="relative h-32 rounded-2xl overflow-hidden bg-slate-950 border border-slate-800">
+                                <div class="bg-slate-900/50 rounded-3xl p-5 hover:bg-slate-900/80 transition-all space-y-4 group">
+                                    <div class="relative h-32 rounded-2xl overflow-hidden bg-slate-950">
                                         <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=400&q=80" alt="Validasi Data" class="w-full h-full object-cover opacity-75 group-hover:scale-105 transition-transform duration-500">
                                         <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent"></div>
                                         <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-lime-400 text-slate-950 font-black text-xs shadow-md">
@@ -4067,8 +4067,8 @@
                                 </div>
 
                                 <!-- Step 03 -->
-                                <div class="bg-slate-900/80 rounded-3xl p-5 border border-slate-800 hover:border-lime-500/50 transition-all space-y-4 group">
-                                    <div class="relative h-32 rounded-2xl overflow-hidden bg-slate-950 border border-slate-800">
+                                <div class="bg-slate-900/50 rounded-3xl p-5 hover:bg-slate-900/80 transition-all space-y-4 group">
+                                    <div class="relative h-32 rounded-2xl overflow-hidden bg-slate-950">
                                         <img src="https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=400&q=80" alt="Penguatan Agen" class="w-full h-full object-cover opacity-75 group-hover:scale-105 transition-transform duration-500">
                                         <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent"></div>
                                         <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-lime-400 text-slate-950 font-black text-xs shadow-md">
@@ -4086,8 +4086,8 @@
                                 </div>
 
                                 <!-- Step 04 -->
-                                <div class="bg-slate-900/80 rounded-3xl p-5 border border-slate-800 hover:border-lime-500/50 transition-all space-y-4 group">
-                                    <div class="relative h-32 rounded-2xl overflow-hidden bg-slate-950 border border-slate-800">
+                                <div class="bg-slate-900/50 rounded-3xl p-5 hover:bg-slate-900/80 transition-all space-y-4 group">
+                                    <div class="relative h-32 rounded-2xl overflow-hidden bg-slate-950">
                                         <img src="https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=400&q=80" alt="Diseminasi Monografi" class="w-full h-full object-cover opacity-75 group-hover:scale-105 transition-transform duration-500">
                                         <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent"></div>
                                         <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-lime-400 text-slate-950 font-black text-xs shadow-md">
@@ -4122,17 +4122,17 @@
                                         Track your village progress in real-time with BPS-certified precision statistics.
                                     </p>
                                 </div>
-                                <button type="button" onclick="openManageDataModal('kpi')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-lime-400 text-xs font-bold border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
+                                <button type="button" onclick="openManageDataModal('kpi')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-lime-400 text-xs font-bold  transition flex items-center gap-1.5 cursor-pointer">
                                     <i class="bi bi-pencil-fill text-xs"></i>
                                     <span>Kelola Data Dasar</span>
                                 </button>
                             </div>
 
                             <!-- Command Center Sci-Fi Panel -->
-                            <div class="bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 rounded-3xl p-6 sm:p-8 border border-slate-800 shadow-2xl">
+                            <div class="bg-gradient-to-r from-slate-950 via-slate-900/80 to-slate-950 rounded-3xl p-6 sm:p-8">
                                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                                     <!-- Left: Macro Visual -->
-                                    <div class="lg:col-span-4 relative rounded-2xl overflow-hidden border border-slate-800 h-56 lg:h-64 bg-slate-950 group">
+                                    <div class="lg:col-span-4 relative rounded-2xl overflow-hidden h-56 lg:h-64 bg-slate-950 group">
                                         <img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=600&q=80" alt="Tanaman Presisi" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
                                         <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent"></div>
                                         <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between text-xs">
@@ -4143,7 +4143,7 @@
 
                                     <!-- Center: Gauges & Environmental Meters -->
                                     <div class="lg:col-span-5 space-y-4">
-                                        <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                                        <div class="flex items-center justify-between pb-2 border-b border-white/5">
                                             <span class="text-xs font-black uppercase tracking-wider text-slate-300">Indikator Kinerja Wilayah</span>
                                             <span class="px-2 py-0.5 rounded-full bg-lime-400/20 text-lime-300 text-[10px] font-bold border border-lime-400/30">Day 31 / 31</span>
                                         </div>
@@ -4194,7 +4194,7 @@
                                     </div>
 
                                     <!-- Right: Upward Trending Neon Green Chart (+237%) -->
-                                    <div class="lg:col-span-3 bg-slate-950/80 rounded-2xl p-5 border border-slate-800 flex flex-col justify-between space-y-4">
+                                    <div class="lg:col-span-3 bg-slate-950/60 rounded-2xl p-5 flex flex-col justify-between space-y-4">
                                         <div class="space-y-1">
                                             <span class="text-[10px] font-black uppercase tracking-wider text-slate-400">Growth Progress</span>
                                             <div class="flex items-baseline gap-2">
@@ -4259,7 +4259,7 @@
                                         Join thousands of leaders bringing space-age statistical precision to local governance.
                                     </p>
                                 </div>
-                                <button type="button" onclick="openAgenDesaModal()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 hover:text-white border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
+                                <button type="button" onclick="openAgenDesaModal()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 hover:text-white  transition flex items-center gap-1.5 cursor-pointer">
                                     <i class="bi bi-pencil-square text-lime-400"></i>
                                     <span>Kelola Agen</span>
                                 </button>
@@ -4268,7 +4268,7 @@
                             <!-- 3 Profile / Community Testimonial Cards -->
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                                 <!-- Card 1: Kepala Desa / Lurah -->
-                                <div class="bg-slate-900/80 rounded-3xl p-6 border border-slate-800 space-y-4 flex flex-col justify-between">
+                                <div class="bg-slate-900/50 rounded-3xl p-6 hover:bg-slate-900/80 transition-all space-y-4 flex flex-col justify-between">
                                     <div class="space-y-3">
                                         <!-- Stars -->
                                         <div class="flex items-center gap-1 text-lime-400 text-sm">
@@ -4282,7 +4282,7 @@
                                             &ldquo;Dengan data presisi Desa Cantik, perencanaan program bansos dan infrastruktur pertanian di desa kami kini 100% tepat sasaran dan terverifikasi.&rdquo;
                                         </p>
                                     </div>
-                                    <div class="pt-3 border-t border-slate-800 flex items-center gap-3">
+                                    <div class="pt-3 border-t border-white/5 flex items-center gap-3">
                                         <div class="w-10 h-10 rounded-full bg-lime-400/20 text-lime-400 border border-lime-400/40 flex items-center justify-center text-lg font-black shrink-0">
                                             <i class="bi bi-person-fill"></i>
                                         </div>
@@ -4296,7 +4296,7 @@
                                 </div>
 
                                 <!-- Card 2: Agen Statistik Desa -->
-                                <div class="bg-slate-900/80 rounded-3xl p-6 border border-slate-800 space-y-4 flex flex-col justify-between">
+                                <div class="bg-slate-900/50 rounded-3xl p-6 hover:bg-slate-900/80 transition-all space-y-4 flex flex-col justify-between">
                                     <div class="space-y-3">
                                         <div class="flex items-center gap-1 text-lime-400 text-sm">
                                             <i class="bi bi-star-fill"></i>
@@ -4309,7 +4309,7 @@
                                             &ldquo;Kader dan agen statistik desa mendapatkan pendampingan intensif sehingga mampu menyusun monografi desa mandiri berbasis standar Satu Data Indonesia.&rdquo;
                                         </p>
                                     </div>
-                                    <div class="pt-3 border-t border-slate-800 flex items-center gap-3">
+                                    <div class="pt-3 border-t border-white/5 flex items-center gap-3">
                                         <div class="w-10 h-10 rounded-full bg-emerald-400/20 text-emerald-400 border border-emerald-400/40 flex items-center justify-center text-lg font-black shrink-0">
                                             <i class="bi bi-file-earmark-bar-graph-fill"></i>
                                         </div>
@@ -4323,7 +4323,7 @@
                                 </div>
 
                                 <!-- Card 3: Operator Database SDI & WebGIS -->
-                                <div class="bg-slate-900/80 rounded-3xl p-6 border border-slate-800 space-y-4 flex flex-col justify-between">
+                                <div class="bg-slate-900/50 rounded-3xl p-6 hover:bg-slate-900/80 transition-all space-y-4 flex flex-col justify-between">
                                     <div class="space-y-3">
                                         <div class="flex items-center gap-1 text-lime-400 text-sm">
                                             <i class="bi bi-star-fill"></i>
@@ -4336,7 +4336,7 @@
                                             &ldquo;Digitalisasi data mikro dan pemetaan spasial SLS mempermudah pembaruan data secara berkala dan mempercepat layanan warga desa.&rdquo;
                                         </p>
                                     </div>
-                                    <div class="pt-3 border-t border-slate-800 flex items-center gap-3">
+                                    <div class="pt-3 border-t border-white/5 flex items-center gap-3">
                                         <div class="w-10 h-10 rounded-full bg-teal-400/20 text-teal-400 border border-teal-400/40 flex items-center justify-center text-lg font-black shrink-0">
                                             <i class="bi bi-laptop-fill"></i>
                                         </div>
@@ -4354,7 +4354,7 @@
                         <!-- ================================================================= -->
                         <!-- 8. BOTTOM SCI-FI CTA BANNER (Cultivate a Greener Tomorrow)         -->
                         <!-- ================================================================= -->
-                        <div class="relative rounded-3xl overflow-hidden border border-slate-800 bg-gradient-to-r from-slate-950 via-slate-900 to-black p-8 sm:p-12 text-center space-y-6 shadow-2xl">
+                        <div class="relative rounded-3xl overflow-hidden bg-gradient-to-r from-slate-950 via-slate-900/90 to-black p-8 sm:p-12 text-center space-y-6">
                             <!-- Background Panoramic Dome Overlay -->
                             <div class="absolute inset-0 opacity-15 mix-blend-screen pointer-events-none">
                                 <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1800&q=85" alt="Footer Dome" class="w-full h-full object-cover">
@@ -4374,7 +4374,7 @@
                                         <span>Buka Buku Monografi Resmi (PDF)</span>
                                         <i class="bi bi-file-earmark-pdf-fill font-black"></i>
                                     </button>
-                                    <button type="button" onclick="openPstModal()" class="px-6 py-3.5 rounded-full bg-slate-900/90 hover:bg-slate-800 text-slate-200 hover:text-white font-bold text-xs sm:text-sm border border-slate-700/80 transition flex items-center gap-2 cursor-pointer active:scale-95">
+                                    <button type="button" onclick="openPstModal()" class="px-6 py-3.5 rounded-full bg-slate-900/90 hover:bg-slate-800 text-slate-200 hover:text-white font-bold text-xs sm:text-sm  transition flex items-center gap-2 cursor-pointer active:scale-95">
                                         <i class="bi bi-chat-dots-fill text-lime-400"></i>
                                         <span>Konsultasi Teknis BPS</span>
                                     </button>
@@ -4382,7 +4382,7 @@
                             </div>
 
                             <!-- Footer Sub-bar -->
-                            <div class="relative z-10 pt-8 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+                            <div class="relative z-10 pt-8 border-t border-white/5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
                                 <div class="flex items-center gap-2.5">
                                     <img src="/images/logo_bps.png" alt="BPS" class="h-6 w-auto object-contain">
                                     <span class="font-bold text-slate-300">Badan Pusat Statistik Kabupaten Kolaka Utara &bull; Desa Cantik 2026</span>
@@ -4400,6 +4400,9 @@
 
                 <!-- ===================================================================== -->
                 <!-- HALAMAN GALERI DOKUMENTASI DESA RESMI BPS                             -->
+                <!-- ===================================================================== -->
+                <div
+
                 <!-- ===================================================================== -->
                 <div id="view-galeri" class="menu-view-container hidden space-y-6 animate-in fade-in duration-300">
                     
@@ -12254,7 +12257,7 @@ function triggerPubDownload() {
             const dusunContainer = document.getElementById('profil3dDusunList');
             if (dusunContainer && sData.dusun) {
                 dusunContainer.innerHTML = sData.dusun.map((d, idx) => `
-                    <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 text-xs flex items-center justify-between hover:bg-slate-900 hover:border-lime-400/50 transition-all shadow-md">
+                    <div class="p-4 rounded-2xl bg-slate-900/50 text-xs flex items-center justify-between hover:bg-slate-900/80 transition-all">
                         <div class="flex items-center gap-3 min-w-0">
                             <span class="w-8 h-8 rounded-xl bg-lime-400 text-slate-950 font-black flex items-center justify-center text-xs shrink-0 shadow-sm">${idx+1}</span>
                             <div class="truncate">
