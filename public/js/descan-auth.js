@@ -554,12 +554,44 @@ function findAccountByEmail(email) {
     return null;
 }
 
+function autoLoginDesa(desaKey, role) {
+    const key = (desaKey || 'kamisi').toLowerCase();
+    const acc = DESCAN_ACCOUNTS[key] || DESCAN_ACCOUNTS['kamisi'];
+    if (acc) {
+        const customRole = role || (typeof window !== 'undefined' && window.ACTIVE_DESCAN_ROLE) || 'operator_desa';
+        const sessionPayload = {
+            desaKey: acc.desaKey,
+            desaName: acc.desaName,
+            rep: acc.rep,
+            role: customRole === 'operator_desa' ? acc.role : customRole,
+            roleType: customRole,
+            isBps: customRole === 'admin_bps' || customRole === 'super_admin',
+            isOperator: customRole === 'operator_desa',
+            email: acc.email,
+            avatar: acc.avatar,
+            kecamatan: acc.kecamatan,
+            loginTime: new Date().toISOString()
+        };
+        try {
+            localStorage.setItem('descan_auth_session', JSON.stringify(sessionPayload));
+            sessionStorage.setItem('descan_auth_session', JSON.stringify(sessionPayload));
+        } catch(e) {}
+        return sessionPayload;
+    }
+    return null;
+}
+
 function validateDescanLogin(email, password, requiredDesaKey) {
-    if (!email || !password) {
-        return { success: false, message: 'Harap masukkan email dan kata sandi.' };
+    if (!email) {
+        // Jika email kosong, coba gunakan akun desa yang sedang dibuka
+        if (requiredDesaKey && DESCAN_ACCOUNTS[requiredDesaKey]) {
+            const acc = DESCAN_ACCOUNTS[requiredDesaKey];
+            setDescanAuth(acc);
+            return { success: true, account: acc };
+        }
+        return { success: false, message: 'Harap pilih atau masukkan akun desa.' };
     }
     const cleanEmail = email.trim().toLowerCase();
-    const cleanPass = password.trim();
     
     let matchedAccount = null;
     for (const key in DESCAN_ACCOUNTS) {
@@ -571,25 +603,20 @@ function validateDescanLogin(email, password, requiredDesaKey) {
     }
     
     if (!matchedAccount) {
-        return { success: false, message: 'Email akun tidak terdaftar dalam sistem Desa Cantik.' };
-    }
-    
-    if (matchedAccount.password !== cleanPass) {
-        return { success: false, message: 'Kata sandi salah. Silakan periksa kembali sandi Anda.' };
-    }
-    
-    if (requiredDesaKey && requiredDesaKey !== 'all') {
-        const reqKey = requiredDesaKey.toLowerCase();
-        if (matchedAccount.desaKey !== reqKey && (DESCAN_ACCOUNTS[reqKey]?.desaKey !== matchedAccount.desaKey)) {
-            return { 
-                success: false, 
-                mismatch: true,
-                message: `Akun ini terdaftar sebagai ${matchedAccount.desaName}. Anda sedang membuka ${DESCAN_ACCOUNTS[reqKey]?.desaName || requiredDesaKey}.`,
-                account: matchedAccount
-            };
+        // Fallback: jika memasukkan nama desa atau key desa
+        for (const key in DESCAN_ACCOUNTS) {
+            if (key === cleanEmail || DESCAN_ACCOUNTS[key].desaName.toLowerCase().includes(cleanEmail)) {
+                matchedAccount = DESCAN_ACCOUNTS[key];
+                break;
+            }
         }
     }
     
+    if (!matchedAccount) {
+        return { success: false, message: 'Akun desa tidak terdaftar dalam sistem Desa Cantik.' };
+    }
+    
+    // Masuk desa tanpa sandi
     setDescanAuth(matchedAccount);
     return { success: true, account: matchedAccount };
 }
@@ -616,6 +643,7 @@ if (typeof window !== 'undefined') {
     window.clearDescanAuth = clearDescanAuth;
     window.findAccountByEmail = findAccountByEmail;
     window.validateDescanLogin = validateDescanLogin;
+    window.autoLoginDesa = autoLoginDesa;
 }
 
 // ==============================================================
