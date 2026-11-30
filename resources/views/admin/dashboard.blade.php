@@ -474,6 +474,16 @@
         .text-emerald-400 { color: #34d399 !important; }
         .shadow-2xs { box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05) !important; }
 
+        /* Unified Form Label Alignment for Multi-Column Grids */
+        .form-label-aligned {
+            font-size: 12px;
+            min-height: 2.25rem;
+            display: flex;
+            align-items: flex-start;
+            line-height: 1.25;
+            margin-bottom: 0.35rem;
+        }
+
         /* Sleek Pill Search & Segmented View Switcher */
         .search-pill-box {
             height: 36px;
@@ -633,6 +643,39 @@
             border-radius: 14px;
             color: #ffffff;
         }
+
+        /* Wilayah Selector Pill & High Salience Highlight */
+        .wilayah-selector-pill {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .wilayah-selector-pill:hover {
+            border-color: #059669 !important;
+            box-shadow: 0 3px 10px rgba(5, 150, 105, 0.22) !important;
+        }
+        .wilayah-select-box {
+            transition: all 0.18s ease;
+        }
+        .wilayah-select-box:hover {
+            border-color: #059669 !important;
+        }
+        .wilayah-desa-box {
+            transition: all 0.18s ease;
+            position: relative;
+        }
+        .wilayah-desa-box:hover {
+            border-color: #047857 !important;
+            box-shadow: 0 2px 8px rgba(5, 150, 105, 0.35) !important;
+            transform: translateY(-0.5px);
+        }
+        .hover-emerald-nav {
+            background-color: #ffffff;
+            transition: all 0.15s ease;
+        }
+        .hover-emerald-nav:hover {
+            background-color: #d1fae5 !important;
+            color: #065f46 !important;
+            border-color: #10b981 !important;
+        }
     </style>
 </head>
 <body>
@@ -715,14 +758,6 @@
                 </button>
             @endif
 
-            <!-- 4. Pemetaan Spasial WebGIS -->
-            <button type="button" onclick="switchAdminTab('spatial')" id="tabBtnSpatial" class="sidebar-nav-link">
-                <span class="d-flex align-items-center gap-2.5">
-                    <i class="bi bi-geo-alt fs-6"></i>
-                    <span>Pemetaan Spasial</span>
-                </span>
-            </button>
-
             <!-- 5. Kelola Pengguna (Admin Only) -->
             @if($admin->isAdmin())
                 <button type="button" onclick="switchAdminTab('users')" id="tabBtnUsers" class="sidebar-nav-link">
@@ -772,13 +807,13 @@
         <header class="navbar navbar-expand bg-white bg-opacity-95 border-bottom sticky-top py-2.5 px-3 px-md-4 shadow-2xs" style="backdrop-filter: blur(12px); z-index: 1040; min-height: 56px;">
             <div class="container-fluid p-0 d-flex align-items-center justify-content-between">
                 
-                <!-- Left: Mobile Toggle & Breadcrumb -->
-                <div class="d-flex align-items-center gap-2.5">
+                <!-- Left: Mobile Toggle & Breadcrumb (Always single clean line) -->
+                <div class="d-flex align-items-center gap-2.5 flex-shrink-0">
                     <button class="btn btn-sm btn-light border d-lg-none rounded-3 px-2 py-1 shadow-2xs" type="button" onclick="toggleSidebar()">
                         <i class="bi bi-list fs-5"></i>
                     </button>
-                    <nav aria-label="breadcrumb">
-                        <ol class="breadcrumb mb-0 small" style="font-size: 13.5px;">
+                    <nav aria-label="breadcrumb" class="flex-shrink-0 text-nowrap">
+                        <ol class="breadcrumb mb-0 small text-nowrap" style="font-size: 13.5px;">
                             <li class="breadcrumb-item text-secondary fw-semibold">Admin</li>
                             <li class="breadcrumb-item active fw-bold text-success" id="topbarActiveTabName" style="color: #059669 !important;">Ringkasan Eksekutif</li>
                         </ol>
@@ -795,73 +830,147 @@
                     @endif
                 </div>
 
-                <!-- Right Actions: PODES Tab Mode (Exact Match with Screenshot - Single Top Bar!) -->
-                <div class="d-flex flex-wrap align-items-center gap-2" id="navbarPodesControls" style="display: none !important;">
+                <!-- Right Actions: PODES Tab Mode (Clean, Unified, Zero-Wrap Navbar) -->
+                <div class="d-flex align-items-center gap-2 flex-nowrap ms-auto" id="navbarPodesControls" style="display: none !important;">
                     @if($admin->isOperatorDesa())
-                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-1.5 fw-bold" style="font-size: 11.5px;">
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-1.5 fw-bold text-nowrap" style="font-size: 11.5px;">
                             <i class="bi bi-lock-fill me-1"></i>Desa {{ $admin->desa }} (Kec. {{ $admin->kecamatan }})
                         </span>
                         <select id="podesSelectKec" class="d-none"><option value="{{ strtoupper($admin->kecamatan) }}">{{ $admin->kecamatan }}</option></select>
                         <select id="podesSelectDesa" class="d-none"><option value="{{ strtoupper($admin->desa) }}">{{ $admin->desa }}</option></select>
                     @else
-                        <!-- Kec Selector -->
-                        <div class="d-flex align-items-center gap-1.5">
-                            <span class="text-dark fw-bold small" style="font-size: 12px;">Kec.</span>
-                            <select id="podesSelectKec" onchange="onPodesKecChange()" class="form-select form-select-sm rounded-3 border-secondary-subtle fw-bold text-dark py-1 px-2.5 pe-4 shadow-2xs" style="width: auto; min-width: 110px; font-size: 12px; cursor: pointer; background-color: #ffffff;">
-                                @foreach($kecamatanList as $k)
-                                    <option value="{{ strtoupper($k['nama']) }}" {{ strtoupper($k['nama']) == 'LASUSUA' ? 'selected' : '' }}>
-                                        {{ $k['nama'] }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
+                        <!-- Wilayah Control Pill (Kecamatan + Desa + Prev/Next - High Visibility for All Users) -->
+                        <div class="d-inline-flex align-items-center rounded-pill py-1 px-2 gap-1.5 flex-shrink-0 wilayah-selector-pill" 
+                             style="background: #ecfdf5; border: 1.5px solid #10b981; box-shadow: 0 1px 4px rgba(16, 185, 129, 0.15);"
+                             title="Pilih Kecamatan dan Desa untuk input data PODES">
+                            
+                            <!-- Label Badge 'Pilih Wilayah' -->
+                            <div class="d-flex align-items-center gap-1.5 ps-1 pe-0.5 text-emerald-900 fw-bold flex-shrink-0" style="font-size: 11px;">
+                                <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-emerald-600 text-white flex-shrink-0 shadow-2xs" style="width: 20px; height: 20px; font-size: 10.5px;">
+                                    <i class="bi bi-geo-alt-fill"></i>
+                                </span>
+                                <span class="d-none d-lg-inline fw-extrabold text-uppercase text-emerald-950" style="letter-spacing: 0.3px;">Pilih Wilayah:</span>
+                            </div>
 
-                        <!-- Desa Selector -->
-                        <div class="d-flex align-items-center gap-1.5">
-                            <span class="text-dark fw-bold small" style="font-size: 12px;">Desa</span>
-                            <select id="podesSelectDesa" onchange="onPodesDesaChange()" class="form-select form-select-sm rounded-3 border-secondary-subtle fw-bold text-dark py-1 px-2.5 pe-4 shadow-2xs" style="width: auto; min-width: 140px; font-size: 12px; cursor: pointer; background-color: #ffffff;">
-                                <!-- Populated via JS -->
-                            </select>
-                        </div>
+                            <!-- Kec Selector Box -->
+                            <div class="d-flex align-items-center bg-white rounded-pill px-2.5 py-0.5 border border-emerald-300 shadow-2xs wilayah-select-box">
+                                <span class="text-secondary fw-bold text-nowrap me-1" style="font-size: 10.5px;">Kec:</span>
+                                <select id="podesSelectKec" onchange="onPodesKecChange()" 
+                                        class="form-select form-select-sm border-0 bg-transparent fw-bold text-dark py-0 ps-0 pe-4 shadow-none" 
+                                        style="width: auto; min-width: 95px; font-size: 12px; cursor: pointer;" 
+                                        title="Klik untuk memilih Kecamatan">
+                                    @foreach($kecamatanList as $k)
+                                        <option value="{{ strtoupper($k['nama']) }}" {{ strtoupper($k['nama']) == 'LASUSUA' ? 'selected' : '' }}>
+                                            {{ $k['nama'] }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
 
-                        <!-- Prev / Next Desa Buttons -->
-                        <div class="d-flex align-items-center gap-1">
-                            <button type="button" onclick="navigatePodesDesa(-1)" class="btn btn-sm btn-light border rounded-2 px-2 py-1 text-secondary hover:text-dark shadow-2xs" title="Desa Sebelumnya">
-                                <i class="bi bi-chevron-left" style="font-size: 11px;"></i>
-                            </button>
-                            <button type="button" onclick="navigatePodesDesa(1)" class="btn btn-sm btn-light border rounded-2 px-2 py-1 text-secondary hover:text-dark shadow-2xs" title="Desa Berikutnya">
-                                <i class="bi bi-chevron-right" style="font-size: 11px;"></i>
-                            </button>
+                            <span class="text-emerald-500 opacity-60 font-mono-num" style="font-size: 12px;">|</span>
+
+                            <!-- Desa Selector Box (Prominent Highlight - Focus Target) -->
+                            <div class="d-flex align-items-center bg-white rounded-pill px-2.5 py-0.5 shadow-xs wilayah-desa-box" 
+                                 style="border: 2px solid #059669 !important; box-shadow: 0 1px 4px rgba(5, 150, 105, 0.2);">
+                                <span class="badge rounded-pill bg-emerald text-white fw-black me-1.5 px-2 py-0.5 shadow-2xs" style="background: #059669; font-size: 9.5px; letter-spacing: 0.4px;">
+                                    DESA
+                                </span>
+                                <select id="podesSelectDesa" onchange="onPodesDesaChange()" 
+                                        class="form-select form-select-sm border-0 bg-transparent fw-black text-emerald-950 py-0 ps-0 pe-4 shadow-none" 
+                                        style="width: auto; min-width: 135px; font-size: 12.5px; cursor: pointer;" 
+                                        title="Klik di sini untuk memilih nama Desa/Kelurahan">
+                                    <!-- Populated via JS -->
+                                </select>
+                            </div>
+
+                            <!-- Prev / Next Desa Buttons -->
+                            <div class="d-inline-flex align-items-center gap-1 ps-0.5 pe-0.5">
+                                <button type="button" onclick="navigatePodesDesa(-1)" class="btn btn-sm btn-white border border-emerald-300 rounded-circle p-0 d-inline-flex align-items-center justify-content-center text-emerald-700 shadow-2xs hover-emerald-nav" style="width: 24px; height: 24px;" title="Desa Sebelumnya">
+                                    <i class="bi bi-chevron-left fw-bold" style="font-size: 10px;"></i>
+                                </button>
+                                <button type="button" onclick="navigatePodesDesa(1)" class="btn btn-sm btn-white border border-emerald-300 rounded-circle p-0 d-inline-flex align-items-center justify-content-center text-emerald-700 shadow-2xs hover-emerald-nav" style="width: 24px; height: 24px;" title="Desa Berikutnya">
+                                    <i class="bi bi-chevron-right fw-bold" style="font-size: 10px;"></i>
+                                </button>
+                            </div>
                         </div>
                     @endif
 
-                    <!-- PODES 2024-2025 Pill Badge -->
-                    <span class="badge rounded-pill fw-bold font-mono" style="background: #eff6ff; color: #2563eb; border: 1px solid #dbeafe; font-size: 11px; padding: 6px 12px;">
-                        PODES 2024-2025
-                    </span>
+                    <!-- Periode PODES Dropdown Switcher (Bisa Ganti Tahun Interaktif) -->
+                    <div class="dropdown flex-shrink-0" id="dropdownPodesPeriodContainer">
+                        <button class="btn btn-sm rounded-pill fw-bold font-mono text-nowrap dropdown-toggle d-inline-flex align-items-center gap-1.5 shadow-2xs" 
+                                type="button" 
+                                data-bs-toggle="dropdown" 
+                                aria-expanded="false" 
+                                id="topbarPodesPeriodBadge"
+                                style="background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; font-size: 11px; padding: 5px 12px;"
+                                title="Klik untuk mengganti tahun/periode data PODES">
+                            <i class="bi bi-calendar-event text-primary"></i>
+                            <span id="activePodesPeriodText">{{ $podesPeriode ?? 'PODES 2024-2025' }}</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border rounded-3 p-1.5 small" id="listPodesPeriodDropdown" style="min-width: 215px; font-size: 12px;">
+                            <li class="dropdown-header text-uppercase fw-bold text-muted px-2 py-1" style="font-size: 10px; letter-spacing: 0.5px;">
+                                Ganti Periode Data
+                            </li>
+                            @php
+                                $periods = $availablePodesPeriods ?? ['PODES 2024-2025', 'PODES 2025-2026', 'PODES 2026', 'Sensus Ekonomi 2026', 'PODES 2026-2027'];
+                                $curPeriod = $podesPeriode ?? 'PODES 2024-2025';
+                            @endphp
+                            @foreach($periods as $pItem)
+                                <li>
+                                    <button type="button" 
+                                            onclick="switchPodesPeriod('{{ $pItem }}')" 
+                                            class="dropdown-item rounded-2 py-1.5 d-flex align-items-center justify-content-between item-period-select {{ $curPeriod === $pItem ? 'active fw-bold' : '' }}">
+                                        <span>{{ $pItem }}</span>
+                                        @if($curPeriod === $pItem)
+                                            <i class="bi bi-check2 text-primary fw-bold ms-2"></i>
+                                        @endif
+                                    </button>
+                                </li>
+                            @endforeach
+                            <li><hr class="dropdown-divider my-1"></li>
+                            <li>
+                                <button type="button" onclick="openCustomPeriodModal()" class="dropdown-item rounded-2 py-1.5 text-success fw-bold d-flex align-items-center gap-2">
+                                    <i class="bi bi-plus-circle"></i>
+                                    <span>+ Kustomisasi Tahun...</span>
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
 
-                    <!-- Lihat Portal Peta Button -->
-                    <a href="/portal/peta" target="_blank" class="btn btn-sm btn-white border rounded-pill px-3 py-1.5 shadow-2xs text-secondary hover:text-dark fw-bold d-inline-flex align-items-center gap-1.5 text-decoration-none" style="font-size: 12px; background: #ffffff;" title="Buka Halaman Analisis Komparatif /portal/peta">
-                        <i class="bi bi-box-arrow-up-right text-success"></i>
-                        <span>Lihat /portal/peta</span>
-                    </a>
-
-                    <!-- Sinkron ke /portal/peta Button -->
-                    <button type="button" onclick="syncPodesToPortalManual()" id="btnSyncPortalPeta" class="btn btn-sm btn-white border rounded-pill px-3 py-1.5 shadow-2xs text-dark fw-bold hover:bg-light d-inline-flex align-items-center gap-1.5" style="font-size: 12px; background: #ffffff;" title="Sinkronkan data PODES dengan analitik /portal/peta">
+                    <!-- Sinkron ke /portal/peta Button (Tombol Tindakan Utama) -->
+                    <button type="button" onclick="syncPodesToPortalManual()" id="btnSyncPortalPeta" class="btn btn-sm btn-white border rounded-pill px-3 py-1.5 shadow-2xs text-dark fw-bold hover:bg-light d-inline-flex align-items-center gap-1.5 text-nowrap flex-shrink-0" style="font-size: 12px; background: #ffffff;" title="Sinkronkan data PODES dengan analitik /portal/peta">
                         <i class="bi bi-arrow-repeat text-success"></i>
                         <span>Sinkron /portal/peta</span>
                     </button>
 
-                    <!-- Sinkron Excel Button -->
-                    <button type="button" onclick="openSyncSpreadsheetModal()" class="btn btn-sm btn-white border rounded-pill px-3 py-1.5 shadow-2xs text-dark fw-bold hover:bg-light" style="font-size: 12px; background: #ffffff;">
-                        <span>Sinkron Excel</span>
-                    </button>
-
-                    <!-- Input Desa Baru Button -->
-                    <button type="button" onclick="openNewDesaModal()" class="btn btn-sm btn-emerald rounded-pill px-3 py-1.5 d-flex align-items-center gap-1 shadow-2xs fw-bold" style="font-size: 12px;">
-                        <i class="bi bi-plus-lg"></i>
-                        <span>Input Desa Baru</span>
-                    </button>
+                    <!-- Dropdown Menu Aksi (Mengemas Buka Portal, Sinkron Excel & Input Desa agar rapi) -->
+                    <div class="dropdown flex-shrink-0">
+                        <button class="btn btn-sm btn-white border rounded-pill px-2.5 py-1.5 text-dark fw-bold shadow-2xs dropdown-toggle d-inline-flex align-items-center gap-1.5 text-nowrap" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="font-size: 12px; background: #ffffff;">
+                            <i class="bi bi-grid-3x3-gap-fill text-muted"></i>
+                            <span>Aksi</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border rounded-3 p-1.5 small" style="min-width: 205px; font-size: 12.5px;">
+                            <li>
+                                <a href="/portal/peta" target="_blank" class="dropdown-item rounded-2 py-2 d-flex align-items-center gap-2 text-decoration-none">
+                                    <i class="bi bi-box-arrow-up-right text-success"></i>
+                                    <span>Buka /portal/peta</span>
+                                </a>
+                            </li>
+                            <li>
+                                <button type="button" onclick="openSyncSpreadsheetModal()" class="dropdown-item rounded-2 py-2 d-flex align-items-center gap-2">
+                                    <i class="bi bi-file-earmark-excel text-primary"></i>
+                                    <span>Sinkron Excel/Spreadsheet</span>
+                                </button>
+                            </li>
+                            <li><hr class="dropdown-divider my-1"></li>
+                            <li>
+                                <button type="button" onclick="openNewDesaModal()" class="dropdown-item rounded-2 py-2 d-flex align-items-center gap-2 text-success fw-bold">
+                                    <i class="bi bi-plus-circle-fill text-success"></i>
+                                    <span>Input Desa Baru</span>
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
                 </div>
 
             </div>
@@ -915,7 +1024,7 @@
                             <div class="d-inline-flex gap-2">
                                 <div class="bg-white bg-opacity-10 rounded-3 px-3 py-2 text-center border border-white border-opacity-15">
                                     <div class="text-white-50" style="font-size: 10px;">Tahun Basis Data</div>
-                                    <div class="fw-bold text-warning small">Podes 2024–2025</div>
+                                    <div class="fw-bold text-warning small" id="overviewTahunBasisData">{{ $podesPeriode ?? config('podes.periode_label', 'PODES 2024–2025') }}</div>
                                 </div>
                                 <div class="bg-white bg-opacity-10 rounded-3 px-3 py-2 text-center border border-white border-opacity-15">
                                     <div class="text-white-50" style="font-size: 10px;">Status Sistem</div>
@@ -1229,15 +1338,17 @@
                                         </button>
                                     </div>
                                 @endif
-                                <div class="col-6">
-                                    <button type="button" onclick="switchAdminTab('spatial')" class="overview-shortcut-tile">
-                                        <div class="d-flex align-items-center gap-2 mb-1">
-                                            <span class="rounded-2 bg-warning-subtle text-warning p-1.5 d-inline-flex"><i class="bi bi-geo-alt"></i></span>
-                                            <span class="fw-bold text-dark" style="font-size: 12px;">Peta Spasial</span>
-                                        </div>
-                                        <div class="text-muted text-truncate" style="font-size: 11px;">Koordinat GIS wilayah</div>
-                                    </button>
-                                </div>
+                                @if(!$admin->isOperatorDesa())
+                                    <div class="col-6">
+                                        <button type="button" onclick="switchAdminTab('aggregate')" class="overview-shortcut-tile">
+                                            <div class="d-flex align-items-center gap-2 mb-1">
+                                                <span class="rounded-2 bg-warning-subtle text-warning p-1.5 d-inline-flex"><i class="bi bi-sliders2-vertical"></i></span>
+                                                <span class="fw-bold text-dark" style="font-size: 12px;">Ringkasan Portal</span>
+                                            </div>
+                                            <div class="text-muted text-truncate" style="font-size: 11px;">Statistik &amp; agregat publik</div>
+                                        </button>
+                                    </div>
+                                @endif
                                 @if($admin->isAdmin())
                                     <div class="col-6">
                                         <button type="button" onclick="switchAdminTab('users')" class="overview-shortcut-tile">
@@ -1307,10 +1418,18 @@
 
                 <!-- 1. Top Card: 12 KLASTER PODES (6x2 Grid - Exact like Screenshot) -->
                 <div class="bento-card p-4 mb-4">
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <span class="fw-bold text-dark text-uppercase font-mono" style="font-size: 11.5px; letter-spacing: 0.05em;">
-                            12 KLASTER PODES <span class="text-muted fw-normal">· 63+ tabel</span>
-                        </span>
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <span class="fw-bold text-dark text-uppercase font-mono" style="font-size: 11.5px; letter-spacing: 0.05em;">
+                                12 KLASTER PODES <span class="text-muted fw-normal">· 63+ tabel</span>
+                            </span>
+                            <span class="badge bg-emerald-50 text-emerald-800 border border-emerald-300 rounded-pill px-2.5 py-1 fw-bold d-inline-flex align-items-center gap-1.5 shadow-2xs" style="font-size: 11px;">
+                                <i class="bi bi-geo-alt-fill text-emerald-600"></i>
+                                <span>Wilayah Aktif:</span>
+                                <strong id="bodyActiveDesaText" class="text-emerald-950">Desa Sulaho (Kec. Lasusua)</strong>
+                                <button type="button" onclick="focusPodesVillageSelector()" class="btn btn-sm btn-link p-0 text-emerald-700 fw-bold text-decoration-none ms-1" style="font-size: 10.5px;" title="Ganti desa di pilihan atas">(Ganti ↑)</button>
+                            </span>
+                        </div>
                         <span class="text-secondary small fw-semibold" style="font-size: 11.5px;" id="klasterFilledStatusSummary">
                             Terisi 4 dari 12 klaster
                         </span>
@@ -1353,12 +1472,12 @@
                                 </div>
                             </div>
 
-                            <!-- Sub-Table Dropdown Selector (Exact like Screenshot) -->
+                            <!-- Sub-Table Dropdown Selector (Clean Title - Tanpa Kata Tabel) -->
                             <div class="mb-3.5" id="subTableDropdownSection">
                                 <label class="form-label text-muted fw-semibold mb-1" style="font-size: 11px;" id="subTableDropdownLabel">
-                                    Pilih sub-tabel (1 dari 5)
+                                    Pilih Indikator Data (1 dari 5)
                                 </label>
-                                <select id="subTableSelectDropdown" onchange="onSubTableDropdownChange(this.value)" class="form-select rounded-3 border-secondary-subtle fw-semibold text-dark py-2 px-3 shadow-2xs" style="font-size: 13px; cursor: pointer; background-color: #ffffff;">
+                                <select id="subTableSelectDropdown" onchange="onSubTableDropdownChange(this.value)" class="form-select rounded-3 border-secondary-subtle fw-bold text-dark py-2 px-3 shadow-2xs" style="font-size: 13px; cursor: pointer; background-color: #ffffff;">
                                     <!-- Populated via JS -->
                                 </select>
                             </div>
@@ -1534,7 +1653,12 @@
                         
                         <!-- Card 1: Ringkasan Desa -->
                         <div class="bento-card p-4 mb-3.5">
-                            <h6 class="fw-bold text-dark mb-3 pb-2.5 border-bottom" style="font-size: 13.5px;">Ringkasan Desa</h6>
+                            <div class="d-flex align-items-center justify-content-between mb-3 pb-2.5 border-bottom">
+                                <h6 class="fw-bold text-dark mb-0" style="font-size: 13.5px;">Ringkasan Desa</h6>
+                                <button type="button" onclick="focusPodesVillageSelector()" class="btn btn-sm btn-link p-0 text-success fw-bold text-decoration-none d-inline-flex align-items-center gap-1" style="font-size: 11px;" title="Klik untuk mengganti Desa">
+                                    <i class="bi bi-geo-alt"></i> Ganti Desa
+                                </button>
+                            </div>
                             <div class="d-flex justify-content-between py-1.5 text-sm" style="font-size: 12.5px;">
                                 <span class="text-muted">Desa</span>
                                 <span class="fw-bold text-dark" id="summarySidebarDesa">Sulaho</span>
@@ -1543,9 +1667,14 @@
                                 <span class="text-muted">Kecamatan</span>
                                 <span class="fw-bold text-dark" id="summarySidebarKec">Lasusua</span>
                             </div>
-                            <div class="d-flex justify-content-between py-1.5 text-sm" style="font-size: 12.5px;">
+                            <div class="d-flex justify-content-between align-items-center py-1.5 text-sm" style="font-size: 12.5px;">
                                 <span class="text-muted">Periode</span>
-                                <span class="fw-semibold text-secondary">PODES 2024-2025</span>
+                                <div class="d-flex align-items-center gap-1.5">
+                                    <span class="fw-semibold text-secondary" id="summarySidebarPeriod">{{ $podesPeriode ?? config('podes.periode_label', 'PODES 2024-2025') }}</span>
+                                    <button type="button" onclick="openCustomPeriodModal()" class="btn btn-sm btn-link p-0 text-primary" title="Ubah Periode Tahun" style="font-size: 11.5px; text-decoration: none;">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </button>
+                                </div>
                             </div>
                         </div>
 
@@ -1690,7 +1819,6 @@
                                     <th class="px-3 text-center" style="width: 48px;">#</th>
                                     <th style="min-width: 180px;">DESA / KELURAHAN</th>
                                     <th style="min-width: 140px;">KECAMATAN</th>
-                                    <th class="text-center" style="min-width: 110px;">SKOR IPD</th>
                                     <th class="text-center" style="min-width: 125px;">STATUS</th>
                                     <th style="min-width: 250px;">KOMODITAS UTAMA</th>
                                     <th style="min-width: 180px;">FASILITAS KES.</th>
@@ -1719,11 +1847,6 @@
                                         </td>
                                         <td>
                                             <span class="text-secondary fw-medium" style="font-size: 13px;">{{ $d['nama_kec'] }}</span>
-                                        </td>
-                                        <td class="text-center">
-                                            <span class="fw-bold text-success" style="font-size: 13.5px; font-variant-numeric: tabular-nums;">
-                                                {{ number_format($ipdNum, 1) }}
-                                            </span>
                                         </td>
                                         <td class="text-center">
                                             @if($d['status'] === 'Mandiri')
@@ -2258,17 +2381,17 @@
                                                     <i class="bi bi-people-fill text-success me-1"></i>Data Penduduk (Tampil di Kartu &amp; Sektor Kependudukan)
                                                 </div>
                                                 <div class="row g-3">
-                                                    <div class="col-sm-4">
-                                                        <label class="form-label fw-semibold mb-1">Penduduk Laki-laki (L)</label>
-                                                        <input type="number" min="0" id="editKecPendudukL" oninput="recalcKecPendudukTotal()" class="form-control font-mono-num" placeholder="0">
+                                                    <div class="col-sm-4 d-flex flex-column justify-content-between">
+                                                        <label class="form-label form-label-aligned fw-semibold mb-1">Penduduk Laki-laki (L)</label>
+                                                        <input type="number" min="0" id="editKecPendudukL" oninput="recalcKecPendudukTotal()" class="form-control font-mono-num mt-auto" placeholder="0">
                                                     </div>
-                                                    <div class="col-sm-4">
-                                                        <label class="form-label fw-semibold mb-1">Penduduk Perempuan (P)</label>
-                                                        <input type="number" min="0" id="editKecPendudukP" oninput="recalcKecPendudukTotal()" class="form-control font-mono-num" placeholder="0">
+                                                    <div class="col-sm-4 d-flex flex-column justify-content-between">
+                                                        <label class="form-label form-label-aligned fw-semibold mb-1">Penduduk Perempuan (P)</label>
+                                                        <input type="number" min="0" id="editKecPendudukP" oninput="recalcKecPendudukTotal()" class="form-control font-mono-num mt-auto" placeholder="0">
                                                     </div>
-                                                    <div class="col-sm-4">
-                                                        <label class="form-label fw-bold mb-1 text-success">Total Penduduk (Card)</label>
-                                                        <input type="number" min="0" id="editKecPendudukTotal" oninput="updateKecLiveCardPreview()" class="form-control font-mono-num fw-bold border-success-subtle" placeholder="0">
+                                                    <div class="col-sm-4 d-flex flex-column justify-content-between">
+                                                        <label class="form-label form-label-aligned fw-bold mb-1 text-success">Total Penduduk (Card)</label>
+                                                        <input type="number" min="0" id="editKecPendudukTotal" oninput="updateKecLiveCardPreview()" class="form-control font-mono-num fw-bold border-success-subtle mt-auto" placeholder="0">
                                                     </div>
                                                 </div>
                                             </div>
@@ -2277,17 +2400,17 @@
                                                 <i class="bi bi-buildings-fill text-success me-1"></i>Ringkasan Indikator 7 Sektor PODES (/portal/agregat)
                                             </div>
                                             <div class="row g-3 mb-2">
-                                                <div class="col-sm-4">
-                                                    <label class="form-label fw-semibold mb-1">Unit IMK</label>
-                                                    <input type="number" min="0" id="editKecImk" class="form-control font-mono-num fw-bold" placeholder="0">
+                                                <div class="col-sm-4 d-flex flex-column justify-content-between">
+                                                    <label class="form-label form-label-aligned fw-semibold mb-1">Unit IMK</label>
+                                                    <input type="number" min="0" id="editKecImk" class="form-control font-mono-num fw-bold mt-auto" placeholder="0">
                                                 </div>
-                                                <div class="col-sm-4">
-                                                    <label class="form-label fw-semibold mb-1">BUMDes (Unit)</label>
-                                                    <input type="number" min="0" id="editKecBumdes" class="form-control font-mono-num fw-bold" placeholder="0">
+                                                <div class="col-sm-4 d-flex flex-column justify-content-between">
+                                                    <label class="form-label form-label-aligned fw-semibold mb-1">BUMDes (Unit)</label>
+                                                    <input type="number" min="0" id="editKecBumdes" class="form-control font-mono-num fw-bold mt-auto" placeholder="0">
                                                 </div>
-                                                <div class="col-sm-4">
-                                                    <label class="form-label fw-semibold mb-1">Listrik PLN (KK)</label>
-                                                    <input type="number" min="0" id="editKecPlnKk" class="form-control font-mono-num fw-bold" placeholder="0">
+                                                <div class="col-sm-4 d-flex flex-column justify-content-between">
+                                                    <label class="form-label form-label-aligned fw-semibold mb-1">Listrik PLN (KK)</label>
+                                                    <input type="number" min="0" id="editKecPlnKk" class="form-control font-mono-num fw-bold mt-auto" placeholder="0">
                                                 </div>
                                             </div>
                                             <div class="row g-3">
@@ -2413,17 +2536,17 @@
                                         </button>
                                     </div>
                                     <div class="row g-3">
-                                        <div class="col-sm-4">
-                                            <label class="form-label fw-semibold">Penduduk Laki-laki (L)</label>
-                                            <input type="number" min="0" id="aggInputPendudukL" oninput="onAggregateLPInput()" class="form-control font-mono-num fw-bold rounded-3" value="{{ (int) ($aggAct['total_penduduk_l'] ?? 0) }}" required>
+                                        <div class="col-sm-4 d-flex flex-column justify-content-between">
+                                            <label class="form-label form-label-aligned fw-semibold">Penduduk Laki-laki (L)</label>
+                                            <input type="number" min="0" id="aggInputPendudukL" oninput="onAggregateLPInput()" class="form-control font-mono-num fw-bold rounded-3 mt-auto" value="{{ (int) ($aggAct['total_penduduk_l'] ?? 0) }}" required>
                                         </div>
-                                        <div class="col-sm-4">
-                                            <label class="form-label fw-semibold">Penduduk Perempuan (P)</label>
-                                            <input type="number" min="0" id="aggInputPendudukP" oninput="onAggregateLPInput()" class="form-control font-mono-num fw-bold rounded-3" value="{{ (int) ($aggAct['total_penduduk_p'] ?? 0) }}" required>
+                                        <div class="col-sm-4 d-flex flex-column justify-content-between">
+                                            <label class="form-label form-label-aligned fw-semibold">Penduduk Perempuan (P)</label>
+                                            <input type="number" min="0" id="aggInputPendudukP" oninput="onAggregateLPInput()" class="form-control font-mono-num fw-bold rounded-3 mt-auto" value="{{ (int) ($aggAct['total_penduduk_p'] ?? 0) }}" required>
                                         </div>
-                                        <div class="col-sm-4">
-                                            <label class="form-label fw-bold text-success">Total Penduduk</label>
-                                            <input type="number" min="0" id="aggInputPendudukTotal" oninput="updatePortalAggregatePreview()" class="form-control font-mono-num fw-bold border-success-subtle rounded-3" value="{{ (int) ($aggAct['total_penduduk'] ?? 0) }}" required>
+                                        <div class="col-sm-4 d-flex flex-column justify-content-between">
+                                            <label class="form-label form-label-aligned fw-bold text-success">Total Penduduk</label>
+                                            <input type="number" min="0" id="aggInputPendudukTotal" oninput="updatePortalAggregatePreview()" class="form-control font-mono-num fw-bold border-success-subtle rounded-3 mt-auto" value="{{ (int) ($aggAct['total_penduduk'] ?? 0) }}" required>
                                         </div>
                                     </div>
                                 </div>
@@ -2437,17 +2560,17 @@
                                         <span class="text-muted font-mono-num" style="font-size: 10.5px;">Jiwa/km&sup2;</span>
                                     </div>
                                     <div class="row g-3">
-                                        <div class="col-sm-4">
-                                            <label class="form-label fw-bold text-success">Rata Kepadatan</label>
-                                            <input type="number" step="0.1" min="0" id="aggInputKepadatan" oninput="updatePortalAggregatePreview()" class="form-control font-mono-num fw-bold rounded-3" value="{{ number_format((float) ($aggAct['kepadatan_rata'] ?? 241.8), 1, '.', '') }}" required>
+                                        <div class="col-sm-4 d-flex flex-column justify-content-between">
+                                            <label class="form-label form-label-aligned fw-bold text-success">Rata Kepadatan</label>
+                                            <input type="number" step="0.1" min="0" id="aggInputKepadatan" oninput="updatePortalAggregatePreview()" class="form-control font-mono-num fw-bold rounded-3 mt-auto" value="{{ number_format((float) ($aggAct['kepadatan_rata'] ?? 241.8), 1, '.', '') }}" required>
                                         </div>
-                                        <div class="col-sm-4">
-                                            <label class="form-label fw-semibold">Jml Kecamatan</label>
-                                            <input type="number" min="0" id="aggInputTotalKecamatan" oninput="updatePortalAggregatePreview()" class="form-control font-mono-num fw-bold rounded-3" value="{{ (int) ($aggAct['total_kecamatan'] ?? 15) }}" required>
+                                        <div class="col-sm-4 d-flex flex-column justify-content-between">
+                                            <label class="form-label form-label-aligned fw-semibold">Jml Kecamatan</label>
+                                            <input type="number" min="0" id="aggInputTotalKecamatan" oninput="updatePortalAggregatePreview()" class="form-control font-mono-num fw-bold rounded-3 mt-auto" value="{{ (int) ($aggAct['total_kecamatan'] ?? 15) }}" required>
                                         </div>
-                                        <div class="col-sm-4">
-                                            <label class="form-label fw-semibold">Jml Desa / Kel.</label>
-                                            <input type="number" min="0" id="aggInputTotalDesa" oninput="updatePortalAggregatePreview()" class="form-control font-mono-num fw-bold rounded-3" value="{{ (int) ($aggAct['total_desa'] ?? 133) }}" required>
+                                        <div class="col-sm-4 d-flex flex-column justify-content-between">
+                                            <label class="form-label form-label-aligned fw-semibold">Jml Desa / Kel.</label>
+                                            <input type="number" min="0" id="aggInputTotalDesa" oninput="updatePortalAggregatePreview()" class="form-control font-mono-num fw-bold rounded-3 mt-auto" value="{{ (int) ($aggAct['total_desa'] ?? 133) }}" required>
                                         </div>
                                     </div>
                                 </div>
@@ -2463,17 +2586,17 @@
                                         </button>
                                     </div>
                                     <div class="row g-3">
-                                        <div class="col-sm-4">
-                                            <label class="form-label fw-bold text-success">Rasio L / 100 P</label>
-                                            <input type="number" step="0.1" min="0" id="aggInputSexRatio" oninput="updatePortalAggregatePreview()" class="form-control font-mono-num fw-bold rounded-3" value="{{ number_format((float) ($aggAct['rasio_jenis_kelamin'] ?? 104.9), 1, '.', '') }}" required>
+                                        <div class="col-sm-4 d-flex flex-column justify-content-between">
+                                            <label class="form-label form-label-aligned fw-bold text-success">Rasio L / 100 P</label>
+                                            <input type="number" step="0.1" min="0" id="aggInputSexRatio" oninput="updatePortalAggregatePreview()" class="form-control font-mono-num fw-bold rounded-3 mt-auto" value="{{ number_format((float) ($aggAct['rasio_jenis_kelamin'] ?? 104.9), 1, '.', '') }}" required>
                                         </div>
-                                        <div class="col-sm-4">
-                                            <label class="form-label fw-semibold">Judul Seksi Portal</label>
-                                            <input type="text" id="aggInputJudul" oninput="updatePortalAggregatePreview()" class="form-control rounded-3" value="{{ $aggAct['judul_ringkasan'] ?? 'Ringkasan Agregat Kabupaten Kolaka Utara' }}">
+                                        <div class="col-sm-4 d-flex flex-column justify-content-between">
+                                            <label class="form-label form-label-aligned fw-semibold">Judul Seksi Portal</label>
+                                            <input type="text" id="aggInputJudul" oninput="updatePortalAggregatePreview()" class="form-control rounded-3 mt-auto" value="{{ $aggAct['judul_ringkasan'] ?? 'Ringkasan Agregat Kabupaten Kolaka Utara' }}">
                                         </div>
-                                        <div class="col-sm-4">
-                                            <label class="form-label fw-semibold">Label Sumber Kanan</label>
-                                            <input type="text" id="aggInputSumber" oninput="updatePortalAggregatePreview()" class="form-control rounded-3" value="{{ $aggAct['label_sumber'] ?? 'BPS PODES 2025' }}">
+                                        <div class="col-sm-4 d-flex flex-column justify-content-between">
+                                            <label class="form-label form-label-aligned fw-semibold">Label Sumber Kanan</label>
+                                            <input type="text" id="aggInputSumber" oninput="updatePortalAggregatePreview()" class="form-control rounded-3 mt-auto" value="{{ $aggAct['label_sumber'] ?? 'BPS PODES 2025' }}">
                                         </div>
                                     </div>
                                 </div>
@@ -2487,17 +2610,17 @@
                                         <span class="text-muted font-mono-num" style="font-size: 10.5px;">Ekonomi &amp; Energi</span>
                                     </div>
                                     <div class="row g-3">
-                                        <div class="col-sm-4">
-                                            <label class="form-label fw-bold text-success">Sentra &amp; IMK (Unit)</label>
-                                            <input type="number" min="0" id="aggInputImk" oninput="updatePortalAggregatePreview()" class="form-control font-mono-num fw-bold rounded-3" value="{{ (int) ($aggAct['total_imk'] ?? 0) }}" required>
+                                        <div class="col-sm-4 d-flex flex-column justify-content-between">
+                                            <label class="form-label form-label-aligned fw-bold text-success">Sentra &amp; IMK (Unit)</label>
+                                            <input type="number" min="0" id="aggInputImk" oninput="updatePortalAggregatePreview()" class="form-control font-mono-num fw-bold rounded-3 mt-auto" value="{{ (int) ($aggAct['total_imk'] ?? 0) }}" required>
                                         </div>
-                                        <div class="col-sm-4">
-                                            <label class="form-label fw-bold">Listrik PLN (%)</label>
-                                            <input type="number" step="0.01" min="0" max="100" id="aggInputRasioListrik" oninput="updatePortalAggregatePreview()" class="form-control font-mono-num fw-bold rounded-3" value="{{ number_format((float) ($aggAct['rasio_listrik'] ?? 91.50), 2, '.', '') }}" required>
+                                        <div class="col-sm-4 d-flex flex-column justify-content-between">
+                                            <label class="form-label form-label-aligned fw-bold">Listrik PLN (%)</label>
+                                            <input type="number" step="0.01" min="0" max="100" id="aggInputRasioListrik" oninput="updatePortalAggregatePreview()" class="form-control font-mono-num fw-bold rounded-3 mt-auto" value="{{ number_format((float) ($aggAct['rasio_listrik'] ?? 91.50), 2, '.', '') }}" required>
                                         </div>
-                                        <div class="col-sm-4">
-                                            <label class="form-label fw-semibold">Berlistrik PLN (KK)</label>
-                                            <input type="number" min="0" id="aggInputPlnKk" oninput="updatePortalAggregatePreview()" class="form-control font-mono-num fw-bold rounded-3" value="{{ (int) ($aggAct['total_pln_kk'] ?? 0) }}" required>
+                                        <div class="col-sm-4 d-flex flex-column justify-content-between">
+                                            <label class="form-label form-label-aligned fw-semibold">Berlistrik PLN (KK)</label>
+                                            <input type="number" min="0" id="aggInputPlnKk" oninput="updatePortalAggregatePreview()" class="form-control font-mono-num fw-bold rounded-3 mt-auto" value="{{ (int) ($aggAct['total_pln_kk'] ?? 0) }}" required>
                                         </div>
                                     </div>
                                 </div>
@@ -2528,75 +2651,6 @@
                     </form>
                 </div>
             @endif
-
-            <!-- =================================================================
-                 TAB 4: PEMETAAN SPASIAL WEBGIS
-                 ================================================================= -->
-            <div id="tabContentSpatial" style="display: none;">
-                <div class="bento-card p-4">
-                    <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 pb-3 mb-4 border-bottom">
-                        <div>
-                            <h5 class="fw-bold mb-1">Manajemen Koordinat Geospasial WebGIS</h5>
-                            <small class="text-muted">Kelola titik koordinat Latitude dan Longitude untuk <span id="spatialKecCountSubtitle">{{ count($kecamatanList) }}</span> Kantor Kecamatan dan {{ count($flatDesaList) }} Desa</small>
-                        </div>
-                        <a href="/portal#sectionPeta" target="_blank" class="btn btn-sm btn-emerald rounded-pill px-3 py-1.5 d-flex align-items-center gap-1.5 align-self-start">
-                            <i class="bi bi-map"></i>
-                            <span>Buka Peta Interaktif</span>
-                        </a>
-                    </div>
-
-                    <div class="row g-3">
-                        <div class="col-lg-4">
-                            <div class="card bg-light border rounded-3 p-3">
-                                <h6 class="fw-bold small text-uppercase mb-2" style="font-size: 11px;">Bounding Box Kolaka Utara</h6>
-                                <ul class="list-unstyled small mb-0 text-muted lh-lg" style="font-size: 11px;">
-                                    <li>• Latitude: <code class="font-mono-num bg-white px-1 py-0.5 rounded border">-2.80 s.d. -3.65</code></li>
-                                    <li>• Longitude: <code class="font-mono-num bg-white px-1 py-0.5 rounded border">120.70 s.d. 121.25</code></li>
-                                    <li>• Sistem Koordinat: WGS84 (EPSG:4326)</li>
-                                    <li>• Peta Dasar: CartoDB Positron / OSM</li>
-                                </ul>
-                            </div>
-                        </div>
-
-                        <div class="col-lg-8">
-                            <div class="table-responsive border rounded-3" style="max-height: 440px;">
-                                <table class="table table-hover align-middle table-sm mb-0" id="tableSpatialKecamatan">
-                                    <thead class="table-light sticky-top small fw-bold text-uppercase" style="font-size: 11px;">
-                                        <tr>
-                                            <th>WILAYAH KECAMATAN</th>
-                                            <th>LATITUDE</th>
-                                            <th>LONGITUDE</th>
-                                            <th class="text-center">STATUS PETA</th>
-                                            @if(!$admin->isOperatorDesa())
-                                                <th class="text-center">AKSI</th>
-                                            @endif
-                                        </tr>
-                                    </thead>
-                                    <tbody class="small" style="font-size: 11px;" id="tbodySpatialKecamatan">
-                                        @foreach($kecamatanList as $k)
-                                            <tr class="kec-spatial-row" data-nama="{{ strtolower($k['nama'] ?? '') }}" data-kec-json='@json($k)'>
-                                                <td class="fw-bold text-dark">{{ $k['nama'] }}</td>
-                                                <td class="font-mono-num text-muted">{{ $k['lat'] }}</td>
-                                                <td class="font-mono-num text-muted">{{ $k['lng'] }}</td>
-                                                <td class="text-center">
-                                                    <span class="badge bg-success-subtle text-success rounded-pill">Aktif di Peta</span>
-                                                </td>
-                                                @if(!$admin->isOperatorDesa())
-                                                    <td class="text-center">
-                                                        <button type="button" onclick="editKecamatanFromRow(this)" class="btn btn-sm btn-light border text-muted px-2 py-0 rounded-pill" style="font-size: 10.5px;" title="Edit Nama & Koordinat Kecamatan">
-                                                            <i class="bi bi-pencil me-1"></i>Edit
-                                                        </button>
-                                                    </td>
-                                                @endif
-                                            </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
 
             <!-- =================================================================
                  TAB 5: KELOLA PENGGUNA & OPERATOR DESA
@@ -2886,6 +2940,52 @@
         </div>
     </div>
 
+    <!-- =========================================================================
+         BOOTSTRAP MODAL: KUSTOMISASI PERIODE TAHUN PODES
+         ========================================================================= -->
+    <div class="modal fade" id="modalCustomPeriod" tabindex="-1" aria-labelledby="modalCustomPeriodLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header border-bottom py-3 px-4 bg-light rounded-top-4">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="rounded-circle bg-primary bg-opacity-10 text-primary d-inline-flex p-1.5">
+                            <i class="bi bi-calendar3"></i>
+                        </span>
+                        <h6 class="modal-title fw-bold text-dark mb-0" id="modalCustomPeriodLabel" style="font-size: 14px;">Ganti / Kustom Tahun</h6>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form onsubmit="submitCustomPeriodForm(event)">
+                    <div class="modal-body p-4 small">
+                        <label class="form-label fw-bold text-dark mb-1">Pilih Tahun yang Tersedia</label>
+                        <select id="selectPresetPeriod" class="form-select form-select-sm mb-3 fw-semibold text-dark rounded-3" onchange="onSelectPresetPeriodChange(this.value)">
+                            @foreach($availablePodesPeriods ?? ['PODES 2024-2025', 'PODES 2025-2026', 'PODES 2026', 'Sensus Ekonomi 2026', 'PODES 2026-2027'] as $pOpt)
+                                <option value="{{ $pOpt }}" {{ ($podesPeriode ?? 'PODES 2024-2025') === $pOpt ? 'selected' : '' }}>
+                                    {{ $pOpt }}
+                                </option>
+                            @endforeach
+                            <option value="__custom__">+ Tulis Tahun Baru...</option>
+                        </select>
+
+                        <div id="customPeriodInputWrapper" style="display: none;">
+                            <label class="form-label fw-bold text-dark mb-1">Tulis Label Tahun Kustom</label>
+                            <input type="text" id="inputCustomPeriodText" class="form-control form-control-sm font-mono-num fw-bold rounded-3 mb-2" placeholder="Contoh: PODES 2026-2027 atau SE2026">
+                            <div class="text-muted font-mono" style="font-size: 10.5px; line-height: 1.4;">
+                                Teks ini akan langsung tampil di navbar, kartu ringkasan, dan portal publik.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top py-2 px-4 bg-light rounded-bottom-4">
+                        <button type="button" class="btn btn-sm btn-light border rounded-pill px-3" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" id="btnSubmitCustomPeriod" class="btn btn-sm btn-emerald rounded-pill px-3.5 fw-bold shadow-2xs">
+                            <i class="bi bi-check-lg me-1"></i>Terapkan Tahun
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <!-- Bootstrap 5.3.3 Bundle JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
@@ -2907,11 +3007,12 @@
         const PODES_CATALOG = @json($podesCatalog);
         let PORTAL_AGGREGATE_STATE = @json($portalAggregate);
 
-        // State Workspace PODES
-        let currentKec = 'LASUSUA';
-        let currentDesa = '';
-        let currentModule = 'KETERANGAN UMUM DESA.xlsx';
-        let currentTable = '1.1';
+        // State Workspace PODES (Mendukung deep-link bi-directional dengan /portal/peta)
+        const adminUrlParams = new URLSearchParams(window.location.search);
+        let currentKec = (adminUrlParams.get('kecamatan') || 'LASUSUA').toUpperCase();
+        let currentDesa = adminUrlParams.get('desa') || '';
+        let currentModule = adminUrlParams.get('module') || 'KETERANGAN UMUM DESA.xlsx';
+        let currentTable = adminUrlParams.get('sheet') || adminUrlParams.get('table') || '1.1';
         let currentColumns = [];
         let currentDesaRow = null;
         let currentKecamatanRows = [];
@@ -2919,6 +3020,17 @@
         let currentWorkMode = 'form';
         let podesChartInstance = null;
         let chartCompareScope = 'desa';
+
+        function updatePortalPetaLinks() {
+            const portalUrl = `/portal/peta?module=${encodeURIComponent(currentModule)}&sheet=${encodeURIComponent(currentTable)}&kecamatan=${encodeURIComponent(currentKec)}&desa=${encodeURIComponent(currentDesa)}`;
+            document.querySelectorAll('a[href^="/portal/peta"]').forEach(a => {
+                a.href = portalUrl;
+            });
+            const newAdminUrl = window.location.pathname + `?module=${encodeURIComponent(currentModule)}&table=${encodeURIComponent(currentTable)}&kecamatan=${encodeURIComponent(currentKec)}&desa=${encodeURIComponent(currentDesa)}`;
+            if (window.history && window.history.replaceState) {
+                window.history.replaceState({}, '', newAdminUrl);
+            }
+        }
 
         // 12 Sektoral Modules (Exact names matching Mockup Tiles)
         const MODULE_DEFS = [
@@ -3053,7 +3165,6 @@
             desa: 'Master Data Desa',
             kecamatan: 'Master Kecamatan (/portal/agregat)',
             aggregate: 'Ringkasan Agregat Portal',
-            spatial: 'Pemetaan Spasial WebGIS',
             users: 'Kelola Pengguna'
         };
 
@@ -3121,7 +3232,7 @@
 
         function switchAdminTab(tab, keepKecEditorOpen = false) {
             window.scrollTo({ top: 0, behavior: 'instant' });
-            const tabs = ['overview', 'podes', 'desa', 'kecamatan', 'aggregate', 'spatial', 'users'];
+            const tabs = ['overview', 'podes', 'desa', 'kecamatan', 'aggregate', 'users'];
             tabs.forEach(t => {
                 const content = document.getElementById('tabContent' + t.charAt(0).toUpperCase() + t.slice(1));
                 const btn = document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1));
@@ -3183,11 +3294,20 @@
         }
 
         function initPodesWorkspace() {
+            const selectKec = document.getElementById('podesKecamatanSelect');
+            if (selectKec && currentKec) {
+                selectKec.value = currentKec;
+            }
             renderKlasterGrid();
             populateDesaSelect();
+            const selectDesa = document.getElementById('podesDesaSelect');
+            if (selectDesa && currentDesa) {
+                selectDesa.value = currentDesa;
+            }
             renderSubTableDropdown();
             updateSidebarSummary();
             loadPodesTableData();
+            updatePortalPetaLinks();
         }
 
         // Render 12 Klaster PODES Grid (6x2 Header Grid - Exact like Screenshot)
@@ -3235,7 +3355,7 @@
             }
         }
 
-        // Render Sub-Table Select Dropdown (Exact like Screenshot)
+        // Render Sub-Table Select Dropdown (Langsung Judul - Tanpa Kata Tabel)
         function renderSubTableDropdown() {
             const dropdown = document.getElementById('subTableSelectDropdown');
             const labelEl = document.getElementById('subTableDropdownLabel');
@@ -3248,7 +3368,7 @@
             const displayIdx = currentTableIdx >= 0 ? currentTableIdx + 1 : 1;
 
             if (labelEl) {
-                labelEl.textContent = `Pilih sub-tabel (${displayIdx} dari ${tables.length})`;
+                labelEl.textContent = `Pilih Indikator Data (${displayIdx} dari ${tables.length})`;
             }
 
             let html = '';
@@ -3256,10 +3376,7 @@
                 const isSelected = (t.sheet === currentTable);
                 const subKey = currentModule + '_' + t.sheet;
                 const subName = PODES_SUBTABLE_NAMES[subKey] || PODES_SUBTABLE_NAMES[t.sheet] || getPodesSubtableName(t);
-                const sheetPrefix = t.sheet.toString().startsWith('Sambungan')
-                    ? t.sheet
-                    : `Tabel ${t.sheet}`;
-                const labelText = subName ? `${sheetPrefix}: ${subName}` : sheetPrefix;
+                const labelText = subName || (t.title ? t.title.replace(/^Tabel\s+[0-9.]+\s*:\s*/i, '').trim() : t.sheet);
 
                 html += `<option value="${t.sheet}" ${isSelected ? 'selected' : ''}>${labelText}</option>`;
             });
@@ -3359,11 +3476,34 @@
             if (badge) {
                 badge.innerHTML = `<span class="spinner-grow spinner-grow-sm text-success" style="width: 6px; height: 6px;"></span> <span>Desa ${toTitleCase(currentDesa)} (Kec. ${toTitleCase(currentKec)})</span>`;
             }
+            const bodyText = document.getElementById('bodyActiveDesaText');
+            if (bodyText) {
+                bodyText.textContent = `Desa ${toTitleCase(currentDesa)} (Kec. ${toTitleCase(currentKec)})`;
+            }
             const matrixKecTitle = document.getElementById('matrixKecTitle');
             if (matrixKecTitle) {
                 matrixKecTitle.textContent = `Kec. ${toTitleCase(currentKec)}`;
             }
             updateSidebarSummary();
+        }
+
+        function focusPodesVillageSelector() {
+            const desaSelect = document.getElementById('podesSelectDesa');
+            const pill = document.querySelector('.wilayah-selector-pill');
+            if (pill) {
+                pill.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                pill.style.transition = 'all 0.3s ease';
+                pill.style.boxShadow = '0 0 0 4px rgba(16, 185, 129, 0.45)';
+                setTimeout(() => {
+                    pill.style.boxShadow = '0 1px 4px rgba(16, 185, 129, 0.15)';
+                }, 1600);
+            }
+            if (desaSelect) {
+                desaSelect.focus();
+                if (typeof desaSelect.showPicker === 'function') {
+                    try { desaSelect.showPicker(); } catch (e) {}
+                }
+            }
         }
 
         function navigatePodesDesa(direction) {
@@ -3441,11 +3581,17 @@
                     currentKecamatanRows = data.kecamatan_rows || [];
                     currentAllRows = data.all_rows || [];
 
-                    // Update Table Header
-                    document.getElementById('currentTableBadge').textContent = `Tabel ${data.table}`;
+                    // Update Table Header (Langsung Judul Bersih Tanpa Kata Tabel)
+                    const subKey = currentModule + '_' + data.table;
+                    const cleanSubName = PODES_SUBTABLE_NAMES[subKey] || PODES_SUBTABLE_NAMES[data.table] || getPodesSubtableName({ sheet: data.table, title: data.title });
+                    const badgeEl = document.getElementById('currentTableBadge');
+                    if (badgeEl) badgeEl.textContent = cleanSubName || data.table;
+
                     const cleanedModuleName = currentModule.replace(/[_.]/g, ' ').replace(/xlsx/i, '').trim();
                     document.getElementById('currentModuleBreadcrumb').textContent = toTitleCase(cleanedModuleName);
-                    document.getElementById('currentTableTitle').textContent = data.title;
+                    
+                    const cleanTitle = (data.title || '').replace(/^Tabel\s+[0-9.]+\s*:\s*/i, '').trim();
+                    document.getElementById('currentTableTitle').textContent = cleanTitle || data.title;
 
                     renderKlasterGrid();
                     renderSubTableDropdown();
@@ -3456,6 +3602,7 @@
                     if (currentWorkMode === 'chart') {
                         renderPodesChart();
                     }
+                    updatePortalPetaLinks();
                 }
             } catch (err) {
                 console.error(err);
@@ -4298,24 +4445,22 @@
                     r.setAttribute('data-komoditas', (desa.komoditas || '').toLowerCase());
 
                     const cells = r.querySelectorAll('td');
-                    if (cells.length >= 8) {
-                        cells[3].textContent = Number(desa.ipd).toFixed(1);
-
+                    if (cells.length >= 7) {
                         let badgeClass = 'bg-info-subtle text-info border-info-subtle';
                         if (desa.status === 'Mandiri') {
                             badgeClass = 'bg-success-subtle text-success border-success-subtle';
                         } else if (desa.status === 'Maju') {
                             badgeClass = 'bg-warning-subtle text-warning border-warning-subtle';
                         }
-                        cells[4].innerHTML = `<span class="badge ${badgeClass} border rounded-pill px-2.5 py-1 fw-semibold">${desa.status}</span>`;
-                        cells[5].textContent = desa.komoditas || '-';
-                        cells[6].textContent = desa.faskes || '-';
+                        cells[3].innerHTML = `<span class="badge ${badgeClass} border rounded-pill px-2.5 py-1 fw-semibold">${desa.status}</span>`;
+                        cells[4].textContent = desa.komoditas || '-';
+                        cells[5].textContent = desa.faskes || '-';
 
                         const safeNama = (desa.nama_desa || '').replace(/'/g, "\\'");
                         const safeKec = (desa.nama_kec || '').replace(/'/g, "\\'");
                         const safeKomoditas = (desa.komoditas || '').replace(/'/g, "\\'");
                         const safeFaskes = (desa.faskes || '').replace(/'/g, "\\'");
-                        cells[7].innerHTML = `
+                        cells[6].innerHTML = `
                             <button type="button" onclick="editDesaData('${safeNama}', '${safeKec}', '${desa.ipd}', '${desa.status}', '${safeKomoditas}', '${safeFaskes}', '${desa.lat}', '${desa.lng}')" class="btn btn-sm btn-outline-success rounded-pill px-3 py-1 fw-semibold d-inline-flex align-items-center gap-1" style="font-size: 11.5px;" title="Edit Profil Desa">
                                 <i class="bi bi-pencil-square"></i>
                                 <span>Edit</span>
@@ -4971,45 +5116,6 @@
                 }
             }
 
-            // 4. Update Spatial Kecamatan table row or append
-            const tbodySpatial = document.getElementById('tbodySpatialKecamatan');
-            if (tbodySpatial) {
-                let updatedSpatial = false;
-                if (mode === 'edit') {
-                    tbodySpatial.querySelectorAll('.kec-spatial-row').forEach(tr => {
-                        if ((tr.getAttribute('data-nama') || '').toUpperCase() === prevNamaUpper) {
-                            updatedSpatial = true;
-                            tr.setAttribute('data-nama', newNama.toLowerCase());
-                            tr.setAttribute('data-kec-json', kecJsonStr);
-                            const cells = tr.querySelectorAll('td');
-                            if (cells.length >= 3) {
-                                cells[0].textContent = newNama;
-                                cells[1].textContent = kec.lat ?? '-';
-                                cells[2].textContent = kec.lng ?? '-';
-                            }
-                        }
-                    });
-                }
-                if (!updatedSpatial) {
-                    const tr = document.createElement('tr');
-                    tr.className = 'kec-spatial-row';
-                    tr.setAttribute('data-nama', newNama.toLowerCase());
-                    tr.setAttribute('data-kec-json', kecJsonStr);
-                    tr.innerHTML = `
-                        <td class="fw-bold text-dark">${escapeAdminHtml(newNama)}</td>
-                        <td class="font-mono-num text-muted">${escapeAdminHtml(kec.lat ?? '-')}</td>
-                        <td class="font-mono-num text-muted">${escapeAdminHtml(kec.lng ?? '-')}</td>
-                        <td class="text-center"><span class="badge bg-success-subtle text-success rounded-pill">Aktif di Peta</span></td>
-                        <td class="text-center">
-                            <button type="button" onclick="editKecamatanFromRow(this)" class="btn btn-sm btn-light border text-muted px-2 py-0 rounded-pill" style="font-size: 10.5px;" title="Edit Nama & Koordinat Kecamatan">
-                                <i class="bi bi-pencil me-1"></i>Edit
-                            </button>
-                        </td>
-                    `;
-                    tbodySpatial.appendChild(tr);
-                }
-            }
-
             // 5. Propagate rename across rendered Desa Master rows and cards
             if (mode === 'edit' && oldNama && prevNamaUpper !== newNamaUpper) {
                 document.querySelectorAll('.desa-row').forEach(tr => {
@@ -5062,7 +5168,7 @@
                 });
             }
             const finalCount = totalKecamatan || (Array.isArray(KECAMATAN_DATA) ? KECAMATAN_DATA.length : 15);
-            ['overviewTotalKecamatan', 'masterKecCountSubtitle', 'subTabKecCount', 'spatialKecCountSubtitle', 'kecHeaderCount'].forEach(id => {
+            ['overviewTotalKecamatan', 'masterKecCountSubtitle', 'subTabKecCount', 'kecHeaderCount'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.textContent = String(finalCount);
             });
@@ -5076,7 +5182,7 @@
 
         function exportDataToCSV() {
             const rows = document.querySelectorAll('.desa-row');
-            let csv = "No,Nama Desa,Kecamatan,Skor IPD,Status IPD,Komoditas,Fasilitas\n";
+            let csv = "No,Nama Desa,Kecamatan,Status,Komoditas,Fasilitas\n";
             let idx = 1;
             rows.forEach(r => {
                 if (r.style.display !== 'none') {
@@ -5084,11 +5190,10 @@
                     if (cells.length >= 7) {
                         const nama = cells[1].innerText.trim();
                         const kec = cells[2].innerText.trim();
-                        const ipd = cells[3].innerText.trim();
-                        const st = cells[4].innerText.trim();
-                        const komoditas = cells[5].innerText.trim().replace(/,/g, ';');
-                        const faskes = cells[6].innerText.trim().replace(/,/g, ';');
-                        csv += `${idx},"${nama}","${kec}",${ipd},"${st}","${komoditas}","${faskes}"\n`;
+                        const st = cells[3].innerText.trim();
+                        const komoditas = cells[4].innerText.trim().replace(/,/g, ';');
+                        const faskes = cells[5].innerText.trim().replace(/,/g, ';');
+                        csv += `${idx},"${nama}","${kec}","${st}","${komoditas}","${faskes}"\n`;
                         idx++;
                     }
                 }
@@ -5816,6 +5921,195 @@
                     btn.innerHTML = originalHtml;
                 }
             }
+        }
+
+        // =========================================================================
+        // PODES PERIOD SWITCHER (Pilihan Ganti Tahun Interaktif)
+        // =========================================================================
+        let customPeriodModalInstance = null;
+
+        function openCustomPeriodModal() {
+            const modalEl = document.getElementById('modalCustomPeriod');
+            if (!modalEl) return;
+            if (!customPeriodModalInstance && window.bootstrap) {
+                customPeriodModalInstance = new bootstrap.Modal(modalEl);
+            }
+            
+            const currentPeriod = document.getElementById('activePodesPeriodText')?.textContent?.trim() || 'PODES 2024-2025';
+            const selectEl = document.getElementById('selectPresetPeriod');
+            const customInputWrapper = document.getElementById('customPeriodInputWrapper');
+            const customInput = document.getElementById('inputCustomPeriodText');
+            
+            if (selectEl) {
+                let found = false;
+                for (let i = 0; i < selectEl.options.length; i++) {
+                    if (selectEl.options[i].value === currentPeriod) {
+                        selectEl.selectedIndex = i;
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    selectEl.value = '__custom__';
+                    if (customInput) customInput.value = currentPeriod;
+                    if (customInputWrapper) customInputWrapper.style.display = 'block';
+                } else {
+                    if (customInputWrapper) customInputWrapper.style.display = 'none';
+                    if (customInput) customInput.value = '';
+                }
+            }
+            
+            if (customPeriodModalInstance) {
+                customPeriodModalInstance.show();
+            }
+        }
+
+        function onSelectPresetPeriodChange(val) {
+            const wrapper = document.getElementById('customPeriodInputWrapper');
+            const input = document.getElementById('inputCustomPeriodText');
+            if (val === '__custom__') {
+                if (wrapper) wrapper.style.display = 'block';
+                if (input) {
+                    input.focus();
+                }
+            } else {
+                if (wrapper) wrapper.style.display = 'none';
+            }
+        }
+
+        async function submitCustomPeriodForm(event) {
+            if (event) event.preventDefault();
+            const selectEl = document.getElementById('selectPresetPeriod');
+            const inputEl = document.getElementById('inputCustomPeriodText');
+            
+            let selectedPeriod = '';
+            if (selectEl && selectEl.value === '__custom__') {
+                selectedPeriod = inputEl ? inputEl.value.trim() : '';
+            } else if (selectEl) {
+                selectedPeriod = selectEl.value.trim();
+            }
+            
+            if (!selectedPeriod) {
+                alert('Silakan pilih atau masukkan label tahun/periode data yang valid!');
+                return;
+            }
+            
+            const submitBtn = document.getElementById('btnSubmitCustomPeriod');
+            const origHtml = submitBtn ? submitBtn.innerHTML : '';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Menyimpan...';
+            }
+            
+            try {
+                await switchPodesPeriod(selectedPeriod);
+                if (customPeriodModalInstance) {
+                    customPeriodModalInstance.hide();
+                }
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = origHtml;
+                }
+            }
+        }
+
+        async function switchPodesPeriod(targetPeriod) {
+            if (!targetPeriod) return;
+            
+            try {
+                const res = await fetch('/admin/podes/set-periode', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({ period: targetPeriod })
+                });
+                
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    const activePeriod = data.active_period || targetPeriod;
+                    const availablePeriods = data.available_periods || [];
+                    
+                    // 1. Update text di badge dropdown navbar
+                    const navBadgeText = document.getElementById('activePodesPeriodText');
+                    if (navBadgeText) navBadgeText.textContent = activePeriod;
+                    
+                    // 2. Update text di Ringkasan Desa sidebar
+                    const sidebarPeriod = document.getElementById('summarySidebarPeriod');
+                    if (sidebarPeriod) sidebarPeriod.textContent = activePeriod;
+                    
+                    // 3. Update text di Greeting Banner overview
+                    const overviewPeriod = document.getElementById('overviewTahunBasisData');
+                    if (overviewPeriod) overviewPeriod.textContent = activePeriod;
+                    
+                    // 4. Update dropdown list DOM
+                    renderPodesPeriodDropdown(activePeriod, availablePeriods);
+                    
+                    // 5. Update modal options DOM
+                    renderPresetSelectOptions(activePeriod, availablePeriods);
+                    
+                    showToast(data.message || `Periode data berhasil diubah ke: ${activePeriod}`);
+                } else {
+                    alert(data.message || 'Gagal mengubah periode tahun data.');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Terjadi kesalahan jaringan saat mengganti periode tahun data.');
+            }
+        }
+
+        function renderPodesPeriodDropdown(activePeriod, availablePeriods) {
+            const dropdownUl = document.getElementById('listPodesPeriodDropdown');
+            if (!dropdownUl) return;
+            
+            let html = `
+                <li class="dropdown-header text-uppercase fw-bold text-muted px-2 py-1" style="font-size: 10px; letter-spacing: 0.5px;">
+                    Ganti Periode Data
+                </li>
+            `;
+            
+            availablePeriods.forEach(p => {
+                const isActive = p === activePeriod;
+                html += `
+                    <li>
+                        <button type="button" 
+                                onclick="switchPodesPeriod('${escapeAdminHtml(p)}')" 
+                                class="dropdown-item rounded-2 py-1.5 d-flex align-items-center justify-content-between item-period-select ${isActive ? 'active fw-bold' : ''}">
+                            <span>${escapeAdminHtml(p)}</span>
+                            ${isActive ? '<i class="bi bi-check2 text-primary fw-bold ms-2"></i>' : ''}
+                        </button>
+                    </li>
+                `;
+            });
+            
+            html += `
+                <li><hr class="dropdown-divider my-1"></li>
+                <li>
+                    <button type="button" onclick="openCustomPeriodModal()" class="dropdown-item rounded-2 py-1.5 text-success fw-bold d-flex align-items-center gap-2">
+                        <i class="bi bi-plus-circle"></i>
+                        <span>+ Kustomisasi Tahun...</span>
+                    </button>
+                </li>
+            `;
+            
+            dropdownUl.innerHTML = html;
+        }
+
+        function renderPresetSelectOptions(activePeriod, availablePeriods) {
+            const selectEl = document.getElementById('selectPresetPeriod');
+            if (!selectEl) return;
+            
+            let html = '';
+            availablePeriods.forEach(p => {
+                const isSelected = p === activePeriod ? 'selected' : '';
+                html += `<option value="${escapeAdminHtml(p)}" ${isSelected}>${escapeAdminHtml(p)}</option>`;
+            });
+            html += `<option value="__custom__">+ Tulis Tahun Baru...</option>`;
+            
+            selectEl.innerHTML = html;
         }
     </script>
 </body>

@@ -4,6 +4,8 @@
 
     $liveKecamatanList = \App\Http\Controllers\AdminController::getEnrichedKecamatanList();
     $liveKecamatanCount = count($liveKecamatanList) > 0 ? count($liveKecamatanList) : 15;
+    $portalAggregate = \App\Http\Controllers\AdminController::getPortalAggregateSummary($liveKecamatanList);
+    $aggActive = $portalAggregate['active'] ?? [];
     $liveKecamatanPayload = [];
     foreach ($liveKecamatanList as $lk) {
         $desaArr = $lk['desaList'] ?? $lk['desa_list'] ?? [];
@@ -144,6 +146,8 @@
     <!-- PODES 2025 DATABASE, DESA PRESISI ENGINE & PODES EXPLORER -->
     <script>
         window.LIVE_KECAMATAN_MASTER = @json($liveKecamatanPayload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        window.PORTAL_AGGREGATE_ACTIVE = @json($aggActive, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        window.PODES_PORTAL_CATALOG = @json(file_exists(database_path('data/podes_portal_catalog.json')) ? json_decode(file_get_contents(database_path('data/podes_portal_catalog.json')), true) : [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     </script>
     <script src="/data/podes_kolut_complete_2025.js?v=20261123_03"></script>
     <script src="/js/desa_presisi_engine.js?v=20261125_02"></script>
@@ -582,22 +586,22 @@
                             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 pt-3 sm:pt-4 border-t border-slate-200/80">
                                 <div class="bg-white/90 backdrop-blur-sm rounded-xl sm:rounded-2xl p-2.5 sm:p-3 border border-slate-200/90 shadow-2xs hover:border-emerald-400 hover:shadow-md transition-all">
                                     <div class="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-wider">Penduduk 2025</div>
-                                    <div class="text-xl sm:text-2xl lg:text-[26px] font-black text-[#3B4D3B] mt-0.5 tabular-nums">145.679</div>
+                                    <div class="text-xl sm:text-2xl lg:text-[26px] font-black text-[#3B4D3B] mt-0.5 tabular-nums">{{ number_format((int) ($aggActive['total_penduduk'] ?? 145679), 0, ',', '.') }}</div>
                                     <div class="text-[9px] sm:text-[10px] text-slate-500 font-medium">Jiwa Terdata Riil</div>
                                 </div>
                                 <div class="bg-white/90 backdrop-blur-sm rounded-xl sm:rounded-2xl p-2.5 sm:p-3 border border-slate-200/90 shadow-2xs hover:border-emerald-400 hover:shadow-md transition-all">
                                     <div class="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-wider">Wilayah Adm</div>
-                                    <div class="text-xl sm:text-2xl lg:text-[26px] font-black text-slate-900 mt-0.5 tabular-nums">15 / 133</div>
+                                    <div class="text-xl sm:text-2xl lg:text-[26px] font-black text-slate-900 mt-0.5 tabular-nums">{{ (int) ($aggActive['total_kecamatan'] ?? 15) }} / {{ (int) ($aggActive['total_desa'] ?? 133) }}</div>
                                     <div class="text-[9px] sm:text-[10px] text-slate-500 font-medium">Kec / Desa-Kelurahan</div>
                                 </div>
                                 <div class="bg-white/90 backdrop-blur-sm rounded-xl sm:rounded-2xl p-2.5 sm:p-3 border border-slate-200/90 shadow-2xs hover:border-emerald-400 hover:shadow-md transition-all">
                                     <div class="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-wider">Rasio Listrik</div>
-                                    <div class="text-xl sm:text-2xl lg:text-[26px] font-black text-emerald-600 mt-0.5 tabular-nums">99,55%</div>
-                                    <div class="text-[9px] sm:text-[10px] text-slate-500 font-medium">38.077 KK Berlistrik</div>
+                                    <div class="text-xl sm:text-2xl lg:text-[26px] font-black text-emerald-600 mt-0.5 tabular-nums">{{ number_format((float) ($aggActive['rasio_listrik'] ?? 91.50), 2, ',', '.') }}%</div>
+                                    <div class="text-[9px] sm:text-[10px] text-slate-500 font-medium">{{ number_format((int) ($aggActive['total_pln_kk'] ?? 38077), 0, ',', '.') }} KK Berlistrik</div>
                                 </div>
                                 <div class="bg-white/90 backdrop-blur-sm rounded-xl sm:rounded-2xl p-2.5 sm:p-3 border border-slate-200/90 shadow-2xs hover:border-emerald-400 hover:shadow-md transition-all">
                                     <div class="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-wider">Sentra & IMK</div>
-                                    <div class="text-xl sm:text-2xl lg:text-[26px] font-black text-amber-600 mt-0.5 tabular-nums">3.622</div>
+                                    <div class="text-xl sm:text-2xl lg:text-[26px] font-black text-amber-600 mt-0.5 tabular-nums">{{ number_format((int) ($aggActive['total_imk'] ?? 3622), 0, ',', '.') }}</div>
                                     <div class="text-[9px] sm:text-[10px] text-slate-500 font-medium">Unit Usaha Produktif</div>
                                 </div>
                             </div>
@@ -914,9 +918,9 @@
                         <div class="flex items-center justify-between mb-3">
                             <div class="flex items-center gap-2">
                                 <span class="w-2.5 h-2.5 rounded-full bg-[#3B4D3B]"></span>
-                                <h3 class="font-extrabold text-sm uppercase tracking-wider text-slate-700">Ringkasan Agregat Kabupaten Kolaka Utara</h3>
+                                <h3 id="explorerAggregateTitle" class="font-extrabold text-sm uppercase tracking-wider text-slate-700">{{ $aggActive['judul_ringkasan'] ?? 'Ringkasan Agregat Kabupaten Kolaka Utara' }}</h3>
                             </div>
-                            <span class="text-[11px] font-semibold text-slate-500">BPS PODES 2025</span>
+                            <span id="explorerAggregateSource" class="text-[11px] font-semibold text-slate-500">{{ $aggActive['label_sumber'] ?? 'BPS PODES 2025' }}</span>
                         </div>
                         <div id="explorerAggregateSummary">
                             <!-- Injected by podes_explorer.js -->
@@ -1167,52 +1171,63 @@
                         </div>
                     </div>
 
-                    <!-- Topic Selector Bar (Clean Titles - No "Tabel" Word!) -->
-                    <div class="space-y-2">
-                        <div class="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-wider">
-                            <span class="flex items-center gap-1.5">
-                                <i class="bi bi-sliders text-emerald-600"></i>
-                                <span>Pilih Indikator Analisis:</span>
-                            </span>
-                            <span id="autoAnalysisCurrentTopicName" class="text-slate-800 font-extrabold normal-case">
-                                Sentra Industri Mikro & Kecil (IMK)
-                            </span>
+                    <!-- ========================================================================= -->
+                    <!-- 2-LEVEL CASCADING INDICATOR SELECTOR (TEMATIK & SHEET INDIKATOR BERSIH)  -->
+                    <!-- ========================================================================= -->
+                    <div class="space-y-3.5 bg-slate-50/70 p-4 sm:p-5 rounded-3xl border border-slate-200/90 shadow-2xs">
+                        <!-- LEVEL 1: Pilih Kelompok Data PODES (Tema/Berkas) -->
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3.5 pb-3 border-b border-slate-200/80">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-2xl bg-[#3B4D3B] text-white flex items-center justify-center font-bold shadow-xs shrink-0">
+                                    <i class="bi bi-folder2-open text-xl"></i>
+                                </div>
+                                <div>
+                                    <label for="portalPodesModuleSelect" class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider block">
+                                        1. Kelompok Data PODES
+                                    </label>
+                                    <div class="relative mt-0.5">
+                                        <select id="portalPodesModuleSelect" 
+                                                onchange="window.PresisiEngine.onModuleChange(this.value)" 
+                                                class="text-xs font-black text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-1.5 pr-8 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 cursor-pointer shadow-2xs">
+                                            <!-- Dynamically populated from PODES_PORTAL_CATALOG -->
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2 flex-wrap text-xs">
+                                <span class="text-slate-500 font-bold text-[11px]">Indikator Aktif:</span>
+                                <span id="autoAnalysisCurrentTopicName" class="px-3.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-950 font-black border border-emerald-300 shadow-2xs text-xs">
+                                    Industri Mikro & Kecil
+                                </span>
+                                <!-- Saling terhubung dengan Admin -->
+                                <a id="btnSyncToAdmin" 
+                                   href="/admin" 
+                                   target="_blank" 
+                                   title="Buka dan kelola data indikator ini di Workspace Admin PODES" 
+                                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-[#3B4D3B] font-extrabold border border-emerald-300 shadow-2xs text-[11px] transition">
+                                    <i class="bi bi-box-arrow-up-right text-emerald-600"></i>
+                                    <span>Kelola di Admin</span>
+                                </a>
+                            </div>
                         </div>
 
-                        <!-- Horizontal Scrollable Topic Chips (WITHOUT "Tabel" word) -->
-                        <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin scrollbar-thumb-slate-200 text-xs">
-                            <button type="button" onclick="window.PresisiEngine.setAnalysisTopic('imk')" id="topic-chip-imk" class="analysis-topic-chip px-3.5 py-2 rounded-xl font-bold whitespace-nowrap transition-all flex items-center gap-2 bg-[#3B4D3B] text-white shadow-xs">
-                                <i class="bi bi-buildings"></i>
-                                <span>Industri Mikro & Kecil</span>
-                            </button>
-                            <button type="button" onclick="window.PresisiEngine.setAnalysisTopic('listrik')" id="topic-chip-listrik" class="analysis-topic-chip px-3.5 py-2 rounded-xl font-bold whitespace-nowrap transition-all flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700">
-                                <i class="bi bi-lightning-charge"></i>
-                                <span>Elektrifikasi & Energi</span>
-                            </button>
-                            <button type="button" onclick="window.PresisiEngine.setAnalysisTopic('pasar')" id="topic-chip-pasar" class="analysis-topic-chip px-3.5 py-2 rounded-xl font-bold whitespace-nowrap transition-all flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700">
-                                <i class="bi bi-shop"></i>
-                                <span>Sarana Perdagangan & Pasar</span>
-                            </button>
-                            <button type="button" onclick="window.PresisiEngine.setAnalysisTopic('kesehatan')" id="topic-chip-kesehatan" class="analysis-topic-chip px-3.5 py-2 rounded-xl font-bold whitespace-nowrap transition-all flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700">
-                                <i class="bi bi-heart-pulse"></i>
-                                <span>Kesehatan & Posyandu</span>
-                            </button>
-                            <button type="button" onclick="window.PresisiEngine.setAnalysisTopic('pendidikan')" id="topic-chip-pendidikan" class="analysis-topic-chip px-3.5 py-2 rounded-xl font-bold whitespace-nowrap transition-all flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700">
-                                <i class="bi bi-mortarboard"></i>
-                                <span>Sarana Pendidikan</span>
-                            </button>
-                            <button type="button" onclick="window.PresisiEngine.setAnalysisTopic('komunikasi')" id="topic-chip-komunikasi" class="analysis-topic-chip px-3.5 py-2 rounded-xl font-bold whitespace-nowrap transition-all flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700">
-                                <i class="bi bi-broadcast"></i>
-                                <span>BTS & Sinyal Internet</span>
-                            </button>
-                            <button type="button" onclick="window.PresisiEngine.setAnalysisTopic('keuangan')" id="topic-chip-keuangan" class="analysis-topic-chip px-3.5 py-2 rounded-xl font-bold whitespace-nowrap transition-all flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700">
-                                <i class="bi bi-wallet2"></i>
-                                <span>Kemandirian BUMDes</span>
-                            </button>
-                            <button type="button" onclick="window.PresisiEngine.setAnalysisTopic('pemerintah')" id="topic-chip-pemerintah" class="analysis-topic-chip px-3.5 py-2 rounded-xl font-bold whitespace-nowrap transition-all flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700">
-                                <i class="bi bi-people"></i>
-                                <span>Aparatur Desa</span>
-                            </button>
+                        <!-- LEVEL 2: Pilih Sheet Data Indikator (Clean Titles - No "Tabel" Word!) -->
+                        <div>
+                            <div class="flex items-center justify-between text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2">
+                                <span class="flex items-center gap-1.5">
+                                    <i class="bi bi-grid-3x3-gap-fill text-emerald-600"></i>
+                                    <span>2. Pilih Indikator Data (<span id="portalSheetCountBadge" class="text-emerald-700">7 Indikator</span>):</span>
+                                </span>
+                                <span class="text-[10px] text-slate-500 normal-case font-normal italic hidden sm:inline">
+                                    *Klik indikator untuk memperbarui perankingan & analisis
+                                </span>
+                            </div>
+
+                            <!-- Horizontal Dynamic Sheet Indicator Pills (NO "Tabel" prefix!) -->
+                            <div id="portalPodesSheetPillsContainer" class="flex items-center gap-2 overflow-x-auto pb-1.5 scrollbar-thin scrollbar-thumb-slate-200 text-xs">
+                                <!-- Dynamic pills rendered by window.PresisiEngine -->
+                            </div>
                         </div>
                     </div>
 
@@ -1440,762 +1455,138 @@
                 </div>
 
                 <div class="w-full">
-                    
-        <div id="card-desacan-kamisi" class="desacan-detail-card" style="display: block;">
-            <div class="bg-gradient-to-r from-[#1D241E] via-[#3B4D3B] to-[#566B53] rounded-2xl p-6 sm:p-8 text-white mb-6 relative overflow-hidden shadow-lg">
-                <div class="absolute -right-10 -bottom-10 opacity-10 pointer-events-none">
-                    <svg class="w-64 h-64" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-                </div>
-                <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div>
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E6ECE6]0/30 border border-emerald-400/40 text-emerald-200 text-xs font-semibold mb-2">
-                            <span>⭐ DESA CINTA STATISTIK (DESCAN) BPS 2025</span>
+                    @php
+                        $descanOrder = ['kamisi', 'koroha', 'malamala', 'lapolu', 'tanggeawo', 'mattirobulu'];
+                    @endphp
+                    @foreach($descanOrder as $idx => $slug)
+                        @php
+                            $d = $descanMonografi[$slug] ?? [];
+                        @endphp
+                        <div id="card-desacan-{{ $slug }}" class="desacan-detail-card" style="display: {{ $idx === 0 ? 'block' : 'none' }};">
+                            <div class="bg-gradient-to-r from-[#1D241E] via-[#3B4D3B] to-[#566B53] rounded-2xl p-6 sm:p-8 text-white mb-6 relative overflow-hidden shadow-lg">
+                                <div class="absolute -right-10 -bottom-10 opacity-10 pointer-events-none">
+                                    <svg class="w-64 h-64" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                                </div>
+                                <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                    <div>
+                                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E6ECE6]0/30 border border-emerald-400/40 text-emerald-200 text-xs font-semibold mb-2">
+                                            <span>⭐ DESA CINTA STATISTIK (DESCAN) BPS 2025</span>
+                                        </div>
+                                        <h3 class="text-3xl sm:text-4xl font-extrabold tracking-tight">{{ $d['nama'] ?? ('Desa ' . ucfirst($slug)) }}</h3>
+                                        <p class="text-emerald-100 text-sm mt-1">Kecamatan {{ $d['kecamatan'] ?? '-' }} • Kabupaten Kolaka Utara • Status: <span class="font-bold underline decoration-emerald-400">{{ $d['status'] ?? 'Desa' }}</span></p>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <a href="/descan/desa/{{ $slug }}" class="px-5 py-2.5 rounded-xl bg-white text-[#1D241E] hover:bg-[#E6ECE6] font-bold text-xs sm:text-sm shadow-md transition-all flex items-center gap-2">
+                                            <span>Buka Portal DESCAN</span>
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                                        </a>
+                                        <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-emerald-700/60 hover:bg-emerald-700 text-white font-semibold text-xs border border-emerald-500/40 transition-all flex items-center gap-1.5">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                                            <span>Cetak</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
+                                <!-- 1. Demografi & Kependudukan -->
+                                <div class="bg-white rounded-2xl p-5 border border-[#DCE3DD]/90 shadow-sm hover:shadow-md transition-all">
+                                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+                                        <div class="flex items-center gap-2.5">
+                                            <div class="w-8 h-8 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center font-bold text-base"><i class="bi bi-people-fill"></i></div>
+                                            <h4 class="font-bold text-sm text-slate-800">Kependudukan</h4>
+                                        </div>
+                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">TABEL 2.1</span>
+                                    </div>
+                                    <div class="space-y-2.5 text-xs text-slate-600">
+                                        <div class="flex justify-between items-center"><span class="text-slate-500">Total Penduduk:</span><span class="font-extrabold text-slate-800 text-sm">{{ number_format($d['total_penduduk'] ?? 0) }} Jiwa</span></div>
+                                        <div class="flex justify-between items-center"><span class="text-slate-500">Laki-laki:</span><span class="font-semibold text-slate-700">{{ number_format($d['penduduk_l'] ?? 0) }} Jiwa</span></div>
+                                        <div class="flex justify-between items-center"><span class="text-slate-500">Perempuan:</span><span class="font-semibold text-slate-700">{{ number_format($d['penduduk_p'] ?? 0) }} Jiwa</span></div>
+                                        <div class="flex justify-between items-center"><span class="text-slate-500">Sex Ratio:</span><span class="font-semibold text-slate-700">{{ number_format((float) ($d['sex_ratio'] ?? 100), 2) }}</span></div>
+                                        <div class="flex justify-between items-center"><span class="text-slate-500">Kepadatan:</span><span class="font-semibold text-slate-700">{{ number_format((float) ($d['kepadatan'] ?? 0), 2) }} /km²</span></div>
+                                    </div>
+                                </div>
+
+                                <!-- 2. Ekonomi & Industri Mikro (IMK) -->
+                                <div class="bg-white rounded-2xl p-5 border border-[#DCE3DD]/90 shadow-sm hover:shadow-md transition-all">
+                                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+                                        <div class="flex items-center gap-2.5">
+                                            <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-base"><i class="bi bi-buildings-fill"></i></div>
+                                            <h4 class="font-bold text-sm text-slate-800">Ekonomi &amp; IMK</h4>
+                                        </div>
+                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">TABEL 4.1</span>
+                                    </div>
+                                    <div class="space-y-2.5 text-xs text-slate-600">
+                                        <div class="flex justify-between items-center"><span class="text-slate-500">Industri Mikro (IMK):</span><span class="font-extrabold text-amber-600 text-sm">{{ number_format($d['imk'] ?? 0) }} Unit</span></div>
+                                        <div class="flex justify-between items-center"><span class="text-slate-500">Subsektor Utama:</span><span class="font-semibold text-slate-700 truncate max-w-[120px]">{{ $d['subsektor_utama'] ?? 'Tanaman Perkebunan' }}</span></div>
+                                        <div class="flex justify-between items-center"><span class="text-slate-500">Komoditas:</span><span class="font-semibold text-slate-700">{{ $d['komoditas'] ?? 'Kakao' }}</span></div>
+                                        <div class="flex justify-between items-center"><span class="text-slate-500">Minimarket/Toko:</span><span class="font-semibold text-slate-700">{{ number_format($d['minimarket'] ?? 0) }} Unit</span></div>
+                                        <div class="flex justify-between items-center"><span class="text-slate-500">Akses KUR/KUK:</span><span class="font-semibold text-slate-700">{{ $d['akses_kur'] ?? 'Ada' }}</span></div>
+                                    </div>
+                                </div>
+
+                                <!-- 3. Lingkungan & Elektrifikasi -->
+                                <div class="bg-white rounded-2xl p-5 border border-[#DCE3DD]/90 shadow-sm hover:shadow-md transition-all">
+                                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+                                        <div class="flex items-center gap-2.5">
+                                            <div class="w-8 h-8 rounded-lg bg-[#E6ECE6] text-[#3B4D3B] flex items-center justify-center font-bold text-base"><i class="bi bi-lightning-charge-fill"></i></div>
+                                            <h4 class="font-bold text-sm text-slate-800">Elektrifikasi &amp; Alam</h4>
+                                        </div>
+                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-[#3B4D3B]">TABEL 5.1</span>
+                                    </div>
+                                    <div class="space-y-2.5 text-xs text-slate-600">
+                                        <div class="flex justify-between items-center"><span class="text-slate-500">Listrik PLN:</span><span class="font-extrabold text-[#3B4D3B] text-sm">{{ number_format($d['pln_kk'] ?? 0) }} KK</span></div>
+                                        <div class="flex justify-between items-center"><span class="text-slate-500">Non-PLN / Mandiri:</span><span class="font-semibold text-slate-700">{{ number_format($d['non_pln_kk'] ?? 0) }} KK</span></div>
+                                        <div class="flex justify-between items-center"><span class="text-slate-500">Penerangan Jalan:</span><span class="font-semibold text-slate-700 truncate max-w-[120px]">{{ $d['penerangan_jalan'] ?? 'Ada, Sebagian Besar' }}</span></div>
+                                        <div class="flex justify-between items-center"><span class="text-slate-500">Pencemaran:</span><span class="font-semibold text-[#566B53]">{{ $d['pencemaran'] ?? 'Bebas Tercemar' }}</span></div>
+                                        <div class="flex justify-between items-center"><span class="text-slate-500">Bentang Alam:</span><span class="font-semibold text-slate-700">{{ $d['bentang_alam'] ?? 'Daratan' }}</span></div>
+                                    </div>
+                                </div>
+
+                                <!-- 4. Pemerintahan & BUMDes -->
+                                <div class="bg-white rounded-2xl p-5 border border-[#DCE3DD]/90 shadow-sm hover:shadow-md transition-all">
+                                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+                                        <div class="flex items-center gap-2.5">
+                                            <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center font-bold text-base"><i class="bi bi-shield-check"></i></div>
+                                            <h4 class="font-bold text-sm text-slate-800">Tata Kelola &amp; Aset</h4>
+                                        </div>
+                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">TABEL 6.1</span>
+                                    </div>
+                                    <div class="space-y-2.5 text-xs text-slate-600">
+                                        <div class="flex justify-between items-center"><span class="text-slate-500">Aparatur Desa:</span><span class="font-extrabold text-indigo-700 text-sm">{{ number_format($d['aparatur_desa'] ?? 0) }} Orang</span></div>
+                                        <div class="flex justify-between items-center"><span class="text-slate-500">Keberadaan BUMDes:</span><span class="font-semibold text-[#566B53] font-bold">{{ number_format($d['bumdes'] ?? 0) }} Unit</span></div>
+                                        <div class="flex justify-between items-center"><span class="text-slate-500">Status SISKEUDES:</span><span class="font-semibold text-[#566B53]">{{ $d['siskeudes'] ?? 'Diperbaharui' }}</span></div>
+                                        <div class="flex justify-between items-center"><span class="text-slate-500">Status SID:</span><span class="font-semibold text-slate-700">{{ $d['status_sid'] ?? 'Tidak Ada' }}</span></div>
+                                        <div class="flex justify-between items-center"><span class="text-slate-500">Peraturan Desa (Perdes):</span><span class="font-semibold text-slate-700">{{ $d['perdes'] ?? 'Ada' }}</span></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-50 rounded-2xl p-5 border border-[#DCE3DD]/80 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                                <div class="flex items-start gap-3">
+                                    <span class="text-2xl"><i class="bi bi-mortarboard-fill"></i></span>
+                                    <div>
+                                        <div class="font-bold text-slate-800">Fasilitas Pendidikan Terpadu</div>
+                                        <div class="text-slate-500 mt-0.5">TK: {{ $d['pendidikan_tk'] ?? 0 }} • SD/MI: {{ $d['pendidikan_sd'] ?? 0 }} • SMP/MTs: {{ $d['pendidikan_smp'] ?? 0 }} • Total: {{ $d['pendidikan_total'] ?? (($d['pendidikan_tk'] ?? 0) + ($d['pendidikan_sd'] ?? 0) + ($d['pendidikan_smp'] ?? 0)) }} unit pendidikan.</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-3">
+                                    <span class="text-2xl"><i class="bi bi-hospital-fill"></i></span>
+                                    <div>
+                                        <div class="font-bold text-slate-800">Layanan Kesehatan &amp; Posyandu</div>
+                                        <div class="text-slate-500 mt-0.5">Pustu/Poskesdes: {{ $d['faskes_poskesdes'] ?? 0 }} • Posyandu Aktif: {{ $d['faskes_posyandu'] ?? 0 }} • Posbindu: {{ $d['faskes_posbindu'] ?? 0 }} • Apotek: {{ $d['faskes_apotek'] ?? 0 }}.</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-3">
+                                    <span class="text-2xl"><i class="bi bi-person-fill"></i></span>
+                                    <div>
+                                        <div class="font-bold text-slate-800">Kepemimpinan Desa</div>
+                                        <div class="text-slate-500 mt-0.5">{{ $d['kades_info'] ?? 'Kades (Pendidikan S1)' }} • {{ $d['sekdes_info'] ?? 'Sekdes (Pendidikan S1)' }}.</div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <h3 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Desa Kamisi</h3>
-                        <p class="text-emerald-100 text-sm mt-1">Kecamatan Kodeoha • Kabupaten Kolaka Utara • Status: <span class="font-bold underline decoration-emerald-400">Desa</span></p>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <a href="/descan/desa/kamisi" class="px-5 py-2.5 rounded-xl bg-white text-[#1D241E] hover:bg-[#E6ECE6] font-bold text-xs sm:text-sm shadow-md transition-all flex items-center gap-2">
-                            <span>Buka Portal DESCAN</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                        </a>
-                        <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-emerald-700/60 hover:bg-emerald-700 text-white font-semibold text-xs border border-emerald-500/40 transition-all flex items-center gap-1.5">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                            <span>Cetak</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
-                <!-- 1. Demografi & Kependudukan -->
-                <div class="bg-white rounded-2xl p-5 border border-[#DCE3DD]/90 shadow-sm hover:shadow-md transition-all">
-                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center font-bold text-base"><i class="bi bi-people-fill"></i></div>
-                            <h4 class="font-bold text-sm text-slate-800">Kependudukan</h4>
-                        </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">TABEL 2.1</span>
-                    </div>
-                    <div class="space-y-2.5 text-xs text-slate-600">
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Total Penduduk:</span><span class="font-extrabold text-slate-800 text-sm">1,197 Jiwa</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Laki-laki:</span><span class="font-semibold text-slate-700">621 Jiwa</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Perempuan:</span><span class="font-semibold text-slate-700">576 Jiwa</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Sex Ratio:</span><span class="font-semibold text-slate-700">107.81</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Kepadatan:</span><span class="font-semibold text-slate-700">562.61 /km²</span></div>
-                    </div>
-                </div>
-
-                <!-- 2. Ekonomi & Industri Mikro (IMK) -->
-                <div class="bg-white rounded-2xl p-5 border border-[#DCE3DD]/90 shadow-sm hover:shadow-md transition-all">
-                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-base"><i class="bi bi-buildings-fill"></i></div>
-                            <h4 class="font-bold text-sm text-slate-800">Ekonomi & IMK</h4>
-                        </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">TABEL 4.1</span>
-                    </div>
-                    <div class="space-y-2.5 text-xs text-slate-600">
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Industri Mikro (IMK):</span><span class="font-extrabold text-amber-600 text-sm">14 Unit</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Subsektor Utama:</span><span class="font-semibold text-slate-700 truncate max-w-[120px]">Tanaman Perkebunan</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Komoditas:</span><span class="font-semibold text-slate-700">Kakao</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Minimarket/Toko:</span><span class="font-semibold text-slate-700">1 Unit</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Akses KUR/KUK:</span><span class="font-semibold text-slate-700">Ada</span></div>
-                    </div>
-                </div>
-
-                <!-- 3. Lingkungan & Elektrifikasi -->
-                <div class="bg-white rounded-2xl p-5 border border-[#DCE3DD]/90 shadow-sm hover:shadow-md transition-all">
-                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-[#E6ECE6] text-[#3B4D3B] flex items-center justify-center font-bold text-base"><i class="bi bi-lightning-charge-fill"></i></div>
-                            <h4 class="font-bold text-sm text-slate-800">Elektrifikasi & Alam</h4>
-                        </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-[#3B4D3B]">TABEL 5.1</span>
-                    </div>
-                    <div class="space-y-2.5 text-xs text-slate-600">
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Listrik PLN:</span><span class="font-extrabold text-[#3B4D3B] text-sm">394 KK</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Non-PLN / Mandiri:</span><span class="font-semibold text-slate-700">0 KK</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Penerangan Jalan:</span><span class="font-semibold text-slate-700 truncate max-w-[120px]">Ada, Sebagian Besar</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Pencemaran:</span><span class="font-semibold text-[#566B53]">Bebas Tercemar</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Bentang Alam:</span><span class="font-semibold text-slate-700">Pesisir & Laut</span></div>
-                    </div>
-                </div>
-
-                <!-- 4. Pemerintahan & BUMDes -->
-                <div class="bg-white rounded-2xl p-5 border border-[#DCE3DD]/90 shadow-sm hover:shadow-md transition-all">
-                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center font-bold text-base"><i class="bi bi-shield-check"></i></div>
-                            <h4 class="font-bold text-sm text-slate-800">Tata Kelola & Aset</h4>
-                        </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">TABEL 6.1</span>
-                    </div>
-                    <div class="space-y-2.5 text-xs text-slate-600">
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Aparatur Desa:</span><span class="font-extrabold text-indigo-700 text-sm">8 Orang</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Keberadaan BUMDes:</span><span class="font-semibold text-[#566B53] font-bold">1 Unit</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Status SISKEUDES:</span><span class="font-semibold text-[#566B53]">Diperbaharui</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Status SID:</span><span class="font-semibold text-slate-700">Tidak Ada</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Peraturan Desa (Perdes):</span><span class="font-semibold text-slate-700">Ada</span></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-slate-50 rounded-2xl p-5 border border-[#DCE3DD]/80 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                <div class="flex items-start gap-3">
-                    <span class="text-2xl"><i class="bi bi-mortarboard-fill"></i></span>
-                    <div>
-                        <div class="font-bold text-slate-800">Fasilitas Pendidikan Terpadu</div>
-                        <div class="text-slate-500 mt-0.5">TK: 1 • SD/MI: 1 • SMP/MTs: 0 • Total: 2 unit pendidikan.</div>
-                    </div>
-                </div>
-                <div class="flex items-start gap-3">
-                    <span class="text-2xl"><i class="bi bi-hospital-fill"></i></span>
-                    <div>
-                        <div class="font-bold text-slate-800">Layanan Kesehatan & Posyandu</div>
-                        <div class="text-slate-500 mt-0.5">Pustu/Poskesdes: 1 • Posyandu Aktif: 1 • Posbindu: 1 • Apotek: 1.</div>
-                    </div>
-                </div>
-                <div class="flex items-start gap-3">
-                    <span class="text-2xl"><i class="bi bi-person-fill"></i></span>
-                    <div>
-                        <div class="font-bold text-slate-800">Kepemimpinan Desa</div>
-                        <div class="text-slate-500 mt-0.5">Kades (Laki-laki, >= 55 Thn, Diploma IV/S1) • Sekdes (Laki-laki, 35-44 Thn, Diploma IV/S1).</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    
-
-        <div id="card-desacan-koroha" class="desacan-detail-card" style="display: none;">
-            <div class="bg-gradient-to-r from-[#1D241E] via-[#3B4D3B] to-[#566B53] rounded-2xl p-6 sm:p-8 text-white mb-6 relative overflow-hidden shadow-lg">
-                <div class="absolute -right-10 -bottom-10 opacity-10 pointer-events-none">
-                    <svg class="w-64 h-64" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-                </div>
-                <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div>
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E6ECE6]0/30 border border-emerald-400/40 text-emerald-200 text-xs font-semibold mb-2">
-                            <span>⭐ DESA CINTA STATISTIK (DESCAN) BPS 2025</span>
-                        </div>
-                        <h3 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Desa Koroha</h3>
-                        <p class="text-emerald-100 text-sm mt-1">Kecamatan Kodeoha • Kabupaten Kolaka Utara • Status: <span class="font-bold underline decoration-emerald-400">Desa</span></p>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <a href="/descan/desa/koroha" class="px-5 py-2.5 rounded-xl bg-white text-[#1D241E] hover:bg-[#E6ECE6] font-bold text-xs sm:text-sm shadow-md transition-all flex items-center gap-2">
-                            <span>Buka Portal DESCAN</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                        </a>
-                        <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-emerald-700/60 hover:bg-emerald-700 text-white font-semibold text-xs border border-emerald-500/40 transition-all flex items-center gap-1.5">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                            <span>Cetak</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
-                <!-- 1. Demografi & Kependudukan -->
-                <div class="bg-white rounded-2xl p-5 border border-[#DCE3DD]/90 shadow-sm hover:shadow-md transition-all">
-                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center font-bold text-base"><i class="bi bi-people-fill"></i></div>
-                            <h4 class="font-bold text-sm text-slate-800">Kependudukan</h4>
-                        </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">TABEL 2.1</span>
-                    </div>
-                    <div class="space-y-2.5 text-xs text-slate-600">
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Total Penduduk:</span><span class="font-extrabold text-slate-800 text-sm">1,217 Jiwa</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Laki-laki:</span><span class="font-semibold text-slate-700">620 Jiwa</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Perempuan:</span><span class="font-semibold text-slate-700">597 Jiwa</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Sex Ratio:</span><span class="font-semibold text-slate-700">103.85</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Kepadatan:</span><span class="font-semibold text-slate-700">420.49 /km²</span></div>
-                    </div>
-                </div>
-
-                <!-- 2. Ekonomi & Industri Mikro (IMK) -->
-                <div class="bg-white rounded-2xl p-5 border border-[#DCE3DD]/90 shadow-sm hover:shadow-md transition-all">
-                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-base"><i class="bi bi-buildings-fill"></i></div>
-                            <h4 class="font-bold text-sm text-slate-800">Ekonomi & IMK</h4>
-                        </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">TABEL 4.1</span>
-                    </div>
-                    <div class="space-y-2.5 text-xs text-slate-600">
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Industri Mikro (IMK):</span><span class="font-extrabold text-amber-600 text-sm">16 Unit</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Subsektor Utama:</span><span class="font-semibold text-slate-700 truncate max-w-[120px]">Tanaman Perkebunan</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Komoditas:</span><span class="font-semibold text-slate-700">Kakao</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Minimarket/Toko:</span><span class="font-semibold text-slate-700">0 Unit</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Akses KUR/KUK:</span><span class="font-semibold text-slate-700">Ada</span></div>
-                    </div>
-                </div>
-
-                <!-- 3. Lingkungan & Elektrifikasi -->
-                <div class="bg-white rounded-2xl p-5 border border-[#DCE3DD]/90 shadow-sm hover:shadow-md transition-all">
-                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-[#E6ECE6] text-[#3B4D3B] flex items-center justify-center font-bold text-base"><i class="bi bi-lightning-charge-fill"></i></div>
-                            <h4 class="font-bold text-sm text-slate-800">Elektrifikasi & Alam</h4>
-                        </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-[#3B4D3B]">TABEL 5.1</span>
-                    </div>
-                    <div class="space-y-2.5 text-xs text-slate-600">
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Listrik PLN:</span><span class="font-extrabold text-[#3B4D3B] text-sm">335 KK</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Non-PLN / Mandiri:</span><span class="font-semibold text-slate-700">0 KK</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Penerangan Jalan:</span><span class="font-semibold text-slate-700 truncate max-w-[120px]">Ada, Sebagian Besar</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Pencemaran:</span><span class="font-semibold text-[#566B53]">Bebas Tercemar</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Bentang Alam:</span><span class="font-semibold text-slate-700">Pesisir & Laut</span></div>
-                    </div>
-                </div>
-
-                <!-- 4. Pemerintahan & BUMDes -->
-                <div class="bg-white rounded-2xl p-5 border border-[#DCE3DD]/90 shadow-sm hover:shadow-md transition-all">
-                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center font-bold text-base"><i class="bi bi-shield-check"></i></div>
-                            <h4 class="font-bold text-sm text-slate-800">Tata Kelola & Aset</h4>
-                        </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">TABEL 6.1</span>
-                    </div>
-                    <div class="space-y-2.5 text-xs text-slate-600">
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Aparatur Desa:</span><span class="font-extrabold text-indigo-700 text-sm">8 Orang</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Keberadaan BUMDes:</span><span class="font-semibold text-[#566B53] font-bold">1 Unit</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Status SISKEUDES:</span><span class="font-semibold text-[#566B53]">Diperbaharui</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Status SID:</span><span class="font-semibold text-slate-700">Tidak Ada</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Peraturan Desa (Perdes):</span><span class="font-semibold text-slate-700">Ada</span></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-slate-50 rounded-2xl p-5 border border-[#DCE3DD]/80 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                <div class="flex items-start gap-3">
-                    <span class="text-2xl"><i class="bi bi-mortarboard-fill"></i></span>
-                    <div>
-                        <div class="font-bold text-slate-800">Fasilitas Pendidikan Terpadu</div>
-                        <div class="text-slate-500 mt-0.5">TK: 1 • SD/MI: 1 • SMP/MTs: 1 • Total: 3 unit pendidikan.</div>
-                    </div>
-                </div>
-                <div class="flex items-start gap-3">
-                    <span class="text-2xl"><i class="bi bi-hospital-fill"></i></span>
-                    <div>
-                        <div class="font-bold text-slate-800">Layanan Kesehatan & Posyandu</div>
-                        <div class="text-slate-500 mt-0.5">Pustu/Poskesdes: 0 • Posyandu Aktif: 1 • Posbindu: 0 • Apotek: 0.</div>
-                    </div>
-                </div>
-                <div class="flex items-start gap-3">
-                    <span class="text-2xl"><i class="bi bi-person-fill"></i></span>
-                    <div>
-                        <div class="font-bold text-slate-800">Kepemimpinan Desa</div>
-                        <div class="text-slate-500 mt-0.5">Kades (Laki-laki, 25-34 Thn, Diploma IV/S1) • Sekdes (Laki-laki, 25-34 Thn, Diploma IV/S1).</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    
-
-        <div id="card-desacan-malamala" class="desacan-detail-card" style="display: none;">
-            <div class="bg-gradient-to-r from-[#1D241E] via-[#3B4D3B] to-[#566B53] rounded-2xl p-6 sm:p-8 text-white mb-6 relative overflow-hidden shadow-lg">
-                <div class="absolute -right-10 -bottom-10 opacity-10 pointer-events-none">
-                    <svg class="w-64 h-64" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-                </div>
-                <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div>
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E6ECE6]0/30 border border-emerald-400/40 text-emerald-200 text-xs font-semibold mb-2">
-                            <span>⭐ DESA CINTA STATISTIK (DESCAN) BPS 2025</span>
-                        </div>
-                        <h3 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Desa Mala Mala</h3>
-                        <p class="text-emerald-100 text-sm mt-1">Kecamatan Kodeoha • Kabupaten Kolaka Utara • Status: <span class="font-bold underline decoration-emerald-400">Kelurahan</span></p>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <a href="/descan/desa/malamala" class="px-5 py-2.5 rounded-xl bg-white text-[#1D241E] hover:bg-[#E6ECE6] font-bold text-xs sm:text-sm shadow-md transition-all flex items-center gap-2">
-                            <span>Buka Portal DESCAN</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                        </a>
-                        <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-emerald-700/60 hover:bg-emerald-700 text-white font-semibold text-xs border border-emerald-500/40 transition-all flex items-center gap-1.5">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                            <span>Cetak</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
-                <!-- 1. Demografi & Kependudukan -->
-                <div class="bg-white rounded-2xl p-5 border border-[#DCE3DD]/90 shadow-sm hover:shadow-md transition-all">
-                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center font-bold text-base"><i class="bi bi-people-fill"></i></div>
-                            <h4 class="font-bold text-sm text-slate-800">Kependudukan</h4>
-                        </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">TABEL 2.1</span>
-                    </div>
-                    <div class="space-y-2.5 text-xs text-slate-600">
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Total Penduduk:</span><span class="font-extrabold text-slate-800 text-sm">1,155 Jiwa</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Laki-laki:</span><span class="font-semibold text-slate-700">545 Jiwa</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Perempuan:</span><span class="font-semibold text-slate-700">610 Jiwa</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Sex Ratio:</span><span class="font-semibold text-slate-700">89.34</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Kepadatan:</span><span class="font-semibold text-slate-700">1414.78 /km²</span></div>
-                    </div>
-                </div>
-
-                <!-- 2. Ekonomi & Industri Mikro (IMK) -->
-                <div class="bg-white rounded-2xl p-5 border border-[#DCE3DD]/90 shadow-sm hover:shadow-md transition-all">
-                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-base"><i class="bi bi-buildings-fill"></i></div>
-                            <h4 class="font-bold text-sm text-slate-800">Ekonomi & IMK</h4>
-                        </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">TABEL 4.1</span>
-                    </div>
-                    <div class="space-y-2.5 text-xs text-slate-600">
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Industri Mikro (IMK):</span><span class="font-extrabold text-amber-600 text-sm">2 Unit</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Subsektor Utama:</span><span class="font-semibold text-slate-700 truncate max-w-[120px]">Tanaman Perkebunan</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Komoditas:</span><span class="font-semibold text-slate-700">Kakao</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Minimarket/Toko:</span><span class="font-semibold text-slate-700">0 Unit</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Akses KUR/KUK:</span><span class="font-semibold text-slate-700">Ada</span></div>
-                    </div>
-                </div>
-
-                <!-- 3. Lingkungan & Elektrifikasi -->
-                <div class="bg-white rounded-2xl p-5 border border-[#DCE3DD]/90 shadow-sm hover:shadow-md transition-all">
-                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-[#E6ECE6] text-[#3B4D3B] flex items-center justify-center font-bold text-base"><i class="bi bi-lightning-charge-fill"></i></div>
-                            <h4 class="font-bold text-sm text-slate-800">Elektrifikasi & Alam</h4>
-                        </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-[#3B4D3B]">TABEL 5.1</span>
-                    </div>
-                    <div class="space-y-2.5 text-xs text-slate-600">
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Listrik PLN:</span><span class="font-extrabold text-[#3B4D3B] text-sm">318 KK</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Non-PLN / Mandiri:</span><span class="font-semibold text-slate-700">0 KK</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Penerangan Jalan:</span><span class="font-semibold text-slate-700 truncate max-w-[120px]">Ada, Sebagian Besar</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Pencemaran:</span><span class="font-semibold text-[#566B53]">Bebas Tercemar</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Bentang Alam:</span><span class="font-semibold text-slate-700">Pesisir & Laut</span></div>
-                    </div>
-                </div>
-
-                <!-- 4. Pemerintahan & BUMDes -->
-                <div class="bg-white rounded-2xl p-5 border border-[#DCE3DD]/90 shadow-sm hover:shadow-md transition-all">
-                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center font-bold text-base"><i class="bi bi-shield-check"></i></div>
-                            <h4 class="font-bold text-sm text-slate-800">Tata Kelola & Aset</h4>
-                        </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">TABEL 6.1</span>
-                    </div>
-                    <div class="space-y-2.5 text-xs text-slate-600">
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Aparatur Desa:</span><span class="font-extrabold text-indigo-700 text-sm">10 Orang</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Keberadaan BUMDes:</span><span class="font-semibold text-slate-500">0 Unit</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Status SISKEUDES:</span><span class="font-semibold text-[#566B53]">Tidak Ada</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Status SID:</span><span class="font-semibold text-slate-700">Tidak Ada</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Peraturan Desa (Perdes):</span><span class="font-semibold text-slate-700">Ada</span></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-slate-50 rounded-2xl p-5 border border-[#DCE3DD]/80 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                <div class="flex items-start gap-3">
-                    <span class="text-2xl"><i class="bi bi-mortarboard-fill"></i></span>
-                    <div>
-                        <div class="font-bold text-slate-800">Fasilitas Pendidikan Terpadu</div>
-                        <div class="text-slate-500 mt-0.5">TK: 1 • SD/MI: 2 • SMP/MTs: 1 • Total: 6 unit pendidikan.</div>
-                    </div>
-                </div>
-                <div class="flex items-start gap-3">
-                    <span class="text-2xl"><i class="bi bi-hospital-fill"></i></span>
-                    <div>
-                        <div class="font-bold text-slate-800">Layanan Kesehatan & Posyandu</div>
-                        <div class="text-slate-500 mt-0.5">Pustu/Poskesdes: 0 • Posyandu Aktif: 1 • Posbindu: 1 • Apotek: 0.</div>
-                    </div>
-                </div>
-                <div class="flex items-start gap-3">
-                    <span class="text-2xl"><i class="bi bi-person-fill"></i></span>
-                    <div>
-                        <div class="font-bold text-slate-800">Kepemimpinan Desa</div>
-                        <div class="text-slate-500 mt-0.5">Kades (Laki-laki, 45-54 Thn, Diploma IV/S1) • Sekdes (Perempuan, 45-54 Thn, Diploma IV/S1).</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    
-
-        <div id="card-desacan-lapolu" class="desacan-detail-card" style="display: none;">
-            <div class="bg-gradient-to-r from-[#1D241E] via-[#3B4D3B] to-[#566B53] rounded-2xl p-6 sm:p-8 text-white mb-6 relative overflow-hidden shadow-lg">
-                <div class="absolute -right-10 -bottom-10 opacity-10 pointer-events-none">
-                    <svg class="w-64 h-64" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-                </div>
-                <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div>
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E6ECE6]0/30 border border-emerald-400/40 text-emerald-200 text-xs font-semibold mb-2">
-                            <span>⭐ DESA CINTA STATISTIK (DESCAN) BPS 2025</span>
-                        </div>
-                        <h3 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Desa Lapolu</h3>
-                        <p class="text-emerald-100 text-sm mt-1">Kecamatan Tiwu • Kabupaten Kolaka Utara • Status: <span class="font-bold underline decoration-emerald-400">Desa</span></p>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <a href="/descan/desa/lapolu" class="px-5 py-2.5 rounded-xl bg-white text-[#1D241E] hover:bg-[#E6ECE6] font-bold text-xs sm:text-sm shadow-md transition-all flex items-center gap-2">
-                            <span>Buka Portal DESCAN</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                        </a>
-                        <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-emerald-700/60 hover:bg-emerald-700 text-white font-semibold text-xs border border-emerald-500/40 transition-all flex items-center gap-1.5">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                            <span>Cetak</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
-                <!-- 1. Demografi & Kependudukan -->
-                <div class="bg-white rounded-2xl p-5 border border-[#DCE3DD]/90 shadow-sm hover:shadow-md transition-all">
-                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center font-bold text-base"><i class="bi bi-people-fill"></i></div>
-                            <h4 class="font-bold text-sm text-slate-800">Kependudukan</h4>
-                        </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">TABEL 2.1</span>
-                    </div>
-                    <div class="space-y-2.5 text-xs text-slate-600">
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Total Penduduk:</span><span class="font-extrabold text-slate-800 text-sm">1,100 Jiwa</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Laki-laki:</span><span class="font-semibold text-slate-700">585 Jiwa</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Perempuan:</span><span class="font-semibold text-slate-700">515 Jiwa</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Sex Ratio:</span><span class="font-semibold text-slate-700">113.59</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Kepadatan:</span><span class="font-semibold text-slate-700">73.53 /km²</span></div>
-                    </div>
-                </div>
-
-                <!-- 2. Ekonomi & Industri Mikro (IMK) -->
-                <div class="bg-white rounded-2xl p-5 border border-[#DCE3DD]/90 shadow-sm hover:shadow-md transition-all">
-                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-base"><i class="bi bi-buildings-fill"></i></div>
-                            <h4 class="font-bold text-sm text-slate-800">Ekonomi & IMK</h4>
-                        </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">TABEL 4.1</span>
-                    </div>
-                    <div class="space-y-2.5 text-xs text-slate-600">
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Industri Mikro (IMK):</span><span class="font-extrabold text-amber-600 text-sm">75 Unit</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Subsektor Utama:</span><span class="font-semibold text-slate-700 truncate max-w-[120px]">Tanaman Perkebunan</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Komoditas:</span><span class="font-semibold text-slate-700">Cengkeh</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Minimarket/Toko:</span><span class="font-semibold text-slate-700">0 Unit</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Akses KUR/KUK:</span><span class="font-semibold text-slate-700">Ada</span></div>
-                    </div>
-                </div>
-
-                <!-- 3. Lingkungan & Elektrifikasi -->
-                <div class="bg-white rounded-2xl p-5 border border-[#DCE3DD]/90 shadow-sm hover:shadow-md transition-all">
-                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-[#E6ECE6] text-[#3B4D3B] flex items-center justify-center font-bold text-base"><i class="bi bi-lightning-charge-fill"></i></div>
-                            <h4 class="font-bold text-sm text-slate-800">Elektrifikasi & Alam</h4>
-                        </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-[#3B4D3B]">TABEL 5.1</span>
-                    </div>
-                    <div class="space-y-2.5 text-xs text-slate-600">
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Listrik PLN:</span><span class="font-extrabold text-[#3B4D3B] text-sm">316 KK</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Non-PLN / Mandiri:</span><span class="font-semibold text-slate-700">5 KK</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Penerangan Jalan:</span><span class="font-semibold text-slate-700 truncate max-w-[120px]">Ada, Sebagian Besar</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Pencemaran:</span><span class="font-semibold text-[#566B53]">Bebas Tercemar</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Bentang Alam:</span><span class="font-semibold text-slate-700">Daratan</span></div>
-                    </div>
-                </div>
-
-                <!-- 4. Pemerintahan & BUMDes -->
-                <div class="bg-white rounded-2xl p-5 border border-[#DCE3DD]/90 shadow-sm hover:shadow-md transition-all">
-                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center font-bold text-base"><i class="bi bi-shield-check"></i></div>
-                            <h4 class="font-bold text-sm text-slate-800">Tata Kelola & Aset</h4>
-                        </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">TABEL 6.1</span>
-                    </div>
-                    <div class="space-y-2.5 text-xs text-slate-600">
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Aparatur Desa:</span><span class="font-extrabold text-indigo-700 text-sm">9 Orang</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Keberadaan BUMDes:</span><span class="font-semibold text-[#566B53] font-bold">2 Unit</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Status SISKEUDES:</span><span class="font-semibold text-[#566B53]">Diperbaharui</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Status SID:</span><span class="font-semibold text-slate-700">Tidak Ada</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Peraturan Desa (Perdes):</span><span class="font-semibold text-slate-700">Ada</span></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-slate-50 rounded-2xl p-5 border border-[#DCE3DD]/80 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                <div class="flex items-start gap-3">
-                    <span class="text-2xl"><i class="bi bi-mortarboard-fill"></i></span>
-                    <div>
-                        <div class="font-bold text-slate-800">Fasilitas Pendidikan Terpadu</div>
-                        <div class="text-slate-500 mt-0.5">TK: 1 • SD/MI: 1 • SMP/MTs: 0 • Total: 2 unit pendidikan.</div>
-                    </div>
-                </div>
-                <div class="flex items-start gap-3">
-                    <span class="text-2xl"><i class="bi bi-hospital-fill"></i></span>
-                    <div>
-                        <div class="font-bold text-slate-800">Layanan Kesehatan & Posyandu</div>
-                        <div class="text-slate-500 mt-0.5">Pustu/Poskesdes: 0 • Posyandu Aktif: 1 • Posbindu: 1 • Apotek: 0.</div>
-                    </div>
-                </div>
-                <div class="flex items-start gap-3">
-                    <span class="text-2xl"><i class="bi bi-person-fill"></i></span>
-                    <div>
-                        <div class="font-bold text-slate-800">Kepemimpinan Desa</div>
-                        <div class="text-slate-500 mt-0.5">Kades (Perempuan, 35-44 Thn, Diploma IV/S1) • Sekdes (Laki-laki, 35-44 Thn, Diploma IV/S1).</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    
-
-        <div id="card-desacan-tanggeawo" class="desacan-detail-card" style="display: none;">
-            <div class="bg-gradient-to-r from-[#1D241E] via-[#3B4D3B] to-[#566B53] rounded-2xl p-6 sm:p-8 text-white mb-6 relative overflow-hidden shadow-lg">
-                <div class="absolute -right-10 -bottom-10 opacity-10 pointer-events-none">
-                    <svg class="w-64 h-64" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-                </div>
-                <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div>
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E6ECE6]0/30 border border-emerald-400/40 text-emerald-200 text-xs font-semibold mb-2">
-                            <span>⭐ DESA CINTA STATISTIK (DESCAN) BPS 2025</span>
-                        </div>
-                        <h3 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Desa Tanggeawo</h3>
-                        <p class="text-emerald-100 text-sm mt-1">Kecamatan Tiwu • Kabupaten Kolaka Utara • Status: <span class="font-bold underline decoration-emerald-400">Desa</span></p>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <a href="/descan/desa/tanggeawo" class="px-5 py-2.5 rounded-xl bg-white text-[#1D241E] hover:bg-[#E6ECE6] font-bold text-xs sm:text-sm shadow-md transition-all flex items-center gap-2">
-                            <span>Buka Portal DESCAN</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                        </a>
-                        <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-emerald-700/60 hover:bg-emerald-700 text-white font-semibold text-xs border border-emerald-500/40 transition-all flex items-center gap-1.5">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                            <span>Cetak</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
-                <!-- 1. Demografi & Kependudukan -->
-                <div class="bg-white rounded-2xl p-5 border border-[#DCE3DD]/90 shadow-sm hover:shadow-md transition-all">
-                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center font-bold text-base"><i class="bi bi-people-fill"></i></div>
-                            <h4 class="font-bold text-sm text-slate-800">Kependudukan</h4>
-                        </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">TABEL 2.1</span>
-                    </div>
-                    <div class="space-y-2.5 text-xs text-slate-600">
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Total Penduduk:</span><span class="font-extrabold text-slate-800 text-sm">411 Jiwa</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Laki-laki:</span><span class="font-semibold text-slate-700">203 Jiwa</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Perempuan:</span><span class="font-semibold text-slate-700">208 Jiwa</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Sex Ratio:</span><span class="font-semibold text-slate-700">97.6</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Kepadatan:</span><span class="font-semibold text-slate-700">405.12 /km²</span></div>
-                    </div>
-                </div>
-
-                <!-- 2. Ekonomi & Industri Mikro (IMK) -->
-                <div class="bg-white rounded-2xl p-5 border border-[#DCE3DD]/90 shadow-sm hover:shadow-md transition-all">
-                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-base"><i class="bi bi-buildings-fill"></i></div>
-                            <h4 class="font-bold text-sm text-slate-800">Ekonomi & IMK</h4>
-                        </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">TABEL 4.1</span>
-                    </div>
-                    <div class="space-y-2.5 text-xs text-slate-600">
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Industri Mikro (IMK):</span><span class="font-extrabold text-amber-600 text-sm">46 Unit</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Subsektor Utama:</span><span class="font-semibold text-slate-700 truncate max-w-[120px]">Tanaman Perkebunan</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Komoditas:</span><span class="font-semibold text-slate-700">Kakao</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Minimarket/Toko:</span><span class="font-semibold text-slate-700">1 Unit</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Akses KUR/KUK:</span><span class="font-semibold text-slate-700">Ada</span></div>
-                    </div>
-                </div>
-
-                <!-- 3. Lingkungan & Elektrifikasi -->
-                <div class="bg-white rounded-2xl p-5 border border-[#DCE3DD]/90 shadow-sm hover:shadow-md transition-all">
-                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-[#E6ECE6] text-[#3B4D3B] flex items-center justify-center font-bold text-base"><i class="bi bi-lightning-charge-fill"></i></div>
-                            <h4 class="font-bold text-sm text-slate-800">Elektrifikasi & Alam</h4>
-                        </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-[#3B4D3B]">TABEL 5.1</span>
-                    </div>
-                    <div class="space-y-2.5 text-xs text-slate-600">
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Listrik PLN:</span><span class="font-extrabold text-[#3B4D3B] text-sm">141 KK</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Non-PLN / Mandiri:</span><span class="font-semibold text-slate-700">0 KK</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Penerangan Jalan:</span><span class="font-semibold text-slate-700 truncate max-w-[120px]">Ada, Sebagian Kecil</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Pencemaran:</span><span class="font-semibold text-[#566B53]">Bebas Tercemar</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Bentang Alam:</span><span class="font-semibold text-slate-700">Daratan</span></div>
-                    </div>
-                </div>
-
-                <!-- 4. Pemerintahan & BUMDes -->
-                <div class="bg-white rounded-2xl p-5 border border-[#DCE3DD]/90 shadow-sm hover:shadow-md transition-all">
-                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center font-bold text-base"><i class="bi bi-shield-check"></i></div>
-                            <h4 class="font-bold text-sm text-slate-800">Tata Kelola & Aset</h4>
-                        </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">TABEL 6.1</span>
-                    </div>
-                    <div class="space-y-2.5 text-xs text-slate-600">
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Aparatur Desa:</span><span class="font-extrabold text-indigo-700 text-sm">7 Orang</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Keberadaan BUMDes:</span><span class="font-semibold text-[#566B53] font-bold">1 Unit</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Status SISKEUDES:</span><span class="font-semibold text-[#566B53]">Diperbaharui</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Status SID:</span><span class="font-semibold text-slate-700">Tidak Ada</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Peraturan Desa (Perdes):</span><span class="font-semibold text-slate-700">Ada</span></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-slate-50 rounded-2xl p-5 border border-[#DCE3DD]/80 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                <div class="flex items-start gap-3">
-                    <span class="text-2xl"><i class="bi bi-mortarboard-fill"></i></span>
-                    <div>
-                        <div class="font-bold text-slate-800">Fasilitas Pendidikan Terpadu</div>
-                        <div class="text-slate-500 mt-0.5">TK: 0 • SD/MI: 1 • SMP/MTs: 0 • Total: 1 unit pendidikan.</div>
-                    </div>
-                </div>
-                <div class="flex items-start gap-3">
-                    <span class="text-2xl"><i class="bi bi-hospital-fill"></i></span>
-                    <div>
-                        <div class="font-bold text-slate-800">Layanan Kesehatan & Posyandu</div>
-                        <div class="text-slate-500 mt-0.5">Pustu/Poskesdes: 0 • Posyandu Aktif: 1 • Posbindu: 1 • Apotek: 0.</div>
-                    </div>
-                </div>
-                <div class="flex items-start gap-3">
-                    <span class="text-2xl"><i class="bi bi-person-fill"></i></span>
-                    <div>
-                        <div class="font-bold text-slate-800">Kepemimpinan Desa</div>
-                        <div class="text-slate-500 mt-0.5">Kades (Perempuan, 35-44 Thn, Akademi/DIII) • Sekdes (Laki-laki, 35-44 Thn, SMU/Sederajat).</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    
-
-        <div id="card-desacan-mattirobulu" class="desacan-detail-card" style="display: none;">
-            <div class="bg-gradient-to-r from-[#1D241E] via-[#3B4D3B] to-[#566B53] rounded-2xl p-6 sm:p-8 text-white mb-6 relative overflow-hidden shadow-lg">
-                <div class="absolute -right-10 -bottom-10 opacity-10 pointer-events-none">
-                    <svg class="w-64 h-64" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-                </div>
-                <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div>
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E6ECE6]0/30 border border-emerald-400/40 text-emerald-200 text-xs font-semibold mb-2">
-                            <span>⭐ DESA CINTA STATISTIK (DESCAN) BPS 2025</span>
-                        </div>
-                        <h3 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Desa Mattiro Bulu</h3>
-                        <p class="text-emerald-100 text-sm mt-1">Kecamatan Tiwu • Kabupaten Kolaka Utara • Status: <span class="font-bold underline decoration-emerald-400">Desa</span></p>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <a href="/descan/desa/mattirobulu" class="px-5 py-2.5 rounded-xl bg-white text-[#1D241E] hover:bg-[#E6ECE6] font-bold text-xs sm:text-sm shadow-md transition-all flex items-center gap-2">
-                            <span>Buka Portal DESCAN</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                        </a>
-                        <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-emerald-700/60 hover:bg-emerald-700 text-white font-semibold text-xs border border-emerald-500/40 transition-all flex items-center gap-1.5">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                            <span>Cetak</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
-                <!-- 1. Demografi & Kependudukan -->
-                <div class="bg-white rounded-2xl p-5 border border-[#DCE3DD]/90 shadow-sm hover:shadow-md transition-all">
-                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center font-bold text-base"><i class="bi bi-people-fill"></i></div>
-                            <h4 class="font-bold text-sm text-slate-800">Kependudukan</h4>
-                        </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">TABEL 2.1</span>
-                    </div>
-                    <div class="space-y-2.5 text-xs text-slate-600">
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Total Penduduk:</span><span class="font-extrabold text-slate-800 text-sm">881 Jiwa</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Laki-laki:</span><span class="font-semibold text-slate-700">465 Jiwa</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Perempuan:</span><span class="font-semibold text-slate-700">416 Jiwa</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Sex Ratio:</span><span class="font-semibold text-slate-700">111.78</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Kepadatan:</span><span class="font-semibold text-slate-700">80.3 /km²</span></div>
-                    </div>
-                </div>
-
-                <!-- 2. Ekonomi & Industri Mikro (IMK) -->
-                <div class="bg-white rounded-2xl p-5 border border-[#DCE3DD]/90 shadow-sm hover:shadow-md transition-all">
-                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-base"><i class="bi bi-buildings-fill"></i></div>
-                            <h4 class="font-bold text-sm text-slate-800">Ekonomi & IMK</h4>
-                        </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">TABEL 4.1</span>
-                    </div>
-                    <div class="space-y-2.5 text-xs text-slate-600">
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Industri Mikro (IMK):</span><span class="font-extrabold text-amber-600 text-sm">20 Unit</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Subsektor Utama:</span><span class="font-semibold text-slate-700 truncate max-w-[120px]">Tanaman Perkebunan</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Komoditas:</span><span class="font-semibold text-slate-700">Cengkeh</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Minimarket/Toko:</span><span class="font-semibold text-slate-700">0 Unit</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Akses KUR/KUK:</span><span class="font-semibold text-slate-700">Ada</span></div>
-                    </div>
-                </div>
-
-                <!-- 3. Lingkungan & Elektrifikasi -->
-                <div class="bg-white rounded-2xl p-5 border border-[#DCE3DD]/90 shadow-sm hover:shadow-md transition-all">
-                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-[#E6ECE6] text-[#3B4D3B] flex items-center justify-center font-bold text-base"><i class="bi bi-lightning-charge-fill"></i></div>
-                            <h4 class="font-bold text-sm text-slate-800">Elektrifikasi & Alam</h4>
-                        </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-[#3B4D3B]">TABEL 5.1</span>
-                    </div>
-                    <div class="space-y-2.5 text-xs text-slate-600">
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Listrik PLN:</span><span class="font-extrabold text-[#3B4D3B] text-sm">214 KK</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Non-PLN / Mandiri:</span><span class="font-semibold text-slate-700">110 KK</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Penerangan Jalan:</span><span class="font-semibold text-slate-700 truncate max-w-[120px]">Ada, Sebagian Kecil</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Pencemaran:</span><span class="font-semibold text-[#566B53]">Bebas Tercemar</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Bentang Alam:</span><span class="font-semibold text-slate-700">Daratan</span></div>
-                    </div>
-                </div>
-
-                <!-- 4. Pemerintahan & BUMDes -->
-                <div class="bg-white rounded-2xl p-5 border border-[#DCE3DD]/90 shadow-sm hover:shadow-md transition-all">
-                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center font-bold text-base"><i class="bi bi-shield-check"></i></div>
-                            <h4 class="font-bold text-sm text-slate-800">Tata Kelola & Aset</h4>
-                        </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">TABEL 6.1</span>
-                    </div>
-                    <div class="space-y-2.5 text-xs text-slate-600">
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Aparatur Desa:</span><span class="font-extrabold text-indigo-700 text-sm">9 Orang</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Keberadaan BUMDes:</span><span class="font-semibold text-[#566B53] font-bold">1 Unit</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Status SISKEUDES:</span><span class="font-semibold text-[#566B53]">Diperbaharui</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Status SID:</span><span class="font-semibold text-slate-700">Tidak Ada</span></div>
-                        <div class="flex justify-between items-center"><span class="text-slate-500">Peraturan Desa (Perdes):</span><span class="font-semibold text-slate-700">Ada</span></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-slate-50 rounded-2xl p-5 border border-[#DCE3DD]/80 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                <div class="flex items-start gap-3">
-                    <span class="text-2xl"><i class="bi bi-mortarboard-fill"></i></span>
-                    <div>
-                        <div class="font-bold text-slate-800">Fasilitas Pendidikan Terpadu</div>
-                        <div class="text-slate-500 mt-0.5">TK: 1 • SD/MI: 1 • SMP/MTs: 1 • Total: 4 unit pendidikan.</div>
-                    </div>
-                </div>
-                <div class="flex items-start gap-3">
-                    <span class="text-2xl"><i class="bi bi-hospital-fill"></i></span>
-                    <div>
-                        <div class="font-bold text-slate-800">Layanan Kesehatan & Posyandu</div>
-                        <div class="text-slate-500 mt-0.5">Pustu/Poskesdes: 0 • Posyandu Aktif: 1 • Posbindu: 1 • Apotek: 0.</div>
-                    </div>
-                </div>
-                <div class="flex items-start gap-3">
-                    <span class="text-2xl"><i class="bi bi-person-fill"></i></span>
-                    <div>
-                        <div class="font-bold text-slate-800">Kepemimpinan Desa</div>
-                        <div class="text-slate-500 mt-0.5">Kades (Perempuan, 25-34 Thn, Akademi/DIII) • Sekdes (Laki-laki, 25-34 Thn, SMU/Sederajat).</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    
+                    @endforeach
                 </div>
 
                 <!-- Bottom Navigation Buttons for Page 4 -->

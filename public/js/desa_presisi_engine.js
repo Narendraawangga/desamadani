@@ -946,11 +946,11 @@ window.PresisiEngine = (function() {
     // Re-render table
     renderPresisiTable();
 
-    // Update Chart 1 title and data
+    // Update Chart 1 title and data (Clean title - no "Tabel" prefix!)
     const t1 = document.getElementById('titleChart1');
     const b1 = document.getElementById('labelChart1Badge');
-    if (t1) t1.textContent = `Tabel ${data.table}: ${cleanSubTableTitle(data.title)}`;
-    if (b1) b1.textContent = `TABEL ${data.table}`;
+    if (t1) t1.textContent = cleanSubTableTitle(data.title) || data.title;
+    if (b1) b1.textContent = data.table;
 
     // Sync Analisis Header & Panels
     updateAnalisisHeader(currentCategory);
@@ -958,6 +958,9 @@ window.PresisiEngine = (function() {
 
     // Update Presisi Charts with real table metrics
     updatePresisiCharts();
+
+    // Re-render automated ranking and comparative analytics
+    updateAutomatedAnalysisSection();
   }
 
   function syncPresisiLiveKecamatan() {
@@ -1054,6 +1057,7 @@ window.PresisiEngine = (function() {
     loadRealPodesTable(currentActiveSubTable.module, currentActiveSubTable.sheet);
     setupEventListeners();
     setViewMode('peta');
+    initPodesPortalSelector();
     updateAutomatedAnalysisSection();
   }
 
@@ -5093,20 +5097,135 @@ window.PresisiEngine = (function() {
     }
   };
 
+  // State for Cascading 2-Level Indicator Selection
+  let currentAnalysisModule = 'SARANA EKONOMI DAN INDUSTRI.xlsx';
+  let currentAnalysisSheet = '5.6';
+
+  function initPodesPortalSelector() {
+    const catalog = window.PODES_PORTAL_CATALOG || [];
+    if (!catalog.length) return;
+
+    const moduleSelect = document.getElementById('portalPodesModuleSelect');
+    if (!moduleSelect) return;
+
+    // Check URL search parameters
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramMod = urlParams.get('module');
+    const paramSheet = urlParams.get('sheet') || urlParams.get('table');
+    const paramKec = urlParams.get('kecamatan');
+    const paramDesa = urlParams.get('desa');
+
+    if (paramMod && catalog.some(c => c.file === paramMod)) {
+      currentAnalysisModule = paramMod;
+    }
+    if (paramKec && paramKec !== 'ALL') {
+      currentKecamatan = paramKec;
+      const selectKec = document.getElementById('presisiSelectKecamatan');
+      if (selectKec) selectKec.value = currentKecamatan;
+      populateDesaSelect(currentKecamatan);
+    }
+    if (paramDesa && paramDesa !== 'ALL') {
+      currentDesa = paramDesa;
+    }
+
+    // Populate Level 1: Kelompok Data PODES dropdown
+    moduleSelect.innerHTML = catalog.map(c => {
+      const isSelected = c.file === currentAnalysisModule;
+      return `<option value="${c.file}" ${isSelected ? 'selected' : ''}>${c.label}</option>`;
+    }).join('');
+
+    const targetCat = catalog.find(c => c.file === currentAnalysisModule) || catalog[0];
+    if (paramSheet && targetCat.sheets && targetCat.sheets.some(s => s.sheet === paramSheet)) {
+      currentAnalysisSheet = paramSheet;
+    } else if (targetCat && targetCat.sheets && targetCat.sheets.length > 0) {
+      const hasDefault = targetCat.sheets.some(s => s.sheet === currentAnalysisSheet);
+      if (!hasDefault) currentAnalysisSheet = targetCat.sheets[0].sheet;
+    }
+
+    // Render Level 2: Sheet pills without the word "Tabel"
+    renderSheetPills(currentAnalysisModule);
+    selectAnalysisSheet(currentAnalysisModule, currentAnalysisSheet, false);
+  }
+
+  function onModuleChange(modFile) {
+    currentAnalysisModule = modFile;
+    const catalog = window.PODES_PORTAL_CATALOG || [];
+    const cat = catalog.find(c => c.file === modFile);
+    if (cat && cat.sheets && cat.sheets.length > 0) {
+      currentAnalysisSheet = cat.sheets[0].sheet;
+    }
+    renderSheetPills(modFile);
+    selectAnalysisSheet(modFile, currentAnalysisSheet, true);
+  }
+
+  function renderSheetPills(modFile) {
+    const catalog = window.PODES_PORTAL_CATALOG || [];
+    const cat = catalog.find(c => c.file === modFile);
+    const container = document.getElementById('portalPodesSheetPillsContainer');
+    const badge = document.getElementById('portalSheetCountBadge');
+    if (!container || !cat) return;
+
+    if (badge) badge.textContent = `${cat.sheets.length} Indikator`;
+
+    // Render Clean Titles without the word "Tabel"
+    container.innerHTML = cat.sheets.map(st => {
+      const isActive = st.sheet === currentAnalysisSheet;
+      const safeId = `sheet-pill-${st.sheet.replace(/[^a-zA-Z0-9]/g, '_')}`;
+      return `
+        <button type="button" 
+                onclick="window.PresisiEngine.selectAnalysisSheet('${modFile}', '${st.sheet}')" 
+                id="${safeId}" 
+                class="analysis-sheet-pill px-3.5 py-2 rounded-xl font-bold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer shrink-0 text-xs ${isActive ? 'bg-[#3B4D3B] text-white shadow-xs font-black' : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200/90'}">
+          <span>${st.title}</span>
+        </button>
+      `;
+    }).join('');
+  }
+
+  function selectAnalysisSheet(modFile, sheetId, triggerUpdate = true) {
+    currentAnalysisModule = modFile;
+    currentAnalysisSheet = sheetId;
+
+    const catalog = window.PODES_PORTAL_CATALOG || [];
+    const cat = catalog.find(c => c.file === modFile);
+    const sheetObj = cat ? cat.sheets.find(s => s.sheet === sheetId) : null;
+    const cleanTitle = sheetObj ? sheetObj.title : `Indikator ${sheetId}`;
+
+    // Update active pill button styling
+    document.querySelectorAll('.analysis-sheet-pill').forEach(btn => {
+      btn.className = 'analysis-sheet-pill px-3.5 py-2 rounded-xl font-bold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer shrink-0 text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-200/90';
+    });
+    const safeId = `sheet-pill-${sheetId.replace(/[^a-zA-Z0-9]/g, '_')}`;
+    const activePill = document.getElementById(safeId);
+    if (activePill) {
+      activePill.className = 'analysis-sheet-pill px-3.5 py-2 rounded-xl font-black whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer shrink-0 text-xs bg-[#3B4D3B] text-white shadow-xs';
+    }
+
+    // Update title in header badge
+    const nameEl = document.getElementById('autoAnalysisCurrentTopicName');
+    if (nameEl) nameEl.textContent = cleanTitle;
+
+    // Saling terhubung dengan Admin: Update Admin URL
+    const adminBtn = document.getElementById('btnSyncToAdmin');
+    if (adminBtn) {
+      adminBtn.href = `/admin?module=${encodeURIComponent(modFile)}&table=${encodeURIComponent(sheetId)}&kecamatan=${encodeURIComponent(currentKecamatan || 'Lasusua')}&desa=${encodeURIComponent(currentDesa || '')}`;
+    }
+
+    // Load real PODES table data for this sheet
+    loadRealPodesTable(modFile, sheetId);
+
+    if (triggerUpdate) {
+      updateAutomatedAnalysisSection();
+    }
+  }
+
   function setAnalysisTopic(topicKey) {
     if (!AUTO_ANALYSIS_TOPICS[topicKey]) return;
     autoAnalysisTopic = topicKey;
 
-    document.querySelectorAll('.analysis-topic-chip').forEach(btn => {
-      btn.className = 'analysis-topic-chip px-3.5 py-2 rounded-xl font-bold whitespace-nowrap transition-all flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer';
-    });
-    const activeChip = document.getElementById(AUTO_ANALYSIS_TOPICS[topicKey].chipId);
-    if (activeChip) {
-      activeChip.className = 'analysis-topic-chip px-3.5 py-2 rounded-xl font-bold whitespace-nowrap transition-all flex items-center gap-2 bg-[#3B4D3B] text-white shadow-xs cursor-pointer';
-    }
-
+    const topic = AUTO_ANALYSIS_TOPICS[topicKey];
     const nameEl = document.getElementById('autoAnalysisCurrentTopicName');
-    if (nameEl) nameEl.textContent = AUTO_ANALYSIS_TOPICS[topicKey].title;
+    if (nameEl) nameEl.textContent = topic.title;
 
     updateAutomatedAnalysisSection();
   }
@@ -5124,8 +5243,26 @@ window.PresisiEngine = (function() {
   function updateAutomatedAnalysisSection() {
     if (!db || !db.desaList || typeof Chart === 'undefined') return;
 
-    const topic = AUTO_ANALYSIS_TOPICS[autoAnalysisTopic] || AUTO_ANALYSIS_TOPICS['imk'];
+    // Get current clean indicator metadata
+    const catalog = window.PODES_PORTAL_CATALOG || [];
+    const cat = catalog.find(c => c.file === currentAnalysisModule);
+    const sheetObj = cat ? cat.sheets.find(s => s.sheet === currentAnalysisSheet) : null;
+    let cleanIndicatorTitle = sheetObj ? sheetObj.title : (AUTO_ANALYSIS_TOPICS[autoAnalysisTopic] ? AUTO_ANALYSIS_TOPICS[autoAnalysisTopic].shortTitle : 'Industri Mikro & Kecil');
+    let indicatorUnit = 'Unit';
+
     const activeKec = (currentKecamatan && currentKecamatan !== 'ALL') ? currentKecamatan : 'Lasusua';
+
+    // Check if real PODES table data is loaded and matches active sheet
+    const hasRealData = currentRealTableData && 
+      currentRealTableData.module === currentAnalysisModule && 
+      currentRealTableData.table === currentAnalysisSheet;
+
+    let primaryCol = hasRealData ? getActiveTablePrimaryColumn() : null;
+    if (primaryCol && primaryCol.label) {
+      indicatorUnit = primaryCol.label.length > 22 ? primaryCol.label.slice(0, 22) + '...' : primaryCol.label;
+    } else if (AUTO_ANALYSIS_TOPICS[autoAnalysisTopic]) {
+      indicatorUnit = AUTO_ANALYSIS_TOPICS[autoAnalysisTopic].unit;
+    }
 
     // Filter villages in active kecamatan
     let scopeVillages = db.desaList.filter(d => d.kecamatan.toLowerCase() === activeKec.toLowerCase());
@@ -5134,13 +5271,33 @@ window.PresisiEngine = (function() {
     }
 
     // Build values and sort descending
-    const rows = scopeVillages.map(v => ({
-      nama: v.nama,
-      status: v.status || 'Desa',
-      kecamatan: v.kecamatan,
-      val: topic.extract(v),
-      village: v
-    }));
+    const rows = scopeVillages.map(v => {
+      let metricVal = 0;
+      if (hasRealData && primaryCol) {
+        const foundRow = (currentRealTableData.all_rows || currentRealTableData.kecamatan_rows || []).find(r => {
+          if (r.is_total || !r.desa) return false;
+          const rDesaClean = String(r.desa).toLowerCase().replace(/^(desa|kelurahan)\s+/i, '').trim();
+          const vNamaClean = String(v.nama).toLowerCase().replace(/^(desa|kelurahan)\s+/i, '').trim();
+          const rKecClean = String(r.kecamatan || '').toLowerCase().replace(/[\s_-]+/g, '');
+          const vKecClean = String(v.kecamatan || '').toLowerCase().replace(/[\s_-]+/g, '');
+          return rDesaClean === vNamaClean && (!rKecClean || !vKecClean || rKecClean === vKecClean);
+        });
+        if (foundRow && foundRow.values) {
+          metricVal = parseFloat(foundRow.values[primaryCol.col]) || 0;
+        }
+      } else {
+        const fallbackTopic = AUTO_ANALYSIS_TOPICS[autoAnalysisTopic] || AUTO_ANALYSIS_TOPICS['imk'];
+        metricVal = fallbackTopic.extract(v);
+      }
+
+      return {
+        nama: v.nama,
+        status: v.status || 'Desa',
+        kecamatan: v.kecamatan,
+        val: metricVal,
+        village: v
+      };
+    });
     rows.sort((a, b) => b.val - a.val);
 
     const totalVal = rows.reduce((acc, r) => acc + r.val, 0);
@@ -5171,7 +5328,7 @@ window.PresisiEngine = (function() {
     if (resetBtn) resetBtn.classList.toggle('hidden', !isVillageActive);
     if (detailBar) detailBar.classList.toggle('hidden', !isVillageActive);
 
-    // Dynamic Title & Subtitle
+    // Dynamic Title & Subtitle (No "Tabel" prefix!)
     const titleEl = document.getElementById('autoAnalysisSectionTitle');
     const subtitleEl = document.getElementById('autoAnalysisSectionSubtitle');
     if (titleEl) {
@@ -5181,8 +5338,8 @@ window.PresisiEngine = (function() {
     }
     if (subtitleEl) {
       subtitleEl.textContent = isVillageActive
-        ? `Capaian indikator ${topic.shortTitle} Desa ${currentDesa} dibandingkan dengan ${rows.length - 1} desa lainnya di Kecamatan ${activeKec}.`
-        : `Distribusi dan disparitas indikator ${topic.shortTitle} pada ${rows.length} desa/kelurahan di Kecamatan ${activeKec}.`;
+        ? `Capaian indikator ${cleanIndicatorTitle} Desa ${currentDesa} dibandingkan dengan ${rows.length - 1} desa lainnya di Kecamatan ${activeKec}.`
+        : `Distribusi dan disparitas indikator ${cleanIndicatorTitle} pada ${rows.length} desa/kelurahan di Kecamatan ${activeKec}.`;
     }
 
     // 4 KPI Cards
@@ -5193,12 +5350,12 @@ window.PresisiEngine = (function() {
 
       setElText('autoKpiLabel1', 'Capaian Desa Terpilih');
       setElText('autoKpiVal1', activeDesaObj.val.toLocaleString('id-ID'));
-      setElText('autoKpiUnit1', topic.unit);
+      setElText('autoKpiUnit1', indicatorUnit);
       setElText('autoKpiSub1', `${activeDesaObj.nama} (${activeDesaObj.status})`);
 
       setElText('autoKpiLabel2', 'Rata-Rata Kecamatan');
       setElText('autoKpiVal2', avgVal.toFixed(1));
-      setElText('autoKpiUnit2', `${topic.unit}/Desa`);
+      setElText('autoKpiUnit2', `${indicatorUnit}/Desa`);
       setElText('autoKpiSub2', `Rujukan Kec. ${activeKec}`);
 
       setElText('autoKpiLabel3', 'Peringkat di Wilayah');
@@ -5221,24 +5378,40 @@ window.PresisiEngine = (function() {
     } else {
       setElText('autoKpiLabel1', 'Total Akumulasi');
       setElText('autoKpiVal1', totalVal.toLocaleString('id-ID'));
-      setElText('autoKpiUnit1', topic.unit);
+      setElText('autoKpiUnit1', indicatorUnit);
       setElText('autoKpiSub1', `Total se-Kec. ${activeKec}`);
 
       setElText('autoKpiLabel2', 'Rata-Rata per Desa');
       setElText('autoKpiVal2', avgVal.toFixed(1));
-      setElText('autoKpiUnit2', `${topic.unit}/Desa`);
+      setElText('autoKpiUnit2', `${indicatorUnit}/Desa`);
       setElText('autoKpiSub2', `Distribusi ${rows.length} Desa`);
 
       setElText('autoKpiLabel3', 'Capaian Tertinggi');
       setElText('autoKpiVal3', topRow.val.toLocaleString('id-ID'));
-      setElText('autoKpiUnit3', topic.unit);
+      setElText('autoKpiUnit3', indicatorUnit);
       setElText('autoKpiSub3', topRow.nama);
 
       setElText('autoKpiLabel4', 'Capaian Terendah');
       setElText('autoKpiVal4', lowRow.val.toLocaleString('id-ID'));
-      setElText('autoKpiUnit4', topic.unit);
-      setElText('autoKpiSub4', lowRow.nama);
+      setElText('autoKpiUnit4', indicatorUnit);
+      setElText('autoKpiSub3', lowRow.nama);
     }
+
+    const topicMeta = {
+      shortTitle: cleanIndicatorTitle,
+      title: cleanIndicatorTitle,
+      unit: indicatorUnit
+    };
+
+    // Render Bar Chart (Interactive Two-Way)
+    renderAutoBarChart(rows, activeKec, topicMeta, isVillageActive);
+
+    // Render Donut Chart
+    renderAutoDonutChart(rows, activeKec, topicMeta, isVillageActive, activeDesaObj, totalVal);
+
+    // Render Automated Narrative
+    renderAutoNarrative(rows, activeKec, topicMeta, isVillageActive, activeDesaObj, totalVal, avgVal, topRow);
+  }
 
     // Render Bar Chart (Interactive Two-Way)
     renderAutoBarChart(rows, activeKec, topic, isVillageActive);
@@ -5567,7 +5740,11 @@ window.PresisiEngine = (function() {
     closeRaporDesa: closeRaporDesa,
     filterRaporCluster: filterRaporCluster,
 
-    // Automated Analysis Exports
+    // Automated Analysis & Cascading 2-Level Indicator Exports
+    onModuleChange: onModuleChange,
+    selectAnalysisSheet: selectAnalysisSheet,
+    renderSheetPills: renderSheetPills,
+    initPodesPortalSelector: initPodesPortalSelector,
     setAnalysisTopic: setAnalysisTopic,
     updateAutomatedAnalysisSection: updateAutomatedAnalysisSection,
     resetDesaSelection: resetDesaSelection,

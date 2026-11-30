@@ -73,9 +73,13 @@ class AdminController extends Controller
 
         // 4. Data dashboard Desa Cantik (DESCAN)
         $descan = $this->buildDescanData($admin, $kecamatanList);
+        $descanMonografi = \App\Models\DesaCantikMonografi::getAllDesa();
 
         // 5. Data Ringkasan Agregat Kabupaten (/portal/agregat & /portal)
         $portalAggregate = self::getPortalAggregateSummary($kecamatanList);
+        $periodSettings = self::getPodesPeriodSettings();
+        $podesPeriode = $periodSettings['active_period'];
+        $availablePodesPeriods = $periodSettings['available_periods'];
 
         return view('admin.dashboard', compact(
             'admin',
@@ -86,7 +90,10 @@ class AdminController extends Controller
             'podesCatalog',
             'users',
             'descan',
-            'portalAggregate'
+            'descanMonografi',
+            'portalAggregate',
+            'podesPeriode',
+            'availablePodesPeriods'
         ));
     }
 
@@ -486,43 +493,89 @@ class AdminController extends Controller
     {
         $modUpper = strtoupper($module ?? '');
 
-        // IMK
+        // 1. IMK
         if ((str_contains($modUpper, 'SARANA EKONOMI') || str_contains($modUpper, 'INDUSTRI')) && $table === '5.6') {
             if (isset($newValues['B']) && is_numeric($newValues['B'])) {
                 $d['ekonomi']['ikm'] = (int) $newValues['B'];
             }
         }
 
-        // Listrik PLN
+        // 2. Listrik PLN
         if (str_contains($modUpper, 'PERUMAHAN') && $table === '2.1') {
             if (isset($newValues['B']) && is_numeric($newValues['B'])) {
                 $d['lingkungan']['pln'] = (int) $newValues['B'];
             }
         }
 
-        // Pasar permanen & semi permanen
+        // 3. Pasar permanen & semi permanen
         if ((str_contains($modUpper, 'SARANA EKONOMI') || str_contains($modUpper, 'INDUSTRI')) && $table === '5.2') {
             if (isset($newValues['C']) && is_numeric($newValues['C'])) $d['ekonomi']['pasarPerm'] = (int) $newValues['C'];
             if (isset($newValues['D']) && is_numeric($newValues['D'])) $d['ekonomi']['pasarSemi'] = (int) $newValues['D'];
             if (isset($newValues['B']) && is_numeric($newValues['B'])) $d['ekonomi']['toko'] = (int) $newValues['B'];
         }
 
-        // Total Aparat
-        if (str_contains($modUpper, 'PEMERINTAH') && $table === '7.1') {
-            if (isset($newValues['F']) && is_numeric($newValues['F'])) {
-                $d['pemerintah']['totalAparat'] = (int) $newValues['F'];
+        // 4. Kesehatan & Posyandu
+        if (str_contains($modUpper, 'KESEHATAN') && ($table === '3.2' || $table === '10.1')) {
+            $faskesSum = 0;
+            foreach (['B', 'C', 'D', 'E', 'F', 'G', 'H'] as $c) {
+                if (isset($newValues[$c]) && is_numeric($newValues[$c])) {
+                    $faskesSum += (int) $newValues[$c];
+                }
+            }
+            if ($faskesSum > 0) {
+                if (!isset($d['sosial'])) $d['sosial'] = [];
+                $d['sosial']['totalSaranaKesehatan'] = $faskesSum;
+            }
+        }
+        if (str_contains($modUpper, 'KESEHATAN') && $table === '3.3') {
+            if (isset($newValues['B']) && is_numeric($newValues['B'])) {
+                if (!isset($d['sosial'])) $d['sosial'] = [];
+                $d['sosial']['posyandu'] = (int) $newValues['B'];
             }
         }
 
-        // BUMDes
+        // 5. Pendidikan
+        if (str_contains($modUpper, 'PENDIDIKAN') && ($table === '3.1' || $table === '9.1')) {
+            $schSum = 0;
+            foreach (['B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'] as $c) {
+                if (isset($newValues[$c]) && is_numeric($newValues[$c])) {
+                    $schSum += (int) $newValues[$c];
+                }
+            }
+            if ($schSum > 0) {
+                if (!isset($d['sosial'])) $d['sosial'] = [];
+                $d['sosial']['totalSaranaPendidikan'] = $schSum;
+            }
+        }
+
+        // 6. Total Aparat
+        if (str_contains($modUpper, 'PEMERINTAH') && $table === '7.1') {
+            if (!isset($d['pemerintah'])) $d['pemerintah'] = [];
+            if (isset($newValues['F']) && is_numeric($newValues['F'])) {
+                $d['pemerintah']['totalAparat'] = (int) $newValues['F'];
+            } else {
+                $apSum = 0;
+                foreach (['B', 'C', 'D', 'E'] as $col) {
+                    if (isset($newValues[$col]) && is_numeric($newValues[$col])) {
+                        $apSum += (int) $newValues[$col];
+                    }
+                }
+                if ($apSum > 0) {
+                    $d['pemerintah']['totalAparat'] = $apSum;
+                }
+            }
+        }
+
+        // 7. BUMDes
         if (str_contains($modUpper, 'KEUANGAN') && $table === '6.3') {
             if (isset($newValues['B'])) {
                 $v = $newValues['B'];
+                if (!isset($d['keuangan'])) $d['keuangan'] = [];
                 $d['keuangan']['bumdes'] = is_numeric($v) ? (int) $v : (strtolower(trim((string)$v)) === 'ada' ? 1 : 0);
             }
         }
 
-        // Total Penduduk
+        // 8. Total Penduduk
         if (str_contains($modUpper, 'KEPENDUDUKAN') && $table === '2.1') {
             if (isset($newValues['D']) && is_numeric($newValues['D'])) {
                 $d['penduduk'] = (int) $newValues['D'];
@@ -1772,6 +1825,117 @@ JS;
             'success' => true,
             'message' => 'Ringkasan Agregat Kabupaten Kolaka Utara berhasil disimpan dan disinkronkan ke Portal Publik!',
             'aggregate' => self::getPortalAggregateSummary(),
+        ]);
+    }
+
+    /**
+     * Get specific Desa Cantik Monografi data by slug.
+     */
+    public function getDescanMonografi(Request $request): JsonResponse
+    {
+        $slug = $request->query('slug', 'lapolu');
+        $desa = \App\Models\DesaCantikMonografi::getDesa($slug);
+
+        if (!$desa) {
+            return response()->json([
+                'success' => false,
+                'message' => "Data Desa Cantik dengan slug {$slug} tidak ditemukan."
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'slug' => $slug,
+            'data' => $desa,
+        ]);
+    }
+
+    /**
+     * Save / Update Desa Cantik Monografi data by slug.
+     */
+    public function saveDescanMonografi(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'slug' => 'required|string',
+            'data' => 'required|array',
+        ]);
+
+        $slug = strtolower(trim($validated['slug']));
+        $data = $validated['data'];
+
+        $updated = \App\Models\DesaCantikMonografi::saveDesa($slug, $data);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Data Monografi Desa Cantik berhasil disimpan ke database!',
+            'slug' => $slug,
+            'data' => $updated,
+        ]);
+    }
+
+    /**
+     * Get PODES Period settings (active period & available period list).
+     */
+    public static function getPodesPeriodSettings(): array
+    {
+        $file = database_path('data/podes_period_setting.json');
+        $defaultPeriods = [
+            'PODES 2024-2025',
+            'PODES 2025-2026',
+            'PODES 2026',
+            'Sensus Ekonomi 2026',
+            'PODES 2026-2027',
+        ];
+
+        if (file_exists($file)) {
+            $data = json_decode(file_get_contents($file), true) ?: [];
+            $active = $data['active_period'] ?? config('podes.periode_label', 'PODES 2024-2025');
+            $available = $data['available_periods'] ?? $defaultPeriods;
+            if (!in_array($active, $available)) {
+                array_unshift($available, $active);
+            }
+            return [
+                'active_period' => $active,
+                'available_periods' => array_values(array_unique($available)),
+            ];
+        }
+
+        return [
+            'active_period' => config('podes.periode_label', 'PODES 2024-2025'),
+            'available_periods' => $defaultPeriods,
+        ];
+    }
+
+    /**
+     * Set active PODES Period (can select or enter custom year/period).
+     */
+    public function setPodesPeriod(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'period' => 'required|string|max:60',
+        ]);
+
+        $newPeriod = trim($validated['period']);
+        $file = database_path('data/podes_period_setting.json');
+        $settings = self::getPodesPeriodSettings();
+
+        $settings['active_period'] = $newPeriod;
+        if (!in_array($newPeriod, $settings['available_periods'])) {
+            $settings['available_periods'][] = $newPeriod;
+        }
+
+        $dir = dirname($file);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+
+        file_put_contents($file, json_encode($settings, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+
+        return response()->json([
+            'success' => true,
+            'message' => "Periode data berhasil diubah ke {$newPeriod}!",
+            'active_period' => $newPeriod,
+            'available_periods' => $settings['available_periods'],
         ]);
     }
 }

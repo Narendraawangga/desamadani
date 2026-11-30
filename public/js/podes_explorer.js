@@ -617,19 +617,21 @@
     const summaryContainer = document.getElementById('explorerAggregateSummary');
     if (!summaryContainer || !masterData) return;
 
+    const override = window.PORTAL_AGGREGATE_ACTIVE || null;
     const allDesa = masterData.desa || [];
     const kecList = activeKecOrder.map(kKey => masterData.kecamatan[kKey]).filter(Boolean);
-    const countDesa = kecList.reduce((acc, k) => acc + (k.live_desa_count !== undefined ? Number(k.live_desa_count) : (k.desa_list || []).length), 0) || allDesa.length;
-    const totL = kecList.reduce((acc, k) => acc + (k.live_penduduk_l !== undefined ? Number(k.live_penduduk_l) : (k.desa_list || []).reduce((a, b) => a + (Number(b.demografi.penduduk_l) || 0), 0)), 0);
-    const totP = kecList.reduce((acc, k) => acc + (k.live_penduduk_p !== undefined ? Number(k.live_penduduk_p) : (k.desa_list || []).reduce((a, b) => a + (Number(b.demografi.penduduk_p) || 0), 0)), 0);
-    const totJiwa = kecList.reduce((acc, k) => acc + (k.live_penduduk_total !== undefined ? Number(k.live_penduduk_total) : (k.desa_list || []).reduce((a, b) => a + (Number(b.demografi.penduduk_l) || 0) + (Number(b.demografi.penduduk_p) || 0), 0)), 0) || (totL + totP);
-    const avgKepadatan = allDesa.length ? (allDesa.reduce((a, b) => a + parseKepadatan(b.demografi.kepadatan_km2), 0) / allDesa.length).toFixed(1) : 0;
-    const sexRatio = totP ? ((totL / totP) * 100).toFixed(1) : 100;
-    const totIMK = kecList.reduce((acc, k) => acc + (k.live_imk !== undefined ? Number(k.live_imk) : (k.desa_list || []).reduce((a, b) => a + (Number(b.ekonomi.imk) || 0), 0)), 0);
-    const totPLN = kecList.reduce((acc, k) => acc + (k.live_pln_kk !== undefined ? Number(k.live_pln_kk) : (k.desa_list || []).reduce((a, b) => a + (Number(b.lingkungan.pln_kk) || 0), 0)), 0);
+    const countKec = (override && override.total_kecamatan !== undefined) ? Number(override.total_kecamatan) : activeKecOrder.length;
+    const countDesa = (override && override.total_desa !== undefined) ? Number(override.total_desa) : (kecList.reduce((acc, k) => acc + (k.live_desa_count !== undefined ? Number(k.live_desa_count) : (k.desa_list || []).length), 0) || allDesa.length);
+    const totL = (override && override.total_penduduk_l !== undefined) ? Number(override.total_penduduk_l) : kecList.reduce((acc, k) => acc + (k.live_penduduk_l !== undefined ? Number(k.live_penduduk_l) : (k.desa_list || []).reduce((a, b) => a + (Number(b.demografi.penduduk_l) || 0), 0)), 0);
+    const totP = (override && override.total_penduduk_p !== undefined) ? Number(override.total_penduduk_p) : kecList.reduce((acc, k) => acc + (k.live_penduduk_p !== undefined ? Number(k.live_penduduk_p) : (k.desa_list || []).reduce((a, b) => a + (Number(b.demografi.penduduk_p) || 0), 0)), 0);
+    const totJiwa = (override && override.total_penduduk !== undefined) ? Number(override.total_penduduk) : (kecList.reduce((acc, k) => acc + (k.live_penduduk_total !== undefined ? Number(k.live_penduduk_total) : (k.desa_list || []).reduce((a, b) => a + (Number(b.demografi.penduduk_l) || 0) + (Number(b.demografi.penduduk_p) || 0), 0)), 0) || (totL + totP));
+    const avgKepadatan = (override && override.kepadatan_rata !== undefined) ? Number(override.kepadatan_rata).toFixed(1) : (allDesa.length ? (allDesa.reduce((a, b) => a + parseKepadatan(b.demografi.kepadatan_km2), 0) / allDesa.length).toFixed(1) : 0);
+    const sexRatio = (override && override.rasio_jenis_kelamin !== undefined) ? Number(override.rasio_jenis_kelamin).toFixed(1) : (totP ? ((totL / totP) * 100).toFixed(1) : 100);
+    const totIMK = (override && override.total_imk !== undefined) ? Number(override.total_imk) : kecList.reduce((acc, k) => acc + (k.live_imk !== undefined ? Number(k.live_imk) : (k.desa_list || []).reduce((a, b) => a + (Number(b.ekonomi.imk) || 0), 0)), 0);
+    const totPLN = (override && override.total_pln_kk !== undefined) ? Number(override.total_pln_kk) : kecList.reduce((acc, k) => acc + (k.live_pln_kk !== undefined ? Number(k.live_pln_kk) : (k.desa_list || []).reduce((a, b) => a + (Number(b.lingkungan.pln_kk) || 0), 0)), 0);
     const totNonPLN = allDesa.reduce((a, b) => a + (Number(b.lingkungan.non_pln_kk) || 0), 0);
     const totTanpaListrik = allDesa.reduce((a, b) => a + (Number(b.lingkungan.tanpa_listrik_kk) || 0), 0);
-    const rasioListrik = (totPLN + totNonPLN + totTanpaListrik) > 0 ? ((totPLN / (totPLN + totNonPLN + totTanpaListrik)) * 100).toFixed(2) : 99.55;
+    const rasioListrik = (override && override.rasio_listrik !== undefined) ? Number(override.rasio_listrik).toFixed(2) : ((totPLN + totNonPLN + totTanpaListrik) > 0 ? ((totPLN / (totPLN + totNonPLN + totTanpaListrik)) * 100).toFixed(2) : 99.55);
 
     summaryContainer.innerHTML = `
       <div id="explorerAggregateSummaryCard" class="bg-white rounded-3xl border border-[#DCE3DD] shadow-2xs overflow-hidden transition-all duration-700 ease-out opacity-0 translate-y-4">
@@ -666,7 +668,7 @@
                 0.0 <span class="text-xs font-semibold text-[#5E6B61]">Jiwa/km²</span>
               </div>
               <p class="text-xs text-[#5E6B61] font-medium mt-1.5 leading-relaxed font-sans">
-                Cakupan ${activeKecOrder.length} Kecamatan / ${(masterData.desa || []).length} Desa
+                Cakupan ${countKec} Kecamatan / ${countDesa} Desa
               </p>
             </div>
           </div>

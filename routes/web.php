@@ -23,9 +23,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/podes/save', [AdminController::class, 'savePodesData'])->name('admin.podes.save');
     Route::post('/admin/podes/sync', [AdminController::class, 'syncPodesFiles'])->name('admin.podes.sync');
     Route::post('/admin/podes/sync-portal', [AdminController::class, 'syncPodesToPortalAction'])->name('admin.podes.sync-portal');
+    Route::post('/admin/podes/set-periode', [AdminController::class, 'setPodesPeriod'])->name('admin.podes.set-periode');
     Route::post('/admin/desa/save', [AdminController::class, 'saveDesaMaster'])->name('admin.desa.save');
     Route::post('/admin/kecamatan/save', [AdminController::class, 'saveKecamatan'])->name('admin.kecamatan.save');
     Route::post('/admin/portal-agregat/save', [AdminController::class, 'savePortalAggregate'])->name('admin.portal-agregat.save');
+    Route::get('/admin/descan/data', [AdminController::class, 'getDescanMonografi'])->name('admin.descan.data');
+    Route::post('/admin/descan/save', [AdminController::class, 'saveDescanMonografi'])->name('admin.descan.save');
 });
 
 // Dashboard Awal: Tampilan Identik Jejaring Desa Wisata (Jadesta Kemenpar)

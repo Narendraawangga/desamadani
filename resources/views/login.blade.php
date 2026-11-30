@@ -1,3 +1,10 @@
+@php
+    $portalAggregate = \App\Http\Controllers\AdminController::getPortalAggregateSummary();
+    $aggActive = $portalAggregate['active'] ?? [];
+    $totPendudukLogin = number_format((int)($aggActive['total_penduduk'] ?? 145679), 0, ',', '.');
+    $totKecLogin = (int)($aggActive['total_kecamatan'] ?? 15);
+    $totDesaLogin = (int)($aggActive['total_desa'] ?? 133);
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -131,7 +138,7 @@
                                     <span class="text-[10px] font-bold uppercase tracking-wider">Kecamatan</span>
                                     <i class="bi bi-diagram-3-fill text-xs"></i>
                                 </div>
-                                <div class="text-2xl font-black text-white font-mono">15</div>
+                                <div class="text-2xl font-black text-white font-mono">{{ $totKecLogin }}</div>
                                 <div class="text-[10px] text-slate-300">Cakupan lengkap</div>
                             </div>
 
@@ -140,7 +147,7 @@
                                     <span class="text-[10px] font-bold uppercase tracking-wider">Desa / Kelurahan</span>
                                     <i class="bi bi-houses-fill text-xs"></i>
                                 </div>
-                                <div class="text-2xl font-black text-white font-mono">133</div>
+                                <div class="text-2xl font-black text-white font-mono">{{ $totDesaLogin }}</div>
                                 <div class="text-[10px] text-slate-300">100% Konstituen</div>
                             </div>
 
@@ -149,7 +156,7 @@
                                     <span class="text-[10px] font-bold uppercase tracking-wider">Penduduk Riil</span>
                                     <i class="bi bi-people-fill text-xs"></i>
                                 </div>
-                                <div class="text-2xl font-black text-white font-mono">145.679</div>
+                                <div class="text-2xl font-black text-white font-mono">{{ $totPendudukLogin }}</div>
                                 <div class="text-[10px] text-slate-300">Jiwa terdata sensus</div>
                             </div>
 

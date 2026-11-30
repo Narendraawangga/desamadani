@@ -55,5 +55,37 @@ class AdminDashboardTest extends TestCase
             'email' => 'operator@bps.go.id',
         ]);
     }
+
+    public function test_guest_cannot_set_podes_period(): void
+    {
+        $response = $this->postJson('/admin/podes/set-periode', [
+            'period' => 'PODES 2026-2027',
+        ]);
+
+        $response->assertStatus(401);
+    }
+
+    public function test_admin_can_set_podes_period(): void
+    {
+        $admin = User::create([
+            'name' => 'Admin Utama',
+            'email' => 'admin@bps.go.id',
+            'password' => Hash::make('bps7408'),
+        ]);
+
+        $response = $this->actingAs($admin)->postJson('/admin/podes/set-periode', [
+            'period' => 'PODES 2026-2027',
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertJson([
+            'success' => true,
+            'active_period' => 'PODES 2026-2027',
+        ]);
+
+        $dashboardResponse = $this->actingAs($admin)->get('/admin');
+        $dashboardResponse->assertStatus(200);
+        $dashboardResponse->assertSee('PODES 2026-2027');
+    }
 }
 
