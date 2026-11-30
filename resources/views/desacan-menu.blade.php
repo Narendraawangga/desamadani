@@ -1163,6 +1163,15 @@
                 </div>
             </div>
 
+            <!-- 8. Pengaturan / Settings -->
+            <button type="button" onclick="switchNavMenu('settings')" id="nav-settings" class="nav-tab">
+                <div class="flex items-center gap-3">
+                    <span class="nav-icon-wrap"><i class="bi bi-gear"></i></span>
+                    <span class="nav-text" id="i18n-settings">Pengaturan</span>
+                </div>
+            </button>
+
+
         </div>
 
         <!-- 3. Footer Sidebar: Language Toggle & Floating Dark Pills -->
@@ -5762,7 +5771,384 @@
                     </div>
                 </div>
             <!-- Tutup max-w-[1600px] -->
-        </div>
+        
+
+            <!-- ===================================================================== -->
+            <!-- 15. SETTING / PENGATURAN TAMPILAN & TEMA DESA                         -->
+            <!-- ===================================================================== -->
+            <div id="view-settings" class="menu-view-container hidden space-y-6 animate-in fade-in duration-200">
+                
+                <!-- 1. Header Banner Pengaturan -->
+                <div class="relative w-full rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-slate-900/90 via-slate-950 to-slate-900 border border-slate-800 text-white shadow-xl overflow-hidden">
+                    <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-lime-400/10 blur-3xl pointer-events-none"></div>
+                    <div class="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-blue-500/10 blur-3xl pointer-events-none"></div>
+                    
+                    <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="space-y-2">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-lime-400/20 text-lime-400 border border-lime-400/30 text-[11px] font-bold">
+                                <i class="bi bi-gear-fill animate-spin" style="animation-duration: 8s;"></i>
+                                <span id="settingsActiveVillageBadge">SETELAN DESA: KAMISI</span>
+                            </div>
+                            <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight" id="i18n-settingsHeading">
+                                Pengaturan &amp; Preferensi Tampilan
+                            </h1>
+                            <p class="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed" id="i18n-settingsDesc">
+                                Sesuaikan mode gelap/terang, bahasa navigasi, dan perpaduan tema warna netral. Pengaturan tersimpan otomatis untuk website desa yang sedang aktif.
+                            </p>
+                        </div>
+
+                        <!-- Current Active Preset Summary Pill -->
+                        <div class="bg-slate-950/80 rounded-2xl p-4 border border-slate-800 flex items-center gap-3 shrink-0 backdrop-blur-md">
+                            <div id="settingsPreviewDualCircle" class="w-10 h-10 rounded-full flex overflow-hidden ring-2 ring-lime-400/50 shadow-md shrink-0">
+                                <div class="w-1/2 h-full bg-[#0f172a]" id="settingsPreviewC1"></div>
+                                <div class="w-1/2 h-full bg-[#84cc16]" id="settingsPreviewC2"></div>
+                            </div>
+                            <div class="text-xs">
+                                <span class="text-[10px] text-slate-400 block font-semibold" id="i18n-activeThemeLabel">Tema Aktif Saat Ini:</span>
+                                <b id="settingsCurrentThemeTitle" class="text-white font-extrabold text-sm block">Arang &amp; Hijau Netral</b>
+                                <span id="settingsCurrentModeTitle" class="text-lime-400 font-bold text-[11px]">Mode Gelap &bull; ID</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Grid Panel Pengaturan -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    
+                    <!-- SISI KIRI: Mode & Bahasa (lg:col-span-5) -->
+                    <div class="lg:col-span-5 space-y-6">
+                        
+                        <!-- CARD A: MODE TAMPILAN (DARK / LIGHT) -->
+                        <div class="bg-slate-900/60 rounded-3xl p-5 sm:p-6 border border-slate-800 space-y-4 shadow-md">
+                            <div class="flex items-center justify-between pb-3 border-b border-white/5">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-8 h-8 rounded-xl bg-slate-800 flex items-center justify-center text-amber-300 text-sm">
+                                        <i class="bi bi-circle-half"></i>
+                                    </span>
+                                    <div>
+                                        <h3 class="text-sm font-black text-white" id="i18n-modeTitle">Mode Tampilan</h3>
+                                        <p class="text-[11px] text-slate-400" id="i18n-modeDesc">Pilih kenyamanan visual antarmuka</p>
+                                    </div>
+                                </div>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300" id="badgeCurrentMode">Gelap</span>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <!-- Dark Mode Option -->
+                                <button type="button" onclick="selectDescanMode('dark')" id="optModeDark" 
+                                    class="group p-4 rounded-2xl border-2 transition-all cursor-pointer flex flex-col items-center text-center gap-2.5 relative bg-slate-950/80 border-lime-400 shadow-[0_0_15px_rgba(163,230,53,0.15)]">
+                                    <div class="w-10 h-10 rounded-xl bg-slate-800 text-lime-400 flex items-center justify-center text-lg">
+                                        <i class="bi bi-moon-stars-fill"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-xs font-black text-white" id="i18n-modeDark">Mode Gelap</div>
+                                        <div class="text-[10px] text-slate-400 mt-0.5">Kontras tajam &amp; elegan</div>
+                                    </div>
+                                    <span id="checkModeDark" class="absolute top-2 right-2 text-lime-400 text-xs">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                    </span>
+                                </button>
+
+                                <!-- Light Mode Option -->
+                                <button type="button" onclick="selectDescanMode('light')" id="optModeLight" 
+                                    class="group p-4 rounded-2xl border-2 transition-all cursor-pointer flex flex-col items-center text-center gap-2.5 relative bg-slate-950/40 border-slate-800 hover:border-slate-700">
+                                    <div class="w-10 h-10 rounded-xl bg-slate-800 text-amber-300 flex items-center justify-center text-lg">
+                                        <i class="bi bi-sun-fill"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-xs font-black text-white" id="i18n-modeLight">Mode Terang</div>
+                                        <div class="text-[10px] text-slate-400 mt-0.5">Bersih &amp; cerah alami</div>
+                                    </div>
+                                    <span id="checkModeLight" class="absolute top-2 right-2 text-lime-400 text-xs hidden">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- CARD B: BAHASA (INDONESIA / INGGRIS) -->
+                        <div class="bg-slate-900/60 rounded-3xl p-5 sm:p-6 border border-slate-800 space-y-4 shadow-md">
+                            <div class="flex items-center justify-between pb-3 border-b border-white/5">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-8 h-8 rounded-xl bg-slate-800 flex items-center justify-center text-lime-400 text-sm">
+                                        <i class="bi bi-translate"></i>
+                                    </span>
+                                    <div>
+                                        <h3 class="text-sm font-black text-white" id="i18n-langTitle">Bahasa Antarmuka</h3>
+                                        <p class="text-[11px] text-slate-400" id="i18n-langDesc">Pilihan bahasa navigasi website</p>
+                                    </div>
+                                </div>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300" id="badgeCurrentLang">ID</span>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <!-- Bahasa Indonesia -->
+                                <button type="button" onclick="selectDescanLanguage('id')" id="optLangId" 
+                                    class="group p-3.5 rounded-2xl border-2 transition-all cursor-pointer flex items-center gap-3 relative bg-slate-950/80 border-lime-400 shadow-[0_0_15px_rgba(163,230,53,0.15)]">
+                                    <span class="text-2xl">🇮🇩</span>
+                                    <div class="text-left">
+                                        <div class="text-xs font-black text-white">Indonesia</div>
+                                        <div class="text-[10px] text-slate-400">Bahasa Resmi</div>
+                                    </div>
+                                    <span id="checkLangId" class="absolute top-2.5 right-2.5 text-lime-400 text-xs">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                    </span>
+                                </button>
+
+                                <!-- English -->
+                                <button type="button" onclick="selectDescanLanguage('en')" id="optLangEn" 
+                                    class="group p-3.5 rounded-2xl border-2 transition-all cursor-pointer flex items-center gap-3 relative bg-slate-950/40 border-slate-800 hover:border-slate-700">
+                                    <span class="text-2xl">🇬🇧</span>
+                                    <div class="text-left">
+                                        <div class="text-xs font-black text-white">English</div>
+                                        <div class="text-[10px] text-slate-400">International</div>
+                                    </div>
+                                    <span id="checkLangEn" class="absolute top-2.5 right-2.5 text-lime-400 text-xs hidden">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- CARD C: LINGKUP PENERAPAN (PER DESA / SEMUA DESA) -->
+                        <div class="bg-slate-900/60 rounded-3xl p-5 sm:p-6 border border-slate-800 space-y-4 shadow-md">
+                            <div class="flex items-center gap-2.5 pb-2">
+                                <span class="w-8 h-8 rounded-xl bg-slate-800 flex items-center justify-center text-blue-400 text-sm">
+                                    <i class="bi bi-geo-alt-fill"></i>
+                                </span>
+                                <div>
+                                    <h3 class="text-sm font-black text-white" id="i18n-scopeTitle">Lingkup Penerapan Tema</h3>
+                                    <p class="text-[11px] text-slate-400" id="i18n-scopeDesc">Terapkan hanya desa ini atau semua desa</p>
+                                </div>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="flex items-center justify-between p-3 rounded-2xl bg-slate-950/60 border border-slate-800 cursor-pointer hover:bg-slate-950 transition">
+                                    <div class="flex items-center gap-2.5">
+                                        <input type="radio" name="settingsScopeRadio" value="village" id="scopeRadioVillage" checked onchange="setSettingsScope('village')" class="text-lime-400 focus:ring-lime-400">
+                                        <div class="text-xs">
+                                            <span class="font-bold text-white block" id="labelScopeVillage">Khusus Desa Ini Saja</span>
+                                            <span class="text-[10px] text-slate-400" id="labelScopeVillageSub">Desa lain bebas memiliki tema berbeda</span>
+                                        </div>
+                                    </div>
+                                    <span class="px-2 py-0.5 rounded-full bg-lime-400/20 text-lime-400 text-[10px] font-bold">Rekomendasi</span>
+                                </label>
+
+                                <label class="flex items-center justify-between p-3 rounded-2xl bg-slate-950/60 border border-slate-800 cursor-pointer hover:bg-slate-950 transition">
+                                    <div class="flex items-center gap-2.5">
+                                        <input type="radio" name="settingsScopeRadio" value="all" id="scopeRadioAll" onchange="setSettingsScope('all')" class="text-lime-400 focus:ring-lime-400">
+                                        <div class="text-xs">
+                                            <span class="font-bold text-white block" id="labelScopeAll">Sinkronkan ke Semua 6 Desa</span>
+                                            <span class="text-[10px] text-slate-400" id="labelScopeAllSub">Warna &amp; mode seragam untuk semua desa</span>
+                                        </div>
+                                    </div>
+                                    <span class="text-[10px] text-slate-500 font-medium">Global</span>
+                                </label>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- SISI KANAN: TEMA WARNA CAMPURAN 2 WARNA NETRAL (lg:col-span-7) -->
+                    <div class="lg:col-span-7 space-y-6">
+                        
+                        <div class="bg-slate-900/60 rounded-3xl p-5 sm:p-7 border border-slate-800 space-y-6 shadow-md">
+                            
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/5">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-9 h-9 rounded-xl bg-lime-400/20 text-lime-400 flex items-center justify-center text-lg">
+                                        <i class="bi bi-palette-fill"></i>
+                                    </span>
+                                    <div>
+                                        <h3 class="text-base font-black text-white" id="i18n-duotoneTitle">
+                                            Tema Campuran 2 Warna Netral
+                                        </h3>
+                                        <p class="text-xs text-slate-400" id="i18n-duotoneDesc">
+                                            Perpaduan dua nada netral harmonis yang otomatis mengubah nuansa website desa terpilih.
+                                        </p>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="resetDescanThemeToDefault()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 hover:text-white transition flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-auto">
+                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                    <span id="i18n-resetBtn">Reset Default</span>
+                                </button>
+                            </div>
+
+                            <!-- 5 Preset Pilihan Kurasi 2 Warna Netral -->
+                            <div class="space-y-3">
+                                <div class="text-[11px] font-black uppercase tracking-wider text-lime-400" id="i18n-presetHeading">
+                                    PILIHAN PRESET 2 WARNA NETRAL ELEGAN
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="duotonePresetsContainer">
+                                    
+                                    <!-- Preset 1: Slate & Lime (Default BPS) -->
+                                    <div onclick="selectDescanThemePreset('slate-lime')" id="presetCard-slate-lime" 
+                                        class="p-4 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between gap-3 bg-slate-950/80 border-lime-400 shadow-[0_0_15px_rgba(163,230,53,0.15)] group">
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <div class="w-10 h-10 rounded-xl flex overflow-hidden ring-1 ring-white/10 shrink-0 shadow-sm">
+                                                <div class="w-1/2 h-full bg-[#070b14]" title="Dasar: Obsidian Dark"></div>
+                                                <div class="w-1/2 h-full bg-[#84cc16]" title="Aksen: Sage Lime"></div>
+                                            </div>
+                                            <div class="truncate">
+                                                <div class="text-xs font-black text-white group-hover:text-lime-400 transition-colors truncate">
+                                                    Arang &amp; Hijau Netral
+                                                </div>
+                                                <div class="text-[10.5px] text-slate-400 truncate">
+                                                    Slate Dark &bull; Lime Alam
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <span class="preset-check-icon text-lime-400 text-sm shrink-0">
+                                            <i class="bi bi-check-circle-fill"></i>
+                                        </span>
+                                    </div>
+
+                                    <!-- Preset 2: Carbon & Silver (Minimalis Perak) -->
+                                    <div onclick="selectDescanThemePreset('carbon-silver')" id="presetCard-carbon-silver" 
+                                        class="p-4 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between gap-3 bg-slate-950/40 border-slate-800 hover:border-slate-700 group">
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <div class="w-10 h-10 rounded-xl flex overflow-hidden ring-1 ring-white/10 shrink-0 shadow-sm">
+                                                <div class="w-1/2 h-full bg-[#111827]" title="Dasar: Karbon Hitam"></div>
+                                                <div class="w-1/2 h-full bg-[#94a3b8]" title="Aksen: Perak Es"></div>
+                                            </div>
+                                            <div class="truncate">
+                                                <div class="text-xs font-black text-white group-hover:text-lime-400 transition-colors truncate">
+                                                    Karbon &amp; Perak Es
+                                                </div>
+                                                <div class="text-[10.5px] text-slate-400 truncate">
+                                                    Baja Hitam &bull; Pure Silver
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <span class="preset-check-icon text-lime-400 text-sm shrink-0 hidden">
+                                            <i class="bi bi-check-circle-fill"></i>
+                                        </span>
+                                    </div>
+
+                                    <!-- Preset 3: Navy & Coastal Slate (Bahari Pesisir) -->
+                                    <div onclick="selectDescanThemePreset('navy-slate')" id="presetCard-navy-slate" 
+                                        class="p-4 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between gap-3 bg-slate-950/40 border-slate-800 hover:border-slate-700 group">
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <div class="w-10 h-10 rounded-xl flex overflow-hidden ring-1 ring-white/10 shrink-0 shadow-sm">
+                                                <div class="w-1/2 h-full bg-[#0a192f]" title="Dasar: Laut Malam"></div>
+                                                <div class="w-1/2 h-full bg-[#38bdf8]" title="Aksen: Biru Pesisir Netral"></div>
+                                            </div>
+                                            <div class="truncate">
+                                                <div class="text-xs font-black text-white group-hover:text-lime-400 transition-colors truncate">
+                                                    Laut Malam &amp; Abu Pesisir
+                                                </div>
+                                                <div class="text-[10.5px] text-slate-400 truncate">
+                                                    Midnight Navy &bull; Coastal Ash
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <span class="preset-check-icon text-lime-400 text-sm shrink-0 hidden">
+                                            <i class="bi bi-check-circle-fill"></i>
+                                        </span>
+                                    </div>
+
+                                    <!-- Preset 4: Earth Umber & Warm Sand (Tanah & Rempah) -->
+                                    <div onclick="selectDescanThemePreset('earth-amber')" id="presetCard-earth-amber" 
+                                        class="p-4 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between gap-3 bg-slate-950/40 border-slate-800 hover:border-slate-700 group">
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <div class="w-10 h-10 rounded-xl flex overflow-hidden ring-1 ring-white/10 shrink-0 shadow-sm">
+                                                <div class="w-1/2 h-full bg-[#18130e]" title="Dasar: Abu Tanah Bumi"></div>
+                                                <div class="w-1/2 h-full bg-[#d97706]" title="Aksen: Pasir Hangat"></div>
+                                            </div>
+                                            <div class="truncate">
+                                                <div class="text-xs font-black text-white group-hover:text-lime-400 transition-colors truncate">
+                                                    Abu Tanah &amp; Pasir Hangat
+                                                </div>
+                                                <div class="text-[10.5px] text-slate-400 truncate">
+                                                    Warm Stone &bull; Cengkeh Amber
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <span class="preset-check-icon text-lime-400 text-sm shrink-0 hidden">
+                                            <i class="bi bi-check-circle-fill"></i>
+                                        </span>
+                                    </div>
+
+                                    <!-- Preset 5: Titanium & Zinc Crystal (Logam Dingin) -->
+                                    <div onclick="selectDescanThemePreset('titanium-zinc')" id="presetCard-titanium-zinc" 
+                                        class="p-4 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between gap-3 bg-slate-950/40 border-slate-800 hover:border-slate-700 group sm:col-span-2">
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <div class="w-10 h-10 rounded-xl flex overflow-hidden ring-1 ring-white/10 shrink-0 shadow-sm">
+                                                <div class="w-1/2 h-full bg-[#141416]" title="Dasar: Deep Titanium"></div>
+                                                <div class="w-1/2 h-full bg-[#e4e4e7]" title="Aksen: Zinc Kristal"></div>
+                                            </div>
+                                            <div class="truncate">
+                                                <div class="text-xs font-black text-white group-hover:text-lime-400 transition-colors truncate">
+                                                    Titanium Gelap &amp; Zinc Kristal
+                                                </div>
+                                                <div class="text-[10.5px] text-slate-400 truncate">
+                                                    Monokrom Eksklusif &bull; Neutral Minimal
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <span class="preset-check-icon text-lime-400 text-sm shrink-0 hidden">
+                                            <i class="bi bi-check-circle-fill"></i>
+                                        </span>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <!-- Custom 2-Color Neutral Mixer -->
+                            <div class="pt-4 border-t border-white/5 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] font-black uppercase tracking-wider text-slate-300 flex items-center gap-1.5" id="i18n-customMixerTitle">
+                                        <i class="bi bi-sliders"></i>
+                                        <span>Campuran Kustom 2 Warna Netral</span>
+                                    </span>
+                                    <span class="text-[10px] text-slate-500 font-medium">Bebas sesuaikan hex code</span>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-slate-950/60 border border-slate-800">
+                                    <!-- Color 1: Base Neutral -->
+                                    <div class="space-y-1.5">
+                                        <label class="text-[11px] font-bold text-slate-300 block" id="i18n-color1Label">Warna Dasar 1 (Latar/Netral Primer):</label>
+                                        <div class="flex items-center gap-2">
+                                            <input type="color" id="inputCustomColor1" value="#070b14" onchange="previewCustomDuotone()" class="w-9 h-9 rounded-xl border border-slate-700 bg-transparent cursor-pointer p-0.5">
+                                            <input type="text" id="hexCustomColor1" value="#070b14" oninput="syncColorInputFromHex(1)" class="flex-1 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-white">
+                                        </div>
+                                    </div>
+
+                                    <!-- Color 2: Accent Neutral -->
+                                    <div class="space-y-1.5">
+                                        <label class="text-[11px] font-bold text-slate-300 block" id="i18n-color2Label">Warna Aksen 2 (Sorotan/Netral Sekunder):</label>
+                                        <div class="flex items-center gap-2">
+                                            <input type="color" id="inputCustomColor2" value="#84cc16" onchange="previewCustomDuotone()" class="w-9 h-9 rounded-xl border border-slate-700 bg-transparent cursor-pointer p-0.5">
+                                            <input type="text" id="hexCustomColor2" value="#84cc16" oninput="syncColorInputFromHex(2)" class="flex-1 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-white">
+                                        </div>
+                                    </div>
+
+                                    <div class="sm:col-span-2 pt-2 flex items-center justify-between">
+                                        <div class="flex items-center gap-2 text-xs text-slate-400">
+                                            <span>Hasil Campuran:</span>
+                                            <div class="w-16 h-5 rounded-full overflow-hidden flex ring-1 ring-white/10" id="previewMixerBar">
+                                                <div class="w-1/2 h-full" id="mixerBar1" style="background-color: #070b14;"></div>
+                                                <div class="w-1/2 h-full" id="mixerBar2" style="background-color: #84cc16;"></div>
+                                            </div>
+                                        </div>
+                                        <button type="button" onclick="applyCustomDuotoneTheme()" class="px-4 py-2 rounded-xl bg-lime-400 hover:bg-lime-300 text-slate-950 font-black text-xs transition shadow-sm cursor-pointer flex items-center gap-1.5 active:scale-95">
+                                            <i class="bi bi-magic"></i>
+                                            <span id="i18n-applyMixerBtn">Terapkan Campuran</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+                </div>
     <!-- Tutup mainMenuContent -->
     </main>
 
@@ -10346,6 +10732,7 @@ function triggerPubDownload() {
                 if (menuKey === 'buku') updateDigitalReaderFromData();
                 syncPretestCardUI();
                 syncPosttestCardUI();
+                if (menuKey === 'settings') syncSettingsUI();
                 if (menuKey === 'galeri') renderPageGaleriPhotos('all', '');
                 if (menuKey === 'berita' && window.DescanBerandaWidgets) {
                     window.DescanBerandaWidgets.renderNewsOnly('descanDedicatedNewsMount', { theme: 'descan' });
@@ -10440,6 +10827,7 @@ function triggerPubDownload() {
                 pst: 'Layanan Konsultasi PST',
                 back6desa: 'Kembali ke 6 Desa',
                 logout: 'Keluar Akun',
+                settings: 'Pengaturan',
                 langLabel: 'Bahasa:'
             },
             en: {
@@ -12295,6 +12683,7 @@ function triggerPubDownload() {
             const data = villagesData[key] || villagesData.kalukaluku;
             currentVillageKey = key;
             currentTargetVillage = key;
+            if (typeof loadDescanThemeForVillage === 'function') loadDescanThemeForVillage(key);
 
             // 1. Top Navigation & Brand Bars
             const brandTitle = document.getElementById('topBrandDesaTitle');
@@ -15520,6 +15909,7 @@ window.printBeritaAcaraLke = function() {
 
 document.addEventListener('DOMContentLoaded', function() {
     setTimeout(function() {
+        if (typeof loadDescanThemeForVillage === 'function') loadDescanThemeForVillage(currentTargetVillage);
         if (typeof window.switchDescanRole === 'function') {
             window.switchDescanRole(window.ACTIVE_DESCAN_ROLE);
         }
@@ -15528,7 +15918,504 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }, 200);
 });
-</script>
+
+
+        // ==============================================================
+        // 16. SISTEM PENGATURAN TAMPILAN, MODE & TEMA 2 WARNA NETRAL DESA
+        // ==============================================================
+        const DESCAN_THEME_PRESETS = {
+            'slate-lime': {
+                id: 'slate-lime',
+                title: 'Arang & Hijau Netral',
+                titleEn: 'Slate & Lime Neutral',
+                desc: 'Slate Dark • Lime Alam BPS',
+                c1: '#070b14',
+                c2: '#84cc16',
+                cardDark: '#0d1527',
+                cardLight: '#ffffff',
+                borderDark: '#1e293b',
+                borderLight: '#e2e8f0',
+                textDark: '#f8fafc',
+                textLight: '#0f172a',
+                bgLight: '#f8fafc'
+            },
+            'carbon-silver': {
+                id: 'carbon-silver',
+                title: 'Karbon & Perak Es',
+                titleEn: 'Carbon & Silver Ice',
+                desc: 'Baja Hitam • Pure Silver',
+                c1: '#0b0f17',
+                c2: '#94a3b8',
+                cardDark: '#111827',
+                cardLight: '#ffffff',
+                borderDark: '#1f2937',
+                borderLight: '#e5e7eb',
+                textDark: '#f9fafb',
+                textLight: '#111827',
+                bgLight: '#f8fafc'
+            },
+            'navy-slate': {
+                id: 'navy-slate',
+                title: 'Laut Malam & Abu Pesisir',
+                titleEn: 'Midnight Navy & Coastal Ash',
+                desc: 'Midnight Navy • Coastal Ash',
+                c1: '#060d1a',
+                c2: '#38bdf8',
+                cardDark: '#0b192c',
+                cardLight: '#ffffff',
+                borderDark: '#1e3a5f',
+                borderLight: '#bae6fd',
+                textDark: '#f0f9ff',
+                textLight: '#082f49',
+                bgLight: '#f0f7ff'
+            },
+            'earth-amber': {
+                id: 'earth-amber',
+                title: 'Abu Tanah & Pasir Hangat',
+                titleEn: 'Warm Stone & Earth Sand',
+                desc: 'Warm Stone • Cengkeh Amber',
+                c1: '#120f0c',
+                c2: '#d97706',
+                cardDark: '#1c1917',
+                cardLight: '#ffffff',
+                borderDark: '#292524',
+                borderLight: '#fed7aa',
+                textDark: '#fafaf9',
+                textLight: '#292524',
+                bgLight: '#fdfbf7'
+            },
+            'titanium-zinc': {
+                id: 'titanium-zinc',
+                title: 'Titanium Gelap & Zinc Kristal',
+                titleEn: 'Dark Titanium & Zinc Crystal',
+                desc: 'Monokrom Eksklusif • Neutral Minimal',
+                c1: '#09090b',
+                c2: '#e4e4e7',
+                cardDark: '#18181b',
+                cardLight: '#ffffff',
+                borderDark: '#27272a',
+                borderLight: '#e4e4e7',
+                textDark: '#fafafa',
+                textLight: '#09090b',
+                bgLight: '#fafafa'
+            }
+        };
+
+        function getDescanSettingsKey(vKey) {
+            return 'descan_settings_' + (vKey || window.currentTargetVillage || window.currentVillageKey || 'kamisi');
+        }
+
+        function getDescanSettings(vKey) {
+            const key = vKey || window.currentTargetVillage || window.currentVillageKey || 'kamisi';
+            try {
+                const storedVillage = localStorage.getItem('descan_settings_' + key);
+                if (storedVillage) return JSON.parse(storedVillage);
+                const storedGlobal = localStorage.getItem('descan_settings_global');
+                if (storedGlobal) return JSON.parse(storedGlobal);
+            } catch (e) {}
+            return {
+                mode: 'dark',
+                preset: 'slate-lime',
+                c1: '#070b14',
+                c2: '#84cc16',
+                lang: localStorage.getItem('descan_sidebar_lang') || 'id',
+                scope: 'village'
+            };
+        }
+
+        function saveDescanSettings(st, vKey) {
+            const key = vKey || window.currentTargetVillage || window.currentVillageKey || 'kamisi';
+            try {
+                const json = JSON.stringify(st);
+                localStorage.setItem('descan_settings_' + key, json);
+                if (st.scope === 'all') {
+                    localStorage.setItem('descan_settings_global', json);
+                }
+            } catch (e) {}
+        }
+
+        function applyDescanTheme(st) {
+            if (!st) st = getDescanSettings();
+            let preset = DESCAN_THEME_PRESETS[st.preset] || DESCAN_THEME_PRESETS['slate-lime'];
+            let c1 = st.c1 || preset.c1;
+            let c2 = st.c2 || preset.c2;
+            let isDark = st.mode !== 'light';
+
+            let dynStyle = document.getElementById('descanDynamicThemeStyle');
+            if (!dynStyle) {
+                dynStyle = document.createElement('style');
+                dynStyle.id = 'descanDynamicThemeStyle';
+                document.head.appendChild(dynStyle);
+            }
+
+            if (isDark) {
+                dynStyle.textContent = `
+                    :root {
+                        --dc-theme-bg: ${c1};
+                        --dc-theme-accent: ${c2};
+                        --dc-theme-card: ${preset.cardDark || '#0d1527'};
+                        --dc-theme-border: ${preset.borderDark || '#1e293b'};
+                        --dc-theme-text: ${preset.textDark || '#f8fafc'};
+                    }
+                    body.dc-shell, #mainMenuContent {
+                        background-color: ${c1} !important;
+                        color: ${preset.textDark || '#f8fafc'} !important;
+                    }
+                    #dcMainSidebar {
+                        background-color: ${c1} !important;
+                        border-color: ${preset.borderDark || '#1e293b'} !important;
+                    }
+                    #dcMainSidebar .nav-tab.active {
+                        background-color: ${c2} !important;
+                        color: #070b14 !important;
+                    }
+                    #dcMainSidebar .nav-tab.active .nav-icon-wrap,
+                    #dcMainSidebar .nav-tab.active .nav-text {
+                        color: #070b14 !important;
+                        font-weight: 800 !important;
+                    }
+                    .menu-view-container:not(#view-tentang) .bg-white,
+                    .menu-view-container:not(#view-tentang) .dc-card,
+                    .menu-view-container:not(#view-tentang) .custom-card {
+                        background-color: ${preset.cardDark || '#0d1527'} !important;
+                        border-color: ${preset.borderDark || '#1e293b'} !important;
+                        color: ${preset.textDark || '#f8fafc'} !important;
+                    }
+                    .theme-accent-color {
+                        color: ${c2} !important;
+                    }
+                    .theme-accent-bg {
+                        background-color: ${c2} !important;
+                        color: #070b14 !important;
+                    }
+                `;
+            } else {
+                let lightBg = preset.bgLight || '#f8fafc';
+                dynStyle.textContent = `
+                    :root {
+                        --dc-theme-bg: ${lightBg};
+                        --dc-theme-accent: ${c2};
+                        --dc-theme-card: #ffffff;
+                        --dc-theme-border: #e2e8f0;
+                        --dc-theme-text: #0f172a;
+                    }
+                    body.dc-shell, #mainMenuContent {
+                        background-color: ${lightBg} !important;
+                        color: #0f172a !important;
+                    }
+                    #dcMainSidebar {
+                        background-color: #ffffff !important;
+                        border-color: #e2e8f0 !important;
+                        box-shadow: 4px 0 24px rgba(0,0,0,0.06) !important;
+                    }
+                    #dcMainSidebar .text-slate-400,
+                    #dcMainSidebar .text-slate-300,
+                    #dcMainSidebar .text-slate-200 {
+                        color: #475569 !important;
+                    }
+                    #dcMainSidebar .nav-tab {
+                        color: #334155 !important;
+                    }
+                    #dcMainSidebar .nav-tab:hover {
+                        background-color: #f1f5f9 !important;
+                        color: #0f172a !important;
+                    }
+                    #dcMainSidebar .nav-tab.active {
+                        background-color: ${c2} !important;
+                        color: #070b14 !important;
+                        box-shadow: 0 4px 14px rgba(0,0,0,0.12) !important;
+                    }
+                    #dcMainSidebar .nav-tab.active .nav-icon-wrap,
+                    #dcMainSidebar .nav-tab.active .nav-text {
+                        color: #070b14 !important;
+                        font-weight: 800 !important;
+                    }
+                    #dcMainSidebar .bg-\[\#070b14\] {
+                        background-color: #ffffff !important;
+                        border-color: #e2e8f0 !important;
+                    }
+                    #dcMainSidebar .bg-\[\#0d1527\] {
+                        background-color: #f8fafc !important;
+                        border-color: #e2e8f0 !important;
+                    }
+                    .menu-view-container:not(#view-tentang) .bg-white,
+                    .menu-view-container:not(#view-tentang) .dc-card,
+                    .menu-view-container:not(#view-tentang) .custom-card,
+                    .menu-view-container:not(#view-tentang) [class*="bg-slate-900"],
+                    .menu-view-container:not(#view-tentang) [class*="bg-slate-950"] {
+                        background-color: #ffffff !important;
+                        border-color: #e2e8f0 !important;
+                        color: #0f172a !important;
+                        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05) !important;
+                    }
+                    .menu-view-container:not(#view-tentang) h1,
+                    .menu-view-container:not(#view-tentang) h2,
+                    .menu-view-container:not(#view-tentang) h3,
+                    .menu-view-container:not(#view-tentang) h4,
+                    .menu-view-container:not(#view-tentang) b,
+                    .menu-view-container:not(#view-tentang) strong {
+                        color: #0f172a !important;
+                    }
+                    .menu-view-container:not(#view-tentang) p,
+                    .menu-view-container:not(#view-tentang) span:not([class*="badge"]):not([class*="bg-"]) {
+                        color: #475569 !important;
+                    }
+                    .menu-view-container:not(#view-tentang) table {
+                        border-color: #e2e8f0 !important;
+                    }
+                    .menu-view-container:not(#view-tentang) tr,
+                    .menu-view-container:not(#view-tentang) td,
+                    .menu-view-container:not(#view-tentang) th {
+                        border-color: #e2e8f0 !important;
+                        color: #1e293b !important;
+                    }
+                    .menu-view-container:not(#view-tentang) input,
+                    .menu-view-container:not(#view-tentang) select,
+                    .menu-view-container:not(#view-tentang) textarea {
+                        background-color: #ffffff !important;
+                        border-color: #cbd5e1 !important;
+                        color: #0f172a !important;
+                    }
+                    #view-settings [class*="bg-slate-900"],
+                    #view-settings [class*="bg-slate-950"] {
+                        background-color: #ffffff !important;
+                        border-color: #e2e8f0 !important;
+                        color: #0f172a !important;
+                    }
+                    #view-settings h1, #view-settings h2, #view-settings h3, #view-settings div {
+                        color: #0f172a !important;
+                    }
+                    #view-settings p, #view-settings label, #view-settings span:not([class*="badge"]) {
+                        color: #475569 !important;
+                    }
+                `;
+            }
+        }
+
+        function selectDescanMode(mode) {
+            const vKey = window.currentTargetVillage || window.currentVillageKey || 'kamisi';
+            let st = getDescanSettings(vKey);
+            st.mode = mode;
+            saveDescanSettings(st, vKey);
+            applyDescanTheme(st);
+            syncSettingsUI();
+            if (typeof showToast === 'function') {
+                showToast(`🌓 Mode tampilan berhasil diubah ke: ${mode === 'dark' ? 'Mode Gelap' : 'Mode Terang'}`);
+            }
+        }
+
+        function selectDescanThemePreset(presetKey) {
+            const vKey = window.currentTargetVillage || window.currentVillageKey || 'kamisi';
+            let st = getDescanSettings(vKey);
+            const preset = DESCAN_THEME_PRESETS[presetKey] || DESCAN_THEME_PRESETS['slate-lime'];
+            st.preset = presetKey;
+            st.c1 = preset.c1;
+            st.c2 = preset.c2;
+            saveDescanSettings(st, vKey);
+            applyDescanTheme(st);
+            syncSettingsUI();
+            if (typeof showToast === 'function') {
+                showToast(`🎨 Tema warna 2 nada netral diubah ke: ${preset.title} untuk Desa ${vKey.toUpperCase()}`);
+            }
+        }
+
+        function selectDescanLanguage(lang) {
+            const vKey = window.currentTargetVillage || window.currentVillageKey || 'kamisi';
+            let st = getDescanSettings(vKey);
+            st.lang = lang;
+            saveDescanSettings(st, vKey);
+            if (typeof setAppLanguage === 'function') {
+                setAppLanguage(lang);
+            }
+            syncSettingsUI();
+            if (typeof showToast === 'function') {
+                showToast(`🌐 Bahasa antarmuka diubah ke: ${lang === 'id' ? 'Bahasa Indonesia' : 'English'}`);
+            }
+        }
+
+        function setSettingsScope(scope) {
+            const vKey = window.currentTargetVillage || window.currentVillageKey || 'kamisi';
+            let st = getDescanSettings(vKey);
+            st.scope = scope;
+            saveDescanSettings(st, vKey);
+            if (typeof showToast === 'function') {
+                showToast(scope === 'all' ? '🌐 Lingkup tema: Diterapkan ke SEMUA 6 Desa Binaan' : `🏠 Lingkup tema: Khusus untuk Desa ${vKey.toUpperCase()} saja`);
+            }
+        }
+
+        function previewCustomDuotone() {
+            const c1 = document.getElementById('inputCustomColor1')?.value || '#070b14';
+            const c2 = document.getElementById('inputCustomColor2')?.value || '#84cc16';
+            const hex1 = document.getElementById('hexCustomColor1');
+            const hex2 = document.getElementById('hexCustomColor2');
+            if (hex1) hex1.value = c1;
+            if (hex2) hex2.value = c2;
+            const b1 = document.getElementById('mixerBar1');
+            const b2 = document.getElementById('mixerBar2');
+            if (b1) b1.style.backgroundColor = c1;
+            if (b2) b2.style.backgroundColor = c2;
+        }
+
+        function syncColorInputFromHex(idx) {
+            if (idx === 1) {
+                const hex = document.getElementById('hexCustomColor1')?.value;
+                if (hex && /^#[0-9A-Fa-f]{6}$/.test(hex)) {
+                    const el = document.getElementById('inputCustomColor1');
+                    if (el) el.value = hex;
+                    previewCustomDuotone();
+                }
+            } else {
+                const hex = document.getElementById('hexCustomColor2')?.value;
+                if (hex && /^#[0-9A-Fa-f]{6}$/.test(hex)) {
+                    const el = document.getElementById('inputCustomColor2');
+                    if (el) el.value = hex;
+                    previewCustomDuotone();
+                }
+            }
+        }
+
+        function applyCustomDuotoneTheme() {
+            const c1 = document.getElementById('inputCustomColor1')?.value || '#070b14';
+            const c2 = document.getElementById('inputCustomColor2')?.value || '#84cc16';
+            const vKey = window.currentTargetVillage || window.currentVillageKey || 'kamisi';
+            let st = getDescanSettings(vKey);
+            st.preset = 'custom';
+            st.c1 = c1;
+            st.c2 = c2;
+            saveDescanSettings(st, vKey);
+            applyDescanTheme(st);
+            syncSettingsUI();
+            if (typeof showToast === 'function') {
+                showToast(`✨ Campuran 2 warna kustom (${c1} & ${c2}) berhasil diterapkan!`);
+            }
+        }
+
+        function resetDescanThemeToDefault() {
+            const vKey = window.currentTargetVillage || window.currentVillageKey || 'kamisi';
+            const defaultSettings = {
+                mode: 'dark',
+                preset: 'slate-lime',
+                c1: '#070b14',
+                c2: '#84cc16',
+                lang: 'id',
+                scope: 'village'
+            };
+            saveDescanSettings(defaultSettings, vKey);
+            applyDescanTheme(defaultSettings);
+            if (typeof setAppLanguage === 'function') setAppLanguage('id');
+            syncSettingsUI();
+            if (typeof showToast === 'function') {
+                showToast('🔄 Preferensi tema & tampilan dikembalikan ke setelan bawaan resmi.');
+            }
+        }
+
+        function syncSettingsUI() {
+            const vKey = window.currentTargetVillage || window.currentVillageKey || 'kamisi';
+            const vData = (typeof villagesData !== 'undefined' && villagesData[vKey]) ? villagesData[vKey] : {};
+            const st = getDescanSettings(vKey);
+
+            // Active village labels
+            const vTitle = (vData.title || vKey || 'Kamisi').toUpperCase();
+            const badgeEl = document.getElementById('settingsActiveVillageBadge');
+            if (badgeEl) badgeEl.textContent = `SETELAN DESA: ${vTitle}`;
+            const scopeName = document.getElementById('scopeVillageName');
+            if (scopeName) scopeName.textContent = vData.title || vKey;
+
+            // Mode UI
+            const isDark = st.mode !== 'light';
+            const optDark = document.getElementById('optModeDark');
+            const optLight = document.getElementById('optModeLight');
+            const chkDark = document.getElementById('checkModeDark');
+            const chkLight = document.getElementById('checkModeLight');
+            const badgeMode = document.getElementById('badgeCurrentMode');
+
+            if (badgeMode) badgeMode.textContent = isDark ? 'Gelap' : 'Terang';
+
+            if (optDark && optLight) {
+                if (isDark) {
+                    optDark.className = 'group p-4 rounded-2xl border-2 transition-all cursor-pointer flex flex-col items-center text-center gap-2.5 relative bg-slate-950/80 border-lime-400 shadow-[0_0_15px_rgba(163,230,53,0.15)]';
+                    optLight.className = 'group p-4 rounded-2xl border-2 transition-all cursor-pointer flex flex-col items-center text-center gap-2.5 relative bg-slate-950/40 border-slate-800 hover:border-slate-700';
+                    if (chkDark) chkDark.classList.remove('hidden');
+                    if (chkLight) chkLight.classList.add('hidden');
+                } else {
+                    optLight.className = 'group p-4 rounded-2xl border-2 transition-all cursor-pointer flex flex-col items-center text-center gap-2.5 relative bg-slate-950/80 border-lime-400 shadow-[0_0_15px_rgba(163,230,53,0.15)]';
+                    optDark.className = 'group p-4 rounded-2xl border-2 transition-all cursor-pointer flex flex-col items-center text-center gap-2.5 relative bg-slate-950/40 border-slate-800 hover:border-slate-700';
+                    if (chkLight) chkLight.classList.remove('hidden');
+                    if (chkDark) chkDark.classList.add('hidden');
+                }
+            }
+
+            // Language UI
+            const curLang = st.lang || 'id';
+            const optId = document.getElementById('optLangId');
+            const optEn = document.getElementById('optLangEn');
+            const chkId = document.getElementById('checkLangId');
+            const chkEn = document.getElementById('checkLangEn');
+            const badgeLang = document.getElementById('badgeCurrentLang');
+            if (badgeLang) badgeLang.textContent = curLang.toUpperCase();
+
+            if (optId && optEn) {
+                if (curLang === 'id') {
+                    optId.className = 'group p-3.5 rounded-2xl border-2 transition-all cursor-pointer flex items-center gap-3 relative bg-slate-950/80 border-lime-400 shadow-[0_0_15px_rgba(163,230,53,0.15)]';
+                    optEn.className = 'group p-3.5 rounded-2xl border-2 transition-all cursor-pointer flex items-center gap-3 relative bg-slate-950/40 border-slate-800 hover:border-slate-700';
+                    if (chkId) chkId.classList.remove('hidden');
+                    if (chkEn) chkEn.classList.add('hidden');
+                } else {
+                    optEn.className = 'group p-3.5 rounded-2xl border-2 transition-all cursor-pointer flex items-center gap-3 relative bg-slate-950/80 border-lime-400 shadow-[0_0_15px_rgba(163,230,53,0.15)]';
+                    optId.className = 'group p-3.5 rounded-2xl border-2 transition-all cursor-pointer flex items-center gap-3 relative bg-slate-950/40 border-slate-800 hover:border-slate-700';
+                    if (chkEn) chkEn.classList.remove('hidden');
+                    if (chkId) chkId.classList.add('hidden');
+                }
+            }
+
+            // Preset Cards UI
+            const presets = ['slate-lime', 'carbon-silver', 'navy-slate', 'earth-amber', 'titanium-zinc'];
+            presets.forEach(pKey => {
+                const card = document.getElementById('presetCard-' + pKey);
+                if (card) {
+                    const icon = card.querySelector('.preset-check-icon');
+                    if (st.preset === pKey) {
+                        card.className = 'p-4 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between gap-3 bg-slate-950/80 border-lime-400 shadow-[0_0_15px_rgba(163,230,53,0.15)] group' + (pKey === 'titanium-zinc' ? ' sm:col-span-2' : '');
+                        if (icon) icon.classList.remove('hidden');
+                    } else {
+                        card.className = 'p-4 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between gap-3 bg-slate-950/40 border-slate-800 hover:border-slate-700 group' + (pKey === 'titanium-zinc' ? ' sm:col-span-2' : '');
+                        if (icon) icon.classList.add('hidden');
+                    }
+                }
+            });
+
+            // Preview Circle in Header
+            const pr = DESCAN_THEME_PRESETS[st.preset] || { title: 'Campuran Kustom', c1: st.c1 || '#070b14', c2: st.c2 || '#84cc16' };
+            const c1El = document.getElementById('settingsPreviewC1');
+            const c2El = document.getElementById('settingsPreviewC2');
+            if (c1El) c1El.style.backgroundColor = st.c1 || pr.c1;
+            if (c2El) c2El.style.backgroundColor = st.c2 || pr.c2;
+
+            const titleEl = document.getElementById('settingsCurrentThemeTitle');
+            if (titleEl) titleEl.textContent = pr.title || 'Campuran Kustom';
+            const subTitleEl = document.getElementById('settingsCurrentModeTitle');
+            if (subTitleEl) subTitleEl.textContent = `${isDark ? 'Mode Gelap' : 'Mode Terang'} • ${curLang.toUpperCase()}`;
+
+            // Scope Radio
+            const rVill = document.getElementById('scopeRadioVillage');
+            const rAll = document.getElementById('scopeRadioAll');
+            if (rVill && rAll) {
+                if (st.scope === 'all') rAll.checked = true;
+                else rVill.checked = true;
+            }
+        }
+
+        function loadDescanThemeForVillage(vKey) {
+            const st = getDescanSettings(vKey);
+            applyDescanTheme(st);
+            if (st.lang && typeof setAppLanguage === 'function') {
+                setAppLanguage(st.lang);
+            }
+            syncSettingsUI();
+        }
+
+
+        </script>
 
 </body>
 </html>
