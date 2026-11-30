@@ -1017,7 +1017,7 @@
                                 Halo, <span style="color: #6ee7b7;">{{ $admin->name }}</span>
                             </h2>
                             <p class="text-white-50 mb-0 small" style="max-width: 600px; line-height: 1.6;">
-                                Kelola data potensi desa, pembaruan indeks kemandirian (IPD), komoditas unggulan, dan titik spasial 133 desa se-Kabupaten Kolaka Utara.
+                                Kelola data potensi desa, komoditas unggulan, fasilitas layanan, dan titik spasial 133 desa se-Kabupaten Kolaka Utara.
                             </p>
                         </div>
                         <div class="col-lg-4 text-lg-end">
@@ -1038,6 +1038,12 @@
                     </div>
                 </div>
 
+                @php
+                    $operatorAccountCount = $users->where('role', 'operator_desa')->count();
+                    $totalDesaCountSafe = max(1, count($flatDesaList));
+                    $operatorCoveragePct = min(100, round(($operatorAccountCount / $totalDesaCountSafe) * 100));
+                @endphp
+
                 <!-- 4 KPI Metric Cards -->
                 <div class="row g-3 mb-4">
                     
@@ -1055,56 +1061,50 @@
                         </div>
                     </div>
 
-                    <!-- Card 2: Desa Mandiri -->
+                    <!-- Card 2: Total Penduduk Riil -->
                     <div class="col-sm-6 col-xl-3">
                         <div class="bento-card p-3.5 h-100">
                             <div class="d-flex align-items-center justify-content-between mb-2">
-                                <span class="text-uppercase text-muted fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">Desa Mandiri</span>
-                                <div class="rounded-3 bg-success bg-opacity-10 text-success p-2">
-                                    <i class="bi bi-shield-check fs-5"></i>
-                                </div>
-                            </div>
-                            <h3 class="fw-black mb-1 text-success"><span id="overviewMandiriCount">{{ $stats['mandiri_count'] }}</span> <span class="fs-6 fw-semibold text-muted">Desa</span></h3>
-                            <small class="text-muted">Kemandirian fiskal & layanan optimal</small>
-                        </div>
-                    </div>
-
-                    <!-- Card 3: Desa Maju -->
-                    <div class="col-sm-6 col-xl-3">
-                        <div class="bento-card p-3.5 h-100">
-                            <div class="d-flex align-items-center justify-content-between mb-2">
-                                <span class="text-uppercase text-muted fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">Desa Maju</span>
-                                <div class="rounded-3 bg-warning bg-opacity-10 text-warning p-2">
-                                    <i class="bi bi-graph-up-arrow fs-5"></i>
-                                </div>
-                            </div>
-                            <h3 class="fw-black mb-1 text-warning"><span id="overviewMajuCount">{{ $stats['maju_count'] }}</span> <span class="fs-6 fw-semibold text-muted">Desa</span></h3>
-                            <small class="text-muted">Potensial menuju status mandiri</small>
-                        </div>
-                    </div>
-
-                    <!-- Card 4: Desa Berkembang -->
-                    <div class="col-sm-6 col-xl-3">
-                        <div class="bento-card p-3.5 h-100">
-                            <div class="d-flex align-items-center justify-content-between mb-2">
-                                <span class="text-uppercase text-muted fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">Desa Berkembang</span>
+                                <span class="text-uppercase text-muted fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">Total Penduduk Riil</span>
                                 <div class="rounded-3 bg-info bg-opacity-10 text-info p-2">
-                                    <i class="bi bi-house-door fs-5"></i>
+                                    <i class="bi bi-people-fill fs-5"></i>
                                 </div>
                             </div>
-                            <h3 class="fw-black mb-1 text-info"><span id="overviewBerkembangCount">{{ $stats['berkembang_count'] }}</span> <span class="fs-6 fw-semibold text-muted">Desa</span></h3>
-                            <small class="text-muted">Sasaran akselerasi pembangunan</small>
+                            <h3 class="fw-black mb-1 text-info"><span id="overviewTotalPendudukKpi">{{ number_format($portalAggregate['active']['total_penduduk'] ?? 141603, 0, ',', '.') }}</span> <span class="fs-6 fw-semibold text-muted">Jiwa</span></h3>
+                            <small class="text-muted">Agregat kependudukan 15 kecamatan</small>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Sarana Pendidikan -->
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="bento-card p-3.5 h-100">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="text-uppercase text-muted fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">Sarana Pendidikan</span>
+                                <div class="rounded-3 bg-warning bg-opacity-10 text-warning p-2">
+                                    <i class="bi bi-mortarboard-fill fs-5"></i>
+                                </div>
+                            </div>
+                            <h3 class="fw-black mb-1 text-warning"><span id="overviewTotalSekolahKpi">{{ number_format($portalAggregate['active']['total_sekolah'] ?? 347, 0, ',', '.') }}</span> <span class="fs-6 fw-semibold text-muted">Unit</span></h3>
+                            <small class="text-muted">SD, SMP, SMA &amp; SMK se-Kolaka Utara</small>
+                        </div>
+                    </div>
+
+                    <!-- Card 4: Fasilitas Kesehatan -->
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="bento-card p-3.5 h-100">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="text-uppercase text-muted fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">Fasilitas Kesehatan</span>
+                                <div class="rounded-3 bg-success bg-opacity-10 text-success p-2">
+                                    <i class="bi bi-hospital-fill fs-5"></i>
+                                </div>
+                            </div>
+                            <h3 class="fw-black mb-1 text-success"><span id="overviewTotalFaskesKpi">{{ number_format($portalAggregate['active']['total_faskes'] ?? 223, 0, ',', '.') }}</span> <span class="fs-6 fw-semibold text-muted">Faskes</span></h3>
+                            <small class="text-muted">RS, Puskesmas, Pustu &amp; Poskesdes</small>
                         </div>
                     </div>
                 </div>
 
-                @php
-                    $operatorAccountCount = $users->where('role', 'operator_desa')->count();
-                    $totalDesaCountSafe = max(1, count($flatDesaList));
-                    $operatorCoveragePct = min(100, round(($operatorAccountCount / $totalDesaCountSafe) * 100));
-                @endphp
-
-                <!-- BARIS DIAGRAM 1: PERINGKAT 15 KECAMATAN (8) + KOMPOSISI STATUS KEMANDIRIAN (4) -->
+                <!-- BARIS DIAGRAM 1: PERINGKAT 15 KECAMATAN (8) + TIPOLOGI WILAYAH (4) -->
                 <div class="row g-3 mb-4">
                     <!-- Kiri (8): Diagram Batang 15 Kecamatan Multi-Metrik -->
                     <div class="col-xl-8">
@@ -1112,14 +1112,14 @@
                             <div>
                                 <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
                                     <div>
-                                        <h6 class="fw-bold mb-0.5 text-dark">Perbandingan Kinerja Antar Kecamatan</h6>
-                                        <small class="text-muted" id="overviewKecChartSubtitle">Peringkat Skor IPD pada 15 Kecamatan (batas status Mandiri &ge; 70)</small>
+                                        <h6 class="fw-bold mb-0.5 text-dark">Perbandingan Indikator Antar Kecamatan</h6>
+                                        <small class="text-muted" id="overviewKecChartSubtitle">Perbandingan agregat data 15 Kecamatan di Kabupaten Kolaka Utara</small>
                                     </div>
                                     <div class="kec-view-capsule flex-shrink-0" role="group" aria-label="Pilih Metrik Kecamatan">
-                                        <button type="button" id="ovKecMetric-ipd" onclick="setOverviewKecMetric('ipd')" class="btn btn-view-tab active">Skor IPD</button>
-                                        <button type="button" id="ovKecMetric-penduduk" onclick="setOverviewKecMetric('penduduk')" class="btn btn-view-tab">Penduduk</button>
+                                        <button type="button" id="ovKecMetric-penduduk" onclick="setOverviewKecMetric('penduduk')" class="btn btn-view-tab active">Penduduk</button>
                                         <button type="button" id="ovKecMetric-imk" onclick="setOverviewKecMetric('imk')" class="btn btn-view-tab">Unit IMK</button>
                                         <button type="button" id="ovKecMetric-bumdes" onclick="setOverviewKecMetric('bumdes')" class="btn btn-view-tab">BUMDes</button>
+                                        <button type="button" id="ovKecMetric-desa" onclick="setOverviewKecMetric('desa')" class="btn btn-view-tab">Jumlah Desa</button>
                                     </div>
                                 </div>
                                 <div class="overview-chart-wrap" style="height: 270px;">
@@ -1130,16 +1130,12 @@
                             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-3 mt-2 border-top" id="overviewKecLegendBar">
                                 <div class="d-flex flex-wrap align-items-center gap-3 small" style="font-size: 11.5px;">
                                     <span class="d-inline-flex align-items-center gap-1.5 text-secondary fw-semibold">
-                                        <span class="desa-status-dot" style="width: 8px; height: 8px; background-color: #10b981;"></span>
-                                        Mandiri (&ge; 70)
+                                        <span class="desa-status-dot" style="width: 8px; height: 8px; background-color: #059669;"></span>
+                                        Top Kontributor
                                     </span>
                                     <span class="d-inline-flex align-items-center gap-1.5 text-secondary fw-semibold">
-                                        <span class="desa-status-dot" style="width: 8px; height: 8px; background-color: #f59e0b;"></span>
-                                        Maju (50–69.9)
-                                    </span>
-                                    <span class="d-inline-flex align-items-center gap-1.5 text-secondary fw-semibold">
-                                        <span class="desa-status-dot" style="width: 8px; height: 8px; background-color: #0ea5e9;"></span>
-                                        Berkembang (&lt; 50)
+                                        <span class="desa-status-dot" style="width: 8px; height: 8px; background-color: #34d399;"></span>
+                                        Kecamatan Lainnya
                                     </span>
                                 </div>
                                 <small class="text-muted font-mono-num" style="font-size: 11px;">Sumber: Master Wilayah PODES 2025</small>
@@ -1147,23 +1143,23 @@
                         </div>
                     </div>
 
-                    <!-- Kanan (4): Diagram Donat Proporsi Status Kemandirian -->
+                    <!-- Kanan (4): Diagram Donat Proporsi Tipologi Wilayah -->
                     <div class="col-xl-4">
                         <div class="bento-card p-3.5 p-md-4 h-100 d-flex flex-column justify-content-between">
                             <div>
                                 <div class="d-flex align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
                                     <div>
-                                        <h6 class="fw-bold mb-0.5 text-dark">Status Kemandirian</h6>
-                                        <small class="text-muted">Proporsi {{ $stats['total_desa'] }} Desa/Kelurahan</small>
+                                        <h6 class="fw-bold mb-0.5 text-dark">Tipologi Wilayah</h6>
+                                        <small class="text-muted">Komposisi {{ $stats['total_desa'] }} Desa &amp; Kelurahan</small>
                                     </div>
-                                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill font-mono-num" style="font-size: 11px;" id="overviewDoughnutTotalBadge">{{ $stats['total_desa'] }} Desa</span>
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill font-mono-num" style="font-size: 11px;" id="overviewDoughnutTotalBadge">{{ $stats['total_desa'] }} Wilayah</span>
                                 </div>
 
                                 <div class="overview-doughnut-wrap my-2">
                                     <canvas id="chartOverviewStatusDoughnut"></canvas>
                                     <div class="position-absolute top-50 start-50 translate-middle text-center" style="pointer-events: none;">
-                                        <div class="text-uppercase text-muted fw-bold" style="font-size: 9.5px; letter-spacing: 0.5px;">Rata-rata IPD</div>
-                                        <div class="fw-black text-dark font-mono-num" style="font-size: 24px; line-height: 1.15;" id="overviewAvgIpdValue">70.0</div>
+                                        <div class="text-uppercase text-muted fw-bold" style="font-size: 9.5px; letter-spacing: 0.5px;">Total Wilayah</div>
+                                        <div class="fw-black text-dark font-mono-num" style="font-size: 24px; line-height: 1.15;">{{ $stats['total_desa'] }}</div>
                                     </div>
                                 </div>
                             </div>
@@ -1172,23 +1168,16 @@
                                 <div class="d-flex align-items-center justify-content-between px-2.5 py-1.5 rounded-3 bg-light border">
                                     <span class="d-inline-flex align-items-center gap-2 small fw-semibold text-dark" style="font-size: 12px;">
                                         <span class="desa-status-dot" style="width: 8px; height: 8px; background-color: #10b981;"></span>
-                                        Desa Mandiri
+                                        Desa Definitif
                                     </span>
-                                    <span class="font-mono-num fw-bold text-success" style="font-size: 12px;" id="overviewDoughnutMandiri">{{ $stats['mandiri_count'] }} Desa</span>
-                                </div>
-                                <div class="d-flex align-items-center justify-content-between px-2.5 py-1.5 rounded-3 bg-light border">
-                                    <span class="d-inline-flex align-items-center gap-2 small fw-semibold text-dark" style="font-size: 12px;">
-                                        <span class="desa-status-dot" style="width: 8px; height: 8px; background-color: #f59e0b;"></span>
-                                        Desa Maju
-                                    </span>
-                                    <span class="font-mono-num fw-bold text-warning" style="font-size: 12px;" id="overviewDoughnutMaju">{{ $stats['maju_count'] }} Desa</span>
+                                    <span class="font-mono-num fw-bold text-success" style="font-size: 12px;" id="overviewDoughnutMandiri">131 Desa (98,5%)</span>
                                 </div>
                                 <div class="d-flex align-items-center justify-content-between px-2.5 py-1.5 rounded-3 bg-light border">
                                     <span class="d-inline-flex align-items-center gap-2 small fw-semibold text-dark" style="font-size: 12px;">
                                         <span class="desa-status-dot" style="width: 8px; height: 8px; background-color: #0ea5e9;"></span>
-                                        Desa Berkembang
+                                        Kelurahan
                                     </span>
-                                    <span class="font-mono-num fw-bold text-info" style="font-size: 12px;" id="overviewDoughnutBerkembang">{{ $stats['berkembang_count'] }} Desa</span>
+                                    <span class="font-mono-num fw-bold text-info" style="font-size: 12px;" id="overviewDoughnutMaju">2 Kelurahan (1,5%)</span>
                                 </div>
                             </div>
                         </div>
@@ -1235,18 +1224,18 @@
 
                 <!-- BARIS 3: MONITORING PRIORITAS DESA & OPERATOR (7) + WORKSPACE PODES & AKSES CEPAT (5) -->
                 <div class="row g-3">
-                    <!-- Kiri (7): Panel Prioritas Akselerasi & Top Mandiri -->
+                    <!-- Kiri (7): Direktori Potensi Unggulan Desa -->
                     <div class="col-xl-7">
                         <div class="bento-card overflow-hidden h-100 d-flex flex-column justify-content-between">
                             <div>
                                 <div class="p-3.5 p-md-4 pb-3 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
                                     <div>
-                                        <h6 class="fw-bold mb-0.5 text-dark">Monitoring Prioritas Kemandirian Desa</h6>
-                                        <small class="text-muted" id="overviewPrioritySubtitle">Desa sasaran akselerasi &amp; pendampingan IPD</small>
+                                        <h6 class="fw-bold mb-0.5 text-dark">Direktori Potensi Unggulan Desa</h6>
+                                        <small class="text-muted" id="overviewPrioritySubtitle">Daftar profil desa dengan komoditas unggulan &amp; fasilitas faskes</small>
                                     </div>
-                                    <div class="kec-view-capsule flex-shrink-0" role="group" aria-label="Mode Daftar Prioritas">
-                                        <button type="button" id="ovPriorityTab-prioritas" onclick="setOverviewPriorityMode('prioritas')" class="btn btn-view-tab active">Prioritas (&lt; 70)</button>
-                                        <button type="button" id="ovPriorityTab-top" onclick="setOverviewPriorityMode('top')" class="btn btn-view-tab">Top Mandiri</button>
+                                    <div class="kec-view-capsule flex-shrink-0" role="group" aria-label="Mode Daftar Wilayah">
+                                        <button type="button" id="ovPriorityTab-prioritas" onclick="setOverviewPriorityMode('prioritas')" class="btn btn-view-tab active">Sorotan Wilayah</button>
+                                        <button type="button" id="ovPriorityTab-top" onclick="setOverviewPriorityMode('top')" class="btn btn-view-tab">Kelurahan / Utama</button>
                                     </div>
                                 </div>
 
@@ -1255,9 +1244,9 @@
                                         <thead>
                                             <tr>
                                                 <th class="px-3">DESA &amp; KECAMATAN</th>
-                                                <th>STATUS</th>
-                                                <th class="text-end">SKOR IPD</th>
-                                                <th>KOMODITAS</th>
+                                                <th>TIPE</th>
+                                                <th>KOMODITAS UTAMA</th>
+                                                <th>FASILITAS KESEHATAN</th>
                                                 <th class="text-center px-3">AKSI</th>
                                             </tr>
                                         </thead>
@@ -1324,7 +1313,7 @@
                                             <span class="rounded-2 bg-success-subtle text-success p-1.5 d-inline-flex"><i class="bi bi-buildings"></i></span>
                                             <span class="fw-bold text-dark" style="font-size: 12px;">Master Desa</span>
                                         </div>
-                                        <div class="text-muted text-truncate" style="font-size: 11px;">{{ count($flatDesaList) }} profil &amp; IPD desa</div>
+                                        <div class="text-muted text-truncate" style="font-size: 11px;">{{ count($flatDesaList) }} profil &amp; potensi desa</div>
                                     </button>
                                 </div>
                                 @if(!$admin->isOperatorDesa())
@@ -1708,11 +1697,6 @@
             <!-- =================================================================
                  TAB 3: MASTER DATA DESA (133 DESA)
                  ================================================================= -->
-            @php
-                $desaMandiriCount = collect($flatDesaList)->where('status', 'Mandiri')->count();
-                $desaMajuCount = collect($flatDesaList)->where('status', 'Maju')->count();
-                $desaBerkembangCount = collect($flatDesaList)->where('status', 'Berkembang')->count();
-            @endphp
             <div id="tabContentDesa" style="display: none;">
                 <!-- Header & Filter Card (Modern, Rapi & Elegan) -->
                 <div class="bento-card p-3 p-md-4 mb-3">
@@ -1757,41 +1741,12 @@
                             </div>
 
                             <!-- Select Kecamatan Pill -->
-                            <select id="selectFilterKecamatan" onchange="filterDesaTable()" class="form-select form-select-sm select-pill-box" style="width: auto; min-width: 180px; max-width: 220px; height: 38px;">
+                            <select id="selectFilterKecamatan" onchange="filterDesaTable()" class="form-select form-select-sm select-pill-box" style="width: auto; min-width: 180px; max-width: 240px; height: 38px;">
                                 <option value="">Semua Kecamatan ({{ count($kecamatanList) }})</option>
                                 @foreach($kecamatanList as $k)
                                     <option value="{{ $k['nama'] }}">{{ $k['nama'] }}</option>
                                 @endforeach
                             </select>
-
-                            <!-- Quick Status Filter Capsule (Synced with #selectFilterStatus) -->
-                            <select id="selectFilterStatus" onchange="filterDesaTable()" class="d-none" aria-hidden="true">
-                                <option value="">Semua Status</option>
-                                <option value="Mandiri">Mandiri</option>
-                                <option value="Maju">Maju</option>
-                                <option value="Berkembang">Berkembang</option>
-                            </select>
-                            <div class="kec-view-capsule" role="group" aria-label="Filter Status Kemandirian" style="height: 38px;">
-                                <button type="button" id="btnDesaStatusAll" onclick="setDesaStatusFilter('')" class="btn desa-status-chip active">
-                                    <span>Semua</span>
-                                    <span class="badge bg-white text-dark rounded-pill ms-1 font-sans" style="font-size: 10px;">{{ count($flatDesaList) }}</span>
-                                </button>
-                                <button type="button" id="btnDesaStatusMandiri" onclick="setDesaStatusFilter('Mandiri')" class="btn desa-status-chip">
-                                    <span class="desa-status-dot" style="background-color: #10b981;"></span>
-                                    <span>Mandiri</span>
-                                    <span class="opacity-90 font-sans" style="font-size: 11px;">{{ $desaMandiriCount }}</span>
-                                </button>
-                                <button type="button" id="btnDesaStatusMaju" onclick="setDesaStatusFilter('Maju')" class="btn desa-status-chip">
-                                    <span class="desa-status-dot" style="background-color: #f59e0b;"></span>
-                                    <span>Maju</span>
-                                    <span class="opacity-90 font-sans" style="font-size: 11px;">{{ $desaMajuCount }}</span>
-                                </button>
-                                <button type="button" id="btnDesaStatusBerkembang" onclick="setDesaStatusFilter('Berkembang')" class="btn desa-status-chip">
-                                    <span class="desa-status-dot" style="background-color: #0ea5e9;"></span>
-                                    <span>Berkembang</span>
-                                    <span class="opacity-90 font-sans" style="font-size: 11px;">{{ $desaBerkembangCount }}</span>
-                                </button>
-                            </div>
                         </div>
 
                         <div class="d-flex align-items-center justify-content-between justify-content-xl-end gap-2 flex-shrink-0">
@@ -1819,7 +1774,6 @@
                                     <th class="px-3 text-center" style="width: 48px;">#</th>
                                     <th style="min-width: 180px;">DESA / KELURAHAN</th>
                                     <th style="min-width: 140px;">KECAMATAN</th>
-                                    <th class="text-center" style="min-width: 125px;">STATUS</th>
                                     <th style="min-width: 250px;">KOMODITAS UTAMA</th>
                                     <th style="min-width: 180px;">FASILITAS KES.</th>
                                     <th class="text-center px-3" style="width: 105px;">AKSI</th>
@@ -1828,13 +1782,11 @@
                             <tbody>
                                 @foreach($flatDesaList as $idx => $d)
                                     @php
-                                        $ipdNum = (float) ($d['ipd'] ?? 70);
                                         $isKel = str_contains(strtolower($d['nama_desa']), 'kelurahan') || strtolower($d['nama_desa']) === 'lasusua';
                                     @endphp
                                     <tr class="desa-row"
                                         data-nama="{{ strtolower($d['nama_desa']) }}"
                                         data-kecamatan="{{ $d['nama_kec'] }}"
-                                        data-status="{{ $d['status'] }}"
                                         data-komoditas="{{ strtolower($d['komoditas']) }}">
                                         <td class="px-3 text-center text-muted fw-bold" style="font-size: 12px;">{{ $idx + 1 }}</td>
                                         <td>
@@ -1847,24 +1799,6 @@
                                         </td>
                                         <td>
                                             <span class="text-secondary fw-medium" style="font-size: 13px;">{{ $d['nama_kec'] }}</span>
-                                        </td>
-                                        <td class="text-center">
-                                            @if($d['status'] === 'Mandiri')
-                                                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1 fw-bold d-inline-flex align-items-center gap-1" style="font-size: 11px;">
-                                                    <i class="bi bi-circle-fill text-success" style="font-size: 6px;"></i>
-                                                    <span>Mandiri</span>
-                                                </span>
-                                            @elseif($d['status'] === 'Maju')
-                                                <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-2.5 py-1 fw-bold d-inline-flex align-items-center gap-1" style="font-size: 11px;">
-                                                    <i class="bi bi-circle-fill text-warning" style="font-size: 6px;"></i>
-                                                    <span>Maju</span>
-                                                </span>
-                                            @else
-                                                <span class="badge bg-info-subtle text-info border border-info-subtle rounded-pill px-2.5 py-1 fw-bold d-inline-flex align-items-center gap-1" style="font-size: 11px;">
-                                                    <i class="bi bi-circle-fill text-info" style="font-size: 6px;"></i>
-                                                    <span>Berkembang</span>
-                                                </span>
-                                            @endif
                                         </td>
                                         <td style="max-width: 260px;">
                                             <span class="text-dark fw-medium" style="font-size: 12.5px; line-height: 1.45;">
@@ -1894,9 +1828,7 @@
                             Menampilkan <strong>{{ count($flatDesaList) }}</strong> Desa &amp; Kelurahan di Kabupaten Kolaka Utara
                         </div>
                         <div class="d-flex align-items-center gap-2">
-                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1">{{ $desaMandiriCount }} Mandiri</span>
-                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-2.5 py-1">{{ $desaMajuCount }} Maju</span>
-                            <span class="badge bg-info-subtle text-info border border-info-subtle rounded-pill px-2.5 py-1">{{ $desaBerkembangCount }} Berkembang</span>
+                            <span class="badge bg-light text-secondary border rounded-pill px-2.5 py-1">{{ count($kecamatanList) }} Kecamatan Terdata</span>
                         </div>
                     </div>
                 </div>
@@ -1905,18 +1837,11 @@
                 <div id="desaGridContainer" class="row g-3" style="display: none;">
                     @foreach($flatDesaList as $idx => $d)
                         @php
-                            $desaBadgeClass = $d['status'] === 'Mandiri'
-                                ? 'bg-success-subtle text-success border-success-subtle'
-                                : ($d['status'] === 'Maju' ? 'bg-warning-subtle text-warning border-warning-subtle' : 'bg-info-subtle text-info border-info-subtle');
-                            $desaBarColor = $d['status'] === 'Mandiri'
-                                ? '#10b981'
-                                : ($d['status'] === 'Maju' ? '#f59e0b' : '#0ea5e9');
-                            $desaBarWidth = min(100, max(5, (float) $d['ipd']));
+                            $isKel = str_contains(strtolower($d['nama_desa']), 'kelurahan') || strtolower($d['nama_desa']) === 'lasusua';
                         @endphp
                         <div class="col-12 col-sm-6 col-xl-4 col-xxl-3 desa-card-col"
                              data-nama="{{ strtolower($d['nama_desa']) }}"
                              data-kecamatan="{{ $d['nama_kec'] }}"
-                             data-status="{{ $d['status'] }}"
                              data-komoditas="{{ strtolower($d['komoditas']) }}">
                             <div class="bento-card p-3 h-100 d-flex flex-column justify-content-between gap-2.5 bg-white">
                                 <div>
@@ -1928,26 +1853,22 @@
                                             </div>
                                             <h6 class="fw-bold text-dark mb-0 text-truncate">{{ $d['nama_desa'] }}</h6>
                                         </div>
-                                        <span class="badge {{ $desaBadgeClass }} border rounded-pill px-2.5 py-1 fw-semibold flex-shrink-0" style="font-size: 10.5px;">{{ $d['status'] }}</span>
+                                        @if($isKel)
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-0.5 fw-semibold flex-shrink-0" style="font-size: 10px;">Kelurahan</span>
+                                        @else
+                                            <span class="badge bg-light text-secondary border rounded-pill px-2 py-0.5 fw-semibold flex-shrink-0" style="font-size: 10px;">Desa</span>
+                                        @endif
                                     </div>
 
-                                    <div class="bg-light border rounded-3 p-2.5 mb-2.5">
-                                        <div class="d-flex align-items-center justify-content-between mb-1">
-                                            <span class="text-muted text-uppercase fw-bold" style="font-size: 9.5px; letter-spacing: 0.4px;">Skor IPD</span>
-                                            <span class="fw-bold font-mono-num text-success" style="font-size: 13px;">{{ number_format($d['ipd'], 1) }}</span>
+                                    <div class="p-2.5 bg-light rounded-3 border mb-2.5">
+                                        <div class="d-flex align-items-center gap-1.5 mb-1.5">
+                                            <i class="bi bi-flower2 text-success flex-shrink-0" style="font-size: 12px;"></i>
+                                            <span class="fw-semibold text-dark text-truncate desa-card-komoditas" style="font-size: 11.5px;">{{ $d['komoditas'] ?: '-' }}</span>
                                         </div>
-                                        <div class="w-100 rounded-pill overflow-hidden" style="height: 5px; background-color: #e2e8f0;">
-                                            <div class="h-100 rounded-pill desa-ipd-bar" style="width: {{ $desaBarWidth }}%; background-color: {{ $desaBarColor }};"></div>
+                                        <div class="d-flex align-items-center gap-1.5 text-muted">
+                                            <i class="bi bi-hospital flex-shrink-0" style="font-size: 11.5px;"></i>
+                                            <span class="text-truncate desa-card-faskes" style="font-size: 11px;">{{ $d['faskes'] ?: 'Poskesdes / Pustu' }}</span>
                                         </div>
-                                    </div>
-
-                                    <div class="d-flex align-items-center gap-1.5 mb-1">
-                                        <i class="bi bi-flower2 text-success flex-shrink-0" style="font-size: 12px;"></i>
-                                        <span class="fw-semibold text-dark text-truncate desa-card-komoditas" style="font-size: 11.5px;">{{ $d['komoditas'] }}</span>
-                                    </div>
-                                    <div class="d-flex align-items-center gap-1.5 text-muted">
-                                        <i class="bi bi-hospital flex-shrink-0" style="font-size: 11.5px;"></i>
-                                        <span class="text-truncate desa-card-faskes" style="font-size: 11px;">{{ $d['faskes'] }}</span>
                                     </div>
                                 </div>
 
@@ -2056,8 +1977,8 @@
                                             <span class="badge bg-dark bg-opacity-75 text-white border border-white border-opacity-25 rounded-pill font-mono-num" style="font-size: 10px;">
                                                 {{ $k['kode'] ?? '-' }}
                                             </span>
-                                            <span class="badge {{ $statusBadge }} rounded-pill fw-bold" style="font-size: 10px;">
-                                                {{ $kecStatus }}
+                                            <span class="badge bg-dark bg-opacity-75 text-white border border-white border-opacity-25 rounded-pill font-mono-num" style="font-size: 10px;">
+                                                {{ $kecDesaCount }} Wilayah
                                             </span>
                                         </div>
 
@@ -2068,9 +1989,6 @@
                                                     <h6 class="fw-bold text-white mb-0 text-truncate">{{ $k['nama'] ?? '-' }}</h6>
                                                     <div class="text-white-50 text-truncate" style="font-size: 11px;">{{ $k['tag'] ?? '-' }}</div>
                                                 </div>
-                                                <span class="badge text-white font-mono-num flex-shrink-0" style="background: rgba(15, 23, 42, 0.68); border: 1px solid rgba(255, 255, 255, 0.28); font-size: 10px;">
-                                                    IPD {{ number_format((float) ($k['ipd'] ?? 70), 1) }}
-                                                </span>
                                             </div>
                                         </div>
                                     </div>
@@ -2124,7 +2042,7 @@
                                         <th class="py-2.5">FOTO &amp; KECAMATAN</th>
                                         <th class="py-2.5">PENDUDUK &amp; DESA</th>
                                         <th class="py-2.5">KOMODITAS DOMINAN</th>
-                                        <th class="py-2.5">IPD &amp; STATUS</th>
+                                        <th class="py-2.5">WISATA / ODTW</th>
                                         @if(!$admin->isOperatorDesa())
                                             <th class="py-2.5 text-center">AKSI</th>
                                         @endif
@@ -2134,7 +2052,6 @@
                                     @foreach($kecamatanList as $idx => $k)
                                         @php
                                             $kecDesaCount = $k['desa_count'] ?? count($k['desaList'] ?? $k['desa_list'] ?? []);
-                                            $kecStatus = $k['status_ipd'] ?? 'Maju';
                                             $kecFoto = $k['foto'] ?? '/images/jadesta/kebun_kakao_totallang.jpg';
                                             $kecPopTotal = (int) ($k['penduduk_total'] ?? 0);
                                         @endphp
@@ -2163,14 +2080,7 @@
                                                 <div class="text-muted text-truncate" style="font-size: 10.5px;">{{ $k['tag'] ?? '-' }}</div>
                                             </td>
                                             <td>
-                                                <span class="fw-bold font-mono-num text-success me-1">{{ number_format((float) ($k['ipd'] ?? 70), 1) }}</span>
-                                                @if($kecStatus === 'Mandiri')
-                                                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">Mandiri</span>
-                                                @elseif($kecStatus === 'Maju')
-                                                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill">Maju</span>
-                                                @else
-                                                    <span class="badge bg-info-subtle text-info border border-info-subtle rounded-pill">Berkembang</span>
-                                                @endif
+                                                <span class="text-secondary" style="font-size: 12px;">{{ $k['odtw'] ?: '-' }}</span>
                                             </td>
                                             @if(!$admin->isOperatorDesa())
                                                 <td class="text-center">
@@ -2307,21 +2217,11 @@
                                                 <input type="text" id="editKecTag" oninput="updateKecLiveCardPreview()" class="form-control" placeholder="Contoh: Pesisir & Agribisnis Cengkeh">
                                             </div>
 
+                                            <input type="hidden" id="editKecIpd" value="70.0">
+                                            <input type="hidden" id="editKecStatusIpd" value="Mandiri">
                                             <div class="row g-3 mb-3">
-                                                <div class="col-sm-4">
-                                                    <label class="form-label fw-bold">Skor IPD <span class="text-muted fw-normal">(0–100)</span></label>
-                                                    <input type="number" step="0.1" min="0" max="100" id="editKecIpd" class="form-control font-mono-num fw-bold" placeholder="72.5">
-                                                </div>
-                                                <div class="col-sm-4">
-                                                    <label class="form-label fw-bold">Status Kemandirian</label>
-                                                    <select id="editKecStatusIpd" class="form-select fw-bold">
-                                                        <option value="Mandiri">Mandiri (IPD &ge; 70)</option>
-                                                        <option value="Maju">Maju (50 &le; IPD &lt; 70)</option>
-                                                        <option value="Berkembang">Berkembang (IPD &lt; 50)</option>
-                                                    </select>
-                                                </div>
-                                                <div class="col-sm-4">
-                                                    <label class="form-label fw-bold">Jumlah Desa / Kel.</label>
+                                                <div class="col-12">
+                                                    <label class="form-label fw-bold">Jumlah Desa / Kelurahan</label>
                                                     <input type="number" min="0" id="editKecDesaCount" class="form-control font-mono-num fw-bold" placeholder="6">
                                                 </div>
                                             </div>
@@ -2835,13 +2735,15 @@
                         </span>
                         <div>
                             <h6 class="modal-title fw-bold mb-0 text-dark" id="modalEditDesaTitle">Edit Potensi Desa</h6>
-                            <small class="text-muted" style="font-size: 11px;">Perbarui skor kemandirian (IPD), komoditas, faskes &amp; koordinat peta desa</small>
+                            <small class="text-muted" style="font-size: 11px;">Perbarui komoditas unggulan, fasilitas kesehatan &amp; koordinat peta desa</small>
                         </div>
                     </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <form onsubmit="saveDesaModalData(event)">
                     <div class="modal-body p-4 small">
+                        <input type="hidden" id="editModalIpd" value="70.0">
+                        <input type="hidden" id="editModalStatus" value="Mandiri">
                         <div class="row g-3 mb-3">
                             <div class="col-md-7">
                                 <label class="form-label fw-bold">Nama Desa / Kelurahan <span class="text-danger">*</span></label>
@@ -2853,20 +2755,6 @@
                                     @foreach($kecamatanList as $k)
                                         <option value="{{ $k['nama'] }}">{{ $k['nama'] }}</option>
                                     @endforeach
-                                </select>
-                            </div>
-                        </div>
-                        <div class="row g-3 mb-3">
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold">Skor IPD <span class="text-muted fw-normal font-mono-num">(0–100)</span></label>
-                                <input type="number" step="0.1" min="0" max="100" id="editModalIpd" class="form-control font-mono-num fw-bold rounded-3" placeholder="70.0" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold">Status Kemandirian</label>
-                                <select id="editModalStatus" class="form-select fw-bold rounded-3">
-                                    <option value="Mandiri">Mandiri (IPD &ge; 70)</option>
-                                    <option value="Maju">Maju (50 &le; IPD &lt; 70)</option>
-                                    <option value="Berkembang">Berkembang (IPD &lt; 50)</option>
                                 </select>
                             </div>
                         </div>
@@ -4235,22 +4123,6 @@
         }
 
         function setDesaStatusFilter(statusVal) {
-            const selectEl = document.getElementById('selectFilterStatus');
-            if (selectEl) {
-                selectEl.value = statusVal;
-            }
-            const btnMap = {
-                '': 'btnDesaStatusAll',
-                'Mandiri': 'btnDesaStatusMandiri',
-                'Maju': 'btnDesaStatusMaju',
-                'Berkembang': 'btnDesaStatusBerkembang'
-            };
-            Object.keys(btnMap).forEach(key => {
-                const btn = document.getElementById(btnMap[key]);
-                if (btn) {
-                    btn.className = (key === statusVal) ? 'btn desa-status-chip active' : 'btn desa-status-chip';
-                }
-            });
             filterDesaTable();
         }
 
@@ -4277,21 +4149,18 @@
         function filterDesaTable() {
             const searchVal = (document.getElementById('inputSearchDesa')?.value || '').toLowerCase().trim();
             const kecVal = document.getElementById('selectFilterKecamatan')?.value || '';
-            const statusVal = document.getElementById('selectFilterStatus')?.value || '';
 
             const filterCollection = (selector) => {
                 let count = 0;
                 document.querySelectorAll(selector).forEach(el => {
                     const nama = el.getAttribute('data-nama') || '';
                     const kec = el.getAttribute('data-kecamatan') || '';
-                    const st = el.getAttribute('data-status') || '';
                     const komoditas = el.getAttribute('data-komoditas') || '';
 
                     const matchesSearch = !searchVal || nama.includes(searchVal) || kec.toLowerCase().includes(searchVal) || komoditas.includes(searchVal);
                     const matchesKec = !kecVal || kec === kecVal;
-                    const matchesStatus = !statusVal || st === statusVal;
 
-                    if (matchesSearch && matchesKec && matchesStatus) {
+                    if (matchesSearch && matchesKec) {
                         el.style.display = '';
                         count++;
                     } else {
@@ -4441,27 +4310,19 @@
                 const rKec = (r.getAttribute('data-kecamatan') || '').toLowerCase();
                 if (rNama === targetNama && rKec === targetKec) {
                     found = true;
-                    r.setAttribute('data-status', desa.status);
                     r.setAttribute('data-komoditas', (desa.komoditas || '').toLowerCase());
 
                     const cells = r.querySelectorAll('td');
-                    if (cells.length >= 7) {
-                        let badgeClass = 'bg-info-subtle text-info border-info-subtle';
-                        if (desa.status === 'Mandiri') {
-                            badgeClass = 'bg-success-subtle text-success border-success-subtle';
-                        } else if (desa.status === 'Maju') {
-                            badgeClass = 'bg-warning-subtle text-warning border-warning-subtle';
-                        }
-                        cells[3].innerHTML = `<span class="badge ${badgeClass} border rounded-pill px-2.5 py-1 fw-semibold">${desa.status}</span>`;
-                        cells[4].textContent = desa.komoditas || '-';
-                        cells[5].textContent = desa.faskes || '-';
+                    if (cells.length >= 6) {
+                        cells[3].textContent = desa.komoditas || '-';
+                        cells[4].textContent = desa.faskes || '-';
 
                         const safeNama = (desa.nama_desa || '').replace(/'/g, "\\'");
                         const safeKec = (desa.nama_kec || '').replace(/'/g, "\\'");
                         const safeKomoditas = (desa.komoditas || '').replace(/'/g, "\\'");
                         const safeFaskes = (desa.faskes || '').replace(/'/g, "\\'");
-                        cells[6].innerHTML = `
-                            <button type="button" onclick="editDesaData('${safeNama}', '${safeKec}', '${desa.ipd}', '${desa.status}', '${safeKomoditas}', '${safeFaskes}', '${desa.lat}', '${desa.lng}')" class="btn btn-sm btn-outline-success rounded-pill px-3 py-1 fw-semibold d-inline-flex align-items-center gap-1" style="font-size: 11.5px;" title="Edit Profil Desa">
+                        cells[5].innerHTML = `
+                            <button type="button" onclick="editDesaData('${safeNama}', '${safeKec}', '${desa.ipd || 70}', '${desa.status || 'Mandiri'}', '${safeKomoditas}', '${safeFaskes}', '${desa.lat}', '${desa.lng}')" class="btn btn-sm btn-outline-success rounded-pill px-3 py-1 fw-bold d-inline-flex align-items-center gap-1 shadow-2xs" style="font-size: 11.5px;" title="Edit Profil Desa">
                                 <i class="bi bi-pencil-square"></i>
                                 <span>Edit</span>
                             </button>
@@ -4474,24 +4335,19 @@
                 const cNama = (card.getAttribute('data-nama') || '').toLowerCase();
                 const cKec = (card.getAttribute('data-kecamatan') || '').toLowerCase();
                 if (cNama === targetNama && cKec === targetKec) {
-                    card.setAttribute('data-status', desa.status);
                     card.setAttribute('data-komoditas', (desa.komoditas || '').toLowerCase());
                     const komEl = card.querySelector('.desa-card-komoditas');
                     if (komEl) komEl.textContent = desa.komoditas || '-';
                     const faskesEl = card.querySelector('.desa-card-faskes');
                     if (faskesEl) faskesEl.textContent = desa.faskes || '-';
-                    const barEl = card.querySelector('.desa-ipd-bar');
-                    if (barEl) {
-                        barEl.style.width = `${Math.min(100, Math.max(5, Number(desa.ipd || 70)))}%`;
-                        barEl.style.backgroundColor = desa.status === 'Mandiri' ? '#10b981' : (desa.status === 'Maju' ? '#f59e0b' : '#0ea5e9');
-                    }
+
                     const btn = card.querySelector('button[onclick^="editDesaData"]');
                     if (btn) {
                         const safeNama = (desa.nama_desa || '').replace(/'/g, "\\'");
                         const safeKec = (desa.nama_kec || '').replace(/'/g, "\\'");
                         const safeKomoditas = (desa.komoditas || '').replace(/'/g, "\\'");
                         const safeFaskes = (desa.faskes || '').replace(/'/g, "\\'");
-                        btn.setAttribute('onclick', `editDesaData('${safeNama}', '${safeKec}', '${desa.ipd}', '${desa.status}', '${safeKomoditas}', '${safeFaskes}', '${desa.lat}', '${desa.lng}')`);
+                        btn.setAttribute('onclick', `editDesaData('${safeNama}', '${safeKec}', '${desa.ipd || 70}', '${desa.status || 'Mandiri'}', '${safeKomoditas}', '${safeFaskes}', '${desa.lat}', '${desa.lng}')`);
                     }
                 }
             });
@@ -4900,10 +4756,6 @@
 
         function renderKecamatanGridCardInnerHtml(kec) {
             const kecDesaCount = kec.desa_count ?? (Array.isArray(kec.desaList) ? kec.desaList.length : 0);
-            const kecStatus = kec.status_ipd || 'Maju';
-            const statusBadge = kecStatus === 'Mandiri'
-                ? 'bg-success text-white'
-                : (kecStatus === 'Maju' ? 'bg-warning text-dark' : 'bg-info text-dark');
             const fotoUrl = kec.foto || '/images/jadesta/kebun_kakao_totallang.jpg';
             const popTotal = Number(kec.penduduk_total || 0);
             const komDom = kec.komoditas_dominan || kec.komoditas || '-';
@@ -4915,7 +4767,7 @@
                         <div class="position-absolute inset-0 w-100 h-100 top-0 start-0" style="background: linear-gradient(to top, rgba(15, 23, 42, 0.90) 0%, rgba(15, 23, 42, 0.20) 55%, rgba(15, 23, 42, 0.40) 100%);"></div>
                         <div class="position-absolute top-0 start-0 end-0 p-2.5 d-flex align-items-center justify-content-between">
                             <span class="badge bg-dark bg-opacity-75 text-white border border-white border-opacity-25 rounded-pill font-mono-num" style="font-size: 10px;">${escapeAdminHtml(kec.kode || '-')}</span>
-                            <span class="badge ${statusBadge} rounded-pill fw-bold" style="font-size: 10px;">${escapeAdminHtml(kecStatus)}</span>
+                            <span class="badge bg-dark bg-opacity-75 text-white border border-white border-opacity-25 rounded-pill font-mono-num" style="font-size: 10px;">${kecDesaCount} Wilayah</span>
                         </div>
                         <div class="position-absolute bottom-0 start-0 end-0 p-3">
                             <div class="d-flex align-items-end justify-content-between gap-2">
@@ -4923,7 +4775,6 @@
                                     <h6 class="fw-bold text-white mb-0 text-truncate">${escapeAdminHtml(kec.nama)}</h6>
                                     <div class="text-white-50 text-truncate" style="font-size: 11px;">${escapeAdminHtml(kec.tag || '-')}</div>
                                 </div>
-                                <span class="badge text-white font-mono-num flex-shrink-0" style="background: rgba(15, 23, 42, 0.68); border: 1px solid rgba(255, 255, 255, 0.28); font-size: 10px;">IPD ${Number(kec.ipd || 70).toFixed(1)}</span>
                             </div>
                         </div>
                     </div>
@@ -4962,10 +4813,6 @@
 
         function renderKecamatanMasterRowCells(kec, rowNum) {
             const kecDesaCount = kec.desa_count ?? (Array.isArray(kec.desaList) ? kec.desaList.length : 0);
-            const kecStatus = kec.status_ipd || 'Maju';
-            const badgeClass = kecStatus === 'Mandiri'
-                ? 'bg-success-subtle text-success border-success-subtle'
-                : (kecStatus === 'Maju' ? 'bg-warning-subtle text-warning border-warning-subtle' : 'bg-info-subtle text-info border-info-subtle');
             const fotoUrl = kec.foto || '/images/jadesta/kebun_kakao_totallang.jpg';
             const popTotal = Number(kec.penduduk_total || 0);
             const komDom = kec.komoditas_dominan || kec.komoditas || '-';
@@ -4990,8 +4837,7 @@
                     <div class="text-muted text-truncate" style="font-size: 10.5px;">${escapeAdminHtml(kec.tag || '-')}</div>
                 </td>
                 <td>
-                    <span class="fw-bold font-mono-num text-success me-1">${Number(kec.ipd || 70).toFixed(1)}</span>
-                    <span class="badge ${badgeClass} border rounded-pill">${escapeAdminHtml(kecStatus)}</span>
+                    <span class="text-secondary" style="font-size: 12px;">${escapeAdminHtml(kec.odtw || '-')}</span>
                 </td>
                 <td class="text-center">
                     <button type="button" onclick="editKecamatanFromRow(this)" class="btn btn-sm btn-emerald px-2.5 py-1 rounded-pill" style="font-size: 11.5px;">
@@ -5182,18 +5028,17 @@
 
         function exportDataToCSV() {
             const rows = document.querySelectorAll('.desa-row');
-            let csv = "No,Nama Desa,Kecamatan,Status,Komoditas,Fasilitas\n";
+            let csv = "No,Nama Desa,Kecamatan,Komoditas,Fasilitas\n";
             let idx = 1;
             rows.forEach(r => {
                 if (r.style.display !== 'none') {
                     const cells = r.querySelectorAll('td');
-                    if (cells.length >= 7) {
+                    if (cells.length >= 6) {
                         const nama = cells[1].innerText.trim();
                         const kec = cells[2].innerText.trim();
-                        const st = cells[3].innerText.trim();
-                        const komoditas = cells[4].innerText.trim().replace(/,/g, ';');
-                        const faskes = cells[5].innerText.trim().replace(/,/g, ';');
-                        csv += `${idx},"${nama}","${kec}","${st}","${komoditas}","${faskes}"\n`;
+                        const komoditas = cells[3].innerText.trim().replace(/,/g, ';');
+                        const faskes = cells[4].innerText.trim().replace(/,/g, ';');
+                        csv += `${idx},"${nama}","${kec}","${komoditas}","${faskes}"\n`;
                         idx++;
                     }
                 }
@@ -5209,12 +5054,12 @@
         }
 
         // =====================================================================
-        // RINGKASAN EKSEKUTIF: ANALITIK CHART.JS & MONITORING PRIORITAS DESA
+        // RINGKASAN EKSEKUTIF: ANALITIK CHART.JS & DIREKTORI PROFIL DESA
         // =====================================================================
         const IS_OPERATOR_DESA = @json($admin->isOperatorDesa());
         const OPERATOR_DESA_NAME = @json(strtoupper((string) ($admin->desa ?? '')));
         const overviewCharts = { kec: null, status: null, demografi: null, sektor: null };
-        let overviewKecMetric = 'ipd';
+        let overviewKecMetric = 'penduduk';
         let overviewSektorMode = 'komoditas';
         let overviewPriorityMode = 'prioritas';
 
@@ -5231,8 +5076,8 @@
         }
 
         function setOverviewKecMetric(metric) {
-            overviewKecMetric = metric || 'ipd';
-            ['ipd', 'penduduk', 'imk', 'bumdes'].forEach(key => {
+            overviewKecMetric = metric || 'penduduk';
+            ['penduduk', 'imk', 'bumdes', 'desa'].forEach(key => {
                 const btn = document.getElementById('ovKecMetric-' + key);
                 if (btn) {
                     btn.className = (key === overviewKecMetric) ? 'btn btn-view-tab active' : 'btn btn-view-tab';
@@ -5246,13 +5091,6 @@
             if (!canvas || typeof Chart === 'undefined' || !Array.isArray(KECAMATAN_DATA)) return;
 
             const metricConfig = {
-                ipd: {
-                    subtitle: `Peringkat Skor IPD pada ${KECAMATAN_DATA.length} Kecamatan (batas status Mandiri \u2265 70)`,
-                    label: 'Skor IPD',
-                    getVal: k => Number(k.ipd || 0),
-                    format: v => Number(v).toFixed(1),
-                    max: 100
-                },
                 penduduk: {
                     subtitle: `Distribusi jumlah penduduk pada ${KECAMATAN_DATA.length} Kecamatan (PODES 2025)`,
                     label: 'Total Penduduk (Jiwa)',
@@ -5273,30 +5111,29 @@
                     getVal: k => Number(k.bumdes || 0),
                     format: v => Number(v).toLocaleString('id-ID') + ' BUMDes',
                     max: undefined
+                },
+                desa: {
+                    subtitle: `Jumlah Desa & Kelurahan per Kecamatan di Kabupaten Kolaka Utara`,
+                    label: 'Jumlah Wilayah',
+                    getVal: k => Number(k.desa_count || (Array.isArray(k.desaList) ? k.desaList.length : 0)),
+                    format: v => Number(v) + ' Desa/Kel.',
+                    max: undefined
                 }
             };
 
-            const cfg = metricConfig[overviewKecMetric] || metricConfig.ipd;
+            const cfg = metricConfig[overviewKecMetric] || metricConfig.penduduk;
             const subEl = document.getElementById('overviewKecChartSubtitle');
             if (subEl) subEl.textContent = cfg.subtitle;
 
             const legendBar = document.getElementById('overviewKecLegendBar');
             if (legendBar) {
-                legendBar.style.display = (overviewKecMetric === 'ipd') ? 'flex' : 'none';
+                legendBar.style.display = 'flex';
             }
 
             const sorted = [...KECAMATAN_DATA].sort((a, b) => cfg.getVal(b) - cfg.getVal(a));
             const labels = sorted.map(k => k.nama || '-');
             const values = sorted.map(cfg.getVal);
-            const colors = sorted.map((k, idx) => {
-                if (overviewKecMetric === 'ipd') {
-                    const ipdVal = Number(k.ipd || 0);
-                    if (ipdVal >= 70) return '#10b981';
-                    if (ipdVal >= 50) return '#f59e0b';
-                    return '#0ea5e9';
-                }
-                return idx < 3 ? '#059669' : '#34d399';
-            });
+            const colors = sorted.map((k, idx) => idx < 3 ? '#059669' : '#34d399');
 
             if (overviewCharts.kec) {
                 overviewCharts.kec.destroy();
@@ -5355,21 +5192,19 @@
 
         function renderOverviewStatusChart() {
             const list = Array.isArray(FLAT_DESA_DATA) ? FLAT_DESA_DATA : [];
-            let mandiri = 0;
-            let maju = 0;
-            let berkembang = 0;
-            let ipdSum = 0;
+            let kelurahan = 0;
+            let desaDefinitif = 0;
 
             list.forEach(d => {
-                const st = String(d.status || '').toLowerCase();
-                if (st.includes('mandiri')) mandiri++;
-                else if (st.includes('maju')) maju++;
-                else berkembang++;
-                ipdSum += Number(d.ipd || 0);
+                const nama = String(d.nama_desa || '').toLowerCase();
+                if (nama.includes('kelurahan') || nama === 'lasusua') {
+                    kelurahan++;
+                } else {
+                    desaDefinitif++;
+                }
             });
 
-            const total = list.length;
-            const avgIpd = total > 0 ? (ipdSum / total) : 0;
+            const total = list.length || 133;
             const pct = val => total > 0 ? ((val / total) * 100).toFixed(1).replace('.', ',') : '0,0';
 
             const setTxt = (id, text) => {
@@ -5377,14 +5212,9 @@
                 if (el) el.textContent = text;
             };
             setTxt('overviewTotalDesa', String(total));
-            setTxt('overviewMandiriCount', String(mandiri));
-            setTxt('overviewMajuCount', String(maju));
-            setTxt('overviewBerkembangCount', String(berkembang));
-            setTxt('overviewDoughnutTotalBadge', `${total} Desa`);
-            setTxt('overviewAvgIpdValue', avgIpd.toFixed(1));
-            setTxt('overviewDoughnutMandiri', `${mandiri} Desa (${pct(mandiri)}%)`);
-            setTxt('overviewDoughnutMaju', `${maju} Desa (${pct(maju)}%)`);
-            setTxt('overviewDoughnutBerkembang', `${berkembang} Desa (${pct(berkembang)}%)`);
+            setTxt('overviewDoughnutTotalBadge', `${total} Wilayah`);
+            setTxt('overviewDoughnutMandiri', `${desaDefinitif} Desa (${pct(desaDefinitif)}%)`);
+            setTxt('overviewDoughnutMaju', `${kelurahan} Kelurahan (${pct(kelurahan)}%)`);
 
             const canvas = document.getElementById('chartOverviewStatusDoughnut');
             if (!canvas || typeof Chart === 'undefined') return;
@@ -5396,10 +5226,10 @@
             overviewCharts.status = new Chart(canvas.getContext('2d'), {
                 type: 'doughnut',
                 data: {
-                    labels: ['Mandiri', 'Maju', 'Berkembang'],
+                    labels: ['Desa Definitif', 'Kelurahan'],
                     datasets: [{
-                        data: [mandiri, maju, berkembang],
-                        backgroundColor: ['#10b981', '#f59e0b', '#0ea5e9'],
+                        data: [desaDefinitif, kelurahan],
+                        backgroundColor: ['#10b981', '#0ea5e9'],
                         borderColor: '#ffffff',
                         borderWidth: 3,
                         hoverOffset: 5
@@ -5416,7 +5246,7 @@
                             padding: 10,
                             cornerRadius: 8,
                             callbacks: {
-                                label: ctx => `${ctx.label}: ${ctx.parsed} Desa (${pct(ctx.parsed)}%)`
+                                label: ctx => `${ctx.label}: ${ctx.parsed} Wilayah (${pct(ctx.parsed)}%)`
                             }
                         }
                     }
@@ -5684,25 +5514,30 @@
             let rows = [];
 
             if (overviewPriorityMode === 'top') {
-                if (subEl) subEl.textContent = '6 desa dengan skor Indeks Pembangunan Desa (IPD) tertinggi';
-                rows = list.sort((a, b) => Number(b.ipd || 0) - Number(a.ipd || 0)).slice(0, 6);
+                if (subEl) subEl.textContent = 'Daftar kelurahan & desa pusat pemerintahan / perkotaan';
+                rows = list.filter(d => {
+                    const nama = String(d.nama_desa || '').toLowerCase();
+                    return nama.includes('kelurahan') || nama === 'lasusua' || nama === 'lapai';
+                });
+                if (rows.length < 6) {
+                    const others = list.filter(d => !rows.includes(d)).slice(0, 6 - rows.length);
+                    rows = [...rows, ...others];
+                }
             } else {
-                const nonMandiri = list.filter(d => String(d.status || '').toLowerCase() !== 'mandiri')
-                    .sort((a, b) => Number(a.ipd || 0) - Number(b.ipd || 0));
-                if (subEl) subEl.textContent = `${nonMandiri.length} desa sasaran akselerasi menuju status Mandiri (IPD < 70)`;
-                rows = nonMandiri.slice(0, 6);
+                if (subEl) subEl.textContent = 'Sampel 6 desa dengan komoditas unggulan dan fasilitas layanan';
+                rows = list.slice(0, 6);
             }
 
             if (!rows.length) {
-                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">Seluruh desa sudah berstatus Mandiri.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">Tidak ada data profil desa.</td></tr>';
                 return;
             }
 
             tbody.innerHTML = rows.map(d => {
-                const st = d.status || 'Maju';
-                const badgeCls = st === 'Mandiri'
-                    ? 'bg-success-subtle text-success border-success-subtle'
-                    : (st === 'Maju' ? 'bg-warning-subtle text-warning border-warning-subtle' : 'bg-info-subtle text-info border-info-subtle');
+                const isKel = String(d.nama_desa || '').toLowerCase().includes('kelurahan') || String(d.nama_desa || '').toLowerCase() === 'lasusua';
+                const tipeBadge = isKel
+                    ? '<span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-0.5 fw-semibold" style="font-size: 10px;">Kelurahan</span>'
+                    : '<span class="badge bg-light text-secondary border rounded-pill px-2 py-0.5 fw-semibold" style="font-size: 10px;">Desa</span>';
 
                 const safeNama = String(d.nama_desa || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
                 const safeKec = String(d.nama_kec || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
@@ -5711,7 +5546,7 @@
 
                 const canEdit = !IS_OPERATOR_DESA || String(d.nama_desa || '').toUpperCase() === OPERATOR_DESA_NAME;
                 const actionBtn = canEdit
-                    ? `<button type="button" onclick="editDesaData('${safeNama}', '${safeKec}', '${d.ipd}', '${st}', '${safeKom}', '${safeFaskes}', '${d.lat}', '${d.lng}')" class="btn btn-sm btn-outline-success rounded-pill px-2.5 py-0.5 fw-semibold" style="font-size: 11px;">Edit</button>`
+                    ? `<button type="button" onclick="editDesaData('${safeNama}', '${safeKec}', '${d.ipd || 70}', '${d.status || 'Mandiri'}', '${safeKom}', '${safeFaskes}', '${d.lat}', '${d.lng}')" class="btn btn-sm btn-outline-success rounded-pill px-2.5 py-0.5 fw-semibold" style="font-size: 11px;">Edit</button>`
                     : '<span class="text-muted font-mono-num" style="font-size: 11px;">-</span>';
 
                 return `
@@ -5720,9 +5555,9 @@
                             <div class="fw-bold text-dark">${escapeAdminHtml(d.nama_desa)}</div>
                             <div class="text-muted" style="font-size: 11px;">Kec. ${escapeAdminHtml(d.nama_kec)}</div>
                         </td>
-                        <td><span class="badge ${badgeCls} border rounded-pill px-2 py-0.5 fw-semibold">${escapeAdminHtml(st)}</span></td>
-                        <td class="text-end fw-bold font-mono-num text-success">${Number(d.ipd || 0).toFixed(1)}</td>
-                        <td class="text-muted text-truncate" style="max-width: 170px;">${escapeAdminHtml(d.komoditas || '-')}</td>
+                        <td>${tipeBadge}</td>
+                        <td class="text-dark fw-medium text-truncate" style="max-width: 170px;">${escapeAdminHtml(d.komoditas || '-')}</td>
+                        <td class="text-muted text-truncate" style="max-width: 170px;">${escapeAdminHtml(d.faskes || 'Poskesdes / Pustu')}</td>
                         <td class="text-center px-3">${actionBtn}</td>
                     </tr>
                 `;

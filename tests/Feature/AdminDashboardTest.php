@@ -87,5 +87,39 @@ class AdminDashboardTest extends TestCase
         $dashboardResponse->assertStatus(200);
         $dashboardResponse->assertSee('PODES 2026-2027');
     }
+
+    public function test_admin_dashboard_does_not_display_status_kemandirian_capsule(): void
+    {
+        $admin = User::create([
+            'name' => 'Admin Utama',
+            'email' => 'admin@bps.go.id',
+            'password' => Hash::make('bps7408'),
+        ]);
+
+        $response = $this->actingAs($admin)->get('/admin');
+
+        $response->assertStatus(200);
+        $response->assertDontSee('btnDesaStatusMandiri');
+        $response->assertDontSee('btnDesaStatusMaju');
+        $response->assertDontSee('btnDesaStatusBerkembang');
+        $response->assertSee('Master Data Potensi Desa');
+    }
+
+    public function test_admin_dashboard_displays_education_and_health_kpi_cards(): void
+    {
+        $admin = User::create([
+            'name' => 'Admin Utama',
+            'email' => 'admin@bps.go.id',
+            'password' => Hash::make('bps7408'),
+        ]);
+
+        $response = $this->actingAs($admin)->get('/admin');
+
+        $response->assertStatus(200);
+        $response->assertSee('Sarana Pendidikan');
+        $response->assertSee('Fasilitas Kesehatan');
+        $response->assertSee('overviewTotalSekolahKpi');
+        $response->assertSee('overviewTotalFaskesKpi');
+    }
 }
 

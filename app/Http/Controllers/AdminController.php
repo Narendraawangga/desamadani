@@ -739,13 +739,16 @@ JS;
         $validated = $request->validate([
             'nama_desa' => 'required|string|max:100',
             'nama_kec' => 'required|string|max:100',
-            'ipd' => 'required|numeric|min:0|max:100',
-            'status' => 'required|string|in:Mandiri,Maju,Berkembang',
+            'ipd' => 'nullable|numeric|min:0|max:100',
+            'status' => 'nullable|string',
             'komoditas' => 'nullable|string|max:255',
             'faskes' => 'nullable|string|max:255',
             'lat' => 'nullable|numeric|between:-90,90',
             'lng' => 'nullable|numeric|between:-180,180',
         ]);
+
+        $validated['ipd'] = (float) ($validated['ipd'] ?? 70);
+        $validated['status'] = $validated['status'] ?? 'Mandiri';
 
         $authUser = Auth::user();
         if ($authUser && $authUser->isOperatorDesa() && $authUser->desa) {
@@ -1083,8 +1086,8 @@ JS;
             'original_nama' => 'nullable|string|max:100',
             'nama' => 'required|string|max:100',
             'kode' => 'nullable|string|max:30',
-            'ipd' => 'required|numeric|min:0|max:100',
-            'status_ipd' => 'required|string|in:Mandiri,Maju,Berkembang',
+            'ipd' => 'nullable|numeric|min:0|max:100',
+            'status_ipd' => 'nullable|string',
             'tag' => 'nullable|string|max:150',
             'foto' => 'nullable|string|max:255',
             'foto_file' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
@@ -1106,6 +1109,9 @@ JS;
             'lat' => 'nullable|numeric|between:-90,90',
             'lng' => 'nullable|numeric|between:-180,180',
         ]);
+
+        $validated['ipd'] = (float) ($validated['ipd'] ?? 70);
+        $validated['status_ipd'] = $validated['status_ipd'] ?? 'Mandiri';
 
         $newNama = trim($validated['nama']);
         if ($newNama === '') {
