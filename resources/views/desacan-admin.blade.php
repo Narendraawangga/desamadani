@@ -181,16 +181,114 @@
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #f8fafc;
+            background-color: #f1f5f9;
         }
         .font-cinzel {
             font-family: 'Cinzel', serif !important;
             letter-spacing: 0.04em;
         }
-        .admin-nav-tab.active {
-            background: #005ea6;
+        .descan-sidebar {
+            width: 280px;
+            background: radial-gradient(circle at 10% 10%, #06182e 0%, #0b2545 65%, #051a26 100%);
             color: #ffffff;
-            box-shadow: 0 4px 14px rgba(0, 94, 166, 0.25);
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 1045;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 4px 0 28px rgba(6, 24, 46, 0.3);
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .descan-main-wrapper {
+            background-color: #f1f5f9;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        @media (max-width: 1023.98px) {
+            .descan-sidebar {
+                transform: translateX(-100%);
+            }
+            .descan-sidebar.open {
+                transform: translateX(0);
+            }
+            .descan-main-wrapper {
+                margin-left: 0 !important;
+            }
+        }
+        @media (min-width: 1024px) {
+            .descan-main-wrapper {
+                margin-left: 280px;
+            }
+        }
+        .sidebar-nav-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 0.65rem 0.85rem;
+            color: #94a3b8;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            border-radius: 0.65rem;
+            transition: all 0.15s ease-in-out;
+            border-left: 3px solid transparent;
+            text-align: left;
+            cursor: pointer;
+            background: transparent;
+            border-top: none;
+            border-right: none;
+            border-bottom: none;
+            margin-bottom: 0.2rem;
+        }
+        .sidebar-nav-btn:hover {
+            color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.07);
+        }
+        .sidebar-nav-btn.active {
+            color: #ffffff !important;
+            background: linear-gradient(135deg, rgba(5, 150, 105, 0.85) 0%, rgba(4, 120, 87, 0.95) 100%) !important;
+            border-left: 3px solid #34d399 !important;
+            font-weight: 700;
+            box-shadow: 0 4px 16px rgba(5, 150, 105, 0.25);
+        }
+        .sidebar-nav-btn .nav-ico {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #94a3b8;
+            flex-shrink: 0;
+            transition: all 0.15s ease;
+        }
+        .sidebar-nav-btn.active .nav-ico {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+        }
+        .sidebar-section-label {
+            font-size: 9.5px;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #34d399;
+            padding: 0.75rem 0.85rem 0.25rem 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .sidebar-section-label::before {
+            content: "";
+            width: 8px;
+            height: 2px;
+            border-radius: 99px;
+            background: #10b981;
         }
         .no-scrollbar::-webkit-scrollbar {
             display: none;
@@ -201,211 +299,317 @@
         }
     </style>
 </head>
-<body class="text-slate-800 min-h-screen flex flex-col antialiased">
+<body class="text-slate-800 min-h-screen antialiased bg-slate-100">
+
+    <!-- Mobile Backdrop -->
+    <div id="descanSidebarBackdrop" onclick="toggleDescanSidebar()" class="fixed inset-0 bg-slate-950/70 z-40 hidden lg:hidden backdrop-blur-xs transition-opacity"></div>
 
     <!-- ========================================================================= -->
-    <!-- 1. TOP HEADER & BRANDING BPS KABUPATEN KOLAKA UTARA -->
+    <!-- 1. FIXED LEFT SIDEBAR: MASTER ADMIN DESA CANTIK BPS KOLAKA UTARA -->
     <!-- ========================================================================= -->
-    <header class="sticky top-0 z-40 bg-gradient-to-r from-[#06182e] via-[#0b2545] to-[#043323] text-white border-b border-white/10 shadow-lg backdrop-blur-md">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
-            
-            <!-- Sisi Kiri: Logo Bersama & Identitas Master Admin BPS -->
-            <div class="flex items-center gap-3.5">
-                <div class="flex items-center gap-2 bg-white/10 backdrop-blur-md px-3 py-1.5 rounded-2xl border border-white/20 shadow">
-                    <img src="/images/logo_kolaka_utara.png" alt="Pemkab Kolaka Utara" class="h-8 w-auto object-contain drop-shadow" title="Pemerintah Kabupaten Kolaka Utara">
-                    <div class="h-5 w-[1px] bg-white/30"></div>
-                    <img src="/images/logo_bps.png" alt="BPS Kolut" class="h-7 w-auto object-contain drop-shadow" title="Badan Pusat Statistik Kolaka Utara">
+    <aside id="descanSidebar" class="descan-sidebar">
+        
+        <!-- Sidebar Brand Header -->
+        <div class="px-4 py-3.5 border-b border-white/10 flex items-center justify-between">
+            <a href="/descan/admin" class="flex items-center gap-2.5 text-decoration-none group" title="Master Admin Desa Cantik BPS">
+                <div class="flex items-center gap-2 bg-white/10 backdrop-blur-md px-2 py-1 rounded-xl border border-white/15 shadow-sm">
+                    <img src="/images/logo_kolaka_utara.png" alt="Pemkab Kolaka Utara" class="h-6 w-auto object-contain">
+                    <div class="h-4 w-[1px] bg-white/20"></div>
+                    <img src="/images/logo_bps.png" alt="BPS Kolut" class="h-6 w-auto object-contain">
                 </div>
                 <div>
-                    <div class="flex items-center gap-2">
-                        <span class="font-cinzel font-black tracking-wider text-base sm:text-lg text-white">
-                            DESA <span class="text-emerald-400">CANTIK</span>
-                        </span>
-                        <span class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 font-extrabold text-[10px] tracking-wider border border-amber-400/30 uppercase">
-                            MASTER ADMIN BPS
-                        </span>
+                    <div class="font-cinzel font-black text-white text-[13px] tracking-wide leading-none flex items-center gap-1.5">
+                        <span>DESA</span>
+                        <span class="text-emerald-400">CANTIK</span>
                     </div>
-                    <div class="text-[11px] text-emerald-200/90 font-medium">
-                        Badan Pusat Statistik Kabupaten Kolaka Utara • 6 Desa Binaan
+                    <div class="text-[9px] font-extrabold uppercase tracking-widest text-amber-300 mt-1 flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span>MASTER ADMIN BPS</span>
                     </div>
                 </div>
-            </div>
+            </a>
+            <!-- Mobile Close Button -->
+            <button type="button" onclick="toggleDescanSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition" title="Tutup Menu">
+                <i class="bi bi-x-lg text-base"></i>
+            </button>
+        </div>
 
-            <!-- Sisi Kanan: Quick Actions & Profil Sesi BPS -->
+        <!-- Admin Profile Card -->
+        <div class="px-3.5 py-3 border-b border-white/10 bg-white/5">
             <div class="flex items-center gap-2.5">
-                <!-- Tautan ke Portal Publik Desa Cantik -->
-                <a href="/descan" target="_blank" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs transition" title="Buka Portal Publik Desa Cantik">
-                    <i class="bi bi-box-arrow-up-right text-xs text-emerald-300"></i>
-                    <span>Portal DESCAN</span>
-                </a>
-
-                <!-- Tautan ke Portal Desa Madani (133 Desa) -->
-                <a href="/admin" target="_blank" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-700/50 hover:bg-emerald-700 border border-emerald-500/40 text-white font-bold text-xs transition" title="Buka Portal Eksekutif Desa Madani (133 Desa)">
-                    <i class="bi bi-diagram-3-fill text-xs text-emerald-300"></i>
-                    <span>Portal Desa Madani (133 Desa)</span>
-                </a>
-
-                <!-- User Badge -->
-                <div class="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-white/10 border border-white/20 text-xs">
-                    <div class="w-7 h-7 rounded-xl bg-emerald-500 flex items-center justify-center font-black text-white text-xs">
+                <div class="relative">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center font-black text-white text-xs shadow-md border border-emerald-400/30">
                         BPS
                     </div>
-                    <div class="hidden sm:block text-left leading-tight">
-                        <div class="font-bold text-white text-xs">Admin BPS Kolut</div>
-                        <div class="text-[10px] text-emerald-300 font-mono">admin@bps.go.id</div>
+                    <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#0b2545]"></span>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="text-xs font-bold text-white truncate">Administrator BPS</div>
+                    <div class="text-[10px] text-emerald-300/90 font-mono truncate">admin@bps.go.id</div>
+                </div>
+            </div>
+            <div class="mt-2 text-[10px] text-slate-300 bg-white/5 px-2.5 py-1 rounded-lg border border-white/10 flex items-center justify-between">
+                <span>Pembina 6 Desa Binaan</span>
+                <span class="text-emerald-400 font-bold">100% Aktif</span>
+            </div>
+        </div>
+
+        <!-- Sidebar Navigation Menu (Scrollable) -->
+        <div class="flex-1 overflow-y-auto no-scrollbar p-3 space-y-1">
+            
+            <div class="sidebar-section-label">Supervisi &amp; Pembina</div>
+
+            <!-- Tab 1: Supervisi 6 Desa -->
+            <button type="button" onclick="switchDescanMasterTab('desa')" id="masterTabBtn-desa" class="sidebar-nav-btn active">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="nav-ico"><i class="bi bi-buildings"></i></span>
+                    <div class="truncate">
+                        <div class="leading-tight">1. Supervisi 6 Desa</div>
+                        <div class="text-[10px] opacity-75 font-normal truncate">Bento profil &amp; status desa</div>
                     </div>
                 </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-white/20 text-white font-extrabold shrink-0">6 Desa</span>
+            </button>
 
-                <!-- Tombol Logout -->
-                <button type="button" onclick="logoutMasterDescan()" class="p-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-xs font-bold transition cursor-pointer" title="Keluar dari Sesi Master Admin">
-                    <i class="bi bi-box-arrow-right text-base leading-none"></i>
-                </button>
-            </div>
+            <!-- Tab 2: Verifikasi Data PODES 2025 -->
+            <button type="button" onclick="switchDescanMasterTab('podes')" id="masterTabBtn-podes" class="sidebar-nav-btn">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="nav-ico"><i class="bi bi-file-earmark-spreadsheet"></i></span>
+                    <div class="truncate">
+                        <div class="leading-tight">2. Verifikasi Data PODES</div>
+                        <div class="text-[10px] opacity-75 font-normal truncate">Monografi &amp; 12 modul</div>
+                    </div>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-white/20 text-white font-extrabold shrink-0">12 Modul</span>
+            </button>
+
+            <!-- Tab 3: Manajemen 24 Agen & Sertifikat -->
+            <button type="button" onclick="switchDescanMasterTab('agen')" id="masterTabBtn-agen" class="sidebar-nav-btn">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="nav-ico"><i class="bi bi-award"></i></span>
+                    <div class="truncate">
+                        <div class="leading-tight">3. Manajemen 24 Agen</div>
+                        <div class="text-[10px] opacity-75 font-normal truncate">Pre/post-test &amp; sertifikat</div>
+                    </div>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 font-extrabold shrink-0">24 Agen</span>
+            </button>
+
+            <!-- Tab 4: Modul Video Microlearning -->
+            <button type="button" onclick="switchDescanMasterTab('video')" id="masterTabBtn-video" class="sidebar-nav-btn">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="nav-ico"><i class="bi bi-play-circle"></i></span>
+                    <div class="truncate">
+                        <div class="leading-tight">4. Video Microlearning</div>
+                        <div class="text-[10px] opacity-75 font-normal truncate">4 seri modul pembinaan</div>
+                    </div>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 font-extrabold shrink-0">4 Video</span>
+            </button>
+
+            <!-- Tab 5: Catatan Supervisi Lapangan -->
+            <button type="button" onclick="switchDescanMasterTab('log')" id="masterTabBtn-log" class="sidebar-nav-btn">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="nav-ico"><i class="bi bi-journal-check"></i></span>
+                    <div class="truncate">
+                        <div class="leading-tight">5. Catatan Supervisi</div>
+                        <div class="text-[10px] opacity-75 font-normal truncate">Riwayat monitoring lapangan</div>
+                    </div>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-white/20 text-white font-extrabold shrink-0">Log</span>
+            </button>
+
+            <div class="sidebar-section-label pt-2">Ekosistem Portal Data</div>
+
+            <!-- Portal Publik DESCAN -->
+            <a href="/descan" target="_blank" class="sidebar-nav-btn text-decoration-none">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="nav-ico"><i class="bi bi-box-arrow-up-right"></i></span>
+                    <div class="truncate">
+                        <div class="leading-tight">Portal Publik DESCAN</div>
+                        <div class="text-[10px] opacity-75 font-normal truncate">Beranda publik 6 desa</div>
+                    </div>
+                </div>
+                <i class="bi bi-arrow-up-right text-xs opacity-60"></i>
+            </a>
+
+            <!-- Portal Desa Madani (133 Desa) -->
+            <a href="/admin" target="_blank" class="sidebar-nav-btn text-decoration-none">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="nav-ico"><i class="bi bi-diagram-3-fill"></i></span>
+                    <div class="truncate">
+                        <div class="leading-tight">Portal Desa Madani</div>
+                        <div class="text-[10px] opacity-75 font-normal truncate">133 desa se-Kolut</div>
+                    </div>
+                </div>
+                <i class="bi bi-arrow-up-right text-xs opacity-60"></i>
+            </a>
 
         </div>
-    </header>
 
-    <!-- ========================================================================= -->
-    <!-- 2. HERO BANNER: KONTROL DAN MONITORING UTAMA BPS 6 DESA BINAAN -->
-    <!-- ========================================================================= -->
-    <section class="bg-gradient-to-b from-[#0b2545] to-[#06182e] text-white pt-7 pb-12 px-4 sm:px-6 lg:px-8 border-b border-slate-800 relative overflow-hidden">
-        <!-- Subtle Topographic Dot Grid -->
-        <div class="absolute inset-0 bg-[radial-gradient(#34d399_1px,transparent_1px)] [background-size:24px_24px] opacity-15 pointer-events-none"></div>
-
-        <div class="max-w-7xl mx-auto relative z-10">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6">
-                <div>
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-bold mb-3 backdrop-blur-md">
-                        <i class="bi bi-shield-check text-emerald-400"></i>
-                        <span>PUSAT PEMBINAAN STATISTIK SEKTORAL KABUPATEN KOLAKA UTARA</span>
-                    </div>
-                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight">
-                        Dashboard Master Admin Desa Cantik
-                    </h1>
-                    <p class="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl leading-relaxed">
-                        Pusat kendali resmi Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara untuk memantau, membina, dan memvalidasi literasi data serta sertifikasi agen statistik 6 desa percontohan (Kecamatan Kodeoha &amp; Kecamatan Tiwu).
-                    </p>
-                </div>
-
-                <!-- Quick Action Buttons -->
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <button type="button" onclick="switchDescanMasterTab('desa')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition shadow-lg flex items-center gap-2 cursor-pointer">
-                        <i class="bi bi-buildings"></i>
-                        <span>Supervisi 6 Desa</span>
-                    </button>
-                    <button type="button" onclick="switchDescanMasterTab('agen')" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition shadow-lg flex items-center gap-2 cursor-pointer">
-                        <i class="bi bi-award-fill"></i>
-                        <span>Kelola 24 Agen</span>
-                    </button>
-                    <button type="button" onclick="switchDescanMasterTab('video')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs transition flex items-center gap-2 cursor-pointer">
-                        <i class="bi bi-play-circle-fill text-emerald-300"></i>
-                        <span>Modul Video Microlearning</span>
-                    </button>
-                </div>
+        <!-- Sidebar Footer -->
+        <div class="p-3 border-t border-white/10 bg-white/5 space-y-2">
+            <button type="button" onclick="logoutMasterDescan()" class="w-full py-2 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 hover:text-white border border-rose-500/30 text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Keluar Akun BPS</span>
+            </button>
+            <div class="text-[10px] text-center text-slate-400 pt-0.5 font-medium">
+                Badan Pusat Statistik Kab. Kolaka Utara © 2026
             </div>
+        </div>
+    </aside>
 
-            <!-- 5 KPI RINGKASAN RESMI BINAAN -->
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-2">
+    <!-- ========================================================================= -->
+    <!-- 2. MAIN CONTENT WRAPPER -->
+    <!-- ========================================================================= -->
+    <div id="descanMainWrapper" class="descan-main-wrapper">
+
+        <!-- TOP STICKY HEADER BAR -->
+        <header class="sticky top-0 z-30 bg-white/95 border-b border-slate-200/90 shadow-2xs backdrop-blur-md">
+            <div class="px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex items-center justify-between">
                 
-                <!-- 1. Desa Binaan -->
-                <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 shadow-sm hover:bg-white/15 transition">
-                    <div class="flex items-center justify-between text-emerald-300 mb-1">
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider">Desa Binaan</span>
-                        <i class="bi bi-houses-fill text-base"></i>
+                <!-- Sisi Kiri: Tombol Hamburger Mobile & Breadcrumbs -->
+                <div class="flex items-center gap-3">
+                    <button type="button" onclick="toggleDescanSidebar()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer" title="Buka Sidebar Menu">
+                        <i class="bi bi-list text-xl"></i>
+                    </button>
+
+                    <div>
+                        <div class="flex items-center gap-2 text-[11px] text-slate-400 font-semibold uppercase tracking-wider">
+                            <span>Master Admin Desa Cantik</span>
+                            <span>•</span>
+                            <span id="breadcrumbCurrentTab" class="text-emerald-700 font-bold">1. Supervisi 6 Desa Binaan</span>
+                        </div>
+                        <div class="text-sm sm:text-base font-black text-slate-900 tracking-tight leading-tight">
+                            Badan Pusat Statistik Kabupaten Kolaka Utara
+                        </div>
                     </div>
-                    <div class="text-2xl sm:text-3xl font-black text-white font-mono">{{ $totDesa }} Desa</div>
-                    <div class="text-[11px] text-slate-300 mt-0.5">Kodeoha &amp; Tiwu</div>
                 </div>
 
-                <!-- 2. Penduduk Binaan -->
-                <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 shadow-sm hover:bg-white/15 transition">
-                    <div class="flex items-center justify-between text-emerald-300 mb-1">
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider">Populasi Binaan</span>
-                        <i class="bi bi-people-fill text-base"></i>
-                    </div>
-                    <div class="text-2xl sm:text-3xl font-black text-white font-mono">{{ number_format($totPop, 0, ',', '.') }}</div>
-                    <div class="text-[11px] text-slate-300 mt-0.5">{{ number_format($totKK, 0, ',', '.') }} Kepala Keluarga</div>
-                </div>
+                <!-- Sisi Kanan: Tautan Cepat & Profil Ringkas -->
+                <div class="flex items-center gap-2 sm:gap-2.5">
+                    <a href="/descan" target="_blank" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition" title="Buka Portal Publik Desa Cantik">
+                        <i class="bi bi-box-arrow-up-right text-xs text-emerald-600"></i>
+                        <span>Portal DESCAN</span>
+                    </a>
 
-                <!-- 3. Total IKM Binaan -->
-                <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 shadow-sm hover:bg-white/15 transition">
-                    <div class="flex items-center justify-between text-amber-300 mb-1">
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider">Industri Kecil (IKM)</span>
-                        <i class="bi bi-buildings-fill text-base"></i>
-                    </div>
-                    <div class="text-2xl sm:text-3xl font-black text-white font-mono">{{ $totIKM }} Unit</div>
-                    <div class="text-[11px] text-slate-300 mt-0.5">Kakao, Teri, Cengkeh, dsb.</div>
-                </div>
+                    <a href="/admin" target="_blank" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold text-xs transition" title="Buka Portal Eksekutif Desa Madani (133 Desa)">
+                        <i class="bi bi-diagram-3-fill text-xs text-emerald-600"></i>
+                        <span>Portal Desa Madani (133 Desa)</span>
+                    </a>
 
-                <!-- 4. Agen Terdaftar -->
-                <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 shadow-sm hover:bg-white/15 transition">
-                    <div class="flex items-center justify-between text-sky-300 mb-1">
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider">Agen Statistik</span>
-                        <i class="bi bi-person-badge-fill text-base"></i>
+                    <div class="flex items-center gap-2 pl-2 border-l border-slate-200 text-xs">
+                        <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-black flex items-center justify-center text-xs shadow-xs">
+                            BPS
+                        </div>
+                        <div class="hidden xl:block text-left leading-tight">
+                            <div class="font-bold text-slate-800 text-xs">Admin BPS Kolut</div>
+                            <div class="text-[10px] text-slate-400 font-mono">admin@bps.go.id</div>
+                        </div>
+                        <button type="button" onclick="logoutMasterDescan()" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="Keluar">
+                            <i class="bi bi-box-arrow-right text-sm"></i>
+                        </button>
                     </div>
-                    <div class="text-2xl sm:text-3xl font-black text-white font-mono">{{ $totAgen }} Agen</div>
-                    <div class="text-[11px] text-slate-300 mt-0.5">4 Agen Tiap Desa Binaan</div>
-                </div>
-
-                <!-- 5. Status Evaluasi & Kelulusan -->
-                <div class="col-span-2 sm:col-span-1 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 shadow-sm hover:bg-white/15 transition">
-                    <div class="flex items-center justify-between text-emerald-300 mb-1">
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider">Tingkat Kelulusan</span>
-                        <i class="bi bi-patch-check-fill text-base"></i>
-                    </div>
-                    <div class="text-2xl sm:text-3xl font-black text-white font-mono">100%</div>
-                    <div class="text-[11px] text-emerald-300 font-semibold mt-0.5">Memenuhi Passing Grade</div>
                 </div>
 
             </div>
-        </div>
-    </section>
+        </header>
 
-    <!-- ========================================================================= -->
-    <!-- 3. NAVIGATION TAB BAR MASTER ADMIN BPS -->
-    <!-- ========================================================================= -->
-    <div class="bg-white border-b border-slate-200 sticky top-[57px] z-30 shadow-2xs">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center gap-2 overflow-x-auto py-2.5 no-scrollbar text-xs font-bold">
-                
-                <!-- Tab 1: Supervisi & Monitoring Desa -->
-                <button type="button" onclick="switchDescanMasterTab('desa')" id="masterTabBtn-desa" class="admin-nav-tab active px-4 py-2 rounded-xl text-slate-700 hover:text-blue-900 transition flex items-center gap-2 whitespace-nowrap cursor-pointer">
-                    <i class="bi bi-buildings"></i>
-                    <span>1. Supervisi 6 Desa Binaan</span>
-                </button>
+        <!-- HERO KPI STRIP (PENGANTAR & 5 KARTU KPI) -->
+        <section class="bg-gradient-to-r from-[#06182e] via-[#0b2545] to-[#043323] text-white p-4 sm:p-6 lg:p-7 border-b border-slate-800 relative overflow-hidden">
+            <div class="absolute inset-0 bg-[radial-gradient(#34d399_1px,transparent_1px)] [background-size:24px_24px] opacity-15 pointer-events-none"></div>
 
-                <!-- Tab 2: Validasi Data PODES 2025 -->
-                <button type="button" onclick="switchDescanMasterTab('podes')" id="masterTabBtn-podes" class="admin-nav-tab px-4 py-2 rounded-xl text-slate-700 hover:text-blue-900 transition flex items-center gap-2 whitespace-nowrap cursor-pointer">
-                    <i class="bi bi-file-earmark-spreadsheet"></i>
-                    <span>2. Verifikasi Data Monografi &amp; PODES</span>
-                </button>
+            <div class="relative z-10 space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[11px] font-bold mb-1 backdrop-blur-md">
+                            <i class="bi bi-shield-check text-emerald-400"></i>
+                            <span>PUSAT PEMBINAAN STATISTIK SEKTORAL KABUPATEN KOLAKA UTARA</span>
+                        </div>
+                        <h1 class="text-xl sm:text-2xl font-black text-white tracking-tight">
+                            Dashboard Master Admin Desa Cantik
+                        </h1>
+                        <p class="text-xs text-slate-300 max-w-2xl leading-relaxed mt-0.5">
+                            Pusat kendali resmi Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara untuk memantau, membina, dan memvalidasi literasi data serta sertifikasi agen statistik 6 desa percontohan (Kecamatan Kodeoha &amp; Kecamatan Tiwu).
+                        </p>
+                    </div>
 
-                <!-- Tab 3: Agen Statistik & Sertifikasi -->
-                <button type="button" onclick="switchDescanMasterTab('agen')" id="masterTabBtn-agen" class="admin-nav-tab px-4 py-2 rounded-xl text-slate-700 hover:text-blue-900 transition flex items-center gap-2 whitespace-nowrap cursor-pointer">
-                    <i class="bi bi-award"></i>
-                    <span>3. Manajemen 24 Agen &amp; Sertifikat</span>
-                </button>
+                    <!-- Shortcut Pills di Header -->
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <button type="button" onclick="switchDescanMasterTab('desa')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition shadow-sm flex items-center gap-1.5 cursor-pointer">
+                            <i class="bi bi-buildings"></i>
+                            <span>6 Desa</span>
+                        </button>
+                        <button type="button" onclick="switchDescanMasterTab('agen')" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition shadow-sm flex items-center gap-1.5 cursor-pointer">
+                            <i class="bi bi-award-fill"></i>
+                            <span>24 Agen</span>
+                        </button>
+                        <button type="button" onclick="switchDescanMasterTab('video')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="bi bi-play-circle-fill text-emerald-300"></i>
+                            <span>Video</span>
+                        </button>
+                    </div>
+                </div>
 
-                <!-- Tab 4: Modul Video Microlearning -->
-                <button type="button" onclick="switchDescanMasterTab('video')" id="masterTabBtn-video" class="admin-nav-tab px-4 py-2 rounded-xl text-slate-700 hover:text-blue-900 transition flex items-center gap-2 whitespace-nowrap cursor-pointer">
-                    <i class="bi bi-play-circle"></i>
-                    <span>4. Modul Video Microlearning BPS</span>
-                </button>
+                <!-- 5 KPI RINGKASAN RESMI BINAAN -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-1">
+                    
+                    <!-- 1. Desa Binaan -->
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-xl p-3 shadow-sm hover:bg-white/15 transition">
+                        <div class="flex items-center justify-between text-emerald-300 mb-0.5">
+                            <span class="text-[9.5px] font-extrabold uppercase tracking-wider">Desa Binaan</span>
+                            <i class="bi bi-houses-fill text-sm"></i>
+                        </div>
+                        <div class="text-xl sm:text-2xl font-black text-white font-mono">{{ $totDesa }} Desa</div>
+                        <div class="text-[10px] text-slate-300">Kodeoha &amp; Tiwu</div>
+                    </div>
 
-                <!-- Tab 5: Riwayat Pembinaan Lapangan -->
-                <button type="button" onclick="switchDescanMasterTab('log')" id="masterTabBtn-log" class="admin-nav-tab px-4 py-2 rounded-xl text-slate-700 hover:text-blue-900 transition flex items-center gap-2 whitespace-nowrap cursor-pointer">
-                    <i class="bi bi-journal-check"></i>
-                    <span>5. Catatan Supervisi Lapangan</span>
-                </button>
+                    <!-- 2. Penduduk Binaan -->
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-xl p-3 shadow-sm hover:bg-white/15 transition">
+                        <div class="flex items-center justify-between text-emerald-300 mb-0.5">
+                            <span class="text-[9.5px] font-extrabold uppercase tracking-wider">Populasi Binaan</span>
+                            <i class="bi bi-people-fill text-sm"></i>
+                        </div>
+                        <div class="text-xl sm:text-2xl font-black text-white font-mono">{{ number_format($totPop, 0, ',', '.') }}</div>
+                        <div class="text-[10px] text-slate-300">{{ number_format($totKK, 0, ',', '.') }} Kepala Keluarga</div>
+                    </div>
 
+                    <!-- 3. Total IKM Binaan -->
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-xl p-3 shadow-sm hover:bg-white/15 transition">
+                        <div class="flex items-center justify-between text-amber-300 mb-0.5">
+                            <span class="text-[9.5px] font-extrabold uppercase tracking-wider">Industri Kecil (IKM)</span>
+                            <i class="bi bi-buildings-fill text-sm"></i>
+                        </div>
+                        <div class="text-xl sm:text-2xl font-black text-white font-mono">{{ $totIKM }} Unit</div>
+                        <div class="text-[10px] text-slate-300">Kakao, Teri, Cengkeh, dsb.</div>
+                    </div>
+
+                    <!-- 4. Agen Terdaftar -->
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-xl p-3 shadow-sm hover:bg-white/15 transition">
+                        <div class="flex items-center justify-between text-sky-300 mb-0.5">
+                            <span class="text-[9.5px] font-extrabold uppercase tracking-wider">Agen Statistik</span>
+                            <i class="bi bi-person-badge-fill text-sm"></i>
+                        </div>
+                        <div class="text-xl sm:text-2xl font-black text-white font-mono">{{ $totAgen }} Agen</div>
+                        <div class="text-[10px] text-slate-300">4 Agen Tiap Desa Binaan</div>
+                    </div>
+
+                    <!-- 5. Status Evaluasi & Kelulusan -->
+                    <div class="col-span-2 sm:col-span-1 bg-white/10 backdrop-blur-md border border-white/15 rounded-xl p-3 shadow-sm hover:bg-white/15 transition">
+                        <div class="flex items-center justify-between text-emerald-300 mb-0.5">
+                            <span class="text-[9.5px] font-extrabold uppercase tracking-wider">Tingkat Kelulusan</span>
+                            <i class="bi bi-patch-check-fill text-sm"></i>
+                        </div>
+                        <div class="text-xl sm:text-2xl font-black text-white font-mono">100%</div>
+                        <div class="text-[10px] text-emerald-300 font-semibold">Memenuhi Passing Grade</div>
+                    </div>
+
+                </div>
             </div>
-        </div>
-    </div>
+        </section>
 
-    <!-- ========================================================================= -->
-    <!-- 4. KONTEN TAB UTAMA MASTER ADMIN BPS -->
-    <!-- ========================================================================= -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- KONTEN TAB UTAMA MASTER ADMIN BPS -->
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 space-y-6">
 
         <!-- ===================================================================== -->
         <!-- TAB 1: SUPERVISI 6 DESA BINAAN (BENTO GRID 6 DESA DENGAN ONE-CLICK LOGIN) -->
@@ -881,92 +1085,31 @@
 
         </section>
 
-    </main>
+        </main>
+
+        <!-- ========================================================================= -->
+        <!-- FOOTER RESMI BPS KABUPATEN KOLAKA UTARA -->
+        <!-- ========================================================================= -->
+        <footer class="bg-white border-t border-slate-200 text-slate-500 text-xs py-5 px-4 sm:px-6 lg:px-8 mt-auto shadow-2xs">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+                <div>
+                    © {{ date('Y') }} <strong>Badan Pusat Statistik Kabupaten Kolaka Utara</strong> • Program Desa Cinta Statistik (Desa Cantik).
+                </div>
+                <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-500">
+                    <a href="/descan" class="hover:text-emerald-700 transition">Portal DESCAN</a>
+                    <span>•</span>
+                    <a href="/admin" class="hover:text-emerald-700 transition">Desa Madani (133 Desa)</a>
+                    <span>•</span>
+                    <a href="https://kolutkab.bps.go.id" target="_blank" class="hover:text-emerald-700 transition">Website BPS Kolut</a>
+                </div>
+            </div>
+        </footer>
+
+    </div> <!-- /descanMainWrapper -->
 
     <!-- ========================================================================= -->
     <!-- 5. MODAL CETAK SERTIFIKAT RESMI BPS KABUPATEN KOLAKA UTARA -->
     <!-- ========================================================================= -->
-    <div id="modalSertifikatBPS" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95">
-            <button type="button" onclick="closeSertifikatModal()" class="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 cursor-pointer">
-                <i class="bi bi-x-lg text-lg"></i>
-            </button>
-
-            <!-- Sertifikat Desain Piagam -->
-            <div id="printAreaSertifikat" class="border-4 border-double border-amber-600/40 p-6 sm:p-8 rounded-2xl bg-amber-50/30 text-center space-y-4">
-                <div class="flex items-center justify-center gap-3">
-                    <img src="/images/logo_kolaka_utara.png" alt="Pemkab" class="h-10 w-auto">
-                    <div class="h-6 w-[1.5px] bg-slate-400"></div>
-                    <img src="/images/logo_bps.png" alt="BPS" class="h-9 w-auto">
-                </div>
-                <div>
-                    <div class="text-[11px] font-bold text-slate-600 uppercase tracking-widest">Badan Pusat Statistik Kabupaten Kolaka Utara</div>
-                    <h2 class="text-xl sm:text-2xl font-black text-slate-900 font-cinzel mt-1">PIAGAM PENGHARGAAN</h2>
-                    <div class="text-[10px] text-slate-500 font-mono" id="certNomor">No: DESCAN-KOLUT/2026/042</div>
-                </div>
-
-                <div class="text-xs text-slate-600">
-                    Diberikan secara resmi kepada:
-                </div>
-                <div>
-                    <h3 class="text-xl sm:text-2xl font-black text-blue-900 font-serif" id="certNamaAgen">Nama Agen Statistik</h3>
-                    <div class="text-xs font-semibold text-slate-700 mt-1" id="certDesaAgen">Desa Kamisi • Kecamatan Kodeoha</div>
-                </div>
-
-                <p class="text-xs text-slate-600 leading-relaxed max-w-lg mx-auto">
-                    Atas keberhasilan menyelesaikan seluruh tahapan pembinaan <strong>Desa Cinta Statistik (Desa Cantik)</strong>, penguasaan modul statistik sektoral, dan dinyatakan:
-                </p>
-
-                <div class="inline-block px-4 py-1.5 rounded-full bg-emerald-600 text-white font-extrabold text-xs tracking-wider uppercase shadow-xs">
-                    ★ KOMPETEN SEBAGAI AGEN STATISTIK DESA ★
-                </div>
-
-                <div class="pt-6 flex items-center justify-between text-xs text-slate-700 px-6 border-t border-amber-600/20 mt-4">
-                    <div class="text-left">
-                        <div>Ditetapkan di: Lasusua</div>
-                        <div class="text-[10px] text-slate-500">Kolaka Utara, November 2026</div>
-                    </div>
-                    <div class="text-right">
-                        <div class="font-bold">Kepala BPS Kabupaten Kolaka Utara</div>
-                        <div class="h-10 flex items-center justify-end font-cinzel text-xs text-blue-900 italic font-bold">
-                            ( Tertanda Resmi BPS )
-                        </div>
-                        <div class="text-[10px] text-slate-500 font-mono">NIP: 197808152002121003</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Tombol Cetak -->
-            <div class="mt-6 flex items-center justify-end gap-3">
-                <button type="button" onclick="closeSertifikatModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">
-                    Tutup
-                </button>
-                <button type="button" onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-black text-xs transition flex items-center gap-2 cursor-pointer shadow-md">
-                    <i class="bi bi-printer-fill"></i>
-                    <span>Cetak Piagam Resmi BPS</span>
-                </button>
-            </div>
-
-        </div>
-    </div>
-
-    <!-- ========================================================================= -->
-    <!-- 6. FOOTER RESMI BPS KABUPATEN KOLAKA UTARA -->
-    <!-- ========================================================================= -->
-    <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 text-xs py-6 mt-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div>
-                © {{ date('Y') }} <strong>Badan Pusat Statistik Kabupaten Kolaka Utara</strong> • Program Desa Cinta Statistik (Desa Cantik).
-            </div>
-            <div class="flex items-center gap-4 text-[11px] font-semibold text-slate-400">
-                <a href="/descan" class="hover:text-white transition">Portal DESCAN</a>
-                <span>•</span>
-                <a href="/admin" class="hover:text-white transition">Desa Madani (133 Desa)</a>
-                <span>•</span>
-                <a href="https://kolutkab.bps.go.id" target="_blank" class="hover:text-white transition">Website BPS Kolut</a>
-            </div>
-        </div>
-    </footer>
 
     <!-- ========================================================================= -->
     <!-- JAVASCRIPT LOGIC MASTER ADMIN DESA CANTIK BPS -->
@@ -1012,6 +1155,14 @@
         ];
 
         // 1. Tab Switching Functionality
+        const TAB_NAMES = {
+            'desa': '1. Supervisi 6 Desa Binaan',
+            'podes': '2. Verifikasi Data Monografi & PODES',
+            'agen': '3. Manajemen 24 Agen & Sertifikat',
+            'video': '4. Modul Video Microlearning BPS',
+            'log': '5. Catatan Supervisi Lapangan'
+        };
+
         function switchDescanMasterTab(tabKey) {
             const tabs = ['desa', 'podes', 'agen', 'video', 'log'];
             tabs.forEach(t => {
@@ -1026,8 +1177,33 @@
             if (activeBtn) activeBtn.classList.add('active');
             if (activeContent) activeContent.classList.remove('hidden');
 
+            const breadcrumbEl = document.getElementById('breadcrumbCurrentTab');
+            if (breadcrumbEl && TAB_NAMES[tabKey]) {
+                breadcrumbEl.textContent = TAB_NAMES[tabKey];
+            }
+
             if (tabKey === 'agen') {
                 renderAgenTable('all');
+            }
+
+            // Close mobile sidebar if open
+            const sidebar = document.getElementById('descanSidebar');
+            const backdrop = document.getElementById('descanSidebarBackdrop');
+            if (sidebar && sidebar.classList.contains('open')) {
+                sidebar.classList.remove('open');
+                if (backdrop) backdrop.classList.add('hidden');
+            }
+        }
+
+        // Toggle Mobile Sidebar Drawer
+        function toggleDescanSidebar() {
+            const sidebar = document.getElementById('descanSidebar');
+            const backdrop = document.getElementById('descanSidebarBackdrop');
+            if (!sidebar) return;
+            const isOpen = sidebar.classList.toggle('open');
+            if (backdrop) {
+                if (isOpen) backdrop.classList.remove('hidden');
+                else backdrop.classList.add('hidden');
             }
         }
 
@@ -1193,6 +1369,12 @@
         // Initial setup on DOM ready
         document.addEventListener('DOMContentLoaded', () => {
             renderAgenTable('all');
+
+            const params = new URLSearchParams(window.location.search);
+            const tabParam = params.get('tab');
+            if (tabParam && ['desa', 'podes', 'agen', 'video', 'log'].includes(tabParam)) {
+                switchDescanMasterTab(tabParam);
+            }
         });
     </script>
 </body>
