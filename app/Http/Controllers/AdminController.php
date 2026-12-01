@@ -1774,4 +1774,367 @@ JS;
             'aggregate' => self::getPortalAggregateSummary(),
         ]);
     }
+
+    /**
+     * Serve rich editorial Profil Desa data integrated live with PODES backend files.
+     *
+     * @return JsonResponse
+     */
+    public function getDescanProfil(?string $desaKey = null): JsonResponse
+    {
+        $normalize = static function (?string $name): string {
+            return strtolower(preg_replace('/[\s\-]+/', '', (string) $name));
+        };
+
+        $masterMap = [];
+        $masterFile = database_path('data/podes_master.json');
+        if (file_exists($masterFile)) {
+            $kecList = json_decode((string) file_get_contents($masterFile), true) ?: [];
+            foreach ($kecList as $kec) {
+                $kecName = (string) ($kec['nama'] ?? '');
+                foreach (($kec['desaList'] ?? []) as $d) {
+                    $key = $normalize((string) ($d['nama'] ?? ''));
+                    if ($key !== '') {
+                        $d['kecamatan_nama'] = $kecName;
+                        $masterMap[$key] = $d;
+                    }
+                }
+            }
+        }
+
+        $completeMap = [];
+        $completeFile = public_path('data/podes_kolut_complete_2025.json');
+        if (file_exists($completeFile)) {
+            $completeJson = json_decode((string) file_get_contents($completeFile), true) ?: [];
+            foreach (($completeJson['desaList'] ?? []) as $d) {
+                $key = $normalize((string) ($d['nama'] ?? ''));
+                if ($key !== '') {
+                    $completeMap[$key] = $d;
+                }
+            }
+        }
+
+        $targetKeys = ['kamisi', 'malamala', 'lapolu', 'tanggeawo', 'mattirobulu', 'koroha'];
+        $villages = [];
+        foreach ($targetKeys as $index => $key) {
+            $villages[$key] = $this->buildDescanProfilRecord($key, $index + 1, $masterMap, $completeMap);
+        }
+
+        $requestedKey = $normalize($desaKey);
+        if ($requestedKey !== '' && $requestedKey !== 'all') {
+            $selected = $villages[$requestedKey] ?? null;
+            if ($selected === null) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Profil desa tidak ditemukan.',
+                ], 404);
+            }
+
+            return response()->json([
+                'success' => true,
+                'source' => 'podes-backend-live',
+                'synced_at' => now()->toIso8601String(),
+                'village' => $selected,
+                'villages' => $villages,
+            ]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'source' => 'podes-backend-live',
+            'synced_at' => now()->toIso8601String(),
+            'villages' => $villages,
+        ]);
+    }
+
+    /**
+     * Build a normalized editorial profile record for a DESCAN village from PODES datasets.
+     *
+     * @param  array<string, array<string, mixed>>  $masterMap
+     * @param  array<string, array<string, mixed>>  $completeMap
+     * @return array<string, mixed>
+     */
+    private function buildDescanProfilRecord(string $key, int $stepIndex, array $masterMap, array $completeMap): array
+    {
+        $catalog = $this->getDescanEditorialCatalog();
+        $base = $catalog[$key];
+        $master = $masterMap[$key] ?? [];
+        $complete = $completeMap[$key] ?? [];
+
+        $penduduk = (int) ($complete['penduduk'] ?? $master['penduduk'] ?? $base['fallback_penduduk']);
+        $plnKk = (int) ($complete['lingkungan']['pln'] ?? 0);
+        $kk = $plnKk > 0 ? $plnKk : (int) ($master['kk'] ?? $base['fallback_kk']);
+        $ikm = (int) ($complete['ekonomi']['ikm'] ?? $base['fallback_ikm']);
+        $ipd = (float) ($master['ipd'] ?? 70);
+        $status = (string) ($master['status'] ?? 'Mandiri');
+        $komoditas = (string) ($master['komoditas'] ?? $complete['umum']['komoditas'] ?? $base['fallback_komoditas']);
+        $topografi = (string) ($complete['topografi'] ?? $master['topografi'] ?? 'Pesisir & Dataran Produktif');
+        $luas = (string) ($master['luas'] ?? $base['fallback_luas']);
+        $bumdesCount = (int) ($complete['keuangan']['bumdes'] ?? 1);
+        $eduTotal = (int) ($complete['sosial']['totalSaranaPendidikan'] ?? 2);
+        $healthTotal = (int) ($complete['sosial']['totalSaranaKesehatan'] ?? 1);
+        $sinyal = (string) ($master['sinyal'] ?? 'Listrik PLN 24 Jam, 4G Kuat');
+        $kecamatan = (string) ($complete['kecamatan'] ?? $master['kecamatan_nama'] ?? $base['kecamatan']);
+
+        $featuredPlaces = $base['featured_places'];
+        $categoryCycle = ['andalan', 'andalan', 'potensi', 'layanan'];
+        foreach ($featuredPlaces as $pIdx => &$placeItem) {
+            $placeItem['category_type'] = $categoryCycle[$pIdx] ?? 'andalan';
+        }
+        unset($placeItem);
+        if (isset($featuredPlaces[2])) {
+            $featuredPlaces[2]['metric'] = "{$ikm} Unit IMK • {$komoditas}";
+        }
+        if (isset($featuredPlaces[3])) {
+            $featuredPlaces[3]['metric'] = "{$eduTotal} Pendidikan • {$healthTotal} Kesehatan";
+        }
+
+        return [
+            'key' => $key,
+            'step' => str_pad((string) $stepIndex, 2, '0', STR_PAD_LEFT),
+            'title' => $base['title'],
+            'title_line_1' => $base['title_line_1'],
+            'title_line_2' => $base['title_line_2'],
+            'kecamatan' => $kecamatan,
+            'kabupaten' => 'Kabupaten Kolaka Utara',
+            'tagline_categories' => $base['tagline_categories'],
+            'hero_image' => $base['hero_image'],
+            'intro' => $base['intro'],
+            'summary_columns' => [
+                [
+                    'label' => 'Mengenal Wilayah',
+                    'text' => $base['col_intro'] . " Berada di Kecamatan {$kecamatan} dengan luas {$luas} dan topografi {$topografi}.",
+                ],
+                [
+                    'label' => 'Tempat Andalan',
+                    'text' => $base['col_place'],
+                ],
+                [
+                    'label' => 'Keunggulan & Data PODES',
+                    'text' => "Dihuni " . number_format($penduduk, 0, ',', '.') . " jiwa ({$kk} KK) dengan komoditas {$komoditas}, {$ikm} unit IMK, status {$status} (IPD {$ipd}), serta {$sinyal}.",
+                ],
+            ],
+            'featured_places' => $featuredPlaces,
+            'explore_showcase' => [
+                'heading' => $base['explore_heading'],
+                'cta_label' => 'Jelajahi Pesona & Potensi Desa',
+                'description' => $base['explore_desc'],
+                'bg_image' => $base['explore_bg'],
+                'previews' => $base['previews'],
+            ],
+            'stats' => [
+                'penduduk' => $penduduk,
+                'kk' => $kk,
+                'ikm' => $ikm,
+                'ipd' => $ipd,
+                'status' => $status,
+                'luas' => $luas,
+                'komoditas' => $komoditas,
+                'topografi' => $topografi,
+                'bumdes' => $bumdesCount,
+                'pendidikan' => $eduTotal,
+                'kesehatan' => $healthTotal,
+                'sinyal' => $sinyal,
+                'lat' => (float) ($master['lat'] ?? $base['lat']),
+                'lng' => (float) ($master['lng'] ?? $base['lng']),
+            ],
+        ];
+    }
+
+    /**
+     * Curated editorial metadata, landmarks, and visual showcase assets per DESCAN village.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function getDescanEditorialCatalog(): array
+    {
+        return [
+            'kamisi' => [
+                'title' => 'Desa Kamisi',
+                'title_line_1' => 'DESA',
+                'title_line_2' => 'KAMISI',
+                'kecamatan' => 'Kodeoha',
+                'tagline_categories' => ['Pesisir', 'Kakao', 'Jelajah'],
+                'hero_image' => '/images/desa/kamisi.jpg',
+                'intro' => 'Temukan ketenangan pesisir Teluk Bone dan lereng hijau kebun kakao. Nikmati udara segar pantai serta keramahan masyarakat bahari di selatan Kolaka Utara.',
+                'col_intro' => 'Permukiman pesisir yang asri di Kecamatan Kodeoha dengan panorama laut terbuka.',
+                'col_place' => 'Pantai Teluk Bone, tambatan perahu nelayan teri, dan perbukitan kakao rakyat.',
+                'fallback_penduduk' => 1576,
+                'fallback_kk' => 394,
+                'fallback_ikm' => 14,
+                'fallback_luas' => '14,80 km²',
+                'fallback_komoditas' => 'Ikan Teri, Kakao, Kelapa',
+                'lat' => -3.411,
+                'lng' => 121.003,
+                'explore_heading' => 'PESONA BAHARI & ALAM KAMISI',
+                'explore_desc' => 'Kami menghadirkan pengalaman autentik untuk menikmati indahnya pesisir Teluk Bone, wisata kebun kakao, dan kehidupan ramah masyarakat bahari Desa Kamisi.',
+                'explore_bg' => '/images/desacan/galeri-pantai.jpg',
+                'featured_places' => [
+                    ['rank' => '4.9', 'title' => 'Senja di Pesisir Teluk Bone', 'subtitle' => 'Pantai & Panorama Laut', 'description' => 'Nikmati ketenangan ombak pesisir Teluk Bone dengan angin laut sejuk dan pemandangan matahari terbenam yang memukau.', 'image' => '/images/desacan/galeri-pantai.jpg', 'metric' => 'Pesisir Utama'],
+                    ['rank' => '4.8', 'title' => 'Jelajah Kebun Kakao Rakyat', 'subtitle' => 'Wisata Kebun & Perbukitan', 'description' => 'Berjalan menyusuri hamparan kebun kakao seluas 190 Ha yang rindang dan mengenal proses panen biji kakao pilihan.', 'image' => '/images/jadesta/kebun_kakao_totallang.jpg', 'metric' => '190 Ha Asri'],
+                    ['rank' => '4.7', 'title' => 'Dermaga Perahu Nelayan Teri', 'subtitle' => 'Aktivitas Bahari Pagi', 'description' => 'Saksikan langsung aktivitas tradisional nelayan teri saat perahu bersandar di dermaga pagi dengan hasil laut segar.', 'image' => '/images/desa/kamisi.jpg', 'metric' => 'Tradisi Bahari'],
+                    ['rank' => '4.9', 'title' => 'Taman Pesisir & Pohon Kelapa', 'subtitle' => 'Santai Tepi Pantai', 'description' => 'Area bersantai di bawah deretan pohon kelapa yang meneduhkan sambil menikmati sajian kuliner khas pesisir.', 'image' => '/images/kecamatan/kodeoha.jpg', 'metric' => 'Spot Santai'],
+                ],
+                'previews' => [
+                    ['title' => 'Video Pesona Kamisi', 'subtitle' => 'Tur visual pesisir', 'image' => '/images/desa/kamisi.jpg', 'action' => 'video', 'is_video' => true],
+                    ['title' => 'Galeri Pantai & Kebun', 'subtitle' => 'Koleksi foto alam', 'image' => '/images/desacan/galeri/foto_pencanangan.png', 'action' => 'galeri', 'is_video' => false],
+                ],
+            ],
+            'malamala' => [
+                'title' => 'Kelurahan Mala-Mala',
+                'title_line_1' => 'KELURAHAN',
+                'title_line_2' => 'MALA-MALA',
+                'kecamatan' => 'Kodeoha',
+                'tagline_categories' => ['Pesisir', 'Niaga', 'Jelajah'],
+                'hero_image' => '/images/desa/malamala.jpg',
+                'intro' => 'Temukan harmoni pesisir Teluk Bone dan pusat kehidupan hangat Kecamatan Kodeoha. Rasakan kenyamanan wilayah pesisir dengan akses mudah dan pemandangan menawan.',
+                'col_intro' => 'Jantung Kecamatan Kodeoha dengan garis pantai terbuka dan akses utama yang nyaman.',
+                'col_place' => 'Koridor pantai Mala-Mala, sentra kuliner pesisir, serta perbukitan hijau.',
+                'fallback_penduduk' => 1272,
+                'fallback_kk' => 318,
+                'fallback_ikm' => 2,
+                'fallback_luas' => '12,40 km²',
+                'fallback_komoditas' => 'Kakao, Kelapa, Hasil Laut',
+                'lat' => -3.418,
+                'lng' => 121.012,
+                'explore_heading' => 'PESONA PESISIR & ALAM MALA-MALA',
+                'explore_desc' => 'Kami menghadirkan pengalaman perjalanan menyenangkan untuk menikmati garis pantai Mala-Mala, kuliner pesisir lokal, serta keramahan masyarakat Kecamatan Kodeoha.',
+                'explore_bg' => '/images/desa/malamala.jpg',
+                'featured_places' => [
+                    ['rank' => '4.9', 'title' => 'Panorama Pantai Mala-Mala', 'subtitle' => 'Pesisir Barat Kodeoha', 'description' => 'Rasakan hembusan angin laut yang tenang di sepanjang pantai berpasir bersih dengan panorama perbukitan di kejauhan.', 'image' => '/images/desa/malamala.jpg', 'metric' => 'Pantai Indah'],
+                    ['rank' => '4.8', 'title' => 'Wisata Kebun Kakao & Kopra', 'subtitle' => 'Hijau Perkebunan Warga', 'description' => 'Temukan kesegaran udara pedalaman perkebunan kakao dan kelapa rakyat yang menjadi kebanggaan masyarakat sekitar.', 'image' => '/images/jadesta/kebun_kakao_totallang.jpg', 'metric' => 'Agrowisata'],
+                    ['rank' => '4.8', 'title' => 'Koridor Kuliner Pesisir', 'subtitle' => 'Sajian Hasil Laut Segar', 'description' => 'Cicipi hidangan laut segar hasil tangkapan harian nelayan lokal dengan cita rasa khas Kolaka Utara.', 'image' => '/images/desacan/galeri-pantai.jpg', 'metric' => 'Kuliner Lokal'],
+                    ['rank' => '4.9', 'title' => 'Alun-Alun Pusat Kecamatan', 'subtitle' => 'Ruang Komunitas Terbuka', 'description' => 'Titik temu warga yang asri dan nyaman dengan akses fasilitas umum lengkap bagi setiap pengunjung.', 'image' => '/images/kecamatan/kodeoha.jpg', 'metric' => 'Pusat Kegiatan'],
+                ],
+                'previews' => [
+                    ['title' => 'Video Pesona Mala-Mala', 'subtitle' => 'Tur visual pesisir', 'image' => '/images/desa/malamala.jpg', 'action' => 'video', 'is_video' => true],
+                    ['title' => 'Galeri Foto Mala-Mala', 'subtitle' => 'Momen & keindahan alam', 'image' => '/images/kecamatan/kodeoha.jpg', 'action' => 'galeri', 'is_video' => false],
+                ],
+            ],
+            'lapolu' => [
+                'title' => 'Desa Lapolu',
+                'title_line_1' => 'DESA',
+                'title_line_2' => 'LAPOLU',
+                'kecamatan' => 'Tiwu',
+                'tagline_categories' => ['Lembah', 'Cengkeh', 'Alam'],
+                'hero_image' => '/images/desa/lapolu.jpg',
+                'intro' => 'Selami kesejukan lembah hijau, aroma kebun cengkeh, dan aliran sungai jernih. Destinasi terbaik untuk menikmati ketenangan alam pedesaan Tiwu.',
+                'col_intro' => 'Lembah hijau nan sejuk di kaki perbukitan Kecamatan Tiwu.',
+                'col_place' => 'Perbukitan cengkeh, taman agrowisata nilam, dan aliran sungai alami.',
+                'fallback_penduduk' => 1264,
+                'fallback_kk' => 321,
+                'fallback_ikm' => 75,
+                'fallback_luas' => '18,20 km²',
+                'fallback_komoditas' => 'Cengkeh, Nilam, Kakao',
+                'lat' => -3.35,
+                'lng' => 120.982,
+                'explore_heading' => 'PESONA LEMBAH HIJAU LAPOLU',
+                'explore_desc' => 'Desa Lapolu mengajak Anda menikmati perbukitan cengkeh yang sejuk, wisata edukasi minyak atsiri nilam, serta suara gemericik sungai pegunungan yang jernih.',
+                'explore_bg' => '/images/desacan/sawah-terrace.jpg',
+                'featured_places' => [
+                    ['rank' => '4.9', 'title' => 'Lembah Cengkeh Perbukitan', 'subtitle' => 'Panorama Hijau Tiwu', 'description' => 'Hamparan pohon cengkeh harum di perbukitan asri dengan pemandangan lembah yang menenangkan jiwa.', 'image' => '/images/desa/lapolu.jpg', 'metric' => 'Bukit Hijau'],
+                    ['rank' => '4.8', 'title' => 'Piknik Tepian Sawah & Lembah', 'subtitle' => 'Suasana Pedesaan Tenang', 'description' => 'Area terbuka alami dengan hamparan hijau dan hembusan angin pegunungan untuk melepas penat.', 'image' => '/images/desacan/sawah-terrace.jpg', 'metric' => 'Wisata Alam'],
+                    ['rank' => '4.9', 'title' => 'Air Terjun & Aliran Sungai Tiwu', 'subtitle' => 'Kesegaran Mata Air Alami', 'description' => 'Nikmati jernihnya air pegunungan yang mengalir alami di tengah pepohonan rimbun Kecamatan Tiwu.', 'image' => '/images/desacan/galeri-airterjun.jpg', 'metric' => 'Mata Air Jernih'],
+                    ['rank' => '4.8', 'title' => 'Edukasi Penyulingan Nilam', 'subtitle' => 'Kerajinan Atsiri Warga', 'description' => 'Lihat langsung proses pengolahan daun nilam menjadi minyak atsiri berkualitas khas perajin Desa Lapolu.', 'image' => '/images/jadesta/kebun_kakao_totallang.jpg', 'metric' => 'Kriya Lokal'],
+                ],
+                'previews' => [
+                    ['title' => 'Video Alam Lapolu', 'subtitle' => 'Lembah cengkeh & nilam', 'image' => '/images/desa/lapolu.jpg', 'action' => 'video', 'is_video' => true],
+                    ['title' => 'Galeri Foto Lapolu', 'subtitle' => 'Keindahan alam Tiwu', 'image' => '/images/kecamatan/tiwu.jpg', 'action' => 'galeri', 'is_video' => false],
+                ],
+            ],
+            'tanggeawo' => [
+                'title' => 'Desa Tanggeawo',
+                'title_line_1' => 'DESA',
+                'title_line_2' => 'TANGGEAWO',
+                'kecamatan' => 'Tiwu',
+                'tagline_categories' => ['Kebun', 'Hijau', 'Harmoni'],
+                'hero_image' => '/images/desa/tanggeawo.jpg',
+                'intro' => 'Nikmati hamparan hijau taman hortikultura dan pemandangan perbukitan subur yang memanjakan mata. Ruang damai untuk menyatu dengan alam pedesaan.',
+                'col_intro' => 'Dataran subur Kecamatan Tiwu dengan lingkungan asri dan bebas polusi.',
+                'col_place' => 'Kebun sayuran segar, terasering hijau, dan sentra kuliner olahan warga.',
+                'fallback_penduduk' => 564,
+                'fallback_kk' => 141,
+                'fallback_ikm' => 46,
+                'fallback_luas' => '11,60 km²',
+                'fallback_komoditas' => 'Hortikultura, Kakao, Pangan',
+                'lat' => -3.356,
+                'lng' => 120.976,
+                'explore_heading' => 'PESONA TAMAN HIJAU TANGGEAWO',
+                'explore_desc' => 'Rasakan segarnya udara dataran subur Tanggeawo sambil berkeliling kebun buah dan sayuran segar serta mencicipi olahan rumahan kreatif masyarakat.',
+                'explore_bg' => '/images/desacan/galeri-sawah.jpg',
+                'featured_places' => [
+                    ['rank' => '4.9', 'title' => 'Hamparan Hijau Hortikultura', 'subtitle' => 'Lumbung Sayur Segar', 'description' => 'Pemandangan terasering hijau penuh tanaman produktif yang dirawat sepenuh hati oleh petani lokal.', 'image' => '/images/desacan/galeri-sawah.jpg', 'metric' => 'Lanskap Subur'],
+                    ['rank' => '4.8', 'title' => 'Kebun Kakao Rindang Asri', 'subtitle' => 'Jalur Teduh Pedesaan', 'description' => 'Nikmati jalan santai di antara pepohonan kakao yang teduh dengan udara pagi yang menyegarkan.', 'image' => '/images/desa/tanggeawo.jpg', 'metric' => 'Udara Segar'],
+                    ['rank' => '4.8', 'title' => 'Kampung Kuliner Kreatif', 'subtitle' => 'Produk Olahan Warga', 'description' => 'Temukan aneka camilan tradisional dan hasil olahan kebun buatan tangan keluarga kreatif desa.', 'image' => '/images/jadesta/kebun_kakao_totallang.jpg', 'metric' => 'Cita Rasa Khas'],
+                    ['rank' => '4.7', 'title' => 'Pendopo Tani & Bukit Tiwu', 'subtitle' => 'Spot Santai Komunitas', 'description' => 'Tempat berkumpul yang hangat di kaki bukit hijau untuk bercengkerama bersama masyarakat setempat.', 'image' => '/images/kecamatan/tiwu.jpg', 'metric' => 'Ramah Wisata'],
+                ],
+                'previews' => [
+                    ['title' => 'Video Alam Tanggeawo', 'subtitle' => 'Lembah hijau hortikultura', 'image' => '/images/desa/tanggeawo.jpg', 'action' => 'video', 'is_video' => true],
+                    ['title' => 'Galeri Tanggeawo', 'subtitle' => 'Potret desa asri', 'image' => '/images/desacan/galeri-sawah.jpg', 'action' => 'galeri', 'is_video' => false],
+                ],
+            ],
+            'mattirobulu' => [
+                'title' => 'Desa Mattiro Bulu',
+                'title_line_1' => 'DESA',
+                'title_line_2' => 'MATTIRO BULU',
+                'kecamatan' => 'Tiwu',
+                'tagline_categories' => ['Gunung', 'Bukit', 'Jelajah'],
+                'hero_image' => '/images/desa/mattirobulu.jpg',
+                'intro' => 'Memandang gugusan bukit hijau dan kabut pagi yang menyelimuti lembah Tiwu. Harmoni alam pegunungan yang menenangkan dan autentik.',
+                'col_intro' => 'Dataran tinggi menawan dengan sudut pandang 360 derajat ke pegunungan.',
+                'col_place' => 'Puncak pandang Mattiro Bulu, perkebunan rempah cengkeh, dan padang hijau.',
+                'fallback_penduduk' => 856,
+                'fallback_kk' => 324,
+                'fallback_ikm' => 20,
+                'fallback_luas' => '16,50 km²',
+                'fallback_komoditas' => 'Cengkeh, Pala, Ternak',
+                'lat' => -3.344,
+                'lng' => 120.991,
+                'explore_heading' => 'PESONA PUNCAK MATTIRO BULU',
+                'explore_desc' => 'Nikmati keindahan pagi berkabut dari perbukitan Mattiro Bulu, menyusuri jalur kebun rempah, dan merasakan keramahan tradisi desa pegunungan.',
+                'explore_bg' => '/images/desacan/galeri-airterjun.jpg',
+                'featured_places' => [
+                    ['rank' => '5.0', 'title' => 'Puncak Pandang Mattiro Bulu', 'subtitle' => 'Panorama Pegunungan 360°', 'description' => 'Spot terbaik menyambut matahari terbit di atas hamparan awan tipis dan lembah hijau Kecamatan Tiwu.', 'image' => '/images/desa/mattirobulu.jpg', 'metric' => 'Puncak Ikonik'],
+                    ['rank' => '4.9', 'title' => 'Perbukitan Rempah Cengkeh', 'subtitle' => 'Aroma Alami Pegunungan', 'description' => 'Jalur perkebunan cengkeh dan pala di lereng bukit dengan udara pegunungan yang sejuk sepanjang hari.', 'image' => '/images/desacan/sawah-terrace.jpg', 'metric' => 'Kebun Rempah'],
+                    ['rank' => '4.8', 'title' => 'Curug & Lembah Air Jernih', 'subtitle' => 'Aliran Mata Air Bukit', 'description' => 'Gemericik air pegunungan yang jernih di sela bebatuan alami dan pepohonan rindang.', 'image' => '/images/desacan/galeri-airterjun.jpg', 'metric' => 'Alam Lestari'],
+                    ['rank' => '4.8', 'title' => 'Padang Hijau & Budaya Panen', 'subtitle' => 'Tradisi Warga Pegunungan', 'description' => 'Kehidupan agraris peternakan rakyat dan suasana kekeluargaan khas masyarakat lereng bukit.', 'image' => '/images/kecamatan/tiwu.jpg', 'metric' => 'Tradisi Asli'],
+                ],
+                'previews' => [
+                    ['title' => 'Video Puncak Mattiro Bulu', 'subtitle' => 'Pesona bukit berkabut', 'image' => '/images/desa/mattirobulu.jpg', 'action' => 'video', 'is_video' => true],
+                    ['title' => 'Galeri Pegunungan', 'subtitle' => 'Foto puncak & lembah', 'image' => '/images/desacan/galeri-airterjun.jpg', 'action' => 'galeri', 'is_video' => false],
+                ],
+            ],
+            'koroha' => [
+                'title' => 'Desa Koroha',
+                'title_line_1' => 'DESA',
+                'title_line_2' => 'KOROHA',
+                'kecamatan' => 'Kodeoha',
+                'tagline_categories' => ['Pesisir', 'Kakao', 'Santai'],
+                'hero_image' => '/images/desa/koroha.jpg',
+                'intro' => 'Perpaduan indah antara pesisir Teluk Bone yang tenang dan kebun kakao rakyat yang rindang. Destinasi desa yang ramah, asri, dan penuh cerita.',
+                'col_intro' => 'Koridor pesisir dan perkebunan kakao subur di pesisir barat Kodeoha.',
+                'col_place' => 'Pantai nelayan Koroha, lorong kebun kakao, dan pesisir matahari terbenam.',
+                'fallback_penduduk' => 1340,
+                'fallback_kk' => 335,
+                'fallback_ikm' => 16,
+                'fallback_luas' => '13,20 km²',
+                'fallback_komoditas' => 'Kakao, Ikan Laut, Kelapa',
+                'lat' => -3.405,
+                'lng' => 121.001,
+                'explore_heading' => 'PESONA PESISIR & KAKAO KOROHA',
+                'explore_desc' => 'Rasakan ketenangan senja di Pantai Koroha, berjalan di bawah rindangnya kebun kakao rakyat, dan nikmati kehangatan suasana kampung pesisir Kodeoha.',
+                'explore_bg' => '/images/desa/koroha.jpg',
+                'featured_places' => [
+                    ['rank' => '4.9', 'title' => 'Pantai Senja Teluk Bone', 'subtitle' => 'Pesisir Nelayan Koroha', 'description' => 'Panorama langit jingga senja di tepi pantai tenang dengan deretan perahu kayu nelayan lokal.', 'image' => '/images/desacan/galeri-pantai.jpg', 'metric' => 'Sunset Spot'],
+                    ['rank' => '4.8', 'title' => 'Lorong Hijau Kebun Kakao', 'subtitle' => 'Agrowisata Rindang', 'description' => 'Kebun kakao rakyat terawat dengan suasana teduh dan segar di sisi timur wilayah desa.', 'image' => '/images/desa/koroha.jpg', 'metric' => 'Kebun Kakao'],
+                    ['rank' => '4.8', 'title' => 'Kampung Olahan Kelapa & Laut', 'subtitle' => 'Cita Rasa Khas Warga', 'description' => 'Pusat kerajinan rumahan dan olahan pangan khas pesisir yang dibuat langsung oleh masyarakat desa.', 'image' => '/images/jadesta/kebun_kakao_totallang.jpg', 'metric' => 'Karya Warga'],
+                    ['rank' => '4.9', 'title' => 'Beranda Pesisir Kodeoha', 'subtitle' => 'Jalur Santai Tepi Pantai', 'description' => 'Jalur pesisir yang nyaman untuk bersepeda sore dan menikmati pemandangan teluk yang damai.', 'image' => '/images/kecamatan/kodeoha.jpg', 'metric' => 'Jalur Pesisir'],
+                ],
+                'previews' => [
+                    ['title' => 'Video Profil Koroha', 'subtitle' => 'Senja pesisir & kakao', 'image' => '/images/desa/koroha.jpg', 'action' => 'video', 'is_video' => true],
+                    ['title' => 'Galeri Desa Koroha', 'subtitle' => 'Koleksi foto desa', 'image' => '/images/descan/galeri/foto_pencanangan.png', 'action' => 'galeri', 'is_video' => false],
+                ],
+            ],
+        ];
+    }
 }

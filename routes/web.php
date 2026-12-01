@@ -40,6 +40,7 @@ Route::get('/home', function () {
 // Public PODES API Routes (Integrated with Portal & Admin)
 Route::get('/portal/podes/table-data', [AdminController::class, 'getPodesTableData'])->name('portal.podes.table-data');
 Route::get('/portal/podes/catalog', [AdminController::class, 'getPodesCatalog'])->name('portal.podes.catalog');
+Route::get('/api/descan/profil/{desaKey?}', [AdminController::class, 'getDescanProfil'])->name('descan.api.profil');
 
 // Web Utama: Portal Satu Data, WebGIS & Analitik Kemandirian Desa Madani Kolaka Utara (5 Halaman Modular)
 Route::get('/portal', function () {

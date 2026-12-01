@@ -418,7 +418,12 @@ if (typeof global !== 'undefined') global.VILLAGE_PORTAL_DATA = VILLAGE_PORTAL_D
 // ==============================================================
 // 1. STATE & HELPER FUNCTIONS
 // ==============================================================
-let currentPortalDesaKey = 'lapolu';
+let currentPortalDesaKey = (typeof window !== 'undefined' && typeof window.location !== 'undefined')
+    ? ((new URLSearchParams(window.location.search).get('desa') || 'malamala').toLowerCase())
+    : 'malamala';
+if (!VILLAGE_PORTAL_DATA[currentPortalDesaKey]) {
+    currentPortalDesaKey = 'malamala';
+}
 let currentPortalActiveMenu = 'beranda';
 let currentPortalActiveSub = 'beranda';
 
@@ -662,53 +667,41 @@ function initVillageHeader(desaKey, targetContainerId = null) {
         || document.getElementById('desaTopHeaderWrapper');
     if (!headerContainer) return;
 
+    const activeMenu = (typeof window.currentNavMenu !== 'undefined' && window.currentNavMenu) ? window.currentNavMenu : 'tentang';
+    const shortDesaName = (d.name || 'Mala-Mala').replace(/^(Desa|Kelurahan|Kel\.)\s+/i, '');
+
     headerContainer.innerHTML = `
-        <!-- TOP BAR BERANDA (DESAIN MINIMALIS BERSIH GAMBAR 2) -->
-        <header class="w-full bg-transparent py-3 sm:py-4 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 sm:gap-4">
-                <!-- Left: Judul Beranda & Desa Badge -->
-                <div class="flex items-center gap-3">
-                    <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Beranda</h1>
-                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8F5E9] text-[#1B4332] border border-emerald-200/60 text-xs font-bold shadow-2xs">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span id="topBarVillageName">${d.name}</span>
-                    </div>
-                </div>
+        <!-- DISCOVER EDITORIAL HEADER (CLEAN WHITE BAR MATCHING REFERENCE) -->
+        <header class="w-full bg-white/95 backdrop-blur-md border-b border-slate-100 sticky top-0 z-40">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+                
+                <!-- Left Navigation Links (Destinasi, Keunggulan, Data Desa, Tentang) -->
+                <nav class="hidden md:flex items-center gap-7 text-xs font-medium text-slate-500">
+                    <button type="button" onclick="switchNavMenu('tentang'); if(typeof scrollToProfilSection==='function') setTimeout(()=>scrollToProfilSection('profilPlacesSection'), 80);" data-header-menu="tentang" class="hover:text-slate-950 transition cursor-pointer ${activeMenu === 'tentang' ? 'text-slate-950 font-bold' : ''}">Destinasi</button>
+                    <button type="button" onclick="switchNavMenu('tentang'); if(typeof scrollToProfilSection==='function') setTimeout(()=>scrollToProfilSection('profilElevateSection'), 80);" class="hover:text-slate-950 transition cursor-pointer">Keunggulan</button>
+                    <button type="button" onclick="switchNavMenu('dashboard')" data-header-menu="dashboard" class="hover:text-slate-950 transition cursor-pointer ${activeMenu === 'dashboard' ? 'text-slate-950 font-bold' : ''}">Data Desa</button>
+                    <button type="button" onclick="switchNavMenu('galeri')" data-header-menu="galeri" class="hover:text-slate-950 transition cursor-pointer ${activeMenu === 'galeri' ? 'text-slate-950 font-bold' : ''}">Galeri</button>
+                </nav>
 
-                <!-- Right: Search Capsule, Village Switcher Dropdown & Kembali ke 6 Desa -->
-                <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full md:w-auto justify-start md:justify-end">
-                    <!-- Search Input Capsule (Image 2 style: 'Cari di tampilan...') -->
-                    <div class="relative flex-1 md:w-64 lg:w-72">
-                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-xs">
-                            <i class="bi bi-search"></i>
-                        </span>
-                        <input type="text" id="inputPortalSearch" oninput="filterVillagePortalContent(this.value)" 
-                            placeholder="Cari di tampilan..." 
-                            class="w-full pl-9 pr-4 py-2 text-xs rounded-full bg-white border border-slate-200 focus:border-[#1b4332] focus:ring-2 focus:ring-emerald-200 outline-none transition font-medium text-slate-800 placeholder:text-slate-400 shadow-2xs">
-                        <div id="searchDropdownResults" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white rounded-2xl shadow-2xl border border-slate-200 p-2 z-50 max-h-80 overflow-y-auto"></div>
-                    </div>
+                <!-- Center Editorial Serif Brand Logo ('Descan✦') -->
+                <a href="/descan" onclick="exitToDescanDashboard(event)" class="flex items-center font-serif text-xl sm:text-2xl font-bold tracking-tight text-slate-950 shrink-0 select-none">
+                    <span>Descan</span><sup class="text-[10px] text-slate-700 font-sans ml-0.5">&#10022;</sup>
+                </a>
 
-                    <!-- Village Switcher Dropdown (Pill Style) -->
-                    <div class="relative shrink-0">
-                        <select id="villagePortalSwitcherSelect" onchange="if(typeof switchVillage === 'function'){ switchVillage(this.value); } if(typeof switchDedicatedVillage === 'function'){ switchDedicatedVillage(this.value); }" 
-                            class="px-3.5 py-2 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-[#1b4332] cursor-pointer transition shadow-2xs">
-                            <option value="malamala" ${d.key === 'malamala' ? 'selected' : ''}>🏛️ Kel. Mala-Mala</option>
-                            <option value="kamisi" ${d.key === 'kamisi' ? 'selected' : ''}>🌴 Desa Kamisi</option>
-                            <option value="lapolu" ${d.key === 'lapolu' ? 'selected' : ''}>🌾 Desa Lapolu</option>
-                            <option value="tanggeawo" ${d.key === 'tanggeawo' ? 'selected' : ''}>🌱 Desa Tanggeawo</option>
-                            <option value="mattirobulu" ${d.key === 'mattirobulu' ? 'selected' : ''}>🌊 Desa Mattiro Bulu</option>
-                            <option value="koroha" ${d.key === 'koroha' ? 'selected' : ''}>🏔️ Desa Koroha</option>
-                        </select>
-                    </div>
-
-                    <!-- Tombol Kembali ke 6 Desa -->
-                    <button type="button" onclick="closeDedicatedVillagePortal()" 
-                        class="px-3.5 py-2 rounded-full bg-white hover:bg-emerald-50 hover:text-[#1b4332] text-slate-700 text-xs font-bold transition flex items-center gap-1.5 shrink-0 border border-slate-200 shadow-2xs cursor-pointer" 
-                        title="Kembali ke Beranda Utama 6 Desa">
-                        <i class="bi bi-grid-3x3-gap-fill text-[#1b4332]"></i>
-                        <span class="hidden sm:inline">6 Desa</span>
+                <!-- Right Controls: Capsule Toggle + Portal 6 Desa + Solid Black Hamburger Circle -->
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <button type="button" onclick="openModalDesaPicker()" class="hidden sm:inline-flex items-center bg-slate-950 text-white rounded-full p-0.5 text-[10px] font-bold shadow-xs cursor-pointer transition hover:opacity-90" title="Pilih Desa Binaan">
+                        <span class="px-2 py-0.5 rounded-full bg-slate-950 text-white">ID</span>
+                        <span id="headerVillageShortBadge" class="px-2.5 py-0.5 rounded-full bg-white text-slate-950 truncate max-w-[110px]">${shortDesaName}</span>
+                    </button>
+                    <a href="/descan" onclick="exitToDescanDashboard(event)" class="hidden sm:inline-block text-xs font-semibold text-slate-700 hover:text-slate-950 transition underline-offset-4 hover:underline">
+                        6 Desa
+                    </a>
+                    <button type="button" onclick="if(typeof toggleDcSidebar==='function'){toggleDcSidebar();}" class="w-9 h-9 rounded-full bg-slate-950 hover:bg-slate-800 text-white flex items-center justify-center shadow-sm transition cursor-pointer active:scale-95" title="Menu Navigasi Lainnya">
+                        <i class="bi bi-list text-base"></i>
                     </button>
                 </div>
+
             </div>
         </header>
     `;

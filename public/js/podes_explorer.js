@@ -1244,9 +1244,6 @@
               </div>
             </div>
           </div>
-              </div>
-            </div>
-          </div>
         </div>
       `;
     }
@@ -1301,7 +1298,6 @@
             <div class="h-full bg-[#3B4D3B] transition-all duration-500" style="width: ${pctL}%;" title="Laki-laki ${pctL}%"></div>
             <div class="h-full bg-[#8A9B86] transition-all duration-500" style="width: ${pctP}%;" title="Perempuan ${pctP}%"></div>
           </div>
-        </div>
         </div>
       `;
     } else if (sec.id === 'pendidikan') {
