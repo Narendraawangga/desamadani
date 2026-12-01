@@ -56,6 +56,7 @@ class DescanProfilApiTest extends TestCase
         $response = $this->get('/descan/menu?desa=malamala&menu=tentang');
 
         $response->assertOk()
+            ->assertSee('id="unifiedDescanHeader"', false)
             ->assertSee('id="view-dashboard"', false)
             ->assertSee('id="profilSectionHero"', false)
             ->assertSee('id="profilHeroDesaTitle"', false)
@@ -67,6 +68,17 @@ class DescanProfilApiTest extends TestCase
             ->assertSee('id="profilSectionFooter"', false)
             ->assertSee('loadDescanProfilFromBackend', false)
             ->assertSee('/api/descan/profil/', false)
+            ->assertSee('id="view-galeri"', false)
+            ->assertSee('id="galeriFeaturedHeadline"', false)
+            ->assertSee('id="galeriLatestNewsSidebar"', false)
+            ->assertSee('id="galeriNewsModal"', false)
+            ->assertSee('openGaleriNewsDetail', false)
+            ->assertSee('data-header-menu="video"', false)
+            ->assertSee('Mikro Learning', false)
+            ->assertSee('id="view-video"', false)
+            ->assertSee('id="videoSectionFooter"', false)
+            ->assertDontSee('Tambah Liputan Kegiatan', false)
+            ->assertDontSee('id="headerVillageShortBadge"', false)
             ->assertDontSee('id="dashboardAnalitikDetailWrap"', false)
             ->assertDontSee('Ruang Kerja Aktif • Hijau Pegunungan');
     }

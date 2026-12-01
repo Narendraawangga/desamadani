@@ -16,23 +16,17 @@
     <div class="flex-1 overflow-y-auto py-5 space-y-1.5">
         <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400 px-3 pb-1">Menu Utama</div>
 
-        <button type="button" onclick="switchNavMenu('tentang'); toggleDcSidebar();" id="nav-tentang"
+        <button type="button" onclick="switchNavMenu('dashboard'); toggleDcSidebar();" id="nav-dashboard"
             class="nav-tab active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer text-left">
             <i class="bi bi-compass text-sm"></i>
-            <span class="flex-1">Profil Desa</span>
+            <span class="flex-1">Profile Desa</span>
             <span class="text-[10px] font-semibold opacity-70">Fokus</span>
-        </button>
-
-        <button type="button" onclick="switchNavMenu('dashboard'); toggleDcSidebar();" id="nav-dashboard"
-            class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-left">
-            <i class="bi bi-house-door text-sm"></i>
-            <span class="flex-1">Beranda &amp; Statistik</span>
         </button>
 
         <button type="button" onclick="switchNavMenu('galeri'); toggleDcSidebar();" id="nav-galeri"
             class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-left">
-            <i class="bi bi-images text-sm"></i>
-            <span class="flex-1">Galeri Foto</span>
+            <i class="bi bi-newspaper text-sm"></i>
+            <span class="flex-1">Galeri Kegiatan</span>
         </button>
 
         <button type="button" onclick="switchNavMenu('podes'); toggleDcSidebar();" id="nav-podes"
@@ -56,7 +50,7 @@
         <button type="button" onclick="switchNavMenu('video'); toggleDcSidebar();" id="nav-video"
             class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-left">
             <i class="bi bi-play-circle text-sm"></i>
-            <span class="flex-1">Video Edukasi</span>
+            <span class="flex-1">Mikro Learning</span>
         </button>
 
         <button type="button" onclick="switchNavMenu('buku'); toggleDcSidebar();" id="nav-buku"

@@ -48,7 +48,7 @@
     </script>
 
     <!-- Buku Panduan Pelatihan Excel Data (30 Lembar) -->
-    <script src="/js/desa-portal.js"></script>
+    <script src="/js/desa-portal.js?v=20261201_02"></script>
 <script src="/js/panduan-excel-data.js"></script>
     <script>
         if (typeof excelBookPages === 'undefined' && (typeof window === 'undefined' || !window.excelBookPages)) {
@@ -206,14 +206,33 @@
             transform: translateX(0) !important; 
         }
 
-        /* Full-Bleed Mode for Dashboard Profil Desa (#view-tentang) */
-        body.profil-dashboard-mode {
+        /* Single Unified Header Mode across Profile Desa & Galeri */
+        body.profil-dashboard-mode,
+        body.profil-galeri-mode,
+        body.profil-video-mode {
             background-color: #F8FAF9 !important;
         }
         body.profil-dashboard-mode #desaTopHeaderWrapper {
-            display: none !important;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 40;
+            background: linear-gradient(180deg, rgba(11, 31, 22, 0.72) 0%, rgba(11, 31, 22, 0.25) 100%);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
         }
-        body.profil-dashboard-mode #mainMenuContent {
+        body:not(.profil-dashboard-mode) #desaTopHeaderWrapper {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: #132a1e;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+        }
+        body.profil-dashboard-mode #mainMenuContent,
+        body.profil-galeri-mode #mainMenuContent,
+        body.profil-video-mode #mainMenuContent {
             background-color: #F8FAF9 !important;
             padding: 0 !important;
         }
@@ -800,36 +819,49 @@
     @include('partials.descan-sidebar')
 
     <!-- ============================================================== -->
-    <!-- DISCOVER EDITORIAL HEADER (CLEAN WHITE BAR MATCHING REFERENCE) -->
+    <!-- SINGLE UNIFIED HEADER PROFILE DESA (BERLAKU DI SEMUA HALAMAN)  -->
     <!-- ============================================================== -->
-    <div id="desaTopHeaderWrapper" class="w-full">
-        <header class="w-full bg-white/95 backdrop-blur-md border-b border-slate-100 sticky top-0 z-40">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-                
-                <!-- Left Navigation Links (Destinasi, Keunggulan, Data Desa, Galeri) -->
-                <nav class="hidden md:flex items-center gap-7 text-xs font-medium text-slate-500">
-                    <button type="button" onclick="switchNavMenu('tentang'); setTimeout(()=>scrollToProfilSection('profilPlacesSection'), 80);" data-header-menu="tentang" class="hover:text-slate-950 transition cursor-pointer text-slate-950 font-bold">Destinasi</button>
-                    <button type="button" onclick="switchNavMenu('tentang'); setTimeout(()=>scrollToProfilSection('profilElevateSection'), 80);" class="hover:text-slate-950 transition cursor-pointer">Keunggulan</button>
-                    <button type="button" onclick="switchNavMenu('dashboard')" data-header-menu="dashboard" class="hover:text-slate-950 transition cursor-pointer">Data Desa</button>
-                    <button type="button" onclick="switchNavMenu('galeri')" data-header-menu="galeri" class="hover:text-slate-950 transition cursor-pointer">Galeri</button>
-                </nav>
+    <div id="desaTopHeaderWrapper" class="w-full text-white transition-all duration-300">
+        <header id="unifiedDescanHeader" class="w-full">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
 
-                <!-- Center Editorial Serif Brand Logo ('Descan✦') -->
-                <a href="/descan" onclick="exitToDescanDashboard(event)" class="flex items-center font-serif text-xl sm:text-2xl font-bold tracking-tight text-slate-950 shrink-0 select-none">
-                    <span>Descan</span><sup class="text-[10px] text-emerald-700 font-sans ml-0.5">&#10022;</sup>
+                <!-- Logo Desa -->
+                <a href="/descan" onclick="exitToDescanDashboard(event)" class="flex items-center gap-3 group shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center shadow-sm">
+                        <img src="/images/logo_kolaka_utara.png" alt="Logo Daerah" class="h-7 w-auto object-contain">
+                    </div>
+                    <div class="leading-tight hidden sm:block">
+                        <span class="block font-sans text-sm sm:text-base font-extrabold tracking-tight text-white group-hover:text-amber-300 transition" id="profilNavDesaBrand">DESA KAMISI</span>
+                        <span class="block text-[10px] font-medium text-emerald-200/90 tracking-wider uppercase">Desa Cantik • Kolaka Utara</span>
+                    </div>
                 </a>
 
-                <!-- Right Controls: Capsule Village Switcher + 6 Desa Link + Solid Black Hamburger Circle -->
-                <div class="flex items-center gap-3 sm:gap-4">
-                    <button type="button" onclick="openModalDesaPicker()" class="hidden sm:inline-flex items-center bg-slate-950 text-white rounded-full p-0.5 text-[10px] font-bold shadow-xs cursor-pointer transition hover:opacity-90" title="Pilih Desa Binaan">
-                        <span class="px-2 py-0.5 rounded-full bg-slate-950 text-white">ID</span>
-                        <span id="headerVillageShortBadge" class="px-2.5 py-0.5 rounded-full bg-white text-slate-950 truncate max-w-[110px]">Mala-Mala</span>
+                <!-- Center 3 Main Nav Menus: Profile Desa, Galeri & Mikro Learning -->
+                <nav class="flex items-center gap-1.5 sm:gap-3 text-xs sm:text-sm font-bold text-white">
+                    <button type="button" onclick="switchNavMenu('dashboard')" data-header-menu="dashboard" class="header-menu-pill px-3 sm:px-4 py-1.5 rounded-full bg-white/15 border border-white/25 text-amber-300 shadow-2xs transition cursor-pointer whitespace-nowrap">
+                        Profile Desa
                     </button>
-                    <a href="/descan" onclick="exitToDescanDashboard(event)" class="hidden sm:inline-block text-xs font-semibold text-slate-700 hover:text-slate-950 transition underline-offset-4 hover:underline">
-                        6 Desa
-                    </a>
-                    <button type="button" onclick="toggleDcSidebar()" class="w-9 h-9 rounded-full bg-slate-950 hover:bg-slate-800 text-white flex items-center justify-center shadow-sm transition cursor-pointer active:scale-95" title="Menu Navigasi Lainnya">
-                        <i class="bi bi-list text-base"></i>
+                    <button type="button" onclick="switchNavMenu('galeri')" data-header-menu="galeri" class="header-menu-pill px-3 sm:px-4 py-1.5 rounded-full text-white/90 hover:text-amber-300 hover:bg-white/10 transition cursor-pointer whitespace-nowrap">
+                        Galeri
+                    </button>
+                    <button type="button" onclick="switchNavMenu('video')" data-header-menu="video" class="header-menu-pill px-3 sm:px-4 py-1.5 rounded-full text-white/90 hover:text-amber-300 hover:bg-white/10 transition cursor-pointer whitespace-nowrap">
+                        Mikro Learning
+                    </button>
+                </nav>
+
+                <!-- Right Controls: Village Select + Drawer Toggle -->
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <select id="discoverVillageSelect" onchange="switchProfilVillageFromStepper(this.value)"
+                        class="px-3.5 py-2 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-xs font-semibold text-white outline-none cursor-pointer transition">
+                        <option value="malamala" class="text-slate-900">Kel. Mala-Mala</option>
+                        <option value="kamisi" class="text-slate-900">Desa Kamisi</option>
+                        <option value="lapolu" class="text-slate-900">Desa Lapolu</option>
+                        <option value="tanggeawo" class="text-slate-900">Desa Tanggeawo</option>
+                        <option value="mattirobulu" class="text-slate-900">Desa Mattiro Bulu</option>
+                        <option value="koroha" class="text-slate-900">Desa Koroha</option>
+                    </select>
+                    <button type="button" onclick="toggleDcSidebar()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-amber-500 hover:text-slate-950 border border-white/25 text-white flex items-center justify-center transition cursor-pointer" title="Buka Navigasi Menu Desa">
+                        <i class="bi bi-list text-lg"></i>
                     </button>
                 </div>
 
@@ -968,51 +1000,11 @@
                     <!-- ========================================================= -->
                     <!-- A. HERO SECTION (PANORAMA FULL-WIDTH + NAVBAR TRANSPARAN) -->
                     <!-- ========================================================= -->
-                    <section id="profilSectionHero" class="relative w-full min-h-[540px] sm:min-h-[610px] flex flex-col justify-between overflow-hidden bg-[#132a1e] text-white">
+                    <section id="profilSectionHero" class="relative w-full min-h-[540px] sm:min-h-[610px] pt-20 sm:pt-24 flex flex-col justify-between overflow-hidden bg-[#132a1e] text-white">
                         <!-- Full-width Scenic Panorama Photo + Dark Forest Gradient Overlay -->
                         <img id="profilHeroPanoramaImg" src="/images/desa/malamala.jpg" alt="Panorama Desa" class="absolute inset-0 w-full h-full object-cover object-center transition-all duration-700 scale-[1.01]">
                         <div class="absolute inset-0 bg-gradient-to-b from-[#0b1f16]/80 via-[#1b4332]/65 to-[#0a1d14]/92"></div>
                         <div class="absolute inset-0 bg-gradient-to-r from-[#0a1d14]/85 via-[#0a1d14]/45 to-transparent"></div>
-
-                        <!-- Transparent Top Navbar inside Hero -->
-                        <header class="relative z-20 w-full border-b border-white/10 backdrop-blur-[2px]">
-                            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
-                                <!-- Logo Desa -->
-                                <a href="/descan" onclick="exitToDescanDashboard(event)" class="flex items-center gap-3 group shrink-0">
-                                    <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center shadow-sm">
-                                        <img src="/images/logo_kolaka_utara.png" alt="Logo Daerah" class="h-7 w-auto object-contain">
-                                    </div>
-                                    <div class="leading-tight">
-                                        <span class="block font-sans text-sm sm:text-base font-extrabold tracking-tight text-white group-hover:text-amber-300 transition" id="profilNavDesaBrand">KEL. MALA-MALA</span>
-                                        <span class="block text-[10px] font-medium text-emerald-200/90 tracking-wider uppercase">Desa Cantik • Kolaka Utara</span>
-                                    </div>
-                                </a>
-
-                                <!-- Center Nav Links -->
-                                <nav class="hidden md:flex items-center gap-8 text-xs sm:text-sm font-semibold text-white/90">
-                                    <button type="button" onclick="scrollToProfilSection('profilSectionHero')" class="hover:text-amber-300 transition cursor-pointer">Beranda</button>
-                                    <button type="button" onclick="scrollToProfilSection('profilSectionPotensi')" class="hover:text-amber-300 transition cursor-pointer">Destinasi &amp; Keunggulan</button>
-                                    <button type="button" onclick="scrollToProfilSection('profilSectionStatistik')" class="hover:text-amber-300 transition cursor-pointer">Data Utama</button>
-                                    <button type="button" onclick="toggleDcSidebar()" class="hover:text-amber-300 transition cursor-pointer">Menu Lengkap</button>
-                                </nav>
-
-                                <!-- Right Switcher & Menu Drawer Button -->
-                                <div class="flex items-center gap-2.5 shrink-0">
-                                    <select id="discoverVillageSelect" onchange="switchProfilVillageFromStepper(this.value)"
-                                        class="px-3.5 py-2 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-xs font-semibold text-white outline-none cursor-pointer transition">
-                                        <option value="malamala" class="text-slate-900">Kel. Mala-Mala</option>
-                                        <option value="kamisi" class="text-slate-900">Desa Kamisi</option>
-                                        <option value="lapolu" class="text-slate-900">Desa Lapolu</option>
-                                        <option value="tanggeawo" class="text-slate-900">Desa Tanggeawo</option>
-                                        <option value="mattirobulu" class="text-slate-900">Desa Mattiro Bulu</option>
-                                        <option value="koroha" class="text-slate-900">Desa Koroha</option>
-                                    </select>
-                                    <button type="button" onclick="toggleDcSidebar()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-amber-500 hover:text-slate-950 border border-white/25 text-white flex items-center justify-center transition cursor-pointer" title="Buka Navigasi Menu Desa">
-                                        <i class="bi bi-list text-lg"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        </header>
 
                         <!-- Hero Main Content (Left/Center) -->
                         <div class="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 my-auto">
@@ -1335,98 +1327,140 @@
 
 
                 <!-- ===================================================================== -->
-                <div id="view-galeri" class="menu-view-container hidden space-y-6 animate-in fade-in duration-300">
-                    
-                    <!-- Header Banner Halaman Galeri: Modern & Berkelas -->
-                    <div class="bg-gradient-to-r from-slate-950 via-[#0a2f22] to-slate-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden border border-emerald-900/60">
-                        <div class="absolute -right-12 -bottom-12 w-64 h-64 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
-                        
-                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
-                            <div class="flex items-start sm:items-center gap-4">
-                                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-emerald-500/25 to-teal-500/10 border border-emerald-400/30 text-emerald-300 flex items-center justify-center text-3xl shrink-0 shadow-inner">
-                                    <i class="bi bi-images"></i>
+                <div id="view-galeri" class="menu-view-container hidden w-full bg-[#F8FAF9] text-slate-900 font-inter animate-in fade-in duration-300">
+
+                    <!-- PORTAL BERITA & GALERI KEGIATAN DESA -->
+                    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10">
+
+                        <!-- Clean Editorial Section Heading Row (No Second Header Box) -->
+                        <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 border-b border-slate-200/80 pb-6">
+                            <div class="space-y-1.5 max-w-2xl">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#1b4332]">
+                                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                                        <span>Berita &amp; Galeri Kegiatan Desa</span>
+                                    </span>
+                                    <span id="pageGaleriKecBadge" class="px-2.5 py-0.5 rounded-full bg-[#E8F5E9] text-[#1b4332] text-[11px] font-bold">
+                                        Kec. Kodeoha
+                                    </span>
                                 </div>
-                                <div>
-                                    <div class="flex items-center gap-2 flex-wrap">
-                                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
-                                            <i class="bi bi-shield-check text-emerald-400"></i>
-                                            <span>Dokumentasi Resmi Terverifikasi BPS</span>
-                                        </span>
-                                        <span id="pageGaleriKecBadge" class="px-2.5 py-0.5 rounded-full bg-white/10 text-slate-200 text-[10px] font-bold">
-                                            Kec. Kodeoha
-                                        </span>
+                                <h1 id="pageGaleriTitle" class="font-sans text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                                    Kabar &amp; Kegiatan Desa Kamisi
+                                </h1>
+                                <p id="pageGaleriSub" class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                                    Liputan dokumentasi kegiatan masyarakat, pembinaan Desa Cantik BPS, penguatan UMKM lokal, dan agenda pembangunan desa.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Berita Utama (Headline + Agenda Terbaru ala Portal Berita) -->
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+                            <!-- Left 7 cols: Featured News Story -->
+                            <div id="galeriFeaturedHeadline" class="lg:col-span-7"></div>
+
+                            <!-- Right 5 cols: Kabar & Agenda Terbaru -->
+                            <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-2xs flex flex-col justify-between space-y-4">
+                                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                                        <h2 class="font-sans text-base font-extrabold text-slate-900">Kabar &amp; Agenda Terbaru</h2>
                                     </div>
-                                    <h1 id="pageGaleriTitle" class="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight mt-1.5">
-                                        Galeri Dokumentasi Desa Kamisi
-                                    </h1>
-                                    <p id="pageGaleriSub" class="text-xs sm:text-sm text-emerald-100/90 font-medium max-w-2xl mt-1 leading-relaxed">
-                                        Koleksi dokumentasi kegiatan pembinaan Desa Cantik BPS, potensi komoditas unggulan wilayah, bentang alam, dan pelayanan masyarakat.
-                                    </p>
+                                    <span class="text-[11px] font-bold text-[#1b4332] uppercase tracking-wider">Terbaru</span>
+                                </div>
+                                <div id="galeriLatestNewsSidebar" class="space-y-3 flex-1"></div>
+                            </div>
+                        </div>
+
+                        <!-- Filter Kategori & Pencarian Liputan -->
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 scrollbar-none" id="pageGaleriFilterTabs">
+                                <button type="button" onclick="filterPageGaleriPhotos('all', this)" class="page-galeri-filter-btn px-4 py-2 rounded-full text-xs font-bold transition bg-[#1b4332] text-white shadow-xs cursor-pointer whitespace-nowrap">
+                                    Semua Berita
+                                </button>
+                                <button type="button" onclick="filterPageGaleriPhotos('pembinaan', this)" class="page-galeri-filter-btn px-4 py-2 rounded-full text-xs font-bold transition bg-white text-slate-600 hover:bg-emerald-50 border border-slate-200 cursor-pointer whitespace-nowrap">
+                                    Pembinaan &amp; Pelatihan
+                                </button>
+                                <button type="button" onclick="filterPageGaleriPhotos('potensi', this)" class="page-galeri-filter-btn px-4 py-2 rounded-full text-xs font-bold transition bg-white text-slate-600 hover:bg-emerald-50 border border-slate-200 cursor-pointer whitespace-nowrap">
+                                    Ekonomi &amp; UMKM
+                                </button>
+                                <button type="button" onclick="filterPageGaleriPhotos('bahari', this)" class="page-galeri-filter-btn px-4 py-2 rounded-full text-xs font-bold transition bg-white text-slate-600 hover:bg-emerald-50 border border-slate-200 cursor-pointer whitespace-nowrap">
+                                    Alam &amp; Lingkungan
+                                </button>
+                                <button type="button" onclick="filterPageGaleriPhotos('pelayanan', this)" class="page-galeri-filter-btn px-4 py-2 rounded-full text-xs font-bold transition bg-white text-slate-600 hover:bg-emerald-50 border border-slate-200 cursor-pointer whitespace-nowrap">
+                                    Pelayanan Warga
+                                </button>
+                            </div>
+
+                            <div class="flex items-center gap-3 shrink-0">
+                                <div class="relative w-full md:w-64">
+                                    <i class="bi bi-search absolute left-3.5 top-2.5 text-slate-400 text-xs"></i>
+                                    <input type="text" id="pageGaleriSearchInput" oninput="searchPageGaleriPhotos(this.value)" placeholder="Cari berita kegiatan..." class="w-full pl-9 pr-3.5 py-2 rounded-full border border-slate-200 bg-slate-50 text-xs font-medium text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1b4332] focus:bg-white transition">
+                                </div>
+                                <span id="pageGaleriCount" class="text-xs font-bold text-[#1b4332] bg-[#E8F5E9] px-3.5 py-2 rounded-full whitespace-nowrap hidden sm:inline">
+                                    8 Liputan
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Grid Berita Kegiatan Desa -->
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-sans text-lg sm:text-xl font-extrabold text-slate-900">Arsip Berita &amp; Kegiatan Desa</h3>
+                                <span class="text-xs text-slate-500">Klik berita untuk membaca liputan lengkap</span>
+                            </div>
+                            <div id="pageGaleriPhotosGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                                <!-- Populated via renderPageGaleriPhotos() -->
+                            </div>
+                        </div>
+
+                    </section>
+
+                    <!-- Footer Halaman Galeri -->
+                    <footer id="galeriSectionFooter" class="w-full bg-[#132a1e] text-emerald-50/90 py-8 mt-6 border-t border-white/10">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+                            <span id="galeriFooterText" class="text-emerald-100/80">&copy; 2026 Portal Berita &amp; Galeri Kegiatan Desa • Program Desa Cantik Kolaka Utara</span>
+                            <button type="button" onclick="switchNavMenu('dashboard')" class="font-bold text-amber-300 hover:text-amber-200 transition cursor-pointer">
+                                Kembali ke Profile Desa &rarr;
+                            </button>
+                        </div>
+                    </footer>
+
+                    <!-- Modal Baca Liputan Berita Kegiatan Lengkap -->
+                    <div id="galeriNewsModal" class="hidden fixed inset-0 z-[105] bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target === this) closeGaleriNewsModal()">
+                        <div class="bg-white border border-slate-200 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+                            <div class="relative h-64 sm:h-80 w-full bg-slate-100">
+                                <img id="newsModalImg" src="" alt="Foto Berita" class="w-full h-full object-cover">
+                                <button type="button" onclick="closeGaleriNewsModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-950/75 hover:bg-slate-950 text-white flex items-center justify-center cursor-pointer transition">
+                                    <i class="bi bi-x-lg text-xs"></i>
+                                </button>
+                                <span id="newsModalBadge" class="absolute bottom-4 left-4 px-3 py-1 rounded-full bg-amber-500 text-slate-950 text-[11px] font-extrabold shadow">
+                                    Berita Desa
+                                </span>
+                            </div>
+                            <div class="p-6 sm:p-8 space-y-4">
+                                <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 font-semibold">
+                                    <span class="inline-flex items-center gap-1 text-[#1b4332]">
+                                        <i class="bi bi-geo-alt-fill"></i>
+                                        <span id="newsModalDesa">Desa Kamisi</span>
+                                    </span>
+                                    <span>&bull;</span>
+                                    <span class="inline-flex items-center gap-1">
+                                        <i class="bi bi-calendar-event"></i>
+                                        <span id="newsModalDate">2026</span>
+                                    </span>
+                                </div>
+                                <h3 id="newsModalTitle" class="font-sans text-xl sm:text-2xl font-black text-slate-950 leading-snug">Judul Berita</h3>
+                                <div id="newsModalBody" class="text-sm text-slate-600 leading-relaxed space-y-3"></div>
+                                <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                                    <button type="button" id="newsModalLightboxBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#E8F5E9] hover:bg-emerald-100 text-[#1b4332] text-xs font-bold transition cursor-pointer">
+                                        <i class="bi bi-arrows-fullscreen"></i>
+                                        <span>Lihat Foto Layar Penuh</span>
+                                    </button>
+                                    <button type="button" onclick="closeGaleriNewsModal()" class="px-4 py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer">
+                                        Tutup Liputan
+                                    </button>
                                 </div>
                             </div>
-
-                            <div class="flex items-center gap-2.5 shrink-0">
-                                <button type="button" onclick="openUploadFotoModal()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs shadow-lg shadow-emerald-950/40 active:scale-95 transition cursor-pointer">
-                                    <i class="bi bi-cloud-arrow-up-fill text-sm"></i>
-                                    <span>+ Unggah Foto Baru</span>
-                                </button>
-                                <button type="button" onclick="switchNavMenu('dashboard')" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-white/15 transition cursor-pointer">
-                                    <i class="bi bi-house-door"></i>
-                                    <span>Beranda Desa</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Toolbar Filter Kategori & Pencarian Halaman Galeri -->
-                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <!-- Filter Pills -->
-                        <div class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 scrollbar-none" id="pageGaleriFilterTabs">
-                            <button type="button" onclick="filterPageGaleriPhotos('all', this)" class="page-galeri-filter-btn px-4 py-1.5 rounded-full text-xs font-bold transition bg-emerald-600 text-white shadow-xs cursor-pointer whitespace-nowrap">
-                                Semua Foto (8)
-                            </button>
-                            <button type="button" onclick="filterPageGaleriPhotos('pembinaan', this)" class="page-galeri-filter-btn px-4 py-1.5 rounded-full text-xs font-bold transition bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 cursor-pointer whitespace-nowrap">
-                                Pembinaan BPS
-                            </button>
-                            <button type="button" onclick="filterPageGaleriPhotos('potensi', this)" class="page-galeri-filter-btn px-4 py-1.5 rounded-full text-xs font-bold transition bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 cursor-pointer whitespace-nowrap">
-                                Potensi &amp; Kakao
-                            </button>
-                            <button type="button" onclick="filterPageGaleriPhotos('bahari', this)" class="page-galeri-filter-btn px-4 py-1.5 rounded-full text-xs font-bold transition bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 cursor-pointer whitespace-nowrap">
-                                Pesona Bahari &amp; Alam
-                            </button>
-                            <button type="button" onclick="filterPageGaleriPhotos('pelayanan', this)" class="page-galeri-filter-btn px-4 py-1.5 rounded-full text-xs font-bold transition bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 cursor-pointer whitespace-nowrap">
-                                Pelayanan Desa
-                            </button>
-                        </div>
-
-                        <!-- Search & Counter -->
-                        <div class="flex items-center gap-3 shrink-0">
-                            <div class="relative w-full md:w-64">
-                                <i class="bi bi-search absolute left-3.5 top-3 text-slate-400 text-xs"></i>
-                                <input type="text" id="pageGaleriSearchInput" oninput="searchPageGaleriPhotos(this.value)" placeholder="Cari foto dokumentasi..." class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#3B4D3B] focus:bg-white transition">
-                            </div>
-                            <span id="pageGaleriCount" class="text-xs font-black text-emerald-800 bg-emerald-50 px-3 py-2 rounded-xl border border-emerald-200 whitespace-nowrap hidden sm:inline">
-                                8 Foto Dokumentasi
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- Grid Foto Halaman Galeri -->
-                    <div id="pageGaleriPhotosGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
-                        <!-- Populated via renderPageGaleriPhotos() -->
-                    </div>
-
-                    <!-- Footer Info Halaman Galeri -->
-                    <div class="rounded-2xl p-4 bg-white border border-slate-200/80 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 shadow-2xs">
-                        <div class="flex items-center gap-2.5">
-                            <i class="bi bi-info-circle-fill text-emerald-600 text-base"></i>
-                            <span>Klik pada kartu foto untuk melihat gambar dalam ukuran layar penuh (Lightbox) dengan navigasi panah keyboard.</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button type="button" onclick="openUploadFotoModal()" class="px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold transition cursor-pointer flex items-center gap-1.5 text-xs">
-                                <i class="bi bi-cloud-arrow-up-fill text-emerald-600"></i>
-                                <span>Unggah Foto</span>
-                            </button>
                         </div>
                     </div>
 
@@ -1908,42 +1942,28 @@
         </div>
     </div>
 
-                <div id="view-video" class="menu-view-container hidden space-y-6 animate-in fade-in duration-200">
-                    <!-- Read-only BPS Materials Banner -->
-                    <div class="p-3.5 rounded-2xl bg-gradient-to-r from-sky-50 via-white to-[#F8FAF8] border border-[#BAE6FD] flex items-center justify-between gap-3 text-xs">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-8 h-8 rounded-xl bg-white border border-[#BAE6FD] text-[#0369A1] flex items-center justify-center font-bold text-sm shadow-xs shrink-0">📡</span>
-                            <div>
-                                <span class="font-extrabold text-slate-800">Materi &amp; Video Edukasi Resmi BPS (Read-Only)</span>
-                                <p class="text-[11px] text-slate-500">Diunggah oleh Pembina BPS Kolaka Utara (Devira &amp; Hakam). Operator desa hanya mempelajari materi &amp; mengerjakan evaluasi.</p>
-                            </div>
-                        </div>
-                        <span class="text-[10px] font-black text-[#0369A1] bg-[#E0F2FE] border border-[#BAE6FD] px-2.5 py-1 rounded-full uppercase tracking-wider shrink-0">Diverifikasi BPS</span>
-                    </div>
-                    <!-- 1. Header Video Mikrolearning (Ikon Lucide PlayCircle Hijau & Tombol Navigasi Tunggal) -->
-                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div class="flex items-center gap-3.5">
-                            <div class="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-emerald-600 p-2.5 shadow-2xs shrink-0">
-                                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="12" r="10"></circle>
-                                    <polygon points="10 8 16 12 10 16 10 8" fill="currentColor"></polygon>
-                                </svg>
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Video Mikrolearning</h2>
-                                    <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black border border-emerald-300">PIC: Devira &amp; Hakam</span>
+                <div id="view-video" class="menu-view-container hidden w-full bg-[#F8FAF9] text-slate-900 font-inter animate-in fade-in duration-300">
+                    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
+                        <!-- Clean Editorial Section Heading Row -->
+                        <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 border-b border-slate-200/80 pb-6">
+                            <div class="space-y-1.5 max-w-2xl">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#1b4332]">
+                                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                                        <span>Pojok Literasi Statistik Desa</span>
+                                    </span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-[#E8F5E9] text-[#1b4332] text-[11px] font-bold">
+                                        Diverifikasi BPS • PIC: Devira &amp; Hakam
+                                    </span>
                                 </div>
-                                <p class="text-xs text-slate-500 mt-0.5">Video edukasi microlearning Desa Cantik BPS Kolaka Utara &bull; Instruktur: <strong class="text-emerald-800">Devira &amp; Hakam (Tim Pembinaan BPS)</strong></p>
+                                <h1 class="font-sans text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                                    Video Mikro Learning Desa Cantik
+                                </h1>
+                                <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                                    Seri video pembelajaran singkat tata cara pengumpulan, validasi PODES, dan pengolahan data statistik sektoral desa.
+                                </p>
                             </div>
                         </div>
-                        <div class="flex items-center gap-2 self-start sm:self-auto">
-                            <button type="button" onclick="switchNavMenu('pembelajaran')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-200 hover:text-emerald-800 text-slate-700 text-xs font-bold transition shadow-2xs cursor-pointer">
-                                <i class="bi bi-arrow-left text-sm"></i>
-                                <span>← Kembali ke Menu Pembelajaran</span>
-                            </button>
-                        </div>
-                    </div>
 
                     <!-- 2. Konten Utama: 2 Kolom (Video Player + Playlist Materi) -->
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
@@ -2179,7 +2199,18 @@
                             </div>
                         </div>
 
-                    </div>
+                        </div>
+                    </section>
+
+                    <!-- Footer Halaman Mikro Learning -->
+                    <footer id="videoSectionFooter" class="w-full bg-[#132a1e] text-emerald-50/90 py-8 mt-6 border-t border-white/10">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+                            <span class="text-emerald-100/80">&copy; 2026 Pojok Mikro Learning Desa Cantik &bull; BPS Kabupaten Kolaka Utara</span>
+                            <button type="button" onclick="switchNavMenu('dashboard')" class="font-bold text-amber-300 hover:text-amber-200 transition cursor-pointer">
+                                Kembali ke Profile Desa &rarr;
+                            </button>
+                        </div>
+                    </footer>
                 </div>
 
                 <!-- ===================================================================== -->
@@ -5144,35 +5175,81 @@
         let activePageGaleriCategory = 'all';
         let activePageGaleriSearchQuery = '';
 
+        function openGaleriNewsDetail(idx) {
+            const list = currentLightboxList || [];
+            const item = list[idx];
+            if (!item) return;
+
+            const curVillage = currentTargetVillage || 'kamisi';
+            const vData = (typeof villagesData !== 'undefined' && villagesData[curVillage]) ? villagesData[curVillage] : { title: 'Desa ' + curVillage, kec: 'Kodeoha' };
+            const desaTitle = item.desa || vData.title || 'Desa Binaan';
+
+            const modal = document.getElementById('galeriNewsModal');
+            if (!modal) {
+                viewPhotoByIndex(idx);
+                return;
+            }
+
+            const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            const imgEl = document.getElementById('newsModalImg');
+            if (imgEl) imgEl.src = item.img || '/images/desa/' + curVillage + '.jpg';
+
+            setTxt('newsModalBadge', item.badge || 'Kegiatan Desa');
+            setTxt('newsModalDesa', `${desaTitle} • Kec. ${vData.kec || 'Kodeoha'}`);
+            setTxt('newsModalDate', item.date || '2026');
+            setTxt('newsModalTitle', item.title || 'Berita Kegiatan Desa');
+
+            const bodyEl = document.getElementById('newsModalBody');
+            if (bodyEl) {
+                const lead = item.caption || item.desc || '';
+                const extraParagraph = `Kegiatan "${item.title}" ini merupakan bagian dari dokumentasi resmi program Desa Cinta Statistik (Descan) serta pemberdayaan masyarakat di ${desaTitle}, Kecamatan ${vData.kec || 'Kodeoha'}, Kabupaten Kolaka Utara.`;
+                bodyEl.innerHTML = `<p class="font-semibold text-slate-800">${lead}</p><p>${extraParagraph}</p>`;
+            }
+
+            const lbBtn = document.getElementById('newsModalLightboxBtn');
+            if (lbBtn) {
+                lbBtn.onclick = () => { closeGaleriNewsModal(); viewPhotoByIndex(idx); };
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeGaleriNewsModal() {
+            const modal = document.getElementById('galeriNewsModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
         function renderPageGaleriPhotos(category, searchQuery) {
             const grid = document.getElementById('pageGaleriPhotosGrid');
             if (!grid) return;
-            
+
             if (category !== undefined) activePageGaleriCategory = category;
             if (searchQuery !== undefined) activePageGaleriSearchQuery = searchQuery.trim().toLowerCase();
-            
+
             const curVillage = currentTargetVillage || 'kamisi';
             const vData = (typeof villagesData !== 'undefined' && villagesData[curVillage]) ? villagesData[curVillage] : { title: 'Desa ' + curVillage, kec: 'Kodeoha' };
-            const allPhotos = [...baseGaleriDatabase];
-            
-            // Update Header Text on Page
+            const allPhotos = getCombinedGaleriPhotos(curVillage);
+
+            // Update Header Text on News Galeri Page dynamically per village
             const titleEl = document.getElementById('pageGaleriTitle');
-            if (titleEl) titleEl.textContent = `Galeri Dokumentasi & Potensi Desa Cantik`;
+            if (titleEl) titleEl.textContent = `Kabar & Kegiatan ${vData.title || 'Desa'}`;
             const subEl = document.getElementById('pageGaleriSub');
-            if (subEl) subEl.textContent = `Dokumentasi pembinaan BPS, potensi komoditas, dan pelayanan 6 desa binaan di wilayah Kecamatan Kodeoha & Tiwu.`;
+            if (subEl) subEl.textContent = `Liputan dokumentasi kegiatan masyarakat, pembinaan Desa Cantik BPS, penguatan UMKM lokal, dan agenda pembangunan di ${vData.title || 'desa'}.`;
             const kecBadge = document.getElementById('pageGaleriKecBadge');
-            if (kecBadge) kecBadge.textContent = `Kec. Kodeoha & Tiwu`;
+            if (kecBadge) kecBadge.textContent = `Kec. ${vData.kec || 'Kodeoha'}, Kab. Kolaka Utara`;
+            const footEl = document.getElementById('galeriFooterText');
+            if (footEl) footEl.textContent = `© 2026 Portal Berita & Galeri Kegiatan ${vData.title || 'Desa'} • Program Desa Cantik Kolaka Utara`;
 
             // Filter kategori
-            let filtered = activePageGaleriCategory === 'all' 
-                ? allPhotos 
+            let filtered = activePageGaleriCategory === 'all'
+                ? allPhotos
                 : (activePageGaleriCategory === 'bahari' || activePageGaleriCategory === 'alam'
                     ? allPhotos.filter(p => p.cat === 'bahari' || p.cat === 'alam')
                     : allPhotos.filter(p => p.cat === activePageGaleriCategory));
-                
+
             // Filter pencarian
             if (activePageGaleriSearchQuery) {
-                filtered = filtered.filter(p => 
+                filtered = filtered.filter(p =>
                     (p.title && p.title.toLowerCase().includes(activePageGaleriSearchQuery)) ||
                     (p.caption && p.caption.toLowerCase().includes(activePageGaleriSearchQuery)) ||
                     (p.desa && p.desa.toLowerCase().includes(activePageGaleriSearchQuery)) ||
@@ -5180,22 +5257,86 @@
                 );
             }
 
-            // Set lightbox list to current filtered items
             currentLightboxList = [...filtered];
 
             const countEl = document.getElementById('pageGaleriCount');
-            if (countEl) countEl.textContent = `${filtered.length} Foto Dokumentasi`;
+            if (countEl) countEl.textContent = `${filtered.length} Liputan Kegiatan`;
+
+            // Featured Headline & Sidebar Latest List
+            const featEl = document.getElementById('galeriFeaturedHeadline');
+            const sideEl = document.getElementById('galeriLatestNewsSidebar');
+
+            if (filtered.length > 0) {
+                const topNews = filtered[0];
+                const topDesa = topNews.desa || vData.title || 'Desa Binaan';
+                if (featEl) {
+                    featEl.innerHTML = `
+                        <article onclick="openGaleriNewsDetail(0)" class="group h-full bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-2xs hover:shadow-xl transition-all flex flex-col cursor-pointer">
+                            <div class="relative h-64 sm:h-80 w-full bg-slate-100 overflow-hidden">
+                                <img src="${topNews.img}" alt="${topNews.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent"></div>
+                                <div class="absolute top-4 left-4 flex items-center gap-2">
+                                    <span class="px-3 py-1 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider shadow">Berita Utama</span>
+                                    <span class="px-3 py-1 rounded-full bg-slate-950/70 backdrop-blur-xs text-white text-[10px] font-bold">${topNews.badge || 'Kegiatan'}</span>
+                                </div>
+                            </div>
+                            <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                                <div class="space-y-2">
+                                    <div class="flex items-center gap-2 text-xs text-slate-500 font-semibold">
+                                        <span class="text-[#1b4332] font-bold">${topDesa}</span>
+                                        <span>&bull;</span>
+                                        <span>${topNews.date || 'Terbaru'}</span>
+                                    </div>
+                                    <h3 class="font-sans text-xl sm:text-2xl font-extrabold text-slate-950 group-hover:text-[#1b4332] transition leading-snug">${topNews.title}</h3>
+                                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-2">${topNews.caption || topNews.desc || ''}</p>
+                                </div>
+                                <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-[#1b4332]">
+                                    <span>Baca Liputan Lengkap</span>
+                                    <i class="bi bi-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                                </div>
+                            </div>
+                        </article>
+                    `;
+                }
+                if (sideEl) {
+                    const sideItems = filtered.slice(1, 4);
+                    if (sideItems.length === 0) {
+                        sideEl.innerHTML = `<p class="text-xs text-slate-500 py-4">Tidak ada liputan tambahan pada filter ini.</p>`;
+                    } else {
+                        sideEl.innerHTML = sideItems.map((item, sIdx) => {
+                            const realIdx = sIdx + 1;
+                            return `
+                                <div onclick="openGaleriNewsDetail(${realIdx})" class="group flex items-start gap-3.5 p-2.5 rounded-2xl hover:bg-[#F8FAF9] border border-transparent hover:border-emerald-200/80 transition cursor-pointer">
+                                    <img src="${item.img}" alt="${item.title}" class="w-20 h-20 rounded-xl object-cover shrink-0 bg-slate-100 group-hover:scale-105 transition-transform">
+                                    <div class="min-w-0 space-y-1">
+                                        <div class="flex items-center gap-1.5 text-[10px] font-bold">
+                                            <span class="text-[#1b4332]">${item.badge || 'Kegiatan'}</span>
+                                            <span class="text-slate-300">&bull;</span>
+                                            <span class="text-slate-400">${item.date || '2026'}</span>
+                                        </div>
+                                        <h4 class="font-sans text-xs sm:text-sm font-bold text-slate-900 group-hover:text-[#1b4332] transition leading-snug line-clamp-2">${item.title}</h4>
+                                        <p class="text-[11px] text-slate-500 line-clamp-1">${item.caption || ''}</p>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
+                    }
+                }
+            } else {
+                if (featEl) featEl.innerHTML = '';
+                if (sideEl) sideEl.innerHTML = `<p class="text-xs text-slate-500 py-4">Belum ada berita sesuai filter pencarian.</p>`;
+            }
 
             if (filtered.length === 0) {
                 grid.innerHTML = `
                     <div class="col-span-full py-16 px-6 text-center bg-white rounded-3xl border border-dashed border-slate-300">
-                        <div class="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 mx-auto flex items-center justify-center text-3xl mb-3 border border-emerald-100">
-                            <i class="bi bi-images"></i>
+                        <div class="w-16 h-16 rounded-2xl bg-[#E8F5E9] text-[#1b4332] mx-auto flex items-center justify-center text-3xl mb-3">
+                            <i class="bi bi-newspaper"></i>
                         </div>
-                        <h4 class="font-extrabold text-slate-900 text-base">Belum Ada Dokumentasi Sesuai Kriteria</h4>
-                        <p class="text-xs text-slate-500 max-w-md mx-auto mt-1">Tidak ditemukan foto dengan kata kunci atau kategori ini. Anda dapat memilih filter Semua Foto.</p>
-                        <div class="mt-4 flex items-center justify-center gap-2">
-                            <button type="button" onclick="resetPageGaleriFilters()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
+                        <h4 class="font-extrabold text-slate-900 text-base">Belum Ada Berita Kegiatan Ditemukan</h4>
+                        <p class="text-xs text-slate-500 max-w-md mx-auto mt-1">Tidak ditemukan berita dengan kata kunci atau kategori ini. Silakan pilih filter Semua Berita.</p>
+                        <div class="mt-4">
+                            <button type="button" onclick="resetPageGaleriFilters()" class="px-5 py-2 rounded-full bg-[#1b4332] hover:bg-emerald-800 text-white text-xs font-bold transition cursor-pointer">
                                 Reset Filter
                             </button>
                         </div>
@@ -5205,47 +5346,46 @@
             }
 
             grid.innerHTML = filtered.map((p, idx) => {
-                const desaName = p.desa || vData.title || 'Desa Lapolu';
+                const desaName = p.desa || vData.title || 'Desa Binaan';
                 return `
-                <div class="group bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-2xs hover:shadow-lg transition-all duration-300 flex flex-col cursor-pointer" onclick="viewPhotoByIndex(${idx})">
-                    <div class="relative overflow-hidden aspect-video w-full bg-slate-100">
-                        <img src="${p.img}" alt="${p.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
-                        <div class="absolute top-2.5 left-2.5">
-                            <span class="px-2.5 py-1 rounded-lg bg-black/65 backdrop-blur-xs text-white text-[10px] font-bold shadow-xs flex items-center gap-1">
-                                <i class="bi bi-geo-alt-fill text-emerald-400 text-[9px]"></i>
-                                <span>${desaName}</span>
+                <article class="group bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-2xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between cursor-pointer" onclick="openGaleriNewsDetail(${idx})">
+                    <div>
+                        <div class="relative overflow-hidden aspect-video w-full bg-slate-100">
+                            <img src="${p.img}" alt="${p.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold shadow-xs">
+                                ${p.badge || 'Kegiatan Desa'}
                             </span>
                         </div>
-                        <div class="absolute top-2.5 right-2.5">
-                            <span class="px-2 py-0.5 rounded-md bg-emerald-600/90 backdrop-blur-xs text-white text-[9.5px] font-black uppercase tracking-wide shadow-xs">
-                                ${p.badge}
-                            </span>
+                        <div class="p-5 space-y-2">
+                            <div class="flex items-center gap-2 text-[11px] font-semibold text-slate-500">
+                                <span class="text-[#1b4332] font-bold">${desaName}</span>
+                                <span>&bull;</span>
+                                <span>${p.date || '2026'}</span>
+                            </div>
+                            <h4 class="font-sans font-bold text-slate-900 text-sm sm:text-base group-hover:text-[#1b4332] transition leading-snug line-clamp-2">${p.title}</h4>
+                            <p class="text-xs text-slate-500 leading-relaxed line-clamp-2">${p.caption || p.desc || ''}</p>
                         </div>
                     </div>
-                    <div class="p-4 flex-1 flex flex-col justify-between">
-                        <div>
-                            <h4 class="font-black text-slate-900 text-xs sm:text-sm group-hover:text-emerald-700 transition leading-snug line-clamp-1">${p.title}</h4>
-                            <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed line-clamp-2">${p.caption || p.desc}</p>
-                        </div>
-                        <div class="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                            <span class="text-slate-400 text-[11px] font-medium">Dokumentasi BPS</span>
-                            <button type="button" onclick="event.stopPropagation(); viewPhotoByIndex(${idx})" class="text-emerald-600 hover:text-emerald-700 font-bold hover:underline flex items-center gap-1 cursor-pointer">
-                                <i class="bi bi-arrows-fullscreen text-xs"></i>
-                                <span>Perbesar</span>
-                            </button>
-                        </div>
+                    <div class="px-5 py-3.5 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <span class="font-bold text-[#1b4332] group-hover:underline flex items-center gap-1">
+                            <span>Baca Berita</span>
+                            <i class="bi bi-arrow-right group-hover:translate-x-0.5 transition-transform"></i>
+                        </span>
+                        <button type="button" onclick="event.stopPropagation(); viewPhotoByIndex(${idx})" class="text-slate-400 hover:text-[#1b4332] transition cursor-pointer" title="Perbesar Foto">
+                            <i class="bi bi-arrows-fullscreen"></i>
+                        </button>
                     </div>
-                </div>
+                </article>
                 `;
             }).join('');
         }
 
         function filterPageGaleriPhotos(category, btn) {
             document.querySelectorAll('.page-galeri-filter-btn').forEach(el => {
-                el.className = 'page-galeri-filter-btn px-4 py-1.5 rounded-full text-xs font-bold transition bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 cursor-pointer whitespace-nowrap';
+                el.className = 'page-galeri-filter-btn px-4 py-2 rounded-full text-xs font-bold transition bg-white text-slate-600 hover:bg-emerald-50 border border-slate-200 cursor-pointer whitespace-nowrap';
             });
             if (btn) {
-                btn.className = 'page-galeri-filter-btn px-4 py-1.5 rounded-full text-xs font-bold transition bg-emerald-600 text-white shadow-xs cursor-pointer whitespace-nowrap';
+                btn.className = 'page-galeri-filter-btn px-4 py-2 rounded-full text-xs font-bold transition bg-[#1b4332] text-white shadow-xs cursor-pointer whitespace-nowrap';
             }
             renderPageGaleriPhotos(category);
         }
@@ -5436,6 +5576,7 @@
 
             // Refresh galeri view
             renderGaleriPhotos('all', '');
+            if (typeof renderPageGaleriPhotos === 'function') renderPageGaleriPhotos('all', '');
         }
 
         function deleteCustomFoto(photoId, event) {
@@ -5451,6 +5592,7 @@
 
             showToast('🗑️ Foto dokumentasi berhasil dihapus.');
             renderGaleriPhotos();
+            if (typeof renderPageGaleriPhotos === 'function') renderPageGaleriPhotos();
         }
 
         // ==============================================================
@@ -7310,6 +7452,9 @@ function triggerPubDownload() {
             if (menuKey === 'profil' || menuKey === 'profil-desa' || menuKey === 'profil_desa' || menuKey === 'tentang' || menuKey === 'beranda') {
                 menuKey = 'dashboard';
             }
+            if (menuKey === 'mikrolearning' || menuKey === 'microlearning' || menuKey === 'mikro-learning' || menuKey === 'mikro_learning') {
+                menuKey = 'video';
+            }
             if (menuKey === 'monev') {
                 menuKey = 'monitoring';
             }
@@ -7337,11 +7482,16 @@ function triggerPubDownload() {
                 menuKey = 'dashboard';
             }
             currentNavMenu = menuKey;
-            if (menuKey === 'dashboard') {
-                document.body.classList.add('profil-dashboard-mode');
-            } else {
-                document.body.classList.remove('profil-dashboard-mode');
-            }
+            document.body.classList.toggle('profil-dashboard-mode', menuKey === 'dashboard');
+            document.body.classList.toggle('profil-galeri-mode', menuKey === 'galeri');
+            document.body.classList.toggle('profil-video-mode', menuKey === 'video');
+            document.querySelectorAll('.header-menu-pill').forEach(btn => {
+                if (btn.dataset.headerMenu === menuKey) {
+                    btn.className = 'header-menu-pill px-3 sm:px-4 py-1.5 rounded-full bg-white/15 border border-white/25 text-amber-300 shadow-2xs transition cursor-pointer whitespace-nowrap';
+                } else {
+                    btn.className = 'header-menu-pill px-3 sm:px-4 py-1.5 rounded-full text-white/90 hover:text-amber-300 hover:bg-white/10 transition cursor-pointer whitespace-nowrap';
+                }
+            });
 
             // Update Top Nav Tabs & Accordion Sub-tabs
             document.querySelectorAll('.nav-tab, .nav-sub-tab').forEach(el => {
@@ -7469,7 +7619,8 @@ function triggerPubDownload() {
                 if (menuKey === 'laporan') compileDescanReport();
                 syncPretestCardUI();
                 syncPosttestCardUI();
-                if (menuKey === 'galeri') renderPageGaleriPhotos('all', '');
+                if (menuKey === 'galeri') { renderPageGaleriPhotos('all', ''); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+                if (menuKey === 'video') { window.scrollTo({ top: 0, behavior: 'smooth' }); }
             }
             dcOnMenuChange(menuKey);
 
@@ -10140,6 +10291,10 @@ function triggerPubDownload() {
             if (brandKec) brandKec.textContent = '(Kec. ' + (data.kec || 'Kodeoha') + ') • Terbina BPS';
             const topBadge = document.getElementById('topNavVillageBadge');
             if (topBadge) topBadge.textContent = (data.title || 'Desa').toUpperCase();
+            const navBrandEl = document.getElementById('profilNavDesaBrand');
+            if (navBrandEl) navBrandEl.textContent = (data.title || 'DESA').toUpperCase();
+            const discSel = document.getElementById('discoverVillageSelect');
+            if (discSel) discSel.value = key;
 
             // 2. Hero Landscape Banner Profil Desa
             const heroTag = document.getElementById('heroBannerDesaTag');

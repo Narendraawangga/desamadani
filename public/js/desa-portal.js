@@ -662,6 +662,15 @@ function initVillageHeader(desaKey, targetContainerId = null) {
     if (desaKey) currentPortalDesaKey = desaKey;
     const d = getActiveDesaData();
 
+    // If the page already uses the unified Profile Desa navbar, only sync its village state without overwriting it
+    if (document.getElementById('unifiedDescanHeader') && !targetContainerId) {
+        const navBrand = document.getElementById('profilNavDesaBrand');
+        if (navBrand && d.name) navBrand.textContent = d.name.toUpperCase();
+        const selEl = document.getElementById('discoverVillageSelect');
+        if (selEl && (desaKey || currentPortalDesaKey)) selEl.value = desaKey || currentPortalDesaKey;
+        return;
+    }
+
     const headerContainer = (targetContainerId && document.getElementById(targetContainerId)) 
         || document.getElementById('dedicatedVillageHeaderWrapper') 
         || document.getElementById('desaTopHeaderWrapper');
