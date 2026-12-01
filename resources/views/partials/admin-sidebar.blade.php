@@ -126,6 +126,20 @@
             </div>
         @endif
 
+        <!-- Grup 3b: Kapasitas & Edukasi -->
+        <div class="admin-nav-group mb-2">
+            <div class="text-uppercase text-white-50 fw-bold px-2 mb-2" style="font-size: 9.5px; letter-spacing: 0.8px;">
+                Kapasitas &amp; Edukasi
+            </div>
+            <button type="button" onclick="switchAdminTab('video')" id="tabBtnVideo" class="sidebar-nav-link w-100 text-start">
+                <span class="d-flex align-items-center gap-2.5">
+                    <i class="bi bi-play-circle fs-6"></i>
+                    <span>Video Microlearning</span>
+                </span>
+                <span class="badge rounded-pill fw-bold" style="background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); font-size: 10px; padding: 2px 8px;">4 Seri</span>
+            </button>
+        </div>
+
         <!-- Grup 4: Tautan Eksternal & Publik -->
         <div class="admin-nav-group mb-2">
             <div class="text-uppercase text-white-50 fw-bold px-2 mb-2" style="font-size: 9.5px; letter-spacing: 0.8px;">

@@ -45,7 +45,7 @@ const DESCAN_ACCOUNTS = {
         stunting: '2 Balita',
         lat: -3.415,
         lng: 120.998,
-        avatar: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80'
+        avatar: '/images/desa/kamisi.jpg'
     },
     koroha: {
         desaKey: 'koroha',
@@ -67,7 +67,7 @@ const DESCAN_ACCOUNTS = {
         stunting: '3 Balita',
         lat: -3.418,
         lng: 121.002,
-        avatar: 'https://images.unsplash.com/photo-1518173946687-a4c8a383392e?auto=format&fit=crop&w=600&q=80'
+        avatar: '/images/desa/koroha.jpg'
     },
     malamala: {
         desaKey: 'malamala',
@@ -89,7 +89,7 @@ const DESCAN_ACCOUNTS = {
         stunting: '1 Balita',
         lat: -3.411,
         lng: 121.003,
-        avatar: 'https://images.unsplash.com/photo-1577495508048-b635879837f1?auto=format&fit=crop&w=600&q=80'
+        avatar: '/images/desa/malamala.jpg'
     },
 
     // === 2. KECAMATAN TIWU ===
@@ -113,7 +113,7 @@ const DESCAN_ACCOUNTS = {
         stunting: '2 Balita',
         lat: -3.362,
         lng: 120.978,
-        avatar: 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=600&q=80'
+        avatar: '/images/desa/lapolu.jpg'
     },
     tanggeawo: {
         desaKey: 'tanggeawo',
@@ -135,7 +135,7 @@ const DESCAN_ACCOUNTS = {
         stunting: '1 Balita',
         lat: -3.355,
         lng: 120.992,
-        avatar: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=600&q=80'
+        avatar: '/images/desa/tanggeawo.jpg'
     },
     mattirobulu: {
         desaKey: 'mattirobulu',
@@ -157,7 +157,29 @@ const DESCAN_ACCOUNTS = {
         stunting: '2 Balita',
         lat: -3.348,
         lng: 120.985,
-        avatar: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=600&q=80'
+        avatar: '/images/desa/mattirobulu.jpg'
+    },
+
+    // === 3. AKUN ADMINISTRATOR UTAMA BPS ===
+    admin: {
+        desaKey: 'admin',
+        desaName: 'BPS Kabupaten Kolaka Utara',
+        rep: 'Administrator BPS Kolaka Utara',
+        role: 'Pembina Utama Desa Cantik',
+        period: 'BPS Kab. Kolaka Utara 2026',
+        email: 'admin@bps.go.id',
+        password: 'bps7408',
+        kecamatan: 'Seluruh Wilayah Kab. Kolaka Utara',
+        kabupaten: 'Kabupaten Kolaka Utara',
+        description: 'Administrator & Pembina Utama Program Desa Cinta Statistik (Desa Cantik) BPS Kabupaten Kolaka Utara.',
+        kategori: 'Super Administrator',
+        penduduk: '145.679',
+        kk: '38.450',
+        kemiskinan: '14,2%',
+        stunting: 'Terpantau',
+        lat: -3.376,
+        lng: 120.875,
+        avatar: '/images/logo_bps.png'
     }
 };
 
@@ -512,7 +534,7 @@ function getDescanAuth() {
         if (stored) {
             return JSON.parse(stored);
         }
-    } catch(e) {}
+    } catch (e) { }
     return null;
 }
 
@@ -533,14 +555,14 @@ function setDescanAuth(account) {
         });
         localStorage.setItem('descan_auth_session', payload);
         sessionStorage.setItem('descan_auth_session', payload);
-    } catch(e) {}
+    } catch (e) { }
 }
 
 function clearDescanAuth() {
     try {
         localStorage.removeItem('descan_auth_session');
         sessionStorage.removeItem('descan_auth_session');
-    } catch(e) {}
+    } catch (e) { }
 }
 
 function findAccountByEmail(email) {
@@ -592,7 +614,8 @@ function validateDescanLogin(email, password, requiredDesaKey) {
         return { success: false, message: 'Harap pilih atau masukkan akun desa.' };
     }
     const cleanEmail = email.trim().toLowerCase();
-    
+    const cleanPass = (password || '').trim();
+
     let matchedAccount = null;
     for (const key in DESCAN_ACCOUNTS) {
         const acc = DESCAN_ACCOUNTS[key];
@@ -601,22 +624,28 @@ function validateDescanLogin(email, password, requiredDesaKey) {
             break;
         }
     }
-    
+
     if (!matchedAccount) {
-        // Fallback: jika memasukkan nama desa atau key desa
-        for (const key in DESCAN_ACCOUNTS) {
-            if (key === cleanEmail || DESCAN_ACCOUNTS[key].desaName.toLowerCase().includes(cleanEmail)) {
-                matchedAccount = DESCAN_ACCOUNTS[key];
-                break;
-            }
+        return { success: false, message: 'Email akun desa tidak terdaftar dalam sistem Desa Cantik.' };
+    }
+
+    if (matchedAccount.password !== cleanPass) {
+        return { success: false, message: 'Kata sandi salah. Silakan periksa kembali sandi Anda.' };
+    }
+
+    if (requiredDesaKey && matchedAccount.desaKey !== 'admin') {
+        const reqKey = requiredDesaKey.toLowerCase();
+        // check direct match or alias
+        if (matchedAccount.desaKey !== reqKey && (DESCAN_ACCOUNTS[reqKey]?.desaKey !== matchedAccount.desaKey)) {
+            return {
+                success: false,
+                mismatch: true,
+                message: `Akun ini terdaftar sebagai ${matchedAccount.desaName}. Anda sedang membuka ${DESCAN_ACCOUNTS[reqKey]?.desaName || requiredDesaKey}.`,
+                account: matchedAccount
+            };
         }
     }
-    
-    if (!matchedAccount) {
-        return { success: false, message: 'Akun desa tidak terdaftar dalam sistem Desa Cantik.' };
-    }
-    
-    // Masuk desa tanpa sandi
+
     setDescanAuth(matchedAccount);
     return { success: true, account: matchedAccount };
 }
