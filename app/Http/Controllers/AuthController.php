@@ -48,7 +48,12 @@ class AuthController extends Controller
             if (!$redirectTo) {
                 $referer = (string) $request->header('referer', '');
                 if ($request->input('source') === 'descan' || str_contains($referer, '/descan')) {
-                    $redirectTo = url('/descan/admin');
+                    if ($user->isOperatorDesa() && !empty($user->desa)) {
+                        $desaSlug = strtolower(str_replace([' ', '-'], '', (string) $user->desa));
+                        $redirectTo = url("/descan/menu?desa={$desaSlug}&menu=dashboard");
+                    } else {
+                        $redirectTo = url('/descan/admin');
+                    }
                 } else {
                     $redirectTo = url('/admin');
                 }
@@ -62,6 +67,8 @@ class AuthController extends Controller
                         'id' => $user->id,
                         'name' => $user->name,
                         'email' => $user->email,
+                        'role' => $user->role,
+                        'desa' => $user->desa,
                     ],
                     'redirect' => $redirectTo,
                 ]);

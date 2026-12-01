@@ -296,5 +296,33 @@ class AdminDashboardTest extends TestCase
 
         $response->assertRedirect(url('/admin'));
     }
+
+    public function test_operator_desa_login_from_descan_redirects_to_village_menu(): void
+    {
+        User::create([
+            'name' => 'Operator Desa Kamisi',
+            'email' => 'desa.kamisi.kodeoha@kolut.go.id',
+            'password' => Hash::make('bps7408'),
+            'role' => 'operator_desa',
+            'kecamatan' => 'KODEOHA',
+            'desa' => 'KAMISI',
+        ]);
+
+        $response = $this->postJson('/login', [
+            'login' => 'desa.kamisi.kodeoha@kolut.go.id',
+            'password' => 'bps7408',
+            'source' => 'descan',
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertJson([
+            'success' => true,
+            'redirect' => url('/descan/menu?desa=kamisi&menu=dashboard'),
+            'user' => [
+                'role' => 'operator_desa',
+                'desa' => 'KAMISI',
+            ],
+        ]);
+    }
 }
 
