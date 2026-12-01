@@ -60,8 +60,8 @@
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #f8fafc;
-            color: #0f172a;
+            background-color: #ffffff;
+            color: #1E1B1E;
             line-height: 1.6;
         }
 
@@ -273,31 +273,53 @@
         }
 
         
-                                /* ============================================================== */
+        /* ============================================================== */
         /* CIRCULAR VILLAGE SHOWCASE (COVERFLOW / ORBITAL CAROUSEL)       */
         /* ============================================================== */
+        .showcase-summary-card {
+            background: #FFFFFF;
+            border: 1px solid #EAE4E7;
+            border-radius: 20px;
+            box-shadow: 0 2px 12px -4px rgba(90, 24, 51, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.3s ease;
+        }
+
+        .showcase-summary-card:hover {
+            transform: translateY(-3px);
+            border-color: #DFC3CD;
+            box-shadow: 0 14px 28px -12px rgba(90, 24, 51, 0.14);
+        }
+
+        .showcase-summary-card.is-highlight {
+            border-color: #E4C4CF;
+            box-shadow: 0 4px 16px -6px rgba(123, 35, 70, 0.12);
+        }
+
         .showcase-stage-wrapper {
             position: relative;
             width: 100%;
-            height: 660px;
+            height: 690px;
             display: flex;
             align-items: center;
             justify-content: center;
             overflow: hidden;
-            perspective: 1200px;
+            perspective: 1500px;
+            touch-action: pan-y;
         }
 
         @media (max-width: 1023px) {
             .showcase-stage-wrapper {
-                height: 590px;
-                perspective: 1000px;
+                height: 600px;
+                perspective: 1150px;
             }
         }
 
         @media (max-width: 639px) {
             .showcase-stage-wrapper {
-                height: 520px;
-                perspective: 800px;
+                height: 540px;
+                perspective: 900px;
             }
         }
 
@@ -305,50 +327,45 @@
             position: absolute;
             left: 50%;
             top: 50%;
-            width: 470px;
-            height: 590px;
+            width: 520px;
+            height: 615px;
             border-radius: 28px;
             overflow: hidden;
             display: flex;
             flex-direction: column;
             transform-style: preserve-3d;
-            transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1), 
-                        opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), 
-                        filter 0.75s cubic-bezier(0.16, 1, 0.3, 1),
-                        -webkit-filter 0.75s cubic-bezier(0.16, 1, 0.3, 1), 
-                        box-shadow 0.75s ease,
-                        border-color 0.4s ease;
-            -webkit-transition: -webkit-transform 0.75s cubic-bezier(0.16, 1, 0.3, 1), 
-                        opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), 
-                        -webkit-filter 0.75s cubic-bezier(0.16, 1, 0.3, 1), 
-                        box-shadow 0.75s ease,
+            transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+                        filter 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+                        -webkit-filter 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.68s cubic-bezier(0.22, 1, 0.36, 1),
                         border-color 0.4s ease;
             will-change: transform, opacity, filter, box-shadow;
             user-select: none;
             background-color: #FFFFFF;
-            border: 1px solid #E2E8F0;
-            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.08);
+            border: 1px solid #EAE4E7;
+            box-shadow: 0 14px 34px -14px rgba(30, 27, 30, 0.14);
         }
 
         @media (max-width: 1023px) {
             .showcase-card {
-                width: 380px;
-                height: 520px;
+                width: 410px;
+                height: 540px;
                 border-radius: 24px;
             }
         }
 
         @media (max-width: 639px) {
             .showcase-card {
-                width: 310px;
-                height: 460px;
+                width: min(88vw, 336px);
+                height: 485px;
                 border-radius: 22px;
             }
         }
 
         .showcase-card.is-active {
-            border-color: #E8CDD5;
-            box-shadow: 0 30px 70px -15px rgba(90, 24, 51, 0.22), 0 0 0 2px rgba(123, 35, 70, 0.32);
+            border-color: #DFC3CD;
+            box-shadow: 0 34px 72px -18px rgba(90, 24, 51, 0.24), 0 8px 24px -8px rgba(30, 27, 30, 0.08), 0 0 0 1.5px rgba(123, 35, 70, 0.22);
             filter: blur(0px) !important;
             -webkit-filter: blur(0px) !important;
             cursor: default;
@@ -359,43 +376,151 @@
         }
 
         .showcase-card:not(.is-active):hover {
-            box-shadow: 0 20px 45px -10px rgba(90, 24, 51, 0.16);
-            border-color: #C98C9E;
+            border-color: #D2A9B7;
+            box-shadow: 0 22px 44px -14px rgba(90, 24, 51, 0.18);
+            opacity: 0.78 !important;
             filter: blur(2px) !important;
             -webkit-filter: blur(2px) !important;
-            opacity: 0.85 !important;
+        }
+
+        .showcase-card-photo-wrap {
+            position: relative;
+            width: 100%;
+            height: 335px;
+            overflow: hidden;
+            background-color: #F4F1F3;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 1023px) {
+            .showcase-card-photo-wrap {
+                height: 270px;
+            }
+        }
+
+        @media (max-width: 639px) {
+            .showcase-card-photo-wrap {
+                height: 225px;
+            }
+        }
+
+        .showcase-card-photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+
+        .showcase-card.is-active:hover .showcase-card-photo {
+            transform: scale(1.045);
+        }
+
+        .showcase-card-arrow-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 9999px;
+            background: #FAF4F6;
+            color: #7B2346;
+            border: 1px solid #E8CDD5;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        background-color 0.25s ease,
+                        color 0.25s ease,
+                        border-color 0.25s ease,
+                        box-shadow 0.28s ease;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .showcase-card-arrow-btn:hover {
+            background: #7B2346;
+            color: #FFFFFF;
+            border-color: #7B2346;
+            transform: scale(1.06);
+            box-shadow: 0 10px 20px -6px rgba(123, 35, 70, 0.36);
+        }
+
+        .showcase-card-arrow-btn i {
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .showcase-card-arrow-btn:hover i {
+            transform: translateX(1.5px);
+        }
+
+        .showcase-nav-arrow {
+            width: 48px;
+            height: 48px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.96);
+            color: #5A1833;
+            border: 1px solid #E8CDD5;
+            box-shadow: 0 10px 26px -8px rgba(90, 24, 51, 0.18);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            cursor: pointer;
+        }
+
+        .showcase-nav-arrow:hover {
+            background: #7B2346;
+            color: #FFFFFF;
+            border-color: #7B2346;
+            transform: scale(1.06);
+            box-shadow: 0 14px 30px -8px rgba(123, 35, 70, 0.38);
+        }
+
+        .showcase-nav-arrow:active {
+            transform: scale(0.96);
+        }
+
+        .showcase-dot {
+            height: 10px;
+            border-radius: 9999px;
+            transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                        background-color 0.3s ease,
+                        box-shadow 0.3s ease,
+                        transform 0.25s ease;
+            cursor: pointer;
+        }
+
+        .showcase-dot.is-active {
+            width: 34px;
+            background-color: #7B2346;
+            box-shadow: 0 2px 10px rgba(123, 35, 70, 0.35);
+        }
+
+        .showcase-dot:not(.is-active) {
+            width: 10px;
+            background-color: #E4D7DC;
+        }
+
+        .showcase-dot:not(.is-active):hover {
+            background-color: #B8768D;
+            transform: scale(1.15);
         }
 
         .btn-burgundy {
             background: linear-gradient(135deg, #7B2346 0%, #912F52 50%, #5A1833 100%);
             color: #FFFFFF;
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .btn-burgundy:hover {
             background: linear-gradient(135deg, #5A1833 0%, #7B2346 100%);
-            box-shadow: 0 10px 24px -4px rgba(123, 35, 70, 0.38);
-        }
-        .editorial-img-zoom {
-            transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-            will-change: transform;
-        }
-        .group:hover .editorial-img-zoom {
-            transform: scale(1.06);
-        }
-        .btn-burgundy {
-            background: linear-gradient(135deg, #7B2346 0%, #912F52 50%, #5A1833 100%);
-            color: #FFFFFF;
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .btn-burgundy:hover {
-            background: linear-gradient(135deg, #5A1833 0%, #7B2346 100%);
-            box-shadow: 0 10px 24px -4px rgba(123, 35, 70, 0.38);
+            box-shadow: 0 12px 26px -6px rgba(123, 35, 70, 0.40);
+            transform: translateY(-1px);
         }
 
         .showcase-scroll-reveal {
             opacity: 0;
-            transform: translate3d(0, 36px, 0);
-            transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+            transform: translate3d(0, 28px, 0);
+            transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
             will-change: opacity, transform;
         }
 
@@ -405,16 +530,17 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .showcase-scroll-reveal {
+            .showcase-scroll-reveal,
+            .showcase-card,
+            .showcase-card-photo,
+            .showcase-card-overlay,
+            .showcase-card-overlay-hover,
+            .showcase-dot,
+            .showcase-summary-card,
+            .village-showcase-card {
                 opacity: 1 !important;
                 transform: none !important;
                 transition: none !important;
-            }
-            .village-showcase-card {
-                transition: none !important;
-            }
-            .village-showcase-card:hover {
-                transform: none !important;
             }
         }
     
@@ -719,376 +845,515 @@
         </section>
 
         <!-- ============================================================== -->
-        <!-- 2. 6 DESA BINAAN: CLEAN LOOK & DIRECT TO THE POINT             -->
+        <!-- 2. 6 DESA BINAAN: CIRCULAR VILLAGE SHOWCASE (CLEAN WHITE)      -->
         <!-- ============================================================== -->
-        <section id="desa" class="scroll-mt-20 w-full bg-slate-50/70 border-y border-slate-200/80 py-16 sm:py-24">
-            <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-10">
-                
-                <!-- Section Header -->
-                <div class="text-center max-w-2xl mx-auto space-y-2">
-                    <span class="px-3.5 py-1 rounded-full bg-[#FFF1F2] text-[#7A0C3C] text-[11px] font-black uppercase tracking-wider border border-[#FDA4AF]/60 inline-flex items-center gap-1.5">
-                        <i class="bi bi-flower1"></i>
-                        <span>6 Desa Percontohan Desa Cantik 2026</span>
-                    </span>
-                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-                        Desa Binaan BPS Kolaka Utara
+        <section id="desa" class="scroll-mt-20 w-full bg-white py-16 sm:py-24 relative">
+            <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-10 sm:space-y-12">
+
+                <!-- Header & Heading Section (Clean White Canvas + Burgundy Accent) -->
+                <div class="text-center max-w-3xl mx-auto space-y-3.5 showcase-scroll-reveal" data-stagger="0">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FAF4F6] text-[#7B2346] text-[11px] font-extrabold uppercase tracking-[0.12em] border border-[#E8CDD5]">
+                        <i class="bi bi-flower1 text-xs"></i>
+                        <span>Program Desa Cinta Statistik &bull; BPS Kolaka Utara</span>
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl lg:text-[44px] font-black text-[#1E1B1E] tracking-tight leading-[1.15]">
+                        6 Desa Percontohan <span class="text-[#7B2346]">Desa Cantik</span>
                     </h2>
-                    <p class="text-xs sm:text-sm text-slate-500 leading-relaxed font-medium">
-                        Pilih desa di bawah ini untuk langsung meninjau data kependudukan, potensi komoditas, dan monografi statistik desa tanpa harus login.
+                    <p class="text-xs sm:text-[15px] text-slate-500 max-w-2xl mx-auto leading-relaxed font-medium">
+                        Jelajahi enam desa binaan unggulan Kabupaten Kolaka Utara melalui tampilan <span class="text-[#1E1B1E] font-semibold">Circular Village Showcase</span>. Fokuskan desa pilihan untuk meninjau potensi wilayah, capaian pembinaan, serta akses langsung ke portal statistik masing-masing desa.
                     </p>
                 </div>
 
-                <!-- Capsule Filter Bar (Matches Sketch ( [ ] [ ] [ ] [ ] [ ] [ ] ) ) -->
-                <div class="flex items-center justify-center">
-                    <div class="p-1.5 bg-white border border-slate-200 rounded-full shadow-xs flex items-center gap-1 overflow-x-auto max-w-full scrollbar-none">
-                        <button type="button" onclick="filterVillageCards('all')" data-filter="all" class="village-filter-pill px-4 py-2 rounded-full text-xs font-bold transition bg-[#7A0C3C] text-white shadow-xs cursor-pointer whitespace-nowrap">
-                            Semua Desa (6)
+                <!-- 4 Summary Cards: Sejajar Horizontal 1 Baris di Desktop (Termasuk Rata Capaian) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 items-stretch showcase-scroll-reveal" data-stagger="90">
+                    <!-- 1. Total Binaan -->
+                    <div class="showcase-summary-card h-full p-5 flex items-center gap-4 group">
+                        <div class="w-12 h-12 rounded-2xl bg-[#FAF4F6] text-[#7B2346] border border-[#E8CDD5] flex items-center justify-center text-xl shrink-0 transition-transform duration-300 group-hover:scale-105">
+                            <i class="bi bi-houses-fill"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-extrabold uppercase tracking-[0.1em] text-slate-400">Total Binaan</div>
+                            <div class="text-2xl font-black text-[#1E1B1E] tracking-tight leading-tight mt-0.5">6 Desa</div>
+                            <div class="text-[11.5px] text-slate-500 font-medium mt-0.5 truncate">Percontohan Desa Cantik</div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Kecamatan -->
+                    <div class="showcase-summary-card h-full p-5 flex items-center gap-4 group">
+                        <div class="w-12 h-12 rounded-2xl bg-[#FAF4F6] text-[#7B2346] border border-[#E8CDD5] flex items-center justify-center text-xl shrink-0 transition-transform duration-300 group-hover:scale-105">
+                            <i class="bi bi-geo-alt-fill"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-extrabold uppercase tracking-[0.1em] text-slate-400">Kecamatan</div>
+                            <div class="text-2xl font-black text-[#1E1B1E] tracking-tight leading-tight mt-0.5">2 Wilayah</div>
+                            <div class="text-[11.5px] text-slate-500 font-medium mt-0.5 truncate">Kec. Kodeoha &amp; Kec. Tiwu</div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Total Penduduk -->
+                    <div class="showcase-summary-card h-full p-5 flex items-center gap-4 group">
+                        <div class="w-12 h-12 rounded-2xl bg-[#FAF4F6] text-[#7B2346] border border-[#E8CDD5] flex items-center justify-center text-xl shrink-0 transition-transform duration-300 group-hover:scale-105">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-extrabold uppercase tracking-[0.1em] text-slate-400">Total Penduduk</div>
+                            <div class="text-2xl font-black text-[#1E1B1E] tracking-tight leading-tight mt-0.5">8.734 Jiwa</div>
+                            <div class="text-[11.5px] text-slate-500 font-medium mt-0.5 truncate">Cakupan 6 Desa Binaan</div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Rata Capaian (Sejajar Horizontal di Baris Atas) -->
+                    <div class="showcase-summary-card is-highlight h-full p-5 flex items-center gap-4 group">
+                        <div class="w-12 h-12 rounded-2xl bg-[#7B2346] text-white flex items-center justify-center text-xl shrink-0 shadow-sm transition-transform duration-300 group-hover:scale-105">
+                            <i class="bi bi-patch-check-fill"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#7B2346]">Rata Capaian</div>
+                            <div class="text-2xl font-black text-[#5A1833] tracking-tight leading-tight mt-0.5">84,0%</div>
+                            <div class="text-[11.5px] text-slate-500 font-medium mt-0.5 truncate">44 Indikator Desa Cantik</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Circular Village Showcase Stage -->
+                <div class="relative showcase-scroll-reveal" data-stagger="160">
+                    <!-- Floating Left / Right Carousel Arrows (Desktop & Tablet) -->
+                    <button type="button" onclick="navigateShowcase(-1)" class="showcase-nav-arrow hidden sm:inline-flex absolute left-2 md:left-4 lg:left-6 top-1/2 -translate-y-1/2 z-50" aria-label="Desa Sebelumnya" title="Desa Sebelumnya (←)">
+                        <i class="bi bi-chevron-left text-lg font-bold"></i>
+                    </button>
+                    <button type="button" onclick="navigateShowcase(1)" class="showcase-nav-arrow hidden sm:inline-flex absolute right-2 md:right-4 lg:right-6 top-1/2 -translate-y-1/2 z-50" aria-label="Desa Berikutnya" title="Desa Berikutnya (→)">
+                        <i class="bi bi-chevron-right text-lg font-bold"></i>
+                    </button>
+
+                    <!-- Orbital Carousel Container -->
+                    <div id="showcaseStageWrapper" class="showcase-stage-wrapper">
+
+                        <!-- 0: Desa Kamisi -->
+                        <article id="showcaseCard-0" data-village="kamisi" class="showcase-card group" onclick="onShowcaseCardClick(0)">
+                            <!-- Foto Natural Penuh (Tanpa Gradient / Tanpa Overlay) -->
+                            <div class="showcase-card-photo-wrap">
+                                <img src="/images/desa/kamisi.jpg" alt="Desa Kamisi — Kec. Kodeoha" class="showcase-card-photo" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1000&q=85';">
+                            </div>
+
+                            <!-- Panel Informasi Putih di Bawah Foto -->
+                            <div class="flex-1 bg-white p-5 sm:p-6 flex flex-col justify-between border-t border-slate-100">
+                                <div class="space-y-2.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF4F6] text-[#7B2346] text-[11px] font-extrabold border border-[#E8CDD5]">
+                                            <i class="bi bi-geo-alt-fill text-[10px]"></i>
+                                            <span>Kec. Kodeoha</span>
+                                        </span>
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#7B2346] text-white text-[11px] font-extrabold shadow-2xs">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
+                                            <span>98% Selesai</span>
+                                        </span>
+                                    </div>
+
+                                    <div class="space-y-1">
+                                        <div class="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-[#912F52]">
+                                            Bahari Mandiri &bull; Perikanan Pesisir
+                                        </div>
+                                        <h3 class="text-2xl sm:text-[26px] font-black text-[#1E1B1E] tracking-tight leading-tight">
+                                            Desa Kamisi
+                                        </h3>
+                                        <p class="text-xs sm:text-[13px] text-slate-500 font-medium leading-relaxed line-clamp-2">
+                                            Sentra perikanan tangkap teri terpadu Teluk Bone serta perkebunan kakao dan kelapa rakyat dengan kepatuhan data statistik tertinggi.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-3 pt-3 border-t border-slate-100">
+                                    <div class="space-y-1.5">
+                                        <div class="flex items-center justify-between text-[11px] font-bold">
+                                            <span class="text-slate-500 flex items-center gap-1.5">
+                                                <i class="bi bi-patch-check-fill text-[#7B2346]"></i>
+                                                <span>Capaian Pembinaan</span>
+                                            </span>
+                                            <span class="text-[#7B2346] font-extrabold">43/44 Indikator (98%)</span>
+                                        </div>
+                                        <div class="w-full h-1.5 rounded-full bg-[#F3EBEF] overflow-hidden">
+                                            <div class="h-full rounded-full bg-gradient-to-r from-[#7B2346] to-[#5A1833]" style="width: 98%;"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center gap-2.5">
+                                        <a href="/descan/menu?desa=kamisi&menu=tentang" onclick="event.stopPropagation(); navigateToVillage(event, this.href)" class="flex-1 py-2.5 px-4 rounded-xl btn-burgundy text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-xs cursor-pointer">
+                                            <span>Buka Portal Desa Kamisi</span>
+                                            <i class="bi bi-arrow-right text-xs"></i>
+                                        </a>
+                                        <button type="button" onclick="event.stopPropagation(); navigateShowcase(1)" class="showcase-card-arrow-btn" aria-label="Desa Berikutnya" title="Desa Berikutnya">
+                                            <i class="bi bi-chevron-right text-sm font-bold"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- 1: Kelurahan Mala-Mala -->
+                        <article id="showcaseCard-1" data-village="malamala" class="showcase-card group" onclick="onShowcaseCardClick(1)">
+                            <!-- Foto Natural Penuh (Tanpa Gradient / Tanpa Overlay) -->
+                            <div class="showcase-card-photo-wrap">
+                                <img src="/images/desa/malamala.jpg" alt="Kelurahan Mala-Mala — Kec. Kodeoha" class="showcase-card-photo" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1577495508048-b635879837f1?auto=format&fit=crop&w=1000&q=85';">
+                            </div>
+
+                            <!-- Panel Informasi Putih di Bawah Foto -->
+                            <div class="flex-1 bg-white p-5 sm:p-6 flex flex-col justify-between border-t border-slate-100">
+                                <div class="space-y-2.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF4F6] text-[#7B2346] text-[11px] font-extrabold border border-[#E8CDD5]">
+                                            <i class="bi bi-geo-alt-fill text-[10px]"></i>
+                                            <span>Kec. Kodeoha</span>
+                                        </span>
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#7B2346] text-white text-[11px] font-extrabold shadow-2xs">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
+                                            <span>93% Selesai</span>
+                                        </span>
+                                    </div>
+
+                                    <div class="space-y-1">
+                                        <div class="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-[#912F52]">
+                                            Pusat Kecamatan &bull; Layanan Publik
+                                        </div>
+                                        <h3 class="text-2xl sm:text-[26px] font-black text-[#1E1B1E] tracking-tight leading-tight">
+                                            Kelurahan Mala-Mala
+                                        </h3>
+                                        <p class="text-xs sm:text-[13px] text-slate-500 font-medium leading-relaxed line-clamp-2">
+                                            Pusat perdagangan pesisir dan sentra tata kelola administrasi digital kecamatan dengan standar percontohan Satu Data Indonesia.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-3 pt-3 border-t border-slate-100">
+                                    <div class="space-y-1.5">
+                                        <div class="flex items-center justify-between text-[11px] font-bold">
+                                            <span class="text-slate-500 flex items-center gap-1.5">
+                                                <i class="bi bi-patch-check-fill text-[#7B2346]"></i>
+                                                <span>Capaian Pembinaan</span>
+                                            </span>
+                                            <span class="text-[#7B2346] font-extrabold">41/44 Indikator (93%)</span>
+                                        </div>
+                                        <div class="w-full h-1.5 rounded-full bg-[#F3EBEF] overflow-hidden">
+                                            <div class="h-full rounded-full bg-gradient-to-r from-[#7B2346] to-[#5A1833]" style="width: 93%;"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center gap-2.5">
+                                        <a href="/descan/menu?desa=malamala&menu=tentang" onclick="event.stopPropagation(); navigateToVillage(event, this.href)" class="flex-1 py-2.5 px-4 rounded-xl btn-burgundy text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-xs cursor-pointer">
+                                            <span>Buka Portal Mala-Mala</span>
+                                            <i class="bi bi-arrow-right text-xs"></i>
+                                        </a>
+                                        <button type="button" onclick="event.stopPropagation(); navigateShowcase(1)" class="showcase-card-arrow-btn" aria-label="Desa Berikutnya" title="Desa Berikutnya">
+                                            <i class="bi bi-chevron-right text-sm font-bold"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- 2: Desa Lapolu -->
+                        <article id="showcaseCard-2" data-village="lapolu" class="showcase-card group" onclick="onShowcaseCardClick(2)">
+                            <!-- Foto Natural Penuh (Tanpa Gradient / Tanpa Overlay) -->
+                            <div class="showcase-card-photo-wrap">
+                                <img src="/images/desa/lapolu.jpg" alt="Desa Lapolu — Kec. Tiwu" class="showcase-card-photo" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1000&q=85';">
+                            </div>
+
+                            <!-- Panel Informasi Putih di Bawah Foto -->
+                            <div class="flex-1 bg-white p-5 sm:p-6 flex flex-col justify-between border-t border-slate-100">
+                                <div class="space-y-2.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF4F6] text-[#7B2346] text-[11px] font-extrabold border border-[#E8CDD5]">
+                                            <i class="bi bi-geo-alt-fill text-[10px]"></i>
+                                            <span>Kec. Tiwu</span>
+                                        </span>
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#7B2346] text-white text-[11px] font-extrabold shadow-2xs">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
+                                            <span>86% Selesai</span>
+                                        </span>
+                                    </div>
+
+                                    <div class="space-y-1">
+                                        <div class="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-[#912F52]">
+                                            Sentra Atsiri &bull; Agrowisata Cengkeh
+                                        </div>
+                                        <h3 class="text-2xl sm:text-[26px] font-black text-[#1E1B1E] tracking-tight leading-tight">
+                                            Desa Lapolu
+                                        </h3>
+                                        <p class="text-xs sm:text-[13px] text-slate-500 font-medium leading-relaxed line-clamp-2">
+                                            Sentra perkebunan cengkeh dataran tinggi dan penyulingan minyak nilam komoditas ekspor dengan integritas metadata PODES yang solid.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-3 pt-3 border-t border-slate-100">
+                                    <div class="space-y-1.5">
+                                        <div class="flex items-center justify-between text-[11px] font-bold">
+                                            <span class="text-slate-500 flex items-center gap-1.5">
+                                                <i class="bi bi-patch-check-fill text-[#7B2346]"></i>
+                                                <span>Capaian Pembinaan</span>
+                                            </span>
+                                            <span class="text-[#7B2346] font-extrabold">38/44 Indikator (86%)</span>
+                                        </div>
+                                        <div class="w-full h-1.5 rounded-full bg-[#F3EBEF] overflow-hidden">
+                                            <div class="h-full rounded-full bg-gradient-to-r from-[#7B2346] to-[#5A1833]" style="width: 86%;"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center gap-2.5">
+                                        <a href="/descan/menu?desa=lapolu&menu=tentang" onclick="event.stopPropagation(); navigateToVillage(event, this.href)" class="flex-1 py-2.5 px-4 rounded-xl btn-burgundy text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-xs cursor-pointer">
+                                            <span>Buka Portal Desa Lapolu</span>
+                                            <i class="bi bi-arrow-right text-xs"></i>
+                                        </a>
+                                        <button type="button" onclick="event.stopPropagation(); navigateShowcase(1)" class="showcase-card-arrow-btn" aria-label="Desa Berikutnya" title="Desa Berikutnya">
+                                            <i class="bi bi-chevron-right text-sm font-bold"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- 3: Desa Tanggeawo -->
+                        <article id="showcaseCard-3" data-village="tanggeawo" class="showcase-card group" onclick="onShowcaseCardClick(3)">
+                            <!-- Foto Natural Penuh (Tanpa Gradient / Tanpa Overlay) -->
+                            <div class="showcase-card-photo-wrap">
+                                <img src="/images/desa/tanggeawo.jpg" alt="Desa Tanggeawo — Kec. Tiwu" class="showcase-card-photo" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=1000&q=85';">
+                            </div>
+
+                            <!-- Panel Informasi Putih di Bawah Foto -->
+                            <div class="flex-1 bg-white p-5 sm:p-6 flex flex-col justify-between border-t border-slate-100">
+                                <div class="space-y-2.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF4F6] text-[#7B2346] text-[11px] font-extrabold border border-[#E8CDD5]">
+                                            <i class="bi bi-geo-alt-fill text-[10px]"></i>
+                                            <span>Kec. Tiwu</span>
+                                        </span>
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#7B2346] text-white text-[11px] font-extrabold shadow-2xs">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
+                                            <span>82% Selesai</span>
+                                        </span>
+                                    </div>
+
+                                    <div class="space-y-1">
+                                        <div class="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-[#912F52]">
+                                            Ketahanan Pangan &bull; Hortikultura
+                                        </div>
+                                        <h3 class="text-2xl sm:text-[26px] font-black text-[#1E1B1E] tracking-tight leading-tight">
+                                            Desa Tanggeawo
+                                        </h3>
+                                        <p class="text-xs sm:text-[13px] text-slate-500 font-medium leading-relaxed line-clamp-2">
+                                            Lumbung pangan hortikultura organik dan agrikultur kakao terpadu dengan pendataan potensi ketahanan pangan desa yang aktif.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-3 pt-3 border-t border-slate-100">
+                                    <div class="space-y-1.5">
+                                        <div class="flex items-center justify-between text-[11px] font-bold">
+                                            <span class="text-slate-500 flex items-center gap-1.5">
+                                                <i class="bi bi-patch-check-fill text-[#7B2346]"></i>
+                                                <span>Capaian Pembinaan</span>
+                                            </span>
+                                            <span class="text-[#7B2346] font-extrabold">36/44 Indikator (82%)</span>
+                                        </div>
+                                        <div class="w-full h-1.5 rounded-full bg-[#F3EBEF] overflow-hidden">
+                                            <div class="h-full rounded-full bg-gradient-to-r from-[#7B2346] to-[#5A1833]" style="width: 82%;"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center gap-2.5">
+                                        <a href="/descan/menu?desa=tanggeawo&menu=tentang" onclick="event.stopPropagation(); navigateToVillage(event, this.href)" class="flex-1 py-2.5 px-4 rounded-xl btn-burgundy text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-xs cursor-pointer">
+                                            <span>Buka Portal Tanggeawo</span>
+                                            <i class="bi bi-arrow-right text-xs"></i>
+                                        </a>
+                                        <button type="button" onclick="event.stopPropagation(); navigateShowcase(1)" class="showcase-card-arrow-btn" aria-label="Desa Berikutnya" title="Desa Berikutnya">
+                                            <i class="bi bi-chevron-right text-sm font-bold"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- 4: Desa Mattiro Bulu -->
+                        <article id="showcaseCard-4" data-village="mattirobulu" class="showcase-card group" onclick="onShowcaseCardClick(4)">
+                            <!-- Foto Natural Penuh (Tanpa Gradient / Tanpa Overlay) -->
+                            <div class="showcase-card-photo-wrap">
+                                <img src="/images/desa/mattirobulu.jpg" alt="Desa Mattiro Bulu — Kec. Tiwu" class="showcase-card-photo" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1516253593875-bd7ba052fbc5?auto=format&fit=crop&w=1000&q=85';">
+                            </div>
+
+                            <!-- Panel Informasi Putih di Bawah Foto -->
+                            <div class="flex-1 bg-white p-5 sm:p-6 flex flex-col justify-between border-t border-slate-100">
+                                <div class="space-y-2.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF4F6] text-[#7B2346] text-[11px] font-extrabold border border-[#E8CDD5]">
+                                            <i class="bi bi-geo-alt-fill text-[10px]"></i>
+                                            <span>Kec. Tiwu</span>
+                                        </span>
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#7B2346] text-white text-[11px] font-extrabold shadow-2xs">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
+                                            <span>77% Selesai</span>
+                                        </span>
+                                    </div>
+
+                                    <div class="space-y-1">
+                                        <div class="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-[#912F52]">
+                                            Minyak Nilam &bull; Agroindustri &amp; Ternak
+                                        </div>
+                                        <h3 class="text-2xl sm:text-[26px] font-black text-[#1E1B1E] tracking-tight leading-tight">
+                                            Desa Mattiro Bulu
+                                        </h3>
+                                        <p class="text-xs sm:text-[13px] text-slate-500 font-medium leading-relaxed line-clamp-2">
+                                            Sentra penyulingan minyak nilam rakyat dan peternakan dataran tinggi dengan penguatan rantai nilai komoditas ekspor ke Satu Data.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-3 pt-3 border-t border-slate-100">
+                                    <div class="space-y-1.5">
+                                        <div class="flex items-center justify-between text-[11px] font-bold">
+                                            <span class="text-slate-500 flex items-center gap-1.5">
+                                                <i class="bi bi-patch-check-fill text-[#7B2346]"></i>
+                                                <span>Capaian Pembinaan</span>
+                                            </span>
+                                            <span class="text-[#7B2346] font-extrabold">34/44 Indikator (77%)</span>
+                                        </div>
+                                        <div class="w-full h-1.5 rounded-full bg-[#F3EBEF] overflow-hidden">
+                                            <div class="h-full rounded-full bg-gradient-to-r from-[#7B2346] to-[#5A1833]" style="width: 77%;"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center gap-2.5">
+                                        <a href="/descan/menu?desa=mattirobulu&menu=tentang" onclick="event.stopPropagation(); navigateToVillage(event, this.href)" class="flex-1 py-2.5 px-4 rounded-xl btn-burgundy text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-xs cursor-pointer">
+                                            <span>Buka Portal Mattiro Bulu</span>
+                                            <i class="bi bi-arrow-right text-xs"></i>
+                                        </a>
+                                        <button type="button" onclick="event.stopPropagation(); navigateShowcase(1)" class="showcase-card-arrow-btn" aria-label="Desa Berikutnya" title="Desa Berikutnya">
+                                            <i class="bi bi-chevron-right text-sm font-bold"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- 5: Desa Koroha -->
+                        <article id="showcaseCard-5" data-village="koroha" class="showcase-card group" onclick="onShowcaseCardClick(5)">
+                            <!-- Foto Natural Penuh (Tanpa Gradient / Tanpa Overlay) -->
+                            <div class="showcase-card-photo-wrap">
+                                <img src="/images/desa/koroha.jpg" alt="Desa Koroha — Kec. Kodeoha" class="showcase-card-photo" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1000&q=85';">
+                            </div>
+
+                            <!-- Panel Informasi Putih di Bawah Foto -->
+                            <div class="flex-1 bg-white p-5 sm:p-6 flex flex-col justify-between border-t border-slate-100">
+                                <div class="space-y-2.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF4F6] text-[#7B2346] text-[11px] font-extrabold border border-[#E8CDD5]">
+                                            <i class="bi bi-geo-alt-fill text-[10px]"></i>
+                                            <span>Kec. Kodeoha</span>
+                                        </span>
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#7B2346] text-white text-[11px] font-extrabold shadow-2xs">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
+                                            <span>68% Terbina</span>
+                                        </span>
+                                    </div>
+
+                                    <div class="space-y-1">
+                                        <div class="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-[#912F52]">
+                                            Maritim Pesisir &bull; Kakao Unggulan
+                                        </div>
+                                        <h3 class="text-2xl sm:text-[26px] font-black text-[#1E1B1E] tracking-tight leading-tight">
+                                            Desa Koroha
+                                        </h3>
+                                        <p class="text-xs sm:text-[13px] text-slate-500 font-medium leading-relaxed line-clamp-2">
+                                            Kawasan pesisir maritim Teluk Bone yang berpadu dengan sentra perkebunan kakao sambung pucuk dan kelapa binaan BPS Kolaka Utara.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-3 pt-3 border-t border-slate-100">
+                                    <div class="space-y-1.5">
+                                        <div class="flex items-center justify-between text-[11px] font-bold">
+                                            <span class="text-slate-500 flex items-center gap-1.5">
+                                                <i class="bi bi-patch-check-fill text-[#7B2346]"></i>
+                                                <span>Capaian Pembinaan</span>
+                                            </span>
+                                            <span class="text-[#7B2346] font-extrabold">30/44 Indikator (68%)</span>
+                                        </div>
+                                        <div class="w-full h-1.5 rounded-full bg-[#F3EBEF] overflow-hidden">
+                                            <div class="h-full rounded-full bg-gradient-to-r from-[#7B2346] to-[#5A1833]" style="width: 68%;"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center gap-2.5">
+                                        <a href="/descan/menu?desa=koroha&menu=tentang" onclick="event.stopPropagation(); navigateToVillage(event, this.href)" class="flex-1 py-2.5 px-4 rounded-xl btn-burgundy text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-xs cursor-pointer">
+                                            <span>Buka Portal Desa Koroha</span>
+                                            <i class="bi bi-arrow-right text-xs"></i>
+                                        </a>
+                                        <button type="button" onclick="event.stopPropagation(); navigateShowcase(1)" class="showcase-card-arrow-btn" aria-label="Desa Berikutnya" title="Desa Berikutnya">
+                                            <i class="bi bi-chevron-right text-sm font-bold"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                    </div>
+                </div>
+
+                <!-- Showcase Navigation Controls, Position Indicators & Explore All Villages -->
+                <div class="flex flex-col items-center gap-6 pt-1 showcase-scroll-reveal" data-stagger="220">
+                    <!-- Prev/Next + Animated Dots + Counter -->
+                    <div class="flex items-center justify-center gap-4 sm:gap-5">
+                        <button type="button" onclick="navigateShowcase(-1)" class="w-10 h-10 rounded-full bg-white hover:bg-[#7B2346] text-[#5A1833] hover:text-white border border-[#E8CDD5] hover:border-[#7B2346] flex items-center justify-center shadow-xs transition-all duration-200 active:scale-95 cursor-pointer" aria-label="Desa Sebelumnya">
+                            <i class="bi bi-arrow-left text-sm font-bold"></i>
                         </button>
-                        <button type="button" onclick="filterVillageCards('kamisi')" data-filter="kamisi" class="village-filter-pill px-3.5 py-2 rounded-full text-xs font-bold transition bg-white text-slate-600 hover:bg-slate-50 border border-transparent cursor-pointer whitespace-nowrap">
-                            Desa Kamisi
+
+                        <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FAF7F8] border border-[#EFE6E9]" role="tablist" aria-label="Indikator posisi 6 desa binaan">
+                            <button type="button" id="showcaseDot-0" onclick="selectShowcaseVillage(0)" class="showcase-dot is-active" aria-label="Pilih Desa Kamisi"></button>
+                            <button type="button" id="showcaseDot-1" onclick="selectShowcaseVillage(1)" class="showcase-dot" aria-label="Pilih Kelurahan Mala-Mala"></button>
+                            <button type="button" id="showcaseDot-2" onclick="selectShowcaseVillage(2)" class="showcase-dot" aria-label="Pilih Desa Lapolu"></button>
+                            <button type="button" id="showcaseDot-3" onclick="selectShowcaseVillage(3)" class="showcase-dot" aria-label="Pilih Desa Tanggeawo"></button>
+                            <button type="button" id="showcaseDot-4" onclick="selectShowcaseVillage(4)" class="showcase-dot" aria-label="Pilih Desa Mattiro Bulu"></button>
+                            <button type="button" id="showcaseDot-5" onclick="selectShowcaseVillage(5)" class="showcase-dot" aria-label="Pilih Desa Koroha"></button>
+                        </div>
+
+                        <span id="showcaseCounterText" class="text-xs font-extrabold tracking-widest text-[#7B2346] min-w-[54px] text-center tabular-nums">
+                            01 / 06
+                        </span>
+
+                        <button type="button" onclick="navigateShowcase(1)" class="w-10 h-10 rounded-full bg-white hover:bg-[#7B2346] text-[#5A1833] hover:text-white border border-[#E8CDD5] hover:border-[#7B2346] flex items-center justify-center shadow-xs transition-all duration-200 active:scale-95 cursor-pointer" aria-label="Desa Berikutnya">
+                            <i class="bi bi-arrow-right text-sm font-bold"></i>
                         </button>
-                        <button type="button" onclick="filterVillageCards('malamala')" data-filter="malamala" class="village-filter-pill px-3.5 py-2 rounded-full text-xs font-bold transition bg-white text-slate-600 hover:bg-slate-50 border border-transparent cursor-pointer whitespace-nowrap">
-                            Kel. Mala-Mala
-                        </button>
-                        <button type="button" onclick="filterVillageCards('lapolu')" data-filter="lapolu" class="village-filter-pill px-3.5 py-2 rounded-full text-xs font-bold transition bg-white text-slate-600 hover:bg-slate-50 border border-transparent cursor-pointer whitespace-nowrap">
-                            Desa Lapolu
-                        </button>
-                        <button type="button" onclick="filterVillageCards('tanggeawo')" data-filter="tanggeawo" class="village-filter-pill px-3.5 py-2 rounded-full text-xs font-bold transition bg-white text-slate-600 hover:bg-slate-50 border border-transparent cursor-pointer whitespace-nowrap">
-                            Desa Tanggeawo
-                        </button>
-                        <button type="button" onclick="filterVillageCards('mattirobulu')" data-filter="mattirobulu" class="village-filter-pill px-3.5 py-2 rounded-full text-xs font-bold transition bg-white text-slate-600 hover:bg-slate-50 border border-transparent cursor-pointer whitespace-nowrap">
-                            Desa Mattiro Bulu
-                        </button>
-                        <button type="button" onclick="filterVillageCards('koroha')" data-filter="koroha" class="village-filter-pill px-3.5 py-2 rounded-full text-xs font-bold transition bg-white text-slate-600 hover:bg-slate-50 border border-transparent cursor-pointer whitespace-nowrap">
-                            Desa Koroha
+                    </div>
+
+                    <!-- Quick Village Pill Switcher (Akses Cepat 6 Desa) -->
+                    <div class="flex flex-wrap items-center justify-center gap-2 max-w-3xl">
+                        <button type="button" id="showcasePill-0" onclick="selectShowcaseVillage(0)" class="showcase-quick-pill px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-250 cursor-pointer bg-[#7B2346] text-white shadow-xs">Desa Kamisi</button>
+                        <button type="button" id="showcasePill-1" onclick="selectShowcaseVillage(1)" class="showcase-quick-pill px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-250 cursor-pointer bg-white text-slate-600 border border-slate-200 hover:border-[#DFC3CD] hover:text-[#7B2346]">Kel. Mala-Mala</button>
+                        <button type="button" id="showcasePill-2" onclick="selectShowcaseVillage(2)" class="showcase-quick-pill px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-250 cursor-pointer bg-white text-slate-600 border border-slate-200 hover:border-[#DFC3CD] hover:text-[#7B2346]">Desa Lapolu</button>
+                        <button type="button" id="showcasePill-3" onclick="selectShowcaseVillage(3)" class="showcase-quick-pill px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-250 cursor-pointer bg-white text-slate-600 border border-slate-200 hover:border-[#DFC3CD] hover:text-[#7B2346]">Desa Tanggeawo</button>
+                        <button type="button" id="showcasePill-4" onclick="selectShowcaseVillage(4)" class="showcase-quick-pill px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-250 cursor-pointer bg-white text-slate-600 border border-slate-200 hover:border-[#DFC3CD] hover:text-[#7B2346]">Desa Mattiro Bulu</button>
+                        <button type="button" id="showcasePill-5" onclick="selectShowcaseVillage(5)" class="showcase-quick-pill px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-250 cursor-pointer bg-white text-slate-600 border border-slate-200 hover:border-[#DFC3CD] hover:text-[#7B2346]">Desa Koroha</button>
+                    </div>
+
+                    <!-- Primary Portal CTA + Explore All Villages Button -->
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <a id="showcaseActivePortalBtn" href="/descan/menu?desa=kamisi&menu=tentang" onclick="navigateToVillage(event, this.href)" class="btn-burgundy px-6 py-3 rounded-full text-xs sm:text-[13px] font-extrabold inline-flex items-center gap-2.5 shadow-sm cursor-pointer">
+                            <span id="showcaseActivePortalText">Buka Portal Desa Kamisi</span>
+                            <i class="bi bi-arrow-right text-sm"></i>
+                        </a>
+                        <button type="button" onclick="openAllVillagesModal()" class="px-5 py-3 rounded-full bg-white hover:bg-[#FAF4F6] text-[#5A1833] border border-[#E8CDD5] hover:border-[#C98C9E] text-xs sm:text-[13px] font-bold inline-flex items-center gap-2 transition-all duration-200 shadow-2xs cursor-pointer">
+                            <i class="bi bi-grid-3x2-gap-fill text-xs text-[#7B2346]"></i>
+                            <span>Jelajahi Seluruh Desa (6)</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- 6 Village Cards Grid (Clean, Direct & To The Point) -->
-                <div id="villageCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
-                    
-                    <!-- 1. Desa Kamisi -->
-                    <div data-village="kamisi" class="descan-village-card bg-white rounded-3xl border border-slate-200 shadow-xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between overflow-hidden group">
-                        <div>
-                            <!-- Foto Desa Asli -->
-                            <div class="relative w-full h-48 sm:h-52 overflow-hidden bg-slate-100">
-                                <img src="/images/desa/kamisi.jpg" alt="Desa Kamisi" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80';">
-                                <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-                                <div class="absolute top-3 left-3 flex items-center gap-1.5">
-                                    <span class="px-2.5 py-1 rounded-xl bg-white/90 backdrop-blur-md text-[#7A0C3C] text-[10.5px] font-black border border-white/40 shadow-xs">Kec. Kodeoha</span>
-                                </div>
-                                <div class="absolute top-3 right-3">
-                                    <span class="px-2.5 py-1 rounded-xl bg-emerald-500 text-white text-[10.5px] font-extrabold shadow-xs">98% Selesai</span>
-                                </div>
-                                <div class="absolute bottom-3 left-3 text-white">
-                                    <span class="text-[11px] font-bold text-emerald-300">Desa Percontohan Utama</span>
-                                    <h3 class="text-lg font-black text-white leading-tight">Desa Kamisi</h3>
-                                </div>
-                            </div>
-
-                            <!-- Body Info -->
-                            <div class="p-5 space-y-4">
-                                <p class="text-xs text-slate-500 font-medium leading-relaxed">
-                                    Karakteristik: <strong class="text-slate-700">Pesisir &amp; Bahari &bull; Perkebunan Kakao Rakyat</strong>. Sentra pengolahan hasil laut dan potensi agrowisata.
-                                </p>
-
-                                <!-- 3 Key Metrics -->
-                                <div class="grid grid-cols-3 gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-100 text-center">
-                                    <div>
-                                        <div class="text-[10px] text-slate-400 font-bold uppercase">KK</div>
-                                        <div class="text-sm font-black text-slate-900 mt-0.5">394</div>
-                                    </div>
-                                    <div class="border-x border-slate-200">
-                                        <div class="text-[10px] text-slate-400 font-bold uppercase">Jiwa</div>
-                                        <div class="text-sm font-black text-slate-900 mt-0.5">1.576</div>
-                                    </div>
-                                    <div>
-                                        <div class="text-[10px] text-slate-400 font-bold uppercase">IMK</div>
-                                        <div class="text-sm font-black text-[#7A0C3C] mt-0.5">14 Unit</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Footer CTA Button -->
-                        <div class="p-5 pt-0">
-                            <a href="/descan/menu?desa=kamisi&menu=tentang" onclick="navigateToVillage(event, this.href)" class="w-full py-2.5 px-4 rounded-xl bg-[#7A0C3C] hover:bg-[#5C082D] text-white font-bold text-xs transition flex items-center justify-center gap-2 shadow-xs group-hover:shadow-md cursor-pointer">
-                                <span>Buka Portal Kamisi</span>
-                                <i class="bi bi-arrow-right text-xs group-hover:translate-x-1 transition-transform"></i>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- 2. Kelurahan Mala-Mala -->
-                    <div data-village="malamala" class="descan-village-card bg-white rounded-3xl border border-slate-200 shadow-xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between overflow-hidden group">
-                        <div>
-                            <!-- Foto Desa Asli -->
-                            <div class="relative w-full h-48 sm:h-52 overflow-hidden bg-slate-100">
-                                <img src="/images/desa/malamala.jpg" alt="Kelurahan Mala-Mala" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1577495508048-b635879837f1?auto=format&fit=crop&w=800&q=80';">
-                                <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-                                <div class="absolute top-3 left-3 flex items-center gap-1.5">
-                                    <span class="px-2.5 py-1 rounded-xl bg-white/90 backdrop-blur-md text-[#7A0C3C] text-[10.5px] font-black border border-white/40 shadow-xs">Kec. Kodeoha</span>
-                                </div>
-                                <div class="absolute top-3 right-3">
-                                    <span class="px-2.5 py-1 rounded-xl bg-emerald-500 text-white text-[10.5px] font-extrabold shadow-xs">93% Selesai</span>
-                                </div>
-                                <div class="absolute bottom-3 left-3 text-white">
-                                    <span class="text-[11px] font-bold text-emerald-300">Pusat Pemerintahan &amp; Pelayanan</span>
-                                    <h3 class="text-lg font-black text-white leading-tight">Kelurahan Mala-Mala</h3>
-                                </div>
-                            </div>
-
-                            <!-- Body Info -->
-                            <div class="p-5 space-y-4">
-                                <p class="text-xs text-slate-500 font-medium leading-relaxed">
-                                    Karakteristik: <strong class="text-slate-700">Pilot Utama &bull; Sentra Tata Kelola Administrasi</strong>. Standar percontohan tata kelola kependudukan dan SDI.
-                                </p>
-
-                                <!-- 3 Key Metrics -->
-                                <div class="grid grid-cols-3 gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-100 text-center">
-                                    <div>
-                                        <div class="text-[10px] text-slate-400 font-bold uppercase">KK</div>
-                                        <div class="text-sm font-black text-slate-900 mt-0.5">318</div>
-                                    </div>
-                                    <div class="border-x border-slate-200">
-                                        <div class="text-[10px] text-slate-400 font-bold uppercase">Jiwa</div>
-                                        <div class="text-sm font-black text-slate-900 mt-0.5">1.272</div>
-                                    </div>
-                                    <div>
-                                        <div class="text-[10px] text-slate-400 font-bold uppercase">IMK</div>
-                                        <div class="text-sm font-black text-[#7A0C3C] mt-0.5">2 Unit</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Footer CTA Button -->
-                        <div class="p-5 pt-0">
-                            <a href="/descan/menu?desa=malamala&menu=tentang" onclick="navigateToVillage(event, this.href)" class="w-full py-2.5 px-4 rounded-xl bg-[#7A0C3C] hover:bg-[#5C082D] text-white font-bold text-xs transition flex items-center justify-center gap-2 shadow-xs group-hover:shadow-md cursor-pointer">
-                                <span>Buka Portal Mala-Mala</span>
-                                <i class="bi bi-arrow-right text-xs group-hover:translate-x-1 transition-transform"></i>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- 3. Desa Lapolu -->
-                    <div data-village="lapolu" class="descan-village-card bg-white rounded-3xl border border-slate-200 shadow-xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between overflow-hidden group">
-                        <div>
-                            <!-- Foto Desa Asli -->
-                            <div class="relative w-full h-48 sm:h-52 overflow-hidden bg-slate-100">
-                                <img src="/images/desa/lapolu.jpg" alt="Desa Lapolu" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80';">
-                                <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-                                <div class="absolute top-3 left-3 flex items-center gap-1.5">
-                                    <span class="px-2.5 py-1 rounded-xl bg-white/90 backdrop-blur-md text-[#7A0C3C] text-[10.5px] font-black border border-white/40 shadow-xs">Kec. Tiwu</span>
-                                </div>
-                                <div class="absolute top-3 right-3">
-                                    <span class="px-2.5 py-1 rounded-xl bg-emerald-500 text-white text-[10.5px] font-extrabold shadow-xs">86% Selesai</span>
-                                </div>
-                                <div class="absolute bottom-3 left-3 text-white">
-                                    <span class="text-[11px] font-bold text-emerald-300">Sentra Atsiri &amp; Cengkeh</span>
-                                    <h3 class="text-lg font-black text-white leading-tight">Desa Lapolu</h3>
-                                </div>
-                            </div>
-
-                            <!-- Body Info -->
-                            <div class="p-5 space-y-4">
-                                <p class="text-xs text-slate-500 font-medium leading-relaxed">
-                                    Karakteristik: <strong class="text-slate-700">Perkebunan Cengkeh &bull; Minyak Nilam Terpadu</strong>. Sentra penyulingan minyak atsiri komoditas ekspor.
-                                </p>
-
-                                <!-- 3 Key Metrics -->
-                                <div class="grid grid-cols-3 gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-100 text-center">
-                                    <div>
-                                        <div class="text-[10px] text-slate-400 font-bold uppercase">KK</div>
-                                        <div class="text-sm font-black text-slate-900 mt-0.5">321</div>
-                                    </div>
-                                    <div class="border-x border-slate-200">
-                                        <div class="text-[10px] text-slate-400 font-bold uppercase">Jiwa</div>
-                                        <div class="text-sm font-black text-slate-900 mt-0.5">1.264</div>
-                                    </div>
-                                    <div>
-                                        <div class="text-[10px] text-slate-400 font-bold uppercase">IMK</div>
-                                        <div class="text-sm font-black text-[#7A0C3C] mt-0.5">75 Unit</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Footer CTA Button -->
-                        <div class="p-5 pt-0">
-                            <a href="/descan/menu?desa=lapolu&menu=tentang" onclick="navigateToVillage(event, this.href)" class="w-full py-2.5 px-4 rounded-xl bg-[#7A0C3C] hover:bg-[#5C082D] text-white font-bold text-xs transition flex items-center justify-center gap-2 shadow-xs group-hover:shadow-md cursor-pointer">
-                                <span>Buka Portal Lapolu</span>
-                                <i class="bi bi-arrow-right text-xs group-hover:translate-x-1 transition-transform"></i>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- 4. Desa Tanggeawo -->
-                    <div data-village="tanggeawo" class="descan-village-card bg-white rounded-3xl border border-slate-200 shadow-xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between overflow-hidden group">
-                        <div>
-                            <!-- Foto Desa Asli -->
-                            <div class="relative w-full h-48 sm:h-52 overflow-hidden bg-slate-100">
-                                <img src="/images/desa/tanggeawo.jpg" alt="Desa Tanggeawo" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80';">
-                                <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-                                <div class="absolute top-3 left-3 flex items-center gap-1.5">
-                                    <span class="px-2.5 py-1 rounded-xl bg-white/90 backdrop-blur-md text-[#7A0C3C] text-[10.5px] font-black border border-white/40 shadow-xs">Kec. Tiwu</span>
-                                </div>
-                                <div class="absolute top-3 right-3">
-                                    <span class="px-2.5 py-1 rounded-xl bg-emerald-500 text-white text-[10.5px] font-extrabold shadow-xs">82% Selesai</span>
-                                </div>
-                                <div class="absolute bottom-3 left-3 text-white">
-                                    <span class="text-[11px] font-bold text-emerald-300">Lumbung Pangan &amp; Hortikultura</span>
-                                    <h3 class="text-lg font-black text-white leading-tight">Desa Tanggeawo</h3>
-                                </div>
-                            </div>
-
-                            <!-- Body Info -->
-                            <div class="p-5 space-y-4">
-                                <p class="text-xs text-slate-500 font-medium leading-relaxed">
-                                    Karakteristik: <strong class="text-slate-700">Pertanian Pangan &bull; Hortikultura Organik</strong>. Kawasan agraris subur dengan produktivitas tinggi.
-                                </p>
-
-                                <!-- 3 Key Metrics -->
-                                <div class="grid grid-cols-3 gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-100 text-center">
-                                    <div>
-                                        <div class="text-[10px] text-slate-400 font-bold uppercase">KK</div>
-                                        <div class="text-sm font-black text-slate-900 mt-0.5">141</div>
-                                    </div>
-                                    <div class="border-x border-slate-200">
-                                        <div class="text-[10px] text-slate-400 font-bold uppercase">Jiwa</div>
-                                        <div class="text-sm font-black text-slate-900 mt-0.5">564</div>
-                                    </div>
-                                    <div>
-                                        <div class="text-[10px] text-slate-400 font-bold uppercase">IMK</div>
-                                        <div class="text-sm font-black text-[#7A0C3C] mt-0.5">46 Unit</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Footer CTA Button -->
-                        <div class="p-5 pt-0">
-                            <a href="/descan/menu?desa=tanggeawo&menu=tentang" onclick="navigateToVillage(event, this.href)" class="w-full py-2.5 px-4 rounded-xl bg-[#7A0C3C] hover:bg-[#5C082D] text-white font-bold text-xs transition flex items-center justify-center gap-2 shadow-xs group-hover:shadow-md cursor-pointer">
-                                <span>Buka Portal Tanggeawo</span>
-                                <i class="bi bi-arrow-right text-xs group-hover:translate-x-1 transition-transform"></i>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- 5. Desa Mattiro Bulu -->
-                    <div data-village="mattirobulu" class="descan-village-card bg-white rounded-3xl border border-slate-200 shadow-xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between overflow-hidden group">
-                        <div>
-                            <!-- Foto Desa Asli -->
-                            <div class="relative w-full h-48 sm:h-52 overflow-hidden bg-slate-100">
-                                <img src="/images/desa/mattirobulu.jpg" alt="Desa Mattiro Bulu" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80';">
-                                <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-                                <div class="absolute top-3 left-3 flex items-center gap-1.5">
-                                    <span class="px-2.5 py-1 rounded-xl bg-white/90 backdrop-blur-md text-[#7A0C3C] text-[10.5px] font-black border border-white/40 shadow-xs">Kec. Tiwu</span>
-                                </div>
-                                <div class="absolute top-3 right-3">
-                                    <span class="px-2.5 py-1 rounded-xl bg-emerald-500 text-white text-[10.5px] font-extrabold shadow-xs">77% Selesai</span>
-                                </div>
-                                <div class="absolute bottom-3 left-3 text-white">
-                                    <span class="text-[11px] font-bold text-emerald-300">Sentra Agroindustri &amp; Ternak</span>
-                                    <h3 class="text-lg font-black text-white leading-tight">Desa Mattiro Bulu</h3>
-                                </div>
-                            </div>
-
-                            <!-- Body Info -->
-                            <div class="p-5 space-y-4">
-                                <p class="text-xs text-slate-500 font-medium leading-relaxed">
-                                    Karakteristik: <strong class="text-slate-700">Agroindustri Pangan &bull; Peternakan Sapi</strong>. Pengolahan pakan mandiri dan integrasi ternak rakyat.
-                                </p>
-
-                                <!-- 3 Key Metrics -->
-                                <div class="grid grid-cols-3 gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-100 text-center">
-                                    <div>
-                                        <div class="text-[10px] text-slate-400 font-bold uppercase">KK</div>
-                                        <div class="text-sm font-black text-slate-900 mt-0.5">324</div>
-                                    </div>
-                                    <div class="border-x border-slate-200">
-                                        <div class="text-[10px] text-slate-400 font-bold uppercase">Jiwa</div>
-                                        <div class="text-sm font-black text-slate-900 mt-0.5">856</div>
-                                    </div>
-                                    <div>
-                                        <div class="text-[10px] text-slate-400 font-bold uppercase">IMK</div>
-                                        <div class="text-sm font-black text-[#7A0C3C] mt-0.5">20 Unit</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Footer CTA Button -->
-                        <div class="p-5 pt-0">
-                            <a href="/descan/menu?desa=mattirobulu&menu=tentang" onclick="navigateToVillage(event, this.href)" class="w-full py-2.5 px-4 rounded-xl bg-[#7A0C3C] hover:bg-[#5C082D] text-white font-bold text-xs transition flex items-center justify-center gap-2 shadow-xs group-hover:shadow-md cursor-pointer">
-                                <span>Buka Portal Mattiro Bulu</span>
-                                <i class="bi bi-arrow-right text-xs group-hover:translate-x-1 transition-transform"></i>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- 6. Desa Koroha -->
-                    <div data-village="koroha" class="descan-village-card bg-white rounded-3xl border border-slate-200 shadow-xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between overflow-hidden group">
-                        <div>
-                            <!-- Foto Desa Asli -->
-                            <div class="relative w-full h-48 sm:h-52 overflow-hidden bg-slate-100">
-                                <img src="/images/desa/koroha.jpg" alt="Desa Koroha" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80';">
-                                <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-                                <div class="absolute top-3 left-3 flex items-center gap-1.5">
-                                    <span class="px-2.5 py-1 rounded-xl bg-white/90 backdrop-blur-md text-[#7A0C3C] text-[10.5px] font-black border border-white/40 shadow-xs">Kec. Kodeoha</span>
-                                </div>
-                                <div class="absolute top-3 right-3">
-                                    <span class="px-2.5 py-1 rounded-xl bg-emerald-500 text-white text-[10.5px] font-extrabold shadow-xs">68% Selesai</span>
-                                </div>
-                                <div class="absolute bottom-3 left-3 text-white">
-                                    <span class="text-[11px] font-bold text-emerald-300">Pesisir &amp; Komoditas Unggulan</span>
-                                    <h3 class="text-lg font-black text-white leading-tight">Desa Koroha</h3>
-                                </div>
-                            </div>
-
-                            <!-- Body Info -->
-                            <div class="p-5 space-y-4">
-                                <p class="text-xs text-slate-500 font-medium leading-relaxed">
-                                    Karakteristik: <strong class="text-slate-700">Perikanan Bahari &bull; Perkebunan Kakao</strong>. Wilayah pesisir kaya komoditas laut dan kakao rakyat.
-                                </p>
-
-                                <!-- 3 Key Metrics -->
-                                <div class="grid grid-cols-3 gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-100 text-center">
-                                    <div>
-                                        <div class="text-[10px] text-slate-400 font-bold uppercase">KK</div>
-                                        <div class="text-sm font-black text-slate-900 mt-0.5">335</div>
-                                    </div>
-                                    <div class="border-x border-slate-200">
-                                        <div class="text-[10px] text-slate-400 font-bold uppercase">Jiwa</div>
-                                        <div class="text-sm font-black text-slate-900 mt-0.5">1.340</div>
-                                    </div>
-                                    <div>
-                                        <div class="text-[10px] text-slate-400 font-bold uppercase">IMK</div>
-                                        <div class="text-sm font-black text-[#7A0C3C] mt-0.5">16 Unit</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Footer CTA Button -->
-                        <div class="p-5 pt-0">
-                            <a href="/descan/menu?desa=koroha&menu=tentang" onclick="navigateToVillage(event, this.href)" class="w-full py-2.5 px-4 rounded-xl bg-[#7A0C3C] hover:bg-[#5C082D] text-white font-bold text-xs transition flex items-center justify-center gap-2 shadow-xs group-hover:shadow-md cursor-pointer">
-                                <span>Buka Portal Koroha</span>
-                                <i class="bi bi-arrow-right text-xs group-hover:translate-x-1 transition-transform"></i>
-                            </a>
-                        </div>
-                    </div>
-
-                </div>
             </div>
         </section>
 
         <!-- ============================================================== -->
-        <!-- 3. DATA & INDIKATOR PODES: CLEAN METRICS & COMPARISON          -->
+        <!-- 3. DATA & INDIKATOR PODES: CLEAN METRICS & INSIGHTS            -->
         <!-- ============================================================== -->
-        <section id="data" class="scroll-mt-20 w-full max-w-6xl mx-auto px-6 lg:px-10 py-16 sm:py-24 space-y-12">
-            
+        <section id="data" class="scroll-mt-20 w-full max-w-6xl mx-auto px-6 lg:px-10 py-12 sm:py-16 space-y-8 border-t border-slate-100">
+
             <!-- Section Header -->
             <div class="text-center max-w-2xl mx-auto space-y-2">
                 <span class="px-3.5 py-1 rounded-full bg-[#FFF1F2] text-[#7A0C3C] text-[11px] font-black uppercase tracking-wider border border-[#FDA4AF]/60 inline-flex items-center gap-1.5">
@@ -1127,59 +1392,33 @@
                 </div>
             </div>
 
-            <!-- Interactive Comparison Charts Card -->
-            <div class="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-2xs space-y-6">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+            <!-- 3 Concise Insight Boxes -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs hover:shadow-sm transition flex items-start gap-3.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/70 flex items-center justify-center font-bold shrink-0">
+                        <i class="bi bi-shield-check text-sm"></i>
+                    </div>
                     <div>
-                        <h3 class="text-base sm:text-lg font-black text-slate-900">Komparasi Pemenuhan 44 Indikator PODES 2025</h3>
-                        <p class="text-xs text-slate-500 mt-0.5 font-medium">Persentase kelengkapan variabel statistik sektoral per desa binaan BPS Kolaka Utara</p>
-                    </div>
-
-                    <!-- Village Filter Pills -->
-                    <div class="flex flex-wrap items-center gap-1.5 bg-slate-50 p-1.5 rounded-2xl border border-slate-200/80">
-                        <button type="button" onclick="filterDashboardVillage('all')" id="dashBtn-all" class="pill-filter active px-3 py-1 rounded-xl text-xs font-bold transition cursor-pointer">Semua</button>
-                        <button type="button" onclick="filterDashboardVillage('kamisi')" id="dashBtn-kamisi" class="pill-filter px-3 py-1 rounded-xl text-xs font-bold transition cursor-pointer">Kamisi</button>
-                        <button type="button" onclick="filterDashboardVillage('malamala')" id="dashBtn-malamala" class="pill-filter px-3 py-1 rounded-xl text-xs font-bold transition cursor-pointer">Mala-Mala</button>
-                        <button type="button" onclick="filterDashboardVillage('lapolu')" id="dashBtn-lapolu" class="pill-filter px-3 py-1 rounded-xl text-xs font-bold transition cursor-pointer">Lapolu</button>
-                        <button type="button" onclick="filterDashboardVillage('tanggeawo')" id="dashBtn-tanggeawo" class="pill-filter px-3 py-1 rounded-xl text-xs font-bold transition cursor-pointer">Tanggeawo</button>
-                        <button type="button" onclick="filterDashboardVillage('mattirobulu')" id="dashBtn-mattirobulu" class="pill-filter px-3 py-1 rounded-xl text-xs font-bold transition cursor-pointer">Mattiro Bulu</button>
-                        <button type="button" onclick="filterDashboardVillage('koroha')" id="dashBtn-koroha" class="pill-filter px-3 py-1 rounded-xl text-xs font-bold transition cursor-pointer">Koroha</button>
+                        <h4 class="font-bold text-slate-800">Standar Satu Data Indonesia</h4>
+                        <p class="text-slate-500 mt-1 leading-relaxed font-medium">Seluruh data telah disinkronkan dengan kaidah metadata statistik resmi BPS.</p>
                     </div>
                 </div>
-
-                <!-- Chart Canvas Container -->
-                <div class="relative w-full h-[320px] sm:h-[380px]">
-                    <canvas id="chartComparison"></canvas>
+                <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs hover:shadow-sm transition flex items-start gap-3.5">
+                    <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 border border-blue-200/70 flex items-center justify-center font-bold shrink-0">
+                        <i class="bi bi-graph-up-arrow text-sm"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-slate-800">Potensi Unggulan Daerah</h4>
+                        <p class="text-slate-500 mt-1 leading-relaxed font-medium">Komoditas kakao, cengkeh, minyak nilam, dan perikanan terdata secara komprehensif.</p>
+                    </div>
                 </div>
-
-                <!-- 3 Concise Insight Boxes -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-slate-100 text-xs">
-                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
-                        <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold shrink-0">
-                            <i class="bi bi-shield-check"></i>
-                        </div>
-                        <div>
-                            <h4 class="font-bold text-slate-800">Standar Satu Data Indonesia</h4>
-                            <p class="text-slate-500 mt-0.5 leading-relaxed font-medium">Seluruh data telah disinkronkan dengan kaidah metadata statistik resmi BPS.</p>
-                        </div>
+                <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs hover:shadow-sm transition flex items-start gap-3.5">
+                    <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-700 border border-purple-200/70 flex items-center justify-center font-bold shrink-0">
+                        <i class="bi bi-journal-text text-sm"></i>
                     </div>
-                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
-                        <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-800 flex items-center justify-center font-bold shrink-0">
-                            <i class="bi bi-graph-up-arrow"></i>
-                        </div>
-                        <div>
-                            <h4 class="font-bold text-slate-800">Potensi Unggulan Daerah</h4>
-                            <p class="text-slate-500 mt-0.5 leading-relaxed font-medium">Komoditas kakao, cengkeh, minyak nilam, dan perikanan terdata secara komprehensif.</p>
-                        </div>
-                    </div>
-                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
-                        <div class="w-8 h-8 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center font-bold shrink-0">
-                            <i class="bi bi-journal-text"></i>
-                        </div>
-                        <div>
-                            <h4 class="font-bold text-slate-800">Monografi Siap Pakai</h4>
-                            <p class="text-slate-500 mt-0.5 leading-relaxed font-medium">Tersedia dokumen monografi dan publikasi sektoral siap baca dan unduh di portal desa.</p>
-                        </div>
+                    <div>
+                        <h4 class="font-bold text-slate-800">Monografi Siap Pakai</h4>
+                        <p class="text-slate-500 mt-1 leading-relaxed font-medium">Tersedia dokumen monografi dan publikasi sektoral siap baca dan unduh di portal desa.</p>
                     </div>
                 </div>
             </div>
@@ -2657,30 +2896,17 @@
 
         // Navbar ScrollSpy Active State Handler
         
-        // Filter 6 Desa Binaan Cards by Village Pill
+        // Filter / Focus 6 Desa Binaan in Circular Village Showcase
         function filterVillageCards(desaKey) {
-            const cards = document.querySelectorAll('.descan-village-card');
-            const pills = document.querySelectorAll('.village-filter-pill');
-            
-            pills.forEach(p => {
-                if (p.getAttribute('data-filter') === desaKey) {
-                    p.classList.add('bg-[#7A0C3C]', 'text-white', 'shadow-xs');
-                    p.classList.remove('bg-white', 'text-slate-600', 'hover:bg-slate-50', 'border-transparent');
-                } else {
-                    p.classList.remove('bg-[#7A0C3C]', 'text-white', 'shadow-xs');
-                    p.classList.add('bg-white', 'text-slate-600', 'hover:bg-slate-50', 'border-transparent');
-                }
-            });
-
-            cards.forEach(card => {
-                if (desaKey === 'all' || card.getAttribute('data-village') === desaKey) {
-                    card.style.display = 'flex';
-                    card.classList.remove('hidden');
-                } else {
-                    card.style.display = 'none';
-                    card.classList.add('hidden');
-                }
-            });
+            if (typeof SHOWCASE_VILLAGES === 'undefined') return;
+            if (desaKey === 'all') {
+                selectShowcaseVillage(0);
+                return;
+            }
+            const idx = SHOWCASE_VILLAGES.findIndex(v => v.key === desaKey);
+            if (idx !== -1) {
+                selectShowcaseVillage(idx);
+            }
         }
         window.filterVillageCards = filterVillageCards;
 
@@ -2925,7 +3151,7 @@
                                 obs.unobserve(el);
                             }
                         });
-                    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+                    }, { threshold: 0.05, rootMargin: '0px 0px -20px 0px' });
 
                     showcaseCards.forEach(card => showcaseObserver.observe(card));
                 } else {
@@ -2937,13 +3163,19 @@
         function navigateToVillage(e, targetUrl) {
             if (e && (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1)) return;
             if (e) e.preventDefault();
+            let resolvedUrl = targetUrl;
+            const isStatic = (window.location.protocol === 'file:' || window.location.pathname.endsWith('.html'));
+            if (isStatic && typeof resolvedUrl === 'string' && resolvedUrl.includes('/descan/menu')) {
+                const queryIdx = resolvedUrl.indexOf('?');
+                resolvedUrl = 'descan-menu.html' + (queryIdx !== -1 ? resolvedUrl.slice(queryIdx) : '');
+            }
             const overlay = document.getElementById('descanNavTransitionOverlay');
             if (overlay) {
                 overlay.classList.remove('pointer-events-none', 'opacity-0');
                 overlay.classList.add('opacity-100');
             }
             setTimeout(() => {
-                window.location.href = targetUrl;
+                window.location.href = resolvedUrl;
             }, 180);
         }
     </script>
@@ -2953,7 +3185,33 @@
 
     <script src="/js/desa-portal.js"></script>
 
-            <!-- ============================================================== -->
+    <!-- ============================================================== -->
+    <!-- MODAL: JELAJAHI SELURUH 6 DESA BINAAN (CLEAN WHITE & BURGUNDY) -->
+    <!-- ============================================================== -->
+    <div id="allVillagesExplorerModal" class="fixed inset-0 z-[9998] hidden items-center justify-center p-4 sm:p-6 bg-slate-950/60 backdrop-blur-sm" onclick="if (event.target === this) closeAllVillagesModal()">
+        <div class="relative w-full max-w-5xl bg-white rounded-3xl border border-[#E8CDD5] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-6 py-5 bg-white border-b border-slate-100 flex items-center justify-between gap-4 shrink-0">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-[#7B2346]">
+                        <i class="bi bi-flower1"></i>
+                        <span>Direktori 6 Desa Percontohan</span>
+                    </span>
+                    <h3 class="text-lg sm:text-xl font-black text-[#1E1B1E] tracking-tight mt-0.5">
+                        Jelajahi Seluruh Desa Binaan Desa Cantik
+                    </h3>
+                </div>
+                <button type="button" onclick="closeAllVillagesModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-[#7B2346] text-slate-600 hover:text-white flex items-center justify-center transition cursor-pointer" aria-label="Tutup Direktori">
+                    <i class="bi bi-x-lg text-sm"></i>
+                </button>
+            </div>
+
+            <div id="allVillagesExplorerGrid" class="p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 bg-white">
+                <!-- Populated dynamically by renderAllVillagesModal() -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
     <!-- SCRIPT LOGIC: CIRCULAR VILLAGE SHOWCASE CONTROLLER             -->
     <!-- ============================================================== -->
     <script>
@@ -2969,8 +3227,8 @@
                 statusLabel: '98% Selesai',
                 desc: 'Sentra perikanan tangkap teri terpadu Teluk Bone serta perkebunan kakao dan kelapa rakyat dengan kepatuhan data statistik tertinggi.',
                 photo: '/images/desa/kamisi.jpg',
-                fallback: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80',
-                url: '/descan/menu?desa=kamisi'
+                fallback: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80',
+                url: '/descan/menu?desa=kamisi&menu=tentang'
             },
             {
                 key: 'malamala',
@@ -2981,112 +3239,117 @@
                 terisi: 41,
                 total: 44,
                 statusLabel: '93% Selesai',
-                desc: 'Pusat perdagangan pesisir, perikanan tangkap, dan sentra administrasi digital kecamatan dengan integrasi Satu Data statistik terpadu.',
+                desc: 'Pusat perdagangan pesisir dan sentra tata kelola administrasi digital kecamatan dengan standar percontohan Satu Data Indonesia.',
                 photo: '/images/desa/malamala.jpg',
-                fallback: 'https://images.unsplash.com/photo-1577495508048-b635879837f1?auto=format&fit=crop&w=800&q=80',
-                url: '/descan/menu?desa=malamala'
+                fallback: 'https://images.unsplash.com/photo-1577495508048-b635879837f1?auto=format&fit=crop&w=900&q=80',
+                url: '/descan/menu?desa=malamala&menu=tentang'
             },
             {
                 key: 'lapolu',
                 name: 'Desa Lapolu',
                 kec: 'Kec. Tiwu',
-                pillar: '75 IKM • Agrowisata Cengkeh',
+                pillar: 'Sentra Atsiri • Agrowisata Cengkeh',
                 progress: 86,
                 terisi: 38,
                 total: 44,
                 statusLabel: '86% Selesai',
-                desc: 'Sentra perkebunan cengkeh dataran tinggi dengan klaster 75 industri kecil menengah (IKM) binaan dan integritas metadata PODES solid.',
+                desc: 'Sentra perkebunan cengkeh dataran tinggi dan penyulingan minyak nilam komoditas ekspor dengan integritas metadata PODES yang solid.',
                 photo: '/images/desa/lapolu.jpg',
-                fallback: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80',
-                url: '/descan/menu?desa=lapolu'
+                fallback: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80',
+                url: '/descan/menu?desa=lapolu&menu=tentang'
             },
             {
                 key: 'tanggeawo',
                 name: 'Desa Tanggeawo',
                 kec: 'Kec. Tiwu',
-                pillar: 'Ketahanan Pangan • Tani Kakao',
+                pillar: 'Ketahanan Pangan • Hortikultura',
                 progress: 82,
                 terisi: 36,
                 total: 44,
                 statusLabel: '82% Selesai',
-                desc: 'Lumbung pangan hortikultura dan agrikultur kakao terpadu, aktif menyelenggarakan sensus tani mikro dan pendataan potensi ketahanan desa.',
+                desc: 'Lumbung pangan hortikultura organik dan agrikultur kakao terpadu dengan pendataan potensi ketahanan pangan desa yang aktif.',
                 photo: '/images/desa/tanggeawo.jpg',
-                fallback: 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=800&q=80',
-                url: '/descan/menu?desa=tanggeawo'
+                fallback: 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=900&q=80',
+                url: '/descan/menu?desa=tanggeawo&menu=tentang'
             },
             {
                 key: 'mattirobulu',
                 name: 'Desa Mattiro Bulu',
                 kec: 'Kec. Tiwu',
-                pillar: 'Minyak Nilam • Agroindustri',
+                pillar: 'Minyak Nilam • Agroindustri & Ternak',
                 progress: 77,
                 terisi: 34,
                 total: 44,
                 statusLabel: '77% Selesai',
                 desc: 'Sentra penyulingan minyak nilam rakyat dan peternakan dataran tinggi dengan penguatan rantai nilai komoditas ekspor ke Satu Data.',
                 photo: '/images/desa/mattirobulu.jpg',
-                fallback: 'https://images.unsplash.com/photo-1516253593875-bd7ba052fbc5?auto=format&fit=crop&w=800&q=80',
-                url: '/descan/menu?desa=mattirobulu'
+                fallback: 'https://images.unsplash.com/photo-1516253593875-bd7ba052fbc5?auto=format&fit=crop&w=900&q=80',
+                url: '/descan/menu?desa=mattirobulu&menu=tentang'
             },
             {
                 key: 'koroha',
                 name: 'Desa Koroha',
                 kec: 'Kec. Kodeoha',
-                pillar: 'Maritim • Kakao Sambung Pucuk',
+                pillar: 'Maritim Pesisir • Kakao Unggulan',
                 progress: 68,
                 terisi: 30,
                 total: 44,
                 statusLabel: '68% Terbina',
                 desc: 'Kawasan pesisir maritim Teluk Bone yang berpadu dengan sentra perkebunan kakao sambung pucuk dan kelapa binaan BPS Kolaka Utara.',
                 photo: '/images/desa/koroha.jpg',
-                fallback: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80',
-                url: '/descan/menu?desa=koroha'
+                fallback: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=80',
+                url: '/descan/menu?desa=koroha&menu=tentang'
             }
         ];
 
         let activeShowcaseIndex = 0;
 
+        function resolveVillagePortalUrl(village) {
+            const isStatic = (window.location.protocol === 'file:' || window.location.pathname.endsWith('.html'));
+            return isStatic ? `descan-menu.html?desa=${village.key}&menu=tentang` : village.url;
+        }
+
         function updateShowcasePositions() {
             const total = SHOWCASE_VILLAGES.length;
             const w = window.innerWidth;
 
-            // Geometry & Depth-of-Field Spacing
-            let spacing1 = 430;
-            let spacing2 = 740;
+            // Strong 3D Depth-of-Field Hierarchy: Dominant razor-sharp center card, progressive blur & scale-down on side cards
+            let spacing1 = 455;
+            let spacing2 = 760;
             let scaleSide1 = 0.72;
-            let scaleSide2 = 0.52;
-            let opacitySide1 = 0.55;
-            let opacitySide2 = 0.22;
-            let blurSide1 = '5px';
-            let blurSide2 = '10px';
+            let scaleSide2 = 0.54;
+            let opacitySide1 = 0.60;
+            let opacitySide2 = 0.28;
+            let blurSide1 = '3.5px';
+            let blurSide2 = '7.5px';
             let rotY1 = 16;
-            let rotY2 = 24;
+            let rotY2 = 25;
 
             if (w < 640) {
-                spacing1 = 225;
-                spacing2 = 410;
-                scaleSide1 = 0.70;
-                scaleSide2 = 0.52;
-                opacitySide1 = 0.40;
-                opacitySide2 = 0.0;
-                blurSide1 = '5px';
-                blurSide2 = '10px';
-                rotY1 = 12;
-                rotY2 = 20;
-            } else if (w < 1024) {
-                spacing1 = 330;
-                spacing2 = 580;
+                spacing1 = 235;
+                spacing2 = 415;
                 scaleSide1 = 0.72;
-                scaleSide2 = 0.54;
-                opacitySide1 = 0.55;
-                opacitySide2 = 0.20;
+                scaleSide2 = 0.52;
+                opacitySide1 = 0.42;
+                opacitySide2 = 0.0;
                 blurSide1 = '4px';
                 blurSide2 = '8px';
+                rotY1 = 10;
+                rotY2 = 18;
+            } else if (w < 1024) {
+                spacing1 = 350;
+                spacing2 = 600;
+                scaleSide1 = 0.70;
+                scaleSide2 = 0.52;
+                opacitySide1 = 0.54;
+                opacitySide2 = 0.22;
+                blurSide1 = '3.5px';
+                blurSide2 = '7px';
                 rotY1 = 14;
                 rotY2 = 22;
             }
 
-            SHOWCASE_VILLAGES.forEach((_, i) => {
+            SHOWCASE_VILLAGES.forEach((village, i) => {
                 const card = document.getElementById('showcaseCard-' + i);
                 if (!card) return;
 
@@ -3104,96 +3367,114 @@
                 let pointerEvents = 'auto';
 
                 if (diff === 0) {
-                    // Active center focal card (Maximum prominence & razor-sharp)
+                    // Active Center Focus: Maximum scale, razor-sharp, highest z-index
                     tx = 0;
                     ty = 0;
                     scale = 1;
                     opacity = 1;
                     blur = '0px';
-                    zIndex = 40;
+                    zIndex = 50;
                     rotY = 0;
                     card.classList.add('is-active');
                     card.setAttribute('aria-hidden', 'false');
                 } else if (diff === 1) {
-                    // Immediate Right 1 (Scale-down & blurred)
+                    // Immediate Right: Scaled down & softly blurred background support
                     tx = spacing1;
-                    ty = 16;
+                    ty = 26;
                     scale = scaleSide1;
                     opacity = opacitySide1;
                     blur = blurSide1;
-                    zIndex = 20;
+                    zIndex = 25;
                     rotY = -rotY1;
                     card.classList.remove('is-active');
                     card.setAttribute('aria-hidden', 'true');
                 } else if (diff === -1) {
-                    // Immediate Left 1 (Scale-down & blurred)
+                    // Immediate Left: Scaled down & softly blurred background support
                     tx = -spacing1;
-                    ty = 16;
+                    ty = 26;
                     scale = scaleSide1;
                     opacity = opacitySide1;
                     blur = blurSide1;
-                    zIndex = 20;
+                    zIndex = 25;
                     rotY = rotY1;
                     card.classList.remove('is-active');
                     card.setAttribute('aria-hidden', 'true');
                 } else if (diff === 2) {
-                    // Far Right 2 (Deep scale-down & heavier blur)
+                    // Far Right: Deeper scale-down, stronger blur, lower opacity
                     tx = spacing2;
-                    ty = 30;
+                    ty = 46;
                     scale = scaleSide2;
                     opacity = opacitySide2;
                     blur = blurSide2;
-                    zIndex = 10;
+                    zIndex = 12;
                     rotY = -rotY2;
                     card.classList.remove('is-active');
                     card.setAttribute('aria-hidden', 'true');
                 } else if (diff === -2) {
-                    // Far Left 2 (Deep scale-down & heavier blur)
+                    // Far Left: Deeper scale-down, stronger blur, lower opacity
                     tx = -spacing2;
-                    ty = 30;
+                    ty = 46;
                     scale = scaleSide2;
                     opacity = opacitySide2;
                     blur = blurSide2;
-                    zIndex = 10;
+                    zIndex = 12;
                     rotY = rotY2;
                     card.classList.remove('is-active');
                     card.setAttribute('aria-hidden', 'true');
                 } else {
-                    // Hidden Back Card
+                    // Back Hidden Orbit Card
                     tx = 0;
-                    ty = 50;
-                    scale = 0.45;
+                    ty = 56;
+                    scale = 0.42;
                     opacity = 0;
-                    blur = '14px';
+                    blur = '12px';
                     zIndex = 0;
                     pointerEvents = 'none';
                     card.classList.remove('is-active');
                     card.setAttribute('aria-hidden', 'true');
                 }
 
-                card.style.transform = `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(${scale}) perspective(1200px) rotateY(${rotY}deg)`;
+                card.style.transform = `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(${scale}) perspective(1500px) rotateY(${rotY}deg)`;
                 card.style.opacity = opacity;
                 card.style.filter = `blur(${blur})`;
                 card.style.webkitFilter = `blur(${blur})`;
                 card.style.zIndex = zIndex;
                 card.style.pointerEvents = pointerEvents;
+
+                // Sync animated indicator dot
+                const dot = document.getElementById('showcaseDot-' + i);
+                if (dot) {
+                    dot.classList.toggle('is-active', i === activeShowcaseIndex);
+                    dot.setAttribute('aria-selected', i === activeShowcaseIndex ? 'true' : 'false');
+                }
+
+                // Sync quick selector pill
+                const pill = document.getElementById('showcasePill-' + i);
+                if (pill) {
+                    if (i === activeShowcaseIndex) {
+                        pill.className = 'showcase-quick-pill px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-250 cursor-pointer bg-[#7B2346] text-white shadow-xs';
+                    } else {
+                        pill.className = 'showcase-quick-pill px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-250 cursor-pointer bg-white text-slate-600 border border-slate-200 hover:border-[#DFC3CD] hover:text-[#7B2346]';
+                    }
+                }
             });
 
+            // Update counter text
             const counter = document.getElementById('showcaseCounterText');
             if (counter) {
                 counter.textContent = String(activeShowcaseIndex + 1).padStart(2, '0') + ' / 06';
             }
 
-            SHOWCASE_VILLAGES.forEach((_, i) => {
-                const dot = document.getElementById('showcaseDot-' + i);
-                if (dot) {
-                    if (i === activeShowcaseIndex) {
-                        dot.className = 'w-8 h-2.5 rounded-full bg-[#7B2346] shadow-xs transition-all duration-300 cursor-pointer';
-                    } else {
-                        dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-200 hover:bg-[#C98C9E] transition-all duration-300 cursor-pointer';
-                    }
-                }
-            });
+            // Update active portal CTA button
+            const activeVillage = SHOWCASE_VILLAGES[activeShowcaseIndex];
+            const portalBtn = document.getElementById('showcaseActivePortalBtn');
+            const portalText = document.getElementById('showcaseActivePortalText');
+            if (activeVillage && portalBtn) {
+                portalBtn.href = resolveVillagePortalUrl(activeVillage);
+            }
+            if (activeVillage && portalText) {
+                portalText.textContent = 'Buka Portal ' + activeVillage.name;
+            }
         }
 
         function selectShowcaseVillage(index) {
@@ -3209,12 +3490,67 @@
 
         function onShowcaseCardClick(index) {
             if (index === activeShowcaseIndex) {
-                const isStatic = (window.location.protocol === 'file:' || window.location.pathname.endsWith('.html'));
-                const targetUrl = isStatic ? `descan-menu.html?desa=${SHOWCASE_VILLAGES[index].key}` : `/descan/menu?desa=${SHOWCASE_VILLAGES[index].key}`;
-                navigateToVillage(null, targetUrl);
-            } else {
-                selectShowcaseVillage(index);
+                return;
             }
+            selectShowcaseVillage(index);
+        }
+
+        function renderAllVillagesModal() {
+            const grid = document.getElementById('allVillagesExplorerGrid');
+            if (!grid) return;
+
+            grid.innerHTML = SHOWCASE_VILLAGES.map((v, idx) => {
+                const url = resolveVillagePortalUrl(v);
+                return `
+                    <div class="group bg-white rounded-2xl overflow-hidden border border-[#EAE4E7] hover:border-[#DFC3CD] shadow-xs hover:shadow-lg transition-all duration-300 cursor-pointer flex flex-col justify-between" onclick="closeAllVillagesModal(); selectShowcaseVillage(${idx});">
+                        <div class="w-full h-40 overflow-hidden bg-slate-100 shrink-0">
+                            <img src="${v.photo}" alt="${v.name}" class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" onerror="this.onerror=null; this.src='${v.fallback}';">
+                        </div>
+
+                        <div class="flex-1 p-4 flex flex-col justify-between gap-3 bg-white">
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-[#FAF4F6] text-[#7B2346] text-[10.5px] font-extrabold border border-[#E8CDD5]">
+                                        <i class="bi bi-geo-alt-fill text-[9px] mr-0.5"></i>${v.kec}
+                                    </span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-[#7B2346] text-white text-[10.5px] font-extrabold">
+                                        ${v.statusLabel}
+                                    </span>
+                                </div>
+                                <div>
+                                    <div class="text-[9.5px] font-extrabold uppercase tracking-[0.1em] text-[#912F52]">${v.pillar}</div>
+                                    <h4 class="text-base font-black leading-tight text-[#1E1B1E] mt-0.5">${v.name}</h4>
+                                    <p class="text-[11.5px] text-slate-500 leading-relaxed line-clamp-2 mt-1">${v.desc}</p>
+                                </div>
+                            </div>
+
+                            <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold text-[#7B2346]">${v.terisi}/${v.total} Indikator (${v.progress}%)</span>
+                                <a href="${url}" onclick="event.stopPropagation(); navigateToVillage(event, this.href)" class="w-8 h-8 rounded-full bg-[#FAF4F6] hover:bg-[#7B2346] text-[#7B2346] hover:text-white border border-[#E8CDD5] flex items-center justify-center transition" title="Buka Portal ${v.name}">
+                                    <i class="bi bi-arrow-right text-xs font-bold"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openAllVillagesModal() {
+            const modal = document.getElementById('allVillagesExplorerModal');
+            if (!modal) return;
+            renderAllVillagesModal();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeAllVillagesModal() {
+            const modal = document.getElementById('allVillagesExplorerModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
         }
 
         // Initialize Showcase Controller
@@ -3222,30 +3558,28 @@
             updateShowcasePositions();
             window.addEventListener('resize', updateShowcasePositions);
 
-            // Wheel / Scroll-Driven Interaction on Showcase Stage
+            // Horizontal trackpad / wheel swipe (keeps normal vertical page scroll smooth)
             const stageWrapper = document.getElementById('showcaseStageWrapper');
             if (stageWrapper) {
                 let wheelDeltaAccumulator = 0;
                 let wheelThrottle = false;
 
                 stageWrapper.addEventListener('wheel', (e) => {
-                    e.preventDefault();
-                    if (wheelThrottle) return;
+                    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 6) {
+                        e.preventDefault();
+                        if (wheelThrottle) return;
 
-                    wheelDeltaAccumulator += e.deltaY;
-                    if (Math.abs(wheelDeltaAccumulator) >= 45) {
-                        wheelThrottle = true;
-                        if (wheelDeltaAccumulator > 0) {
-                            navigateShowcase(1);
-                        } else {
-                            navigateShowcase(-1);
+                        wheelDeltaAccumulator += e.deltaX;
+                        if (Math.abs(wheelDeltaAccumulator) >= 40) {
+                            wheelThrottle = true;
+                            navigateShowcase(wheelDeltaAccumulator > 0 ? 1 : -1);
+                            wheelDeltaAccumulator = 0;
+                            setTimeout(() => { wheelThrottle = false; }, 340);
                         }
-                        wheelDeltaAccumulator = 0;
-                        setTimeout(() => { wheelThrottle = false; }, 320);
                     }
                 }, { passive: false });
 
-                // Touch swipe support for mobile
+                // Touch swipe support for mobile & tablet
                 let touchStartX = 0;
                 let touchStartY = 0;
                 stageWrapper.addEventListener('touchstart', (e) => {
@@ -3260,25 +3594,32 @@
                     const diffY = touchEndY - touchStartY;
 
                     if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 35) {
-                        if (diffX < 0) {
-                            navigateShowcase(1);
-                        } else {
-                            navigateShowcase(-1);
-                        }
+                        navigateShowcase(diffX < 0 ? 1 : -1);
                     }
                 }, { passive: true });
             }
 
             // Keyboard navigation (Left / Right Arrow) when Section is in viewport
             window.addEventListener('keydown', (e) => {
+                const allModal = document.getElementById('allVillagesExplorerModal');
+                if (allModal && !allModal.classList.contains('hidden')) {
+                    if (e.key === 'Escape') closeAllVillagesModal();
+                    return;
+                }
+                const lb = document.getElementById('descanLightboxModal');
+                const gm = document.getElementById('descanGaleriModal');
+                if ((lb && !lb.classList.contains('hidden')) || (gm && !gm.classList.contains('hidden'))) {
+                    return;
+                }
+
                 const sec = document.getElementById('desa');
                 if (!sec) return;
                 const rect = sec.getBoundingClientRect();
                 const inView = (rect.top <= window.innerHeight * 0.75 && rect.bottom >= window.innerHeight * 0.25);
                 if (inView) {
-                    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                    if (e.key === 'ArrowRight') {
                         navigateShowcase(1);
-                    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                    } else if (e.key === 'ArrowLeft') {
                         navigateShowcase(-1);
                     }
                 }
