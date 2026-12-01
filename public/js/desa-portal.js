@@ -651,7 +651,7 @@ if (typeof window !== 'undefined') {
 }
 
 // ==============================================================
-// 3. HEADER 3 TINGKAT BUILDER
+// 3. CLEAN TOP BAR BUILDER (DESAIN MINIMALIS BERSIH GAMBAR 2)
 // ==============================================================
 function initVillageHeader(desaKey, targetContainerId = null) {
     if (desaKey) currentPortalDesaKey = desaKey;
@@ -662,443 +662,55 @@ function initVillageHeader(desaKey, targetContainerId = null) {
         || document.getElementById('desaTopHeaderWrapper');
     if (!headerContainer) return;
 
-    // Build Potensi Dropdown Items dynamically based on village
-    let potensiItemsHtml = '';
-    d.wisataPotensi.items.forEach((item, idx) => {
-        potensiItemsHtml += `
-            <button type="button" onclick="selectVillageSubmenu('wisata', 'wisata-item-${idx}', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                <span>${item.icon}</span>
-                <span class="truncate">${item.judul}</span>
-            </button>
-        `;
-    });
-    potensiItemsHtml += `
-        <button type="button" onclick="selectVillageSubmenu('wisata', 'wisata-semua', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors border-t border-slate-100 mt-1 pt-1.5">
-            <span>✨</span>
-            <span>Katalog Potensi Lengkap</span>
-        </button>
-    `;
-
     headerContainer.innerHTML = `
-        <!-- ========================================== -->
-        <!-- TINGKAT 1: TOP BRANDING & PENCARIAN INSTAN -->
-        <!-- ========================================== -->
-        <div class="w-full bg-white border-b border-slate-200 shadow-2xs py-2.5 sm:py-3 px-3 sm:px-6 lg:px-10">
-            <div class="max-w-[1600px] mx-auto flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4">
-                
-                <!-- Logo & Identitas Resmi Desa -->
-                <div class="flex items-center gap-3 sm:gap-4 min-w-0 w-full md:w-auto">
-                    <div class="flex items-center gap-2 shrink-0 bg-slate-50 p-1.5 rounded-xl border border-slate-200">
-                        <img src="/images/logo_kolaka_utara.png" alt="Logo Pemkab Kolaka Utara" class="h-9 sm:h-10 w-auto object-contain">
-                        <div class="h-6 w-[1.5px] bg-slate-300"></div>
-                        <img src="/images/logo_bps.png" alt="Logo BPS" class="h-8 sm:h-9 w-auto object-contain">
-                    </div>
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-2">
-                            <span class="px-2 py-0.5 rounded text-[9.5px] font-black uppercase tracking-wider bg-[#FCE7F3] text-[#7A0C3C] border border-[#FDA4AF]">
-                                DESA CANTIK BPS 2026
-                            </span>
-                            <span class="text-[10px] text-slate-400 hidden sm:inline">• Portal Satu Data Sektoral</span>
-                        </div>
-                        <h1 class="text-sm sm:text-base lg:text-lg font-black text-slate-900 leading-tight tracking-tight uppercase truncate">
-                            ${d.upperTitle}
-                        </h1>
-                        <p class="text-[10.5px] sm:text-xs text-slate-500 font-medium truncate">
-                            Kecamatan ${d.kecamatan}, ${d.kabupaten} • Motto: <span class="text-[#7A0C3C] italic font-semibold">"${d.motto}"</span>
-                        </p>
+        <!-- TOP BAR BERANDA (DESAIN MINIMALIS BERSIH GAMBAR 2) -->
+        <header class="w-full bg-transparent py-3 sm:py-4 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 sm:gap-4">
+                <!-- Left: Judul Beranda & Desa Badge -->
+                <div class="flex items-center gap-3">
+                    <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Beranda</h1>
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8F5E9] text-[#1B4332] border border-emerald-200/60 text-xs font-bold shadow-2xs">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span id="topBarVillageName">${d.name}</span>
                     </div>
                 </div>
 
-                <!-- Input Pencarian Instan, Pemilih 6 Desa, & Tombol Kembali -->
-                <div class="flex flex-wrap items-center gap-2 sm:gap-3 w-full md:w-auto justify-end">
-                    
-                    <!-- Dropdown Pemilih 6 Desa Terbina (Village Switcher) -->
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <span class="text-[11px] font-black text-slate-500 uppercase tracking-wider hidden xl:inline">Pilih Desa:</span>
-                        <select id="villagePortalSwitcherSelect" onchange="switchDedicatedVillage(this.value)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-black text-slate-800 outline-none focus:ring-2 focus:ring-[#7A0C3C] cursor-pointer transition shadow-2xs">
-                            <option value="lapolu" ${d.key === 'lapolu' ? 'selected' : ''}>🌾 Desa Lapolu (Kec. Tiwu)</option>
-                            <option value="tanggeawo" ${d.key === 'tanggeawo' ? 'selected' : ''}>🌱 Desa Tanggeawo (Kec. Tiwu)</option>
-                            <option value="mattirobulu" ${d.key === 'mattirobulu' ? 'selected' : ''}>🌊 Desa Mattiro Bulu (Kec. Tiwu)</option>
-                            <option value="kamisi" ${d.key === 'kamisi' ? 'selected' : ''}>🌴 Desa Kamisi (Kec. Kodeoha)</option>
-                            <option value="koroha" ${d.key === 'koroha' ? 'selected' : ''}>🏔️ Desa Koroha (Kec. Kodeoha)</option>
-                            <option value="malamala" ${d.key === 'malamala' ? 'selected' : ''}>🏛️ Kel. Mala-Mala (Kec. Kodeoha)</option>
-                        </select>
-                    </div>
-
-                    <!-- Search Input -->
-                    <div class="relative flex-1 md:w-60 lg:w-72">
+                <!-- Right: Search Capsule, Village Switcher Dropdown & Kembali ke 6 Desa -->
+                <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full md:w-auto justify-start md:justify-end">
+                    <!-- Search Input Capsule (Image 2 style: 'Cari di tampilan...') -->
+                    <div class="relative flex-1 md:w-64 lg:w-72">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-xs">
+                            <i class="bi bi-search"></i>
+                        </span>
                         <input type="text" id="inputPortalSearch" oninput="filterVillagePortalContent(this.value)" 
-                            placeholder="Cari info, regulasi, layanan..." 
-                            class="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:border-[#7A0C3C] focus:ring-2 focus:ring-emerald-200 outline-none transition-all placeholder:text-slate-400 font-medium">
-                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
+                            placeholder="Cari di tampilan..." 
+                            class="w-full pl-9 pr-4 py-2 text-xs rounded-full bg-white border border-slate-200 focus:border-[#1b4332] focus:ring-2 focus:ring-emerald-200 outline-none transition font-medium text-slate-800 placeholder:text-slate-400 shadow-2xs">
                         <div id="searchDropdownResults" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white rounded-2xl shadow-2xl border border-slate-200 p-2 z-50 max-h-80 overflow-y-auto"></div>
                     </div>
 
-                    <!-- Tombol Kembali ke Portal Utama DESCAN -->
-                    <button type="button" onclick="closeDedicatedVillagePortal()" class="px-3 sm:px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-[#FFF1F2] hover:text-[#7A0C3C] text-slate-700 text-xs font-bold transition flex items-center gap-1.5 shrink-0 border border-slate-200 shadow-2xs hover:border-[#FDA4AF]" title="Kembali ke Beranda Utama Portal DESCAN 6 Desa">
-                        <span>←</span> <span class="hidden sm:inline">Portal Utama DESCAN</span>
-                    </button>
-
-                    <!-- Tombol Masuk Mode Admin / Operator -->
-                    <button type="button" onclick="toggleOperatorDashboardModal()" class="px-3 sm:px-3.5 py-2 rounded-xl bg-[#7A0C3C] hover:bg-[#5C082D] text-white text-xs font-bold transition flex items-center gap-1.5 shrink-0 shadow-sm" title="Buka Alat Operator Desa">
-                        <span>⚙️</span> <span class="hidden lg:inline">Admin DESCAN</span>
-                    </button>
-                </div>
-
-            </div>
-        </div>
-
-        <!-- ======================================================== -->
-        <!-- TINGKAT 2: NAVBAR HIJAU TUA #7A0C3C & 13 MENU DROPDOWN    -->
-        <!-- ======================================================== -->
-        <nav class="w-full bg-[#7A0C3C] text-white shadow-md sticky top-0 z-40">
-            <div class="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between">
-                
-                <!-- Desktop Menu List (13 Menu Utama) -->
-                <div class="hidden lg:flex items-center flex-wrap gap-0.5 text-xs font-bold">
-                    
-                    <!-- 1. Beranda Desa -->
-                    <button type="button" onclick="selectVillageSubmenu('beranda', 'beranda', event)" id="vmenu-beranda" data-menu-key="beranda"
-                        class="vnav-btn vnav-link px-3 py-3 hover:bg-[#5C082D] flex items-center gap-1.5 rounded-t-lg transition border-b-2 border-transparent">
-                        <span>🏠</span> <span>Beranda</span>
-                    </button>
-
-                    <!-- 2. Profil -->
-                    <div class="relative village-dropdown-container" onmouseenter="openVillageDropdown('profil')" onmouseleave="scheduleCloseVillageDropdown('profil')">
-                        <button type="button" id="vmenu-profil" data-menu-key="profil" onclick="toggleVillageDropdown('profil', event)" 
-                            class="vnav-btn vnav-link px-3 py-3 hover:bg-[#5C082D] flex items-center gap-1 transition rounded-t-lg">
-                            <span>Profil</span> <span class="text-[9px] opacity-75">▾</span>
-                        </button>
-                        <div id="vdropdown-profil" onmouseenter="cancelCloseVillageDropdown()" onmouseleave="scheduleCloseVillageDropdown('profil')"
-                            class="village-dropdown-panel hidden absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-2xl border border-slate-200 p-2 min-w-[250px] z-50 animate-fadeIn">
-                            <button type="button" onclick="selectVillageSubmenu('profil', 'profil-umum', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>🏛️</span> <span>Profil ${d.name}</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('profil', 'profil-peta', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>🗺️</span> <span>Peta Wilayah & Batas Dusun</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('profil', 'profil-demografi', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>📊</span> <span>Demografi & Statistik DESCAN</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('profil', 'profil-sejarah', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>📜</span> <span>Sejarah & Asal Usul Desa</span>
-                            </button>
-                        </div>
+                    <!-- Village Switcher Dropdown (Pill Style) -->
+                    <div class="relative shrink-0">
+                        <select id="villagePortalSwitcherSelect" onchange="if(typeof switchVillage === 'function'){ switchVillage(this.value); } if(typeof switchDedicatedVillage === 'function'){ switchDedicatedVillage(this.value); }" 
+                            class="px-3.5 py-2 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-[#1b4332] cursor-pointer transition shadow-2xs">
+                            <option value="malamala" ${d.key === 'malamala' ? 'selected' : ''}>🏛️ Kel. Mala-Mala</option>
+                            <option value="kamisi" ${d.key === 'kamisi' ? 'selected' : ''}>🌴 Desa Kamisi</option>
+                            <option value="lapolu" ${d.key === 'lapolu' ? 'selected' : ''}>🌾 Desa Lapolu</option>
+                            <option value="tanggeawo" ${d.key === 'tanggeawo' ? 'selected' : ''}>🌱 Desa Tanggeawo</option>
+                            <option value="mattirobulu" ${d.key === 'mattirobulu' ? 'selected' : ''}>🌊 Desa Mattiro Bulu</option>
+                            <option value="koroha" ${d.key === 'koroha' ? 'selected' : ''}>🏔️ Desa Koroha</option>
+                        </select>
                     </div>
 
-                    <!-- 3. Pemerintahan -->
-                    <div class="relative village-dropdown-container" onmouseenter="openVillageDropdown('pemerintahan')" onmouseleave="scheduleCloseVillageDropdown('pemerintahan')">
-                        <button type="button" id="vmenu-pemerintahan" data-menu-key="pemerintahan" onclick="toggleVillageDropdown('pemerintahan', event)"
-                            class="vnav-btn vnav-link px-3 py-3 hover:bg-[#5C082D] flex items-center gap-1 transition rounded-t-lg">
-                            <span>Pemerintahan</span> <span class="text-[9px] opacity-75">▾</span>
-                        </button>
-                        <div id="vdropdown-pemerintahan" onmouseenter="cancelCloseVillageDropdown()" onmouseleave="scheduleCloseVillageDropdown('pemerintahan')"
-                            class="village-dropdown-panel hidden absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-2xl border border-slate-200 p-2 min-w-[270px] z-50 animate-fadeIn">
-                            <button type="button" onclick="selectVillageSubmenu('pemerintahan', 'pem-visimisi', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>🎯</span> <span>Visi & Misi Desa MADANI</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('pemerintahan', 'pem-kades', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>👤</span> <span>Profil ${d.kades.title}</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('pemerintahan', 'pem-perangkat', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>👥</span> <span>Perangkat Desa / Aparatur</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('pemerintahan', 'pem-tupoksi', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>📋</span> <span>Tugas & Fungsi (Tupoksi)</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('pemerintahan', 'pem-bpd', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>🏛️</span> <span>Badan Permusyawaratan Desa (BPD)</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('pemerintahan', 'pem-wilayah', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>🏘️</span> <span>Wilayah Administratif Dusun & RT</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- 4. Regulasi -->
-                    <div class="relative village-dropdown-container" onmouseenter="openVillageDropdown('regulasi')" onmouseleave="scheduleCloseVillageDropdown('regulasi')">
-                        <button type="button" id="vmenu-regulasi" data-menu-key="regulasi" onclick="toggleVillageDropdown('regulasi', event)"
-                            class="vnav-btn vnav-link px-3 py-3 hover:bg-[#5C082D] flex items-center gap-1 transition rounded-t-lg">
-                            <span>Regulasi</span> <span class="text-[9px] opacity-75">▾</span>
-                        </button>
-                        <div id="vdropdown-regulasi" onmouseenter="cancelCloseVillageDropdown()" onmouseleave="scheduleCloseVillageDropdown('regulasi')"
-                            class="village-dropdown-panel hidden absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-2xl border border-slate-200 p-2 min-w-[280px] z-50 animate-fadeIn">
-                            <button type="button" onclick="selectVillageSubmenu('regulasi', 'reg-perdes', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>⚖️</span> <span>Produk Hukum Perdes & Perkades</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('regulasi', 'reg-rancangan', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>📝</span> <span>Rancangan Perdes (Uji Publik)</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('regulasi', 'reg-rpjmdes', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>📘</span> <span>RPJMDes 2021 - 2027</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('regulasi', 'reg-rkpdes', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>📑</span> <span>RKPDes Tahun Berjalan 2026</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('regulasi', 'reg-kerjasama', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>🤝</span> <span>Kerja Sama BPS & Universitas</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- 5. Laporan -->
-                    <div class="relative village-dropdown-container" onmouseenter="openVillageDropdown('laporan')" onmouseleave="scheduleCloseVillageDropdown('laporan')">
-                        <button type="button" id="vmenu-laporan" data-menu-key="laporan" onclick="toggleVillageDropdown('laporan', event)"
-                            class="vnav-btn vnav-link px-3 py-3 hover:bg-[#5C082D] flex items-center gap-1 transition rounded-t-lg">
-                            <span>Laporan</span> <span class="text-[9px] opacity-75">▾</span>
-                        </button>
-                        <div id="vdropdown-laporan" onmouseenter="cancelCloseVillageDropdown()" onmouseleave="scheduleCloseVillageDropdown('laporan')"
-                            class="village-dropdown-panel hidden absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-2xl border border-slate-200 p-2 min-w-[270px] z-50 animate-fadeIn">
-                            <button type="button" onclick="selectVillageSubmenu('laporan', 'lap-lppd', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>📄</span> <span>LPPD 2025/2026</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('laporan', 'lap-akhir', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>📁</span> <span>LPPD Akhir Masa Jabatan</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('laporan', 'lap-kehadiran', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>🕒</span> <span>Rekap Kehadiran Aparatur</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('laporan', 'lap-realisasi', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>📈</span> <span>Realisasi Anggaran & Kinerja</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('laporan', 'lap-descan', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>🛡️</span> <span>Laporan Pembinaan Desa Cantik</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- 6. PPID -->
-                    <div class="relative village-dropdown-container" onmouseenter="openVillageDropdown('ppid')" onmouseleave="scheduleCloseVillageDropdown('ppid')">
-                        <button type="button" id="vmenu-ppid" data-menu-key="ppid" onclick="toggleVillageDropdown('ppid', event)"
-                            class="vnav-btn vnav-link px-3 py-3 hover:bg-[#5C082D] flex items-center gap-1 transition rounded-t-lg">
-                            <span>PPID</span> <span class="text-[9px] opacity-75">▾</span>
-                        </button>
-                        <div id="vdropdown-ppid" onmouseenter="cancelCloseVillageDropdown()" onmouseleave="scheduleCloseVillageDropdown('ppid')"
-                            class="village-dropdown-panel hidden absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-2xl border border-slate-200 p-2 min-w-[270px] z-50 animate-fadeIn">
-                            <button type="button" onclick="selectVillageSubmenu('ppid', 'ppid-profil', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>ℹ️</span> <span>Profil PPID & SK Pengelola</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('ppid', 'ppid-daftar', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>📑</span> <span>Daftar Informasi Publik Berkala</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('ppid', 'ppid-form', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>✍️</span> <span>Formulir Permohonan Informasi</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- 7. APBDes -->
-                    <div class="relative village-dropdown-container" onmouseenter="openVillageDropdown('apbdes')" onmouseleave="scheduleCloseVillageDropdown('apbdes')">
-                        <button type="button" id="vmenu-apbdes" data-menu-key="apbdes" onclick="toggleVillageDropdown('apbdes', event)"
-                            class="vnav-btn vnav-link px-3 py-3 hover:bg-[#5C082D] flex items-center gap-1 transition rounded-t-lg">
-                            <span>APBDes</span> <span class="text-[9px] opacity-75">▾</span>
-                        </button>
-                        <div id="vdropdown-apbdes" onmouseenter="cancelCloseVillageDropdown()" onmouseleave="scheduleCloseVillageDropdown('apbdes')"
-                            class="village-dropdown-panel hidden absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-2xl border border-slate-200 p-2 min-w-[270px] z-50 animate-fadeIn">
-                            <button type="button" onclick="selectVillageSubmenu('apbdes', 'apbdes-infografis', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>📊</span> <span>Infografis Realisasi 2026</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('apbdes', 'apbdes-rincian', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>💰</span> <span>Rincian PADes, Dana Desa & ADD</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('apbdes', 'apbdes-belanja', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>🏗️</span> <span>Belanja Bidang Pembangunan & Sosial</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('apbdes', 'apbdes-pertanggungjawaban', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>📜</span> <span>Laporan Pertanggungjawaban APBDes</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- 8. BUMDes -->
-                    <div class="relative village-dropdown-container" onmouseenter="openVillageDropdown('bumdes')" onmouseleave="scheduleCloseVillageDropdown('bumdes')">
-                        <button type="button" id="vmenu-bumdes" data-menu-key="bumdes" onclick="toggleVillageDropdown('bumdes', event)"
-                            class="vnav-btn vnav-link px-3 py-3 hover:bg-[#5C082D] flex items-center gap-1 transition rounded-t-lg">
-                            <span>BUMDes</span> <span class="text-[9px] opacity-75">▾</span>
-                        </button>
-                        <div id="vdropdown-bumdes" onmouseenter="cancelCloseVillageDropdown()" onmouseleave="scheduleCloseVillageDropdown('bumdes')"
-                            class="village-dropdown-panel hidden absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-2xl border border-slate-200 p-2 min-w-[270px] z-50 animate-fadeIn">
-                            <button type="button" onclick="selectVillageSubmenu('bumdes', 'bumdes-profil', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>🏢</span> <span>Profil & Badan Hukum BUMDes</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('bumdes', 'bumdes-unit', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>🌱</span> <span>Unit Usaha Unggulan & Inovasi</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('bumdes', 'bumdes-laporan', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>📊</span> <span>Laporan Keuangan & Kontribusi PADes</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- 9. Lembaga -->
-                    <div class="relative village-dropdown-container" onmouseenter="openVillageDropdown('lembaga')" onmouseleave="scheduleCloseVillageDropdown('lembaga')">
-                        <button type="button" id="vmenu-lembaga" data-menu-key="lembaga" onclick="toggleVillageDropdown('lembaga', event)"
-                            class="vnav-btn vnav-link px-3 py-3 hover:bg-[#5C082D] flex items-center gap-1 transition rounded-t-lg">
-                            <span>Lembaga</span> <span class="text-[9px] opacity-75">▾</span>
-                        </button>
-                        <div id="vdropdown-lembaga" onmouseenter="cancelCloseVillageDropdown()" onmouseleave="scheduleCloseVillageDropdown('lembaga')"
-                            class="village-dropdown-panel hidden absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-2xl border border-slate-200 p-2 min-w-[260px] z-50 animate-fadeIn">
-                            <button type="button" onclick="selectVillageSubmenu('lembaga', 'lem-pkk', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>🌸</span> <span>TP-PKK Desa & Dasawisma</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('lembaga', 'lem-lpmd', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>🤝</span> <span>LPMD / Pemberdayaan</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('lembaga', 'lem-karangtaruna', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>⚡</span> <span>Karang Taruna Desa</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('lembaga', 'lem-posyandu', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>🩺</span> <span>Posyandu & Kader Kesehatan</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('lembaga', 'lem-linmas', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>🛡️</span> <span>Satlinmas & Trantibum</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('lembaga', 'lem-poktan', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>🌾</span> <span>Kelompok Tani (Gapoktan)</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- 10. Wisata & Potensi -->
-                    <div class="relative village-dropdown-container" onmouseenter="openVillageDropdown('wisata')" onmouseleave="scheduleCloseVillageDropdown('wisata')">
-                        <button type="button" id="vmenu-wisata" data-menu-key="wisata" onclick="toggleVillageDropdown('wisata', event)"
-                            class="vnav-btn vnav-link px-3 py-3 hover:bg-[#5C082D] flex items-center gap-1 transition rounded-t-lg">
-                            <span>Potensi & Wisata</span> <span class="text-[9px] opacity-75">▾</span>
-                        </button>
-                        <div id="vdropdown-wisata" onmouseenter="cancelCloseVillageDropdown()" onmouseleave="scheduleCloseVillageDropdown('wisata')"
-                            class="village-dropdown-panel hidden absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-2xl border border-slate-200 p-2 min-w-[260px] z-50 animate-fadeIn">
-                            ${potensiItemsHtml}
-                        </div>
-                    </div>
-
-                    <!-- 11. Budaya -->
-                    <div class="relative village-dropdown-container" onmouseenter="openVillageDropdown('budaya')" onmouseleave="scheduleCloseVillageDropdown('budaya')">
-                        <button type="button" id="vmenu-budaya" data-menu-key="budaya" onclick="toggleVillageDropdown('budaya', event)"
-                            class="vnav-btn vnav-link px-3 py-3 hover:bg-[#5C082D] flex items-center gap-1 transition rounded-t-lg">
-                            <span>Budaya</span> <span class="text-[9px] opacity-75">▾</span>
-                        </button>
-                        <div id="vdropdown-budaya" onmouseenter="cancelCloseVillageDropdown()" onmouseleave="scheduleCloseVillageDropdown('budaya')"
-                            class="village-dropdown-panel hidden absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-2xl border border-slate-200 p-2 min-w-[260px] z-50 animate-fadeIn">
-                            <button type="button" onclick="selectVillageSubmenu('budaya', 'budaya-adat', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>🌿</span> <span>Adat & Tradisi Leluhur Kolut</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('budaya', 'budaya-seni', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>🎭</span> <span>Seni Tari & Musik Tradisional</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('budaya', 'budaya-kearifan', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>🤝</span> <span>Kearifan Lokal & Gotong Royong</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- 12. Masterplan -->
-                    <div class="relative village-dropdown-container" onmouseenter="openVillageDropdown('masterplan')" onmouseleave="scheduleCloseVillageDropdown('masterplan')">
-                        <button type="button" id="vmenu-masterplan" data-menu-key="masterplan" onclick="toggleVillageDropdown('masterplan', event)"
-                            class="vnav-btn vnav-link px-3 py-3 hover:bg-[#5C082D] flex items-center gap-1 transition rounded-t-lg">
-                            <span>Masterplan</span> <span class="text-[9px] opacity-75">▾</span>
-                        </button>
-                        <div id="vdropdown-masterplan" onmouseenter="cancelCloseVillageDropdown()" onmouseleave="scheduleCloseVillageDropdown('masterplan')"
-                            class="village-dropdown-panel hidden absolute left-0 top-full bg-white text-slate-800 rounded-b-xl shadow-2xl border border-slate-200 p-2 min-w-[270px] z-50 animate-fadeIn">
-                            <button type="button" onclick="selectVillageSubmenu('masterplan', 'mp-madani', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>🗺️</span> <span>Masterplan Kawasan MADANI</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('masterplan', 'mp-descan', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>📊</span> <span>Integrasi Statistik DESCAN BPS</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('masterplan', 'mp-digital', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>🌐</span> <span>Rencana Aksi Transformasi Digital</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- 13. Pelayanan -->
-                    <div class="relative village-dropdown-container" onmouseenter="openVillageDropdown('pelayanan')" onmouseleave="scheduleCloseVillageDropdown('pelayanan')">
-                        <button type="button" id="vmenu-pelayanan" data-menu-key="pelayanan" onclick="toggleVillageDropdown('pelayanan', event)"
-                            class="vnav-btn vnav-link px-3.5 py-3 bg-[#eab308] text-slate-900 hover:bg-[#facc15] font-black rounded-lg flex items-center gap-1.5 transition shadow-sm ml-1">
-                            <span>✍️ Pelayanan Online</span> <span class="text-[9px]">▾</span>
-                        </button>
-                        <div id="vdropdown-pelayanan" onmouseenter="cancelCloseVillageDropdown()" onmouseleave="scheduleCloseVillageDropdown('pelayanan')"
-                            class="village-dropdown-panel hidden absolute right-0 top-full bg-white text-slate-800 rounded-b-xl shadow-2xl border border-slate-200 p-2 min-w-[280px] z-50 animate-fadeIn">
-                            <div class="px-3 py-1.5 text-[10px] font-black uppercase text-amber-800 bg-amber-50 rounded-md mb-1">
-                                Layanan Mandiri & Tiket Instan
-                            </div>
-                            <button type="button" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-sku', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>💼</span> <span>Surat Keterangan Usaha (SKU)</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-domisili', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>🏠</span> <span>Surat Keterangan Domisili</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-ktp', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>🆔</span> <span>Pengantar KTP-el</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-kk', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>👨‍👩‍👧</span> <span>Pengantar Kartu Keluarga (KK)</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-tidakmampu', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>🤝</span> <span>Keterangan Tidak Mampu (SKTM)</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-akta', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>📜</span> <span>Akta Kelahiran / Kematian</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-pengaduan', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>📢</span> <span>Aspirasi & Pengaduan Warga</span>
-                            </button>
-                            <button type="button" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-pst', event)" class="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] rounded-lg transition-colors">
-                                <span>📊</span> <span>Pojok Statistik (PST) BPS</span>
-                            </button>
-                        </div>
-                    </div>
-
-                </div>
-
-                <!-- Mobile Hamburger Button -->
-                <div class="flex items-center justify-between w-full lg:hidden py-2.5">
-                    <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-emerald-100">
-                        <span>🧭</span> <span>Menu Resmi ${d.name}</span>
-                    </div>
-                    <button type="button" onclick="toggleVillageMobileNav()" class="p-1.5 rounded-lg bg-[#5C082D] text-white hover:bg-[#5C082D] transition">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    <!-- Tombol Kembali ke 6 Desa -->
+                    <button type="button" onclick="closeDedicatedVillagePortal()" 
+                        class="px-3.5 py-2 rounded-full bg-white hover:bg-emerald-50 hover:text-[#1b4332] text-slate-700 text-xs font-bold transition flex items-center gap-1.5 shrink-0 border border-slate-200 shadow-2xs cursor-pointer" 
+                        title="Kembali ke Beranda Utama 6 Desa">
+                        <i class="bi bi-grid-3x3-gap-fill text-[#1b4332]"></i>
+                        <span class="hidden sm:inline">6 Desa</span>
                     </button>
                 </div>
-
             </div>
-
-            <!-- Mobile Nav Collapsible Content -->
-            <div id="villageMobileNavContent" class="hidden lg:hidden bg-[#034d28] border-t border-emerald-700/60 p-4 max-h-[70vh] overflow-y-auto space-y-1.5 text-xs font-semibold">
-                <button type="button" onclick="selectVillageSubmenu('beranda', 'beranda', event); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-[#5C082D]">🏠 Beranda Desa</button>
-                <button type="button" onclick="selectVillageSubmenu('profil', 'profil-umum', event); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-[#5C082D]">🏛️ Profil Wilayah</button>
-                <button type="button" onclick="selectVillageSubmenu('pemerintahan', 'pem-visimisi', event); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-[#5C082D]">🎯 Pemerintahan & Visi Misi</button>
-                <button type="button" onclick="selectVillageSubmenu('regulasi', 'reg-perdes', event); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-[#5C082D]">⚖️ Regulasi & Perdes</button>
-                <button type="button" onclick="selectVillageSubmenu('laporan', 'lap-lppd', event); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-[#5C082D]">📄 Laporan LPPD & Evaluasi</button>
-                <button type="button" onclick="selectVillageSubmenu('ppid', 'ppid-profil', event); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-[#5C082D]">ℹ️ PPID Informasi Publik</button>
-                <button type="button" onclick="selectVillageSubmenu('apbdes', 'apbdes-infografis', event); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-[#5C082D]">📊 Transparansi APBDes</button>
-                <button type="button" onclick="selectVillageSubmenu('bumdes', 'bumdes-profil', event); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-[#5C082D]">🏢 BUMDes Ekonomi Desa</button>
-                <button type="button" onclick="selectVillageSubmenu('lembaga', 'lem-pkk', event); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-[#5C082D]">🌸 Kelembagaan (PKK/LPMD)</button>
-                <button type="button" onclick="selectVillageSubmenu('wisata', 'wisata-semua', event); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-[#5C082D]">🏖️ Potensi & Wisata</button>
-                <button type="button" onclick="selectVillageSubmenu('budaya', 'budaya-adat', event); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-[#5C082D]">🌿 Budaya & Kearifan Lokal</button>
-                <button type="button" onclick="selectVillageSubmenu('masterplan', 'mp-madani', event); toggleVillageMobileNav();" class="w-full text-left py-2 px-3 rounded hover:bg-[#5C082D]">🗺️ Masterplan Desa MADANI</button>
-                <button type="button" onclick="selectVillageSubmenu('pelayanan', 'pelayanan-sku', event); toggleVillageMobileNav();" class="w-full text-left py-2.5 px-3 rounded bg-amber-500 text-slate-900 font-black mt-2">✍️ Pelayanan Surat Mandiri</button>
-            </div>
-        </nav>
-
-        <!-- ======================================================== -->
-        <!-- TINGKAT 3: SEKILAS INFO RUNNING TEXT (MARQUEE HIJAU LEMBUT) -->
-        <!-- ======================================================== -->
-        <div class="w-full bg-[#ecfdf5] border-b border-[#FCE7F3]/90 py-1.5 px-3 sm:px-6">
-            <div class="max-w-[1600px] mx-auto flex items-center gap-3 text-xs">
-                <span class="px-2.5 py-0.5 rounded-md bg-[#7A0C3C] text-white text-[10px] font-black uppercase tracking-wider shrink-0 flex items-center gap-1 shadow-2xs">
-                    <span>📢</span> <span>SEKILAS INFO</span>
-                </span>
-                <div class="overflow-hidden relative w-full select-none">
-                    <marquee behavior="scroll" direction="left" scrollamount="5" class="text-emerald-950 font-bold">
-                        🌿 [Jadwal Pelayanan] Kantor ${d.name} buka Senin - Jumat pukul 08.00 - 15.30 WITA • 
-                        📊 [Satu Data Desa] Pendataan Sektoral & Pemutakhiran Data PODES BPS Kolaka Utara 2026 sedang berlangsung di seluruh Dusun • 
-                        📝 [Layanan Mandiri] Pengajuan Surat Keterangan Usaha (SKU), Domisili, dan Pengantar KTP dapat dilakukan online melalui menu Pelayanan dengan nomor tiket instan • 
-                        🛡️ [BPS Kolaka Utara] Pembinaan 44 Indikator Desa Cinta Statistik (DESCAN) untuk mewujudkan kemandirian data desa presisi.
-                    </marquee>
-                </div>
-            </div>
-        </div>
+        </header>
     `;
 }
 
