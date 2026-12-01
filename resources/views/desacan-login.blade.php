@@ -106,7 +106,7 @@
                 
                 <!-- Background ambient image blurred -->
                 <div class="absolute inset-0 z-0 opacity-20 pointer-events-none">
-                    <img id="sideDesaBgPhoto" src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=80" alt="Background Desa" class="w-full h-full object-cover">
+                    <img id="sideDesaBgPhoto" src="/images/desa/kamisi.jpg" onerror="this.src='/images/desa/kamisi.jpg'" alt="Background Desa" class="w-full h-full object-cover">
                 </div>
 
                 <div class="relative z-10 space-y-4">
@@ -117,10 +117,10 @@
 
                     <!-- Village Feature Landscape Photo Card -->
                     <div class="relative w-full h-44 sm:h-52 rounded-2xl overflow-hidden border-2 border-white/20 shadow-2xl group">
-                        <img id="sideDesaHeroPhoto" src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1000&q=90" alt="Foto Desa" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                        <img id="sideDesaHeroPhoto" src="/images/desa/kamisi.jpg" onerror="this.src='/images/desa/kamisi.jpg'" alt="Foto Desa" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
                         <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent flex flex-col justify-end p-4">
                             <span class="text-[10px] font-bold text-amber-300 uppercase tracking-widest" id="sideDesaKecamatanTag">Kec. Kodeoha • Kab. Kolaka Utara</span>
-                            <h2 id="sideDesaHeroTitle" class="text-xl sm:text-2xl font-black text-white leading-tight">Desa Kalu Kaluku</h2>
+                            <h2 id="sideDesaHeroTitle" class="text-xl sm:text-2xl font-black text-white leading-tight">Desa Kamisi</h2>
                         </div>
                     </div>
 
@@ -152,19 +152,22 @@
                         <h1 class="text-2xl font-black text-slate-900 tracking-tight">Masuk ke Dashboard Desa</h1>
                         <p class="text-sm text-slate-500 mt-1">Gunakan akun resmi desa binaan untuk melanjutkan.</p>
 
-                        <form id="mainLoginForm" onsubmit="handleMainLoginSubmit(event)" autocomplete="off" class="space-y-4 mt-7">
+                        <form id="mainLoginForm" method="POST" action="{{ route('login.post') }}" onsubmit="handleMainLoginSubmit(event)" autocomplete="off" class="space-y-4 mt-7">
+                            @csrf
+                            <input type="hidden" name="source" value="descan">
+                            <input type="hidden" name="redirect_to" value="/descan/admin">
 
                             <div id="loginErrorAlert" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2.5">
                                 <svg class="w-4 h-4 shrink-0 text-rose-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
                                 <span id="loginErrorText" class="font-medium">Email atau kata sandi tidak cocok.</span>
                             </div>
 
-                            <!-- Email -->
+                            <!-- Email / Username -->
                             <div>
-                                <label for="inpEmail" class="block text-xs font-bold text-slate-700 mb-1.5">Email Akun Desa</label>
+                                <label for="inpEmail" class="block text-xs font-bold text-slate-700 mb-1.5">Email / Username Akun</label>
                                 <div class="relative">
                                     <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm"><i class="bi bi-envelope-fill"></i></span>
-                                    <input type="email" id="inpEmail" required autocomplete="off" placeholder="admin.nama_desa@descan.bps.go.id" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500">
+                                    <input type="text" id="inpEmail" name="login" required autocomplete="off" placeholder="admin@bps.go.id atau admin.desa@descan.bps.go.id" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500">
                                 </div>
                             </div>
 
@@ -173,7 +176,7 @@
                                 <label for="inpPassword" class="block text-xs font-bold text-slate-700 mb-1.5">Kata Sandi</label>
                                 <div class="relative">
                                     <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm"><i class="bi bi-lock-fill"></i></span>
-                                    <input type="password" id="inpPassword" required autocomplete="new-password" placeholder="Masukkan kata sandi" class="w-full pl-10 pr-12 py-3 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500">
+                                    <input type="password" id="inpPassword" name="password" required autocomplete="new-password" placeholder="Masukkan kata sandi" class="w-full pl-10 pr-12 py-3 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500">
                                     <button type="button" onclick="togglePassVisibility()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 text-sm cursor-pointer" title="Lihat/Sembunyikan Sandi"><i id="eyePassIcon" class="bi bi-eye"></i></button>
                                 </div>
                             </div>
@@ -191,6 +194,14 @@
                         <div class="grid grid-cols-2 gap-2">
                             <button type="button" onclick="autoFillActiveCredentials()" class="py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-bold text-xs transition cursor-pointer flex items-center justify-center gap-1.5"><i class="bi bi-lightning-charge-fill text-amber-600 text-sm"></i><span>Isi Sandi Otomatis</span></button>
                             <button type="button" onclick="loginAsGuestViewer()" class="py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold text-xs transition cursor-pointer flex items-center justify-center gap-1.5"><i class="bi bi-eye-fill text-emerald-600 text-sm"></i><span>Masuk sebagai Tamu</span></button>
+                        </div>
+
+                        <!-- Jalan Pintas Login Master Admin BPS (Pembina Desa Cantik) -->
+                        <div class="mt-4 pt-3 border-t border-slate-100">
+                            <button type="button" onclick="fillBpsAdminCredentials()" class="w-full py-2.5 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 font-bold text-xs transition cursor-pointer flex items-center justify-center gap-2 shadow-2xs">
+                                <i class="bi bi-shield-lock-fill text-blue-600"></i>
+                                <span>Masuk sebagai Master Admin BPS (Pembina)</span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -297,6 +308,15 @@
             }
         }
 
+        function fillBpsAdminCredentials() {
+            selectLoginDesa('admin');
+            const emailInp = document.getElementById('inpEmail');
+            const passInp = document.getElementById('inpPassword');
+            if (emailInp) emailInp.value = 'admin@bps.go.id';
+            if (passInp) passInp.value = 'bps7408';
+            showLoginToast('✓ Kredensial Master Admin BPS terisi otomatis!');
+        }
+
         function togglePassVisibility() {
             const inp = document.getElementById('inpPassword');
             const eyeIcon = document.getElementById('eyePassIcon');
@@ -311,15 +331,55 @@
             }
         }
 
-        function handleMainLoginSubmit(e) {
+        async function handleMainLoginSubmit(e) {
             e.preventDefault();
+            const form = document.getElementById('mainLoginForm');
             const emailInp = document.getElementById('inpEmail');
             const passInp = document.getElementById('inpPassword');
             const errBox = document.getElementById('loginErrorAlert');
             const errText = document.getElementById('loginErrorText');
+            const submitBtn = form ? form.querySelector('button[type="submit"]') : null;
 
-            const email = emailInp ? emailInp.value : '';
+            const email = emailInp ? emailInp.value.trim() : '';
             const pass = passInp ? passInp.value : '';
+
+            // Khusus Akun Administrator BPS: Autentikasi langsung ke server session Laravel
+            if (email.toLowerCase() === 'admin@bps.go.id' || email.toLowerCase() === 'admin') {
+                const csrfToken = form ? (form.querySelector('input[name="_token"]')?.value || '') : '';
+                try {
+                    if (submitBtn) submitBtn.disabled = true;
+                    showLoginToast('✓ Memverifikasi kredensial Administrator BPS...');
+                    const resp = await fetch("{{ route('login.post') }}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken
+                        },
+                        body: JSON.stringify({ login: email, password: pass, source: 'descan', redirect_to: '/descan/admin' })
+                    });
+                    const data = await resp.json();
+                    if (resp.ok && data.success) {
+                        const adminAcc = (typeof DESCAN_ACCOUNTS !== 'undefined' && DESCAN_ACCOUNTS.admin) ? DESCAN_ACCOUNTS.admin : { desaKey: 'admin', desaName: 'BPS Kabupaten Kolaka Utara', role: 'Pembina Utama Desa Cantik' };
+                        setDescanAuth(adminAcc);
+                        showLoginToast('✓ Login Berhasil! Mengalihkan ke Master Admin Desa Cantik BPS...');
+                        setTimeout(() => {
+                            window.location.href = data.redirect || '/descan/admin';
+                        }, 500);
+                        return;
+                    } else {
+                        if (submitBtn) submitBtn.disabled = false;
+                        if (errBox && errText) {
+                            errText.textContent = data.message || 'Email atau kata sandi administrator tidak cocok.';
+                            errBox.classList.remove('hidden');
+                        }
+                        return;
+                    }
+                } catch(err) {
+                    if (form) form.submit();
+                    return;
+                }
+            }
 
             const result = validateDescanLogin(email, pass, currentSelectedDesa);
 
@@ -343,7 +403,11 @@
             showLoginToast(`✓ Berhasil login sebagai ${result.account.desaName}! Mengarahkan ke dashboard...`);
 
             setTimeout(() => {
-                window.location.href = `/descan/menu?desa=${result.account.desaKey}&menu=dashboard`;
+                if (result.account.desaKey === 'admin') {
+                    window.location.href = `/descan/admin`;
+                } else {
+                    window.location.href = `/descan/menu?desa=${result.account.desaKey}&menu=dashboard`;
+                }
             }, 700);
         }
 

@@ -10,7 +10,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Login Administrator - Desa Madani BPS &amp; Pemkab Kolaka Utara</title>
+    <title>Login Administrator - Desa Madani Kabupaten Kolaka Utara</title>
     
     <!-- Google Fonts: Plus Jakarta Sans, Cinzel & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -87,7 +87,7 @@
 
             <!-- Top Branding Header -->
             <div class="relative z-10 flex items-center justify-between">
-                <a href="/portal" class="flex items-center gap-3.5 group cursor-pointer focus:outline-none transition-transform hover:scale-[1.01]" title="Buka Portal Publik Desa Madani">
+                <a href="/portal" class="flex items-center gap-3.5 group cursor-pointer focus:outline-none transition-transform hover:scale-[1.01]" title="Buka Portal Desa Madani">
                     <div class="flex items-center gap-2 bg-white/10 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-white/20 shadow-lg group-hover:bg-white/15 transition">
                         <img src="/images/logo_kolaka_utara.png" alt="Pemkab Kolaka Utara" class="h-9 w-auto object-contain drop-shadow" title="Pemerintah Kabupaten Kolaka Utara">
                         <div class="h-5 w-[1px] bg-white/30"></div>

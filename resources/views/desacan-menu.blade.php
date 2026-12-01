@@ -535,12 +535,12 @@
     <aside id="dcSidebar">
         <!-- 1. Header Sidebar: Penempatan Logo BPS & Kolaka Utara + Tombol Tutup Sidebar -->
         <div class="px-3.5 py-3.5 flex items-center justify-between border-b border-[#e5e9e7] bg-gradient-to-r from-emerald-50/50 via-white to-white relative">
-            <div class="flex items-center gap-2 bg-white/95 px-2.5 py-1.5 rounded-2xl border border-slate-200/90 shadow-2xs shrink-0 ring-1 ring-slate-900/5">
+            <a href="/login" class="flex items-center gap-2 bg-white/95 px-2.5 py-1.5 rounded-2xl border border-slate-200/90 shadow-2xs shrink-0 ring-1 ring-slate-900/5 hover:scale-105 transition cursor-pointer" title="Masuk ke Portal Login (Admin BPS & Operator Desa)">
                 <img src="/images/logo_kolaka_utara.png" alt="Pemkab Kolaka Utara" class="h-7 w-auto object-contain" title="Pemerintah Kabupaten Kolaka Utara">
                 <img src="/images/logo_bps.png" alt="BPS Kolut" class="h-7 w-auto object-contain" title="Badan Pusat Statistik Kolaka Utara">
                 <div class="h-5 w-[1px] bg-slate-200"></div>
                 <img src="/logo-descan.png" alt="Desa Cantik" class="h-7 w-auto object-contain" title="Desa Cantik - Desa Cinta Statistik">
-            </div>
+            </a>
             
             <!-- Tombol Tutup/Sembunyikan Sidebar di Ujung Sidebar (<) -->
             <button type="button" onclick="toggleDcSidebar()" id="btnSidebarClose" 
@@ -569,10 +569,6 @@
 
             <!-- Kelompok 2: KAPASITAS & EDUKASI -->
             <div class="dc-nav-label">Kapasitas &amp; Edukasi</div>
-            <button type="button" onclick="switchNavMenu('video')" id="nav-video" class="nav-tab">
-                <span class="dc-ico"><i class="bi bi-play-circle-fill"></i></span>
-                <span>Video Mikrolearning</span>
-            </button>
             <button type="button" onclick="switchNavMenu('pretest')" id="nav-pretest" class="nav-tab">
                 <span class="dc-ico"><i class="bi bi-patch-question-fill"></i></span>
                 <span>Pre-test &amp; Post-test</span>
@@ -1351,14 +1347,14 @@
                                 <button type="button" class="w-full rounded-xl py-2 text-xs bg-[#eef3f8] hover:bg-[#e3ebf3]">Lihat Kalender Lengkap</button>
                             </div>
                                 <div id="dcTutorial" class="dc-card">
-                                <div class="flex justify-between items-center mb-3"><h6 class="font-bold text-sm">Tutorial Pilihan</h6><span onclick="switchNavMenu('video')" class="dc-link">Semua Video</span></div>
-                                <div onclick="switchNavMenu('video')" class="relative rounded-xl text-white mb-3 cursor-pointer overflow-hidden" style="height:120px;background:linear-gradient(135deg,#0a4d36,#2f8f6a);">
-                                    <span class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 text-[#0f6b4a] flex items-center justify-center">▶</span>
-                                    <span class="absolute bottom-0 left-0 p-2 text-[11px]"><b>Tutorial 04: Pengisian Kuesioner PODES</b><br><span class="opacity-80">Durasi: 14 menit • Tim Teknis BPS</span></span>
+                                    <div class="flex justify-between items-center mb-3"><h6 class="font-bold text-sm">Pedoman Statistik</h6><span onclick="switchNavMenu('buku')" class="dc-link">Buka Buku</span></div>
+                                    <div onclick="switchNavMenu('buku')" class="relative rounded-xl text-white mb-3 cursor-pointer overflow-hidden p-3 flex flex-col justify-end" style="height:120px;background:linear-gradient(135deg,#0a4d36,#2f8f6a);">
+                                        <span class="text-[11px] font-bold">Buku Pedoman &amp; Modul Desa Cantik</span>
+                                        <span class="text-[10px] opacity-80">Standar Satu Data Indonesia • BPS RI</span>
+                                    </div>
+                                    <div class="flex justify-between text-xs mb-2"><span>📖 Standar Data Desa Indonesia</span><span class="text-slate-500">PDF</span></div>
+                                    <div class="flex justify-between text-xs"><span>📖 Petunjuk Teknis PODES</span><span class="text-slate-500">PDF</span></div>
                                 </div>
-                                <div class="flex justify-between text-xs mb-2"><span>▶ Memahami Standar Data Indonesia</span><span class="text-slate-500">08:20</span></div>
-                                <div class="flex justify-between text-xs"><span>▶ Pengolahan Data Monografi Desa</span><span class="text-slate-500">11:45</span></div>
-                            </div>
                             </div>
                         </div>
                     </div>
@@ -3170,8 +3166,8 @@
                                 <!-- 4 Key Feature Checklist Pills (Compact) -->
                                 <div class="grid grid-cols-2 sm:grid-cols-2 gap-2 pt-1">
                                     <div class="flex items-center gap-2 text-xs font-semibold text-white/95 bg-white/10 backdrop-blur-md px-3 py-2 rounded-xl border border-white/15 shadow-2xs hover:bg-white/15 transition">
-                                        <span class="w-6 h-6 rounded-lg bg-emerald-500/30 flex items-center justify-center text-emerald-300 shrink-0 text-xs"><i class="bi bi-camera-video-fill"></i></span>
-                                        <span class="text-[11px] sm:text-xs">Video Microlearning</span>
+                                        <span class="w-6 h-6 rounded-lg bg-emerald-500/30 flex items-center justify-center text-emerald-300 shrink-0 text-xs"><i class="bi bi-journal-bookmark-fill"></i></span>
+                                        <span class="text-[11px] sm:text-xs">Modul Pembelajaran Statistik</span>
                                     </div>
                                     <div class="flex items-center gap-2 text-xs font-semibold text-white/95 bg-white/10 backdrop-blur-md px-3 py-2 rounded-xl border border-white/15 shadow-2xs hover:bg-white/15 transition">
                                         <span class="w-6 h-6 rounded-lg bg-emerald-500/30 flex items-center justify-center text-teal-300 shrink-0 text-xs"><i class="bi bi-file-earmark-spreadsheet-fill"></i></span>
@@ -3189,7 +3185,7 @@
 
                                 <!-- Action Call-To-Action (CTA) Buttons -->
                                 <div class="flex flex-wrap items-center gap-3 pt-2">
-                                    <button type="button" onclick="switchNavMenu('video')" class="py-2.5 px-5 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 hover:from-amber-300 hover:to-yellow-200 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-500/25 transition transform hover:-translate-y-0.5 flex items-center gap-2 cursor-pointer">
+                                    <button type="button" onclick="switchNavMenu('pretest')" class="py-2.5 px-5 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 hover:from-amber-300 hover:to-yellow-200 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-500/25 transition transform hover:-translate-y-0.5 flex items-center gap-2 cursor-pointer">
                                         <span>Mulai Belajar Sekarang</span>
                                         <i class="bi bi-arrow-right-short text-lg leading-none"></i>
                                     </button>
@@ -3286,45 +3282,14 @@
                                 <div>
                                     <h3 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
                                         <span>Modul Pembelajaran Utama</span>
-                                        <span class="text-xs font-bold text-emerald-800 bg-emerald-100 border border-emerald-200 px-2.5 py-0.5 rounded-full">3 Modul Terpadu</span>
+                                        <span class="text-xs font-bold text-emerald-800 bg-emerald-100 border border-emerald-200 px-2.5 py-0.5 rounded-full">2 Modul Terpadu</span>
                                     </h3>
                                     <p class="text-xs text-slate-500 mt-0.5">Kurikulum standar BPS Satu Data Indonesia untuk Agen Statistik Desa.</p>
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                <!-- Card 1: Video Mikrolearning -->
-                                <div class="bg-white rounded-3xl p-4 border border-slate-200/90 shadow-xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group cursor-pointer" onclick="switchNavMenu('video')">
-                                    <div>
-                                        <!-- Top Preview Banner with 3D Play Visual -->
-                                        <div class="h-28 sm:h-32 rounded-2xl bg-gradient-to-br from-[#0c3f29] via-[#0f6b4a] to-[#10b981] relative overflow-hidden flex items-center justify-center shadow-inner group-hover:scale-[1.02] transition duration-300">
-                                            <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.2),transparent_70%)]"></div>
-                                            <!-- Floating Tags -->
-                                            <span class="absolute top-2.5 left-2.5 text-[9px] font-black uppercase tracking-wider text-emerald-100 bg-black/40 backdrop-blur-md px-2 py-0.5 rounded-md border border-white/20">VIDEO MATERI</span>
-                                            <span class="absolute top-2.5 right-2.5 text-[9px] font-black text-white bg-emerald-900/60 backdrop-blur-md px-2 py-0.5 rounded-md border border-white/20">5-7 Menit</span>
-                                            <!-- Center 3D Play Icon -->
-                                            <div class="w-11 h-11 rounded-full bg-white/20 backdrop-blur-md border border-white/40 flex items-center justify-center text-white text-xl shadow-lg group-hover:scale-110 transition duration-300">
-                                                <i class="bi bi-play-fill text-2xl ml-0.5"></i>
-                                            </div>
-                                        </div>
-
-                                        <!-- Title & 1-Line Description -->
-                                        <h4 class="font-black text-slate-900 text-sm mt-3 group-hover:text-emerald-700 transition">Video Mikrolearning Desa Cantik</h4>
-                                        <p class="text-xs text-slate-500 mt-1 leading-relaxed line-clamp-1" title="Video microlearning tata cara pengumpulan data dan standarisasi statistik desa.">
-                                            Video microlearning tata cara pengumpulan data dan standarisasi statistik desa.
-                                        </p>
-                                    </div>
-
-                                    <div class="mt-4 pt-3 border-t border-slate-100">
-                                        <button type="button" onclick="event.stopPropagation(); switchNavMenu('video')" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-black text-xs shadow-md shadow-emerald-700/20 hover:shadow-emerald-700/30 transition flex items-center justify-center gap-1.5 cursor-pointer">
-                                            <i class="bi bi-play-fill text-sm"></i>
-                                            <span>Tonton Video</span>
-                                            <i class="bi bi-arrow-right text-xs"></i>
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <!-- Card 2: Pre-test & Post-test -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <!-- Card 1: Pre-test & Post-test -->
                                 <div class="bg-white rounded-3xl p-4 border border-slate-200/90 shadow-xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group cursor-pointer" onclick="switchNavMenu('pretest')">
                                     <div>
                                         <!-- Top Preview Banner with 3D Test Visual -->
@@ -3415,18 +3380,18 @@
                                         <span class="text-[7.5px] font-extrabold text-emerald-200 bg-emerald-900/70 px-1 rounded">Selesai</span>
                                     </div>
 
-                                    <!-- Tahap 2: Video - SEDANG AKTIF / DIKERJAKAN (Border Kuning Menyala + Animasi) -->
-                                    <div onclick="switchNavMenu('video')" title="Tahap 2: Sedang Aktif - Tonton Video Mikrolearning" class="p-2 rounded-2xl bg-amber-500/20 border-2 border-amber-300 ring-2 ring-amber-400/40 text-amber-200 shadow-[0_0_18px_rgba(245,158,11,0.35)] flex flex-col items-center justify-center gap-1 cursor-pointer hover:scale-105 transition group relative animate-pulse">
+                                    <!-- Tahap 2: Pedoman & Modul - SEDANG AKTIF / DIKERJAKAN -->
+                                    <div onclick="switchNavMenu('buku')" title="Tahap 2: Sedang Aktif - Pelajari Buku Pedoman & Modul" class="p-2 rounded-2xl bg-amber-500/20 border-2 border-amber-300 ring-2 ring-amber-400/40 text-amber-200 shadow-[0_0_18px_rgba(245,158,11,0.35)] flex flex-col items-center justify-center gap-1 cursor-pointer hover:scale-105 transition group relative">
                                         <div class="relative">
-                                            <i class="bi bi-play-circle-fill text-amber-300 text-base"></i>
+                                            <i class="bi bi-journal-bookmark-fill text-amber-300 text-base"></i>
                                             <span class="absolute -top-1.5 -right-2 w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
                                         </div>
-                                        <span class="text-[9px] font-black text-amber-200">Video</span>
+                                        <span class="text-[9px] font-black text-amber-200">Pedoman</span>
                                         <span class="text-[7.5px] font-extrabold text-slate-950 bg-amber-300 px-1 rounded">Aktif</span>
                                     </div>
 
                                     <!-- Tahap 3: Posttest - TERKUNCI (Opacity Rendah + Ikon Gembok) -->
-                                    <div onclick="showToast('⚠️ Selesaikan materi video mikrolearning terlebih dahulu untuk membuka Post-test.')" title="Tahap 3: Post-test terkunci" class="p-2 rounded-2xl bg-white/5 border border-white/10 opacity-60 text-white/50 flex flex-col items-center justify-center gap-1 cursor-not-allowed hover:opacity-80 transition relative">
+                                    <div onclick="showToast('⚠️ Selesaikan materi buku pedoman terlebih dahulu untuk membuka Post-test.')" title="Tahap 3: Post-test terkunci" class="p-2 rounded-2xl bg-white/5 border border-white/10 opacity-60 text-white/50 flex flex-col items-center justify-center gap-1 cursor-not-allowed hover:opacity-80 transition relative">
                                         <div class="relative">
                                             <i class="bi bi-patch-question-fill text-white/40 text-base"></i>
                                             <span class="absolute -top-1.5 -right-2 w-3.5 h-3.5 rounded-full bg-slate-800 text-amber-300 flex items-center justify-center text-[8px]"><i class="bi bi-lock-fill"></i></span>
@@ -3595,267 +3560,7 @@
         </div>
     </div>
 
-                <div id="view-video" class="menu-view-container hidden space-y-6 animate-in fade-in duration-200">
-                    <!-- 1. Header Video Mikrolearning (Ikon Lucide PlayCircle Hijau & Tombol Navigasi Tunggal) -->
-                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div class="flex items-center gap-3.5">
-                            <div class="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-emerald-600 p-2.5 shadow-2xs shrink-0">
-                                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="12" r="10"></circle>
-                                    <polygon points="10 8 16 12 10 16 10 8" fill="currentColor"></polygon>
-                                </svg>
-                            </div>
-                            <div>
-                                <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Video Mikrolearning</h2>
-                                <p class="text-xs text-slate-500 mt-0.5">Video edukasi microlearning Desa Cantik BPS</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2 self-start sm:self-auto">
-                            <button type="button" onclick="switchNavMenu('pembelajaran')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-200 hover:text-emerald-800 text-slate-700 text-xs font-bold transition shadow-2xs cursor-pointer">
-                                <i class="bi bi-arrow-left text-sm"></i>
-                                <span>← Kembali ke Menu Pembelajaran</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- 2. Konten Utama: 2 Kolom (Video Player + Playlist Materi) -->
-                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-                        
-                        <!-- Kolom Kiri (lg:col-span-2): Video Player + CTA + Poin Penting Pembelajaran -->
-                        <div class="lg:col-span-2 space-y-5">
-                            
-                            <!-- Card Pemutar Video Utama -->
-                            <div class="p-5 sm:p-6 rounded-2xl border-2 border-emerald-300/80 bg-white shadow-2xs space-y-4">
-                                <div>
-                                    <div class="flex items-center justify-between gap-2 flex-wrap">
-                                        <span class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-black tracking-wide">
-                                            [2. TONTON VIDEO MICROLEARNING]
-                                        </span>
-                                        <span id="currentVideoDurationBadge" class="text-[11px] font-black text-emerald-800 bg-emerald-100 border border-emerald-200 px-2.5 py-0.5 rounded-lg">
-                                            Durasi: 4 Menit
-                                        </span>
-                                    </div>
-                                    <h3 id="currentVideoTitle" class="font-black text-slate-900 text-base sm:text-lg mt-3">
-                                        Profil &amp; Pengenalan Desa Cantik
-                                    </h3>
-                                    <p id="currentVideoSubtitle" class="text-xs text-slate-500 mt-0.5">
-                                        Materi Seri 1 • Video Edukasi Desa Cantik BPS Kolaka Utara
-                                    </p>
-                                    
-                                    <!-- Video Embed Player Container with Click-to-Play Overlay -->
-                                    <div class="mt-3 relative w-full aspect-video rounded-xl overflow-hidden bg-slate-950 shadow-md border border-slate-200 group">
-                                        <iframe id="mainVideoIframe" class="w-full h-full" src="https://www.youtube.com/embed/RXV4X0cOIA0?enablejsapi=1&rel=0" title="Video Edukasi Desa Cantik BPS" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-                                        
-                                        <!-- Quick Click to Play Overlay (Langsung Berputar Otomatis Saat Diklik) -->
-                                        <div id="videoPlayOverlay" onclick="playMicrolearningVideo(true)" class="absolute inset-0 bg-slate-950/45 hover:bg-slate-950/25 flex flex-col items-center justify-center cursor-pointer transition z-10">
-                                            <div class="w-14 h-14 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center text-2xl shadow-xl transition transform group-hover:scale-110">
-                                                ▶
-                                            </div>
-                                            <span class="text-xs font-black text-white mt-2.5 drop-shadow-md tracking-wide">Klik untuk Putar Video</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- CTA & Kontrol Player -->
-                                <div class="space-y-3 pt-1">
-                                    <!-- CTA Utama Menuju Post-Test -->
-                                    <button type="button" onclick="completeVideoAndGoToPosttest()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs sm:text-sm font-black transition flex items-center justify-center gap-2 cursor-pointer shadow-md hover:shadow-lg active:scale-[0.99]">
-                                        <span>Tandai Selesai &amp; Lanjut ke Post-test →</span>
-                                    </button>
-
-                                    <!-- Sub Controls -->
-                                    <div class="flex items-center justify-between text-xs text-slate-600 pt-2 border-t border-slate-100 flex-wrap gap-2">
-                                        <div class="flex items-center gap-2">
-                                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                                            <span class="font-bold text-slate-700">Kurikulum: BPS Kolaka Utara</span>
-                                        </div>
-                                        <div class="flex items-center gap-3">
-                                            <button type="button" onclick="startVillageVideoOpening(true)" class="font-bold text-emerald-700 hover:text-emerald-800 hover:underline cursor-pointer flex items-center gap-1">
-                                                <i class="bi bi-play-btn-fill"></i>
-                                                <span>Putar Opening Desa</span>
-                                            </button>
-                                            <button type="button" onclick="openVideoTheaterModal()" class="font-extrabold text-[#005ea6] hover:underline cursor-pointer flex items-center gap-1">
-                                                <span>⛶</span>
-                                                <span>Full Layar</span>
-                                            </button>
-                                            <button type="button" onclick="toggleMainVideoSound()" class="font-extrabold text-emerald-700 hover:underline cursor-pointer flex items-center gap-1">
-                                                <span id="iconVideoSound">🔊</span>
-                                                <span id="textVideoSound">Suara Aktif</span>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Kotak Ringkasan "Poin Penting Pembelajaran" (4 Poin Singkat) -->
-                            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-2xs space-y-3">
-                                <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
-                                    <div class="flex items-center gap-2">
-                                        <span class="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 text-xs font-black">💡</span>
-                                        <h4 class="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-800">Poin Penting Pembelajaran</h4>
-                                    </div>
-                                    <span class="text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">Standar Satu Data Indonesia</span>
-                                </div>
-                                <div id="videoLearningPointsContainer" class="grid sm:grid-cols-2 gap-3 text-xs text-slate-600 pt-1">
-                                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-start gap-2.5">
-                                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-[10px] font-black shrink-0 mt-0.5">1</span>
-                                        <div class="leading-relaxed">
-                                            <strong class="text-slate-900 block mb-0.5">Prinsip Satu Data Indonesia (SDI)</strong>
-                                            Memahami standar data, metadata baku, serta kode referensi statistik desa yang interoperabel.
-                                        </div>
-                                    </div>
-                                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-start gap-2.5">
-                                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-[10px] font-black shrink-0 mt-0.5">2</span>
-                                        <div class="leading-relaxed">
-                                            <strong class="text-slate-900 block mb-0.5">Peran Agen Statistik Desa</strong>
-                                            Aparatur desa bertindak sebagai garda terdepan pengumpul, verifikator, dan pembina basis data monografi.
-                                        </div>
-                                    </div>
-                                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-start gap-2.5">
-                                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-[10px] font-black shrink-0 mt-0.5">3</span>
-                                        <div class="leading-relaxed">
-                                            <strong class="text-slate-900 block mb-0.5">Validasi &amp; Konsistensi PODES</strong>
-                                            Menjaga ketelitian pendataan lapangan guna menghindari anomali data fasilitas desa dan kependudukan.
-                                        </div>
-                                    </div>
-                                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-start gap-2.5">
-                                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-[10px] font-black shrink-0 mt-0.5">4</span>
-                                        <div class="leading-relaxed">
-                                            <strong class="text-slate-900 block mb-0.5">Pemanfaatan Data Sektoral</strong>
-                                            Transformasi data statistik menjadi infografis potensi desa dan acuan penentuan kebijakan APBDes.
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Kolom Kanan (lg:col-span-1): Kartu "Daftar Materi Video (Playlist)" -->
-                        <div class="lg:col-span-1 space-y-4">
-                            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs space-y-3.5">
-                                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                                    <div>
-                                        <h4 class="text-xs sm:text-sm font-black text-slate-900 flex items-center gap-1.5">
-                                            <i class="bi bi-collection-play-fill text-emerald-600"></i>
-                                            <span>Daftar Materi Video (Playlist)</span>
-                                        </h4>
-                                        <p class="text-[11px] text-slate-500 mt-0.5">4 Seri Modul Desa Cantik</p>
-                                    </div>
-                                    <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                        4 Seri
-                                    </span>
-                                </div>
-
-                                <!-- Playlist List -->
-                                <div id="videoPlaylistList" class="space-y-2.5">
-                                    <!-- Video 1 (Default Aktif) -->
-                                    <div onclick="selectMicroVideo(0)" id="playlist-item-0" class="p-3 rounded-xl border border-emerald-300 bg-emerald-50/70 hover:bg-emerald-100/60 transition cursor-pointer flex items-center justify-between gap-3 group">
-                                        <div class="flex items-center gap-2.5 min-w-0">
-                                            <div id="playlist-badge-0" class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs font-black shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-                                                ▶
-                                            </div>
-                                            <div class="min-w-0">
-                                                <div id="playlist-title-0" class="text-xs font-black text-emerald-950 truncate">1. Profil &amp; Pengenalan Desa Cantik</div>
-                                                <div class="flex items-center gap-2 text-[10px] text-emerald-700 font-semibold mt-0.5">
-                                                    <span>Durasi: 4 Menit</span>
-                                                    <span>•</span>
-                                                    <span id="playlist-status-0" class="text-emerald-800 font-bold">Sedang Diputar</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <span id="playlist-icon-0" class="text-emerald-600 shrink-0 text-sm">
-                                            <i class="bi bi-check-circle-fill"></i>
-                                        </span>
-                                    </div>
-
-                                    <!-- Video 2 -->
-                                    <div onclick="selectMicroVideo(1)" id="playlist-item-1" class="p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer flex items-center justify-between gap-3 group">
-                                        <div class="flex items-center gap-2.5 min-w-0">
-                                            <div id="playlist-badge-1" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-bold shrink-0 group-hover:bg-emerald-50 group-hover:text-emerald-700 transition">
-                                                2
-                                            </div>
-                                            <div class="min-w-0">
-                                                <div id="playlist-title-1" class="text-xs font-bold text-slate-800 truncate">2. Konsep Dasar Statistik Sektoral</div>
-                                                <div class="flex items-center gap-2 text-[10px] text-slate-600 mt-0.5">
-                                                    <span>Durasi: 6 Menit</span>
-                                                    <span>•</span>
-                                                    <span id="playlist-status-1">Seri Modul</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <span id="playlist-icon-1" class="text-slate-300 shrink-0 text-sm group-hover:text-emerald-500">
-                                            <i class="bi bi-play-circle"></i>
-                                        </span>
-                                    </div>
-
-                                    <!-- Video 3 -->
-                                    <div onclick="selectMicroVideo(2)" id="playlist-item-2" class="p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer flex items-center justify-between gap-3 group">
-                                        <div class="flex items-center gap-2.5 min-w-0">
-                                            <div id="playlist-badge-2" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-bold shrink-0 group-hover:bg-emerald-50 group-hover:text-emerald-700 transition">
-                                                3
-                                            </div>
-                                            <div class="min-w-0">
-                                                <div id="playlist-title-2" class="text-xs font-bold text-slate-800 truncate">3. Tata Cara Pengisian Data PODES</div>
-                                                <div class="flex items-center gap-2 text-[10px] text-slate-600 mt-0.5">
-                                                    <span>Durasi: 8 Menit</span>
-                                                    <span>•</span>
-                                                    <span id="playlist-status-2">Seri Modul</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <span id="playlist-icon-2" class="text-slate-300 shrink-0 text-sm group-hover:text-emerald-500">
-                                            <i class="bi bi-play-circle"></i>
-                                        </span>
-                                    </div>
-
-                                    <!-- Video 4 -->
-                                    <div onclick="selectMicroVideo(3)" id="playlist-item-3" class="p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer flex items-center justify-between gap-3 group">
-                                        <div class="flex items-center gap-2.5 min-w-0">
-                                            <div id="playlist-badge-3" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-bold shrink-0 group-hover:bg-emerald-50 group-hover:text-emerald-700 transition">
-                                                4
-                                            </div>
-                                            <div class="min-w-0">
-                                                <div id="playlist-title-3" class="text-xs font-bold text-slate-800 truncate">4. Praktik Pengolahan Data Excel</div>
-                                                <div class="flex items-center gap-2 text-[10px] text-slate-600 mt-0.5">
-                                                    <span>Durasi: 7 Menit</span>
-                                                    <span>•</span>
-                                                    <span id="playlist-status-3">Seri Modul</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <span id="playlist-icon-3" class="text-slate-300 shrink-0 text-sm group-hover:text-emerald-500">
-                                            <i class="bi bi-play-circle"></i>
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <!-- Playlist Progress Summary -->
-                                <div class="pt-3 border-t border-slate-100">
-                                    <div class="flex items-center justify-between text-[11px] font-bold text-slate-600 mb-1.5">
-                                        <span>Progres Seri Video:</span>
-                                        <span id="playlistProgressLabel" class="text-emerald-700">1 dari 4 Selesai (25%)</span>
-                                    </div>
-                                    <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                                        <div id="playlistProgressBar" class="bg-emerald-600 h-2 rounded-full transition-all duration-300" style="width: 25%"></div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Card Tips Sertifikasi -->
-                            <div class="p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200/80 text-xs text-emerald-950 space-y-2 shadow-2xs">
-                                <div class="flex items-center gap-2 font-black text-emerald-900">
-                                    <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs">★</span>
-                                    <span>Syarat Kelulusan Agen Statistik</span>
-                                </div>
-                                <p class="text-[11px] text-emerald-800 leading-relaxed">
-                                    Selesaikan menonton seri video microlearning ini untuk membuka evaluasi <strong>Post-Test</strong>. Nilai minimal kelulusan sertifikasi adalah <strong>70 / 100</strong>.
-                                </p>
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-
-                <!-- ===================================================================== -->
+<!-- ===================================================================== -->
                 <!-- PRE-TEST & POST-TEST                                                  -->
                 <!-- ===================================================================== -->
                 <div id="view-pretest" class="menu-view-container hidden space-y-6 animate-in fade-in duration-200">
@@ -4031,7 +3736,7 @@
                                         <span class="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-black shrink-0">✓</span>
                                         <div class="min-w-0">
                                             <div class="text-[10px] text-emerald-300 font-extrabold uppercase">Tahap 2</div>
-                                            <div class="text-xs font-bold text-white truncate">Video Microlearning</div>
+                                            <div class="text-xs font-bold text-white truncate">Materi Pembelajaran</div>
                                         </div>
                                     </div>
                                     <div class="p-2.5 rounded-xl bg-emerald-500/30 border border-emerald-400/50 flex items-center gap-2.5">
@@ -7789,8 +7494,8 @@ function triggerPubDownload() {
                         <!-- Tombol Tindakan Selesai -->
                         <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
                             ${isPre ? `
-                                <button type="button" onclick="closePretestModal(); switchPemTab('video');" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer shadow-md">
-                                    <span>Lanjut ke Video Mikrolearning</span>
+                                <button type="button" onclick="closePretestModal(); switchPemTab('buku');" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer shadow-md">
+                                    <span>Lanjut ke Buku Panduan &amp; Modul</span>
                                     <i class="bi bi-arrow-right"></i>
                                 </button>
                                 <button type="button" onclick="closePretestModal();" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">
@@ -8007,249 +7712,7 @@ function triggerPubDownload() {
         }
 
         function actuallyOpenVideoTutorial() {
-            currentNavMenu = 'video';
-            document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
-            const dBtn = document.getElementById('nav-pembelajaran');
-            if (dBtn) dBtn.classList.add('active', 'has-active');
-
-            document.querySelectorAll('.menu-view-container').forEach(el => el.classList.add('hidden'));
-            const targetView = document.getElementById('view-video');
-            if (targetView) targetView.classList.remove('hidden');
-
-            dcOnMenuChange('video');
-            if (typeof playMicrolearningVideo === 'function') {
-                playMicrolearningVideo(true);
-            }
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-                // ==============================================================
-        // PLAYLIST & VIDEO MICROLEARNING HANDLER (4 SERI MODUL)
-        // ==============================================================
-        const microVideosList = [
-            {
-                id: "RXV4X0cOIA0",
-                title: "1. Profil & Pengenalan Desa Cantik",
-                displayTitle: "Profil & Pengenalan Desa Cantik",
-                subtitle: "Materi Seri 1 • Video Edukasi Desa Cantik BPS Kolaka Utara",
-                duration: "4 Menit",
-                points: [
-                    { title: "Prinsip Satu Data Indonesia (SDI)", desc: "Memahami standar data, metadata baku, serta kode referensi statistik desa yang interoperabel." },
-                    { title: "Peran Agen Statistik Desa", desc: "Aparatur desa bertindak sebagai garda terdepan pengumpul, verifikator, dan pembina basis data monografi." },
-                    { title: "Validasi & Konsistensi PODES", desc: "Menjaga ketelitian pendataan lapangan guna menghindari anomali data fasilitas desa dan kependudukan." },
-                    { title: "Pemanfaatan Data Sektoral", desc: "Transformasi data statistik menjadi infografis potensi desa dan acuan penentuan kebijakan APBDes." }
-                ]
-            },
-            {
-                id: "RXV4X0cOIA0",
-                title: "2. Konsep Dasar Statistik Sektoral",
-                displayTitle: "Konsep Dasar Statistik Sektoral",
-                subtitle: "Materi Seri 2 • Variabel Makro & Tata Kelola Statistik",
-                duration: "6 Menit",
-                points: [
-                    { title: "Klasifikasi Data Sektoral", desc: "Membedakan kebutuhan data statistik dasar nasional dengan data sektoral tingkat desa." },
-                    { title: "44 Variabel Makro Desa", desc: "Penguasaan 44 indikator kunci mencakup kependudukan, kesehatan, perumahan, dan ketenagakerjaan." },
-                    { title: "Instrumen Kuesioner Baku", desc: "Teknik wawancara terstandarisasi untuk mendapatkan respon akurat dari kepala keluarga (KK)." },
-                    { title: "Integrasi Portal SDI", desc: "Penyelarasan kode wilayah desa dengan sistem Satu Data Indonesia BPS RI." }
-                ]
-            },
-            {
-                id: "RXV4X0cOIA0",
-                title: "3. Tata Cara Pengisian Data PODES",
-                displayTitle: "Tata Cara Pengisian Data PODES",
-                subtitle: "Materi Seri 3 • Verifikasi Potensi & Sarana Prasarana Desa",
-                duration: "8 Menit",
-                points: [
-                    { title: "Katalog Fasilitas Publik", desc: "Pendataan sarana pendidikan, fasilitas kesehatan, dan sentra ekonomi perdagangan desa." },
-                    { title: "Deteksi Kerawanan Bencana", desc: "Pencatatan mitigasi resiko bencana alam dan kesiapsiagaan aparatur di lingkungan desa." },
-                    { title: "Verifikasi Keberadaan Komoditas", desc: "Inventarisasi potensi unggulan pertanian, perkebunan kakao, cengkeh, dan hasil laut." },
-                    { title: "Cek Silang Rekonsiliasi", desc: "Menghindari duplikasi pelaporan data antar dusun dan register kependudukan." }
-                ]
-            },
-            {
-                id: "RXV4X0cOIA0",
-                title: "4. Praktik Pengolahan Data Excel",
-                displayTitle: "Praktik Pengolahan Data Excel",
-                subtitle: "Materi Seri 4 • Standardisasi Format Tabel & Visualisasi",
-                duration: "7 Menit",
-                points: [
-                    { title: "Struktur Tabel Standar SDI", desc: "Format kolom, tipe data numeric/text, dan aturan penulisan kode baris di Microsoft Excel." },
-                    { title: "Rumus Kunci Statistik", desc: "Penerapan formula SUM, AVERAGE, COUNTIF, dan VLOOKUP untuk komputasi cepat monografi." },
-                    { title: "Pembersihan Data (Cleansing)", desc: "Menemukan nilai kosong (missing value), format tanggal yang keliru, dan anomali angka." },
-                    { title: "Grafik & Infografis Otomatis", desc: "Membuat piramida penduduk dan grafik donat distribusi fasilitas siap publikasi." }
-                ]
-            }
-        ];
-
-        let currentActiveVideoIndex = 0;
-        const videoCompletedFlags = [true, false, false, false];
-
-        function selectMicroVideo(index) {
-            if (index < 0 || index >= microVideosList.length) return;
-            currentActiveVideoIndex = index;
-            videoCompletedFlags[index] = true;
-            const vid = microVideosList[index];
-
-            // Update Header & Duration Badge
-            const titleEl = document.getElementById('currentVideoTitle');
-            const subEl = document.getElementById('currentVideoSubtitle');
-            const durEl = document.getElementById('currentVideoDurationBadge');
-            if (titleEl) titleEl.textContent = vid.displayTitle;
-            if (subEl) subEl.textContent = vid.subtitle;
-            if (durEl) durEl.textContent = 'Durasi: ' + vid.duration;
-
-            // Update Video Player iframe
-            const iframe = document.getElementById('mainVideoIframe');
-            if (iframe) {
-                iframe.setAttribute('src', `https://www.youtube.com/embed/${vid.id}?autoplay=1&enablejsapi=1&rel=0`);
-            }
-            const overlay = document.getElementById('videoPlayOverlay');
-            if (overlay) overlay.classList.add('hidden');
-
-            // Update Poin Penting Pembelajaran
-            const ptsContainer = document.getElementById('videoLearningPointsContainer');
-            if (ptsContainer && vid.points) {
-                ptsContainer.innerHTML = vid.points.map((pt, i) => `
-                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-start gap-2.5">
-                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-[10px] font-black shrink-0 mt-0.5">${i + 1}</span>
-                        <div class="leading-relaxed">
-                            <strong class="text-slate-900 block mb-0.5">${pt.title}</strong>
-                            ${pt.desc}
-                        </div>
-                    </div>
-                `).join('');
-            }
-
-            // Update Playlist UI
-            for (let i = 0; i < microVideosList.length; i++) {
-                const itemEl = document.getElementById(`playlist-item-${i}`);
-                const badgeEl = document.getElementById(`playlist-badge-${i}`);
-                const titleTextEl = document.getElementById(`playlist-title-${i}`);
-                const statusEl = document.getElementById(`playlist-status-${i}`);
-                const iconEl = document.getElementById(`playlist-icon-${i}`);
-
-                if (i === index) {
-                    if (itemEl) {
-                        itemEl.className = 'p-3 rounded-xl border border-emerald-300 bg-emerald-50/70 hover:bg-emerald-100/60 transition cursor-pointer flex items-center justify-between gap-3 group';
-                    }
-                    if (badgeEl) {
-                        badgeEl.className = 'w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs font-black shrink-0 shadow-2xs group-hover:scale-105 transition-transform';
-                        badgeEl.innerHTML = '▶';
-                    }
-                    if (titleTextEl) {
-                        titleTextEl.className = 'text-xs font-black text-emerald-950 truncate';
-                    }
-                    if (statusEl) {
-                        statusEl.className = 'text-emerald-800 font-bold';
-                        statusEl.textContent = 'Sedang Diputar';
-                    }
-                    if (iconEl) {
-                        iconEl.className = 'text-emerald-600 shrink-0 text-sm';
-                        iconEl.innerHTML = '<i class="bi bi-check-circle-fill"></i>';
-                    }
-                } else {
-                    const isDone = videoCompletedFlags[i];
-                    if (itemEl) {
-                        itemEl.className = 'p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer flex items-center justify-between gap-3 group';
-                    }
-                    if (badgeEl) {
-                        badgeEl.className = isDone
-                            ? 'w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0'
-                            : 'w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-bold shrink-0 group-hover:bg-emerald-50 group-hover:text-emerald-700 transition';
-                        badgeEl.innerHTML = `${i + 1}`;
-                    }
-                    if (titleTextEl) {
-                        titleTextEl.className = 'text-xs font-bold text-slate-800 truncate';
-                    }
-                    if (statusEl) {
-                        statusEl.className = isDone ? 'text-emerald-700 font-medium' : '';
-                        statusEl.textContent = isDone ? 'Selesai Ditonton' : 'Seri Modul';
-                    }
-                    if (iconEl) {
-                        iconEl.className = isDone ? 'text-emerald-600 shrink-0 text-sm' : 'text-slate-300 shrink-0 text-sm group-hover:text-emerald-500';
-                        iconEl.innerHTML = isDone ? '<i class="bi bi-check-circle-fill"></i>' : '<i class="bi bi-play-circle"></i>';
-                    }
-                }
-            }
-
-            // Update Progress Bar
-            const completedCount = videoCompletedFlags.filter(Boolean).length;
-            const pct = Math.round((completedCount / microVideosList.length) * 100);
-            const pBar = document.getElementById('playlistProgressBar');
-            const pText = document.getElementById('playlistProgressLabel');
-            if (pBar) pBar.style.width = pct + '%';
-            if (pText) pText.textContent = `${completedCount} dari 4 Selesai (${pct}%)`;
-
-            showToast(`Memutar materi: ${vid.displayTitle}`, '🎬');
-        }
-
-        function completeVideoAndGoToPosttest() {
-            videoCompletedFlags[currentActiveVideoIndex] = true;
-            if (typeof unlockAllLmsModules === 'function') {
-                unlockAllLmsModules();
-            }
-            showToast('✅ Modul video selesai! Melanjutkan ke tahap Post-test...', '🎓');
-            setTimeout(() => {
-                switchNavMenu('pretest');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }, 300);
-        }
-
-        function playMicrolearningVideo(unmute = true) {
-            const overlay = document.getElementById('videoPlayOverlay');
-            if (overlay) overlay.classList.add('hidden');
-            const iframe = document.getElementById('mainVideoIframe');
-            if (!iframe) return;
-
-            const currentSrc = iframe.getAttribute('src') || '';
-            if (!currentSrc.includes('autoplay=1')) {
-                iframe.setAttribute('src', 'https://www.youtube.com/embed/RXV4X0cOIA0?autoplay=1&enablejsapi=1&rel=0');
-            }
-
-            try {
-                iframe.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
-                if (unmute) {
-                    iframe.contentWindow.postMessage('{"event":"command","func":"unMute","args":""}', '*');
-                    iframe.contentWindow.postMessage('{"event":"command","func":"setVolume","args":[100]}', '*');
-                    isMainVideoMuted = false;
-                    const textEl = document.getElementById('textVideoSound');
-                    const iconEl = document.getElementById('iconVideoSound');
-                    if (textEl) textEl.textContent = 'Suara Aktif';
-                    if (iconEl) iconEl.textContent = '🔊';
-                }
-            } catch(e) {}
-            showToast('▶ Memutar Video Edukasi Desa Cantik BPS secara otomatis...');
-        }
-
-        function openVideoTheaterModal() {
-            const m = document.getElementById('videoTheaterModal');
-            const iframe = document.getElementById('theaterVideoIframe');
-            if (iframe) {
-                iframe.src = 'https://www.youtube.com/embed/RXV4X0cOIA0?autoplay=1&enablejsapi=1&rel=0';
-            }
-            if (m) {
-                m.classList.remove('hidden');
-                m.classList.add('flex');
-            }
-            if (typeof document !== 'undefined' && document.body) {
-                document.body.classList.add('overflow-hidden');
-            }
-            showToast('🎬 Menampilkan Video Microlearning Layar Penuh...');
-        }
-
-        function closeVideoTheaterModal() {
-            const m = document.getElementById('videoTheaterModal');
-            const iframe = document.getElementById('theaterVideoIframe');
-            if (iframe) {
-                iframe.src = '';
-            }
-            if (m) {
-                m.classList.add('hidden');
-                m.classList.remove('flex');
-            }
-            if (typeof document !== 'undefined' && document.body) {
-                document.body.classList.remove('overflow-hidden');
-            }
+            switchNavMenu('pembelajaran');
         }
 
         function openSertifikatModal() {
@@ -8835,6 +8298,7 @@ function triggerPubDownload() {
             }
             if (menuKey === 'excel') menuKey = 'buku';
             if (menuKey === 'posttest') menuKey = 'pretest';
+            if (menuKey === 'video') menuKey = 'pembelajaran';
             if (menuKey === 'layanan' || menuKey === 'pengaduan') {
                 openLayananModal();
                 return;
@@ -8845,7 +8309,7 @@ function triggerPubDownload() {
             }
 
             // DAFTAR MENU RESMI DESCAN
-            const validMenus = ['portal', 'beranda', 'dashboard', 'tentang', 'galeri', 'output', 'monitoring', 'publikasi', 'pembelajaran', 'video', 'pretest', 'buku', 'monev', 'pembinaan', 'podes'];
+            const validMenus = ['portal', 'beranda', 'dashboard', 'tentang', 'galeri', 'output', 'monitoring', 'publikasi', 'pembelajaran', 'pretest', 'buku', 'monev', 'pembinaan', 'podes'];
             if (!validMenus.includes(menuKey)) {
                 menuKey = 'dashboard';
             }
@@ -11892,7 +11356,7 @@ function triggerPubDownload() {
                 localStorage.removeItem('descan_auth_session');
                 sessionStorage.removeItem('descan_auth_session');
             } catch(e) {}
-            window.location.href = `/descan/login?desa=${key}`;
+            window.location.href = `/login?desa=${key}`;
         }
 
         function logoutFromMenu() {

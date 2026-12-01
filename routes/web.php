@@ -96,14 +96,14 @@ Route::get('/desa-cantik', function () {
 
 // Halaman Login Administrator & Operator Desa Madani
 Route::get('/login', function () {
-    if (\Illuminate\Support\Facades\Auth::check()) {
+    if (\Illuminate\Support\Facades\Auth::check() && !request()->has('switch')) {
         return redirect('/admin');
     }
     return view('login');
 })->name('login');
 
 Route::get('/admin/login', function () {
-    if (\Illuminate\Support\Facades\Auth::check()) {
+    if (\Illuminate\Support\Facades\Auth::check() && !request()->has('switch')) {
         return redirect('/admin');
     }
     return view('login');
@@ -112,7 +112,7 @@ Route::get('/admin/login', function () {
 // Halaman Login Akun Resmi Desa Cantik (DESCAN - 6 Desa Binaan)
 Route::get('/descan/login', function () {
     return view('desacan-login');
-});
+})->name('descan.login');
 
 Route::get('/desacan/login', function () {
     return view('desacan-login');
@@ -121,6 +121,19 @@ Route::get('/desacan/login', function () {
 // Halaman Menu Utama Desa DESCAN (Detail Desa Binaan dengan Multi-Menu)
 Route::get('/descan/menu', function () {
     return view('desacan-menu');
+});
+
+// Halaman Master Admin Desa Cantik (Khusus BPS Kabupaten Kolaka Utara)
+Route::get('/descan/admin', function () {
+    return view('desacan-admin');
+})->name('descan.admin');
+
+Route::get('/desacan/admin', function () {
+    return view('desacan-admin');
+});
+
+Route::get('/descan/master', function () {
+    return view('desacan-admin');
 });
 
 Route::get('/descan/desa/{slug?}', function () {

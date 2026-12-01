@@ -392,8 +392,8 @@
     <header class="navbar-clean">
         <div class="w-full max-w-[1440px] mx-auto px-6 lg:px-10 py-3 flex items-center justify-between gap-4">
             
-            <!-- Brand Logo Resmi (Pemkab Kolaka Utara, BPS & Logo Desa Cantik) -->
-            <a href="/descan" class="flex items-center gap-2.5 group">
+            <!-- Brand Logo Resmi (Pemkab Kolaka Utara, BPS & Logo Desa Cantik) -> Mengarah ke Halaman Login DESCAN -->
+            <a href="/descan/login" class="flex items-center gap-2.5 group cursor-pointer" title="Masuk ke Portal Login Desa Cantik (DESCAN)">
                 <div class="flex items-center gap-2 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200/90 shadow-2xs group-hover:scale-105 transition">
                     <img src="/images/logo_kolaka_utara.png" alt="Pemkab Kolaka Utara" class="h-8 w-auto object-contain" title="Pemerintah Kabupaten Kolaka Utara">
                     <img src="/images/logo_bps.png" alt="BPS Kolut" class="h-8 w-auto object-contain" title="Badan Pusat Statistik Kolaka Utara">
@@ -1968,11 +1968,11 @@
         <div class="w-full max-w-[1440px] mx-auto px-6 lg:px-10 space-y-6">
             <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-6 border-b border-white/10">
                 <div class="flex items-center gap-3">
-                    <div class="flex items-center gap-2 bg-white px-2 py-1.5 rounded-xl shadow-md shrink-0">
+                    <a href="/descan/login" class="flex items-center gap-2 bg-white px-2 py-1.5 rounded-xl shadow-md shrink-0 hover:scale-105 transition cursor-pointer" title="Masuk ke Portal Login Desa Cantik (DESCAN)">
                         <img src="/images/logo_kolaka_utara.png" alt="Pemkab Kolaka Utara" class="h-8 w-auto object-contain">
                         <div class="h-5 w-[1.5px] bg-slate-300"></div>
                         <img src="/images/logo_bps.png" alt="BPS Kolut" class="h-7 w-auto object-contain">
-                    </div>
+                    </a>
                     <div>
                         <div class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">Desa Cinta Statistik (Desa Cantik)</div>
                         <h4 class="font-black text-white text-base">Badan Pusat Statistik Kabupaten Kolaka Utara</h4>
@@ -2557,20 +2557,13 @@
             showToast(`Menampilkan analitik ${vKey === 'all' ? 'semua desa' : 'Desa ' + (villagesMeta[vKey]?.name || vKey)}...`, '📈');
         }
 
-        // Handle Card Access (Redirect ke Login Resmi Desa)
+        // Handle Card Access (Langsung Buka Menu / Dashboard Desa Binaan Terkait)
         function handleDesaCardAccess(e, desaKey) {
             if (e) {
                 e.preventDefault();
                 e.stopPropagation();
             }
-            if (typeof clearDescanAuth === 'function') {
-                clearDescanAuth();
-            }
-            try {
-                localStorage.removeItem('descan_auth_session');
-                sessionStorage.removeItem('descan_auth_session');
-            } catch(err) {}
-            window.location.href = `/descan/login?desa=${desaKey}`;
+            window.location.href = `/descan/menu?desa=${desaKey}&menu=dashboard`;
         }
 
         // ==============================================================

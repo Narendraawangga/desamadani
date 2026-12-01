@@ -26,14 +26,33 @@ class AuthController extends Controller
         $password = $credentials['password'];
         $remember = $request->boolean('remember', false);
 
-        // Cari berdasarkan email atau nama
+        // Cari berdasarkan email, nama lengkap, atau nama desa
+        $cleanDesaInput = strtoupper(preg_replace('/^(desa|kelurahan)\s+/i', '', $loginInput));
         $user = User::where('email', $loginInput)
             ->orWhere('name', $loginInput)
+            ->orWhere('desa', $cleanDesaInput)
             ->first();
+
+        // Dukungan alias email format DESCAN (misal: admin.kamisi@descan.bps.go.id)
+        if (!$user && str_contains($loginInput, '@descan.bps.go.id')) {
+            $prefix = explode('@', $loginInput)[0];
+            $slug = str_replace('admin.', '', $prefix);
+            $user = User::where('desa', strtoupper($slug))->first();
+        }
 
         if ($user && Hash::check($password, $user->password)) {
             Auth::login($user, $remember);
             $request->session()->regenerate();
+
+            $redirectTo = $request->input('redirect_to');
+            if (!$redirectTo) {
+                $referer = (string) $request->header('referer', '');
+                if ($request->input('source') === 'descan' || str_contains($referer, '/descan')) {
+                    $redirectTo = url('/descan/admin');
+                } else {
+                    $redirectTo = url('/admin');
+                }
+            }
 
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json([
@@ -44,11 +63,11 @@ class AuthController extends Controller
                         'name' => $user->name,
                         'email' => $user->email,
                     ],
-                    'redirect' => url('/admin'),
+                    'redirect' => $redirectTo,
                 ]);
             }
 
-            return redirect()->intended(url('/admin'))->with('success', "Selamat datang kembali, {$user->name}!");
+            return redirect()->to($redirectTo)->with('success', "Selamat datang kembali, {$user->name}!");
         }
 
         $errorMessage = 'Email / username atau kata sandi yang Anda masukkan salah.';
