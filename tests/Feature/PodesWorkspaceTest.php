@@ -85,5 +85,17 @@ class PodesWorkspaceTest extends TestCase
         $response = $this->getJson('/admin/podes/table-data');
         $response->assertStatus(401);
     }
+
+    public function test_portal_peta_renders_map_directory_and_cascading_podes_selector(): void
+    {
+        $response = $this->get('/portal/peta');
+
+        $response->assertStatus(200)
+            ->assertSee('id="mapPresisi"', false)
+            ->assertSee('id="presisiQuickVillageList"', false)
+            ->assertSee('window.PODES_PORTAL_CATALOG', false)
+            ->assertSee('id="portalPodesModuleSelect"', false)
+            ->assertSee('id="portalPodesSheetPillsContainer"', false);
+    }
 }
 

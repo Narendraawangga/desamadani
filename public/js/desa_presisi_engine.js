@@ -5394,7 +5394,7 @@ window.PresisiEngine = (function() {
       setElText('autoKpiLabel4', 'Capaian Terendah');
       setElText('autoKpiVal4', lowRow.val.toLocaleString('id-ID'));
       setElText('autoKpiUnit4', indicatorUnit);
-      setElText('autoKpiSub3', lowRow.nama);
+      setElText('autoKpiSub4', lowRow.nama);
     }
 
     const topicMeta = {
@@ -5411,16 +5411,6 @@ window.PresisiEngine = (function() {
 
     // Render Automated Narrative
     renderAutoNarrative(rows, activeKec, topicMeta, isVillageActive, activeDesaObj, totalVal, avgVal, topRow);
-  }
-
-    // Render Bar Chart (Interactive Two-Way)
-    renderAutoBarChart(rows, activeKec, topic, isVillageActive);
-
-    // Render Donut Chart
-    renderAutoDonutChart(rows, activeKec, topic, isVillageActive, activeDesaObj, totalVal);
-
-    // Render Automated Narrative
-    renderAutoNarrative(rows, activeKec, topic, isVillageActive, activeDesaObj, totalVal, avgVal, topRow);
   }
 
   function renderAutoBarChart(rows, activeKec, topic, isVillageActive) {

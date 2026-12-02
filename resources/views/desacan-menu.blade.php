@@ -206,9 +206,10 @@
             transform: translateX(0) !important; 
         }
 
-        /* Single Unified Header Mode across Profile Desa & Galeri */
+        /* Single Unified Header Mode across Profile Desa, Galeri & Output */
         body.profil-dashboard-mode,
         body.profil-galeri-mode,
+        body.profil-output-mode,
         body.profil-video-mode {
             background-color: #F8FAF9 !important;
         }
@@ -232,6 +233,7 @@
         }
         body.profil-dashboard-mode #mainMenuContent,
         body.profil-galeri-mode #mainMenuContent,
+        body.profil-output-mode #mainMenuContent,
         body.profil-video-mode #mainMenuContent {
             background-color: #F8FAF9 !important;
             padding: 0 !important;
@@ -836,7 +838,7 @@
                     </div>
                 </a>
 
-                <!-- Center 3 Main Nav Menus: Profile Desa, Galeri & Mikro Learning -->
+                <!-- Center 3 Main Nav Menus: Profile Desa, Galeri & Output -->
                 <nav class="flex items-center gap-1.5 sm:gap-3 text-xs sm:text-sm font-bold text-white">
                     <button type="button" onclick="switchNavMenu('dashboard')" data-header-menu="dashboard" class="header-menu-pill px-3 sm:px-4 py-1.5 rounded-full bg-white/15 border border-white/25 text-amber-300 shadow-2xs transition cursor-pointer whitespace-nowrap">
                         Profile Desa
@@ -844,8 +846,8 @@
                     <button type="button" onclick="switchNavMenu('galeri')" data-header-menu="galeri" class="header-menu-pill px-3 sm:px-4 py-1.5 rounded-full text-white/90 hover:text-amber-300 hover:bg-white/10 transition cursor-pointer whitespace-nowrap">
                         Galeri
                     </button>
-                    <button type="button" onclick="switchNavMenu('video')" data-header-menu="video" class="header-menu-pill px-3 sm:px-4 py-1.5 rounded-full text-white/90 hover:text-amber-300 hover:bg-white/10 transition cursor-pointer whitespace-nowrap">
-                        Mikro Learning
+                    <button type="button" onclick="switchNavMenu('output')" data-header-menu="output" class="header-menu-pill px-3 sm:px-4 py-1.5 rounded-full text-white/90 hover:text-amber-300 hover:bg-white/10 transition cursor-pointer whitespace-nowrap">
+                        Output
                     </button>
                 </nav>
 
@@ -2206,6 +2208,210 @@
                     <footer id="videoSectionFooter" class="w-full bg-[#132a1e] text-emerald-50/90 py-8 mt-6 border-t border-white/10">
                         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
                             <span class="text-emerald-100/80">&copy; 2026 Pojok Mikro Learning Desa Cantik &bull; BPS Kabupaten Kolaka Utara</span>
+                            <button type="button" onclick="switchNavMenu('dashboard')" class="font-bold text-amber-300 hover:text-amber-200 transition cursor-pointer">
+                                Kembali ke Profile Desa &rarr;
+                            </button>
+                        </div>
+                    </footer>
+                </div>
+
+                <!-- ===================================================================== -->
+                <!-- OUTPUT & DISEMINASI STATISTIK DESA (HALAMAN PUBLIK)                   -->
+                <!-- ===================================================================== -->
+                <div id="view-output" class="menu-view-container hidden w-full bg-[#F8FAF9] text-slate-900 font-inter animate-in fade-in duration-300">
+                    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
+                        <!-- Clean Editorial Section Heading Row -->
+                        <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 border-b border-slate-200/80 pb-6">
+                            <div class="space-y-1.5 max-w-2xl">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#1b4332]">
+                                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                                        <span>Publikasi &amp; Diseminasi SDI</span>
+                                    </span>
+                                    <span id="outputVillageBadge" class="px-2.5 py-0.5 rounded-full bg-[#E8F5E9] text-[#1b4332] text-[11px] font-bold">
+                                        Desa Kamisi • Kec. Kodeoha
+                                    </span>
+                                </div>
+                                <h1 class="font-sans text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                                    Output &amp; Diseminasi Statistik Desa
+                                </h1>
+                                <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                                    Dokumen resmi luaran pembinaan Desa Cantik BPS Kabupaten Kolaka Utara: Monografi PODES, Tabel Statistik Sektoral, Publikasi Statistik Makro, dan Leaflet Infografis siap ditinjau dan diunduh publik.
+                                </p>
+                            </div>
+                            <a href="/descan/output" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#E8F5E9] hover:bg-emerald-100 text-[#1b4332] text-xs font-bold transition self-start md:self-auto shrink-0">
+                                <i class="bi bi-box-arrow-up-right"></i>
+                                <span>Portal Output 6 Desa</span>
+                            </a>
+                        </div>
+
+                        <!-- 4 Output Cards Grid -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                            <!-- 1. Monografi Desa -->
+                            <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs hover:shadow-md transition flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-start justify-between gap-3 mb-4">
+                                        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl shadow-inner shrink-0">
+                                            <i class="bi bi-journal-bookmark-fill"></i>
+                                        </div>
+                                        <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 text-[11px] font-black border border-emerald-200">
+                                            PODES 2025/2026
+                                        </span>
+                                    </div>
+                                    <h3 id="outputDocTitleMonografi" class="text-lg font-black text-slate-900 leading-snug">
+                                        Monografi Desa Kamisi
+                                    </h3>
+                                    <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                                        Buku komprehensif monografi statistik sektoral desa mencakup batas geografis, dinamika demografi, profil komoditas unggulan, serta infrastruktur dan kesejahteraan sosial.
+                                    </p>
+                                    <div class="flex flex-wrap items-center gap-2 mt-4 text-[11px] font-semibold text-slate-600">
+                                        <span class="px-2.5 py-1 rounded-lg bg-slate-100"><i class="bi bi-file-earmark-pdf-fill text-rose-500 mr-1"></i>Format PDF</span>
+                                        <span class="px-2.5 py-1 rounded-lg bg-slate-100"><i class="bi bi-layers-fill text-emerald-600 mr-1"></i>84 Halaman</span>
+                                        <span class="px-2.5 py-1 rounded-lg bg-slate-100"><i class="bi bi-shield-check text-blue-600 mr-1"></i>Standar SDI</span>
+                                    </div>
+                                </div>
+                                <div class="pt-5 mt-5 border-t border-slate-100 grid grid-cols-2 gap-2.5">
+                                    <button type="button" onclick="openPublikasiDocModal('monografi')" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-95">
+                                        <i class="bi bi-eye-fill text-emerald-600"></i>
+                                        <span>Buka Dokumen</span>
+                                    </button>
+                                    <button type="button" onclick="downloadOutputDoc('monografi')" class="w-full py-2.5 px-3 rounded-xl bg-[#1b4332] hover:bg-[#132a1e] text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer active:scale-95">
+                                        <i class="bi bi-download"></i>
+                                        <span>Unduh Dokumen</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 2. Tabel Statistik -->
+                            <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs hover:shadow-md transition flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-start justify-between gap-3 mb-4">
+                                        <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-2xl shadow-inner shrink-0">
+                                            <i class="bi bi-table"></i>
+                                        </div>
+                                        <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-[11px] font-black border border-blue-200">
+                                            32 Matriks Sektoral
+                                        </span>
+                                    </div>
+                                    <h3 id="outputDocTitleTabel" class="text-lg font-black text-slate-900 leading-snug">
+                                        Tabel Statistik Sektoral Desa Kamisi
+                                    </h3>
+                                    <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                                        Kompilasi tabulasi data sektoral per dusun dengan kode referensi baku, mencakup demografi umur produktif, keluarga desil bansos, produksi komoditas, dan sarana pendidikan/kesehatan.
+                                    </p>
+                                    <div class="flex flex-wrap items-center gap-2 mt-4 text-[11px] font-semibold text-slate-600">
+                                        <span class="px-2.5 py-1 rounded-lg bg-slate-100"><i class="bi bi-file-earmark-spreadsheet-fill text-emerald-600 mr-1"></i>Format Excel/CSV</span>
+                                        <span class="px-2.5 py-1 rounded-lg bg-slate-100"><i class="bi bi-grid-3x3 text-blue-600 mr-1"></i>32 Tabel Sektoral</span>
+                                        <span class="px-2.5 py-1 rounded-lg bg-slate-100"><i class="bi bi-check-all text-teal-600 mr-1"></i>Metadata Baku</span>
+                                    </div>
+                                </div>
+                                <div class="pt-5 mt-5 border-t border-slate-100 grid grid-cols-2 gap-2.5">
+                                    <button type="button" onclick="openPublikasiDocModal('tabel')" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-95">
+                                        <i class="bi bi-eye-fill text-blue-600"></i>
+                                        <span>Buka Dokumen</span>
+                                    </button>
+                                    <button type="button" onclick="downloadOutputDoc('tabel')" class="w-full py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer active:scale-95">
+                                        <i class="bi bi-download"></i>
+                                        <span>Unduh Dokumen</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 3. Statistik Desa -->
+                            <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs hover:shadow-md transition flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-start justify-between gap-3 mb-4">
+                                        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl shadow-inner shrink-0">
+                                            <i class="bi bi-bar-chart-line-fill"></i>
+                                        </div>
+                                        <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 text-[11px] font-black border border-amber-200">
+                                            BRS &amp; Indikator Makro
+                                        </span>
+                                    </div>
+                                    <h3 id="outputDocTitleStatistik" class="text-lg font-black text-slate-900 leading-snug">
+                                        Publikasi Statistik &amp; Indikator Makro Desa Kamisi
+                                    </h3>
+                                    <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                                        Publikasi ringkas analisis perkembangan indikator makro pembangunan desa, rasio kemiskinan, penurunan stunting balita, dinamika ketenagakerjaan, dan evaluasi indeks desa.
+                                    </p>
+                                    <div class="flex flex-wrap items-center gap-2 mt-4 text-[11px] font-semibold text-slate-600">
+                                        <span class="px-2.5 py-1 rounded-lg bg-slate-100"><i class="bi bi-file-earmark-pdf-fill text-rose-500 mr-1"></i>Format PDF</span>
+                                        <span class="px-2.5 py-1 rounded-lg bg-slate-100"><i class="bi bi-graph-up-arrow text-amber-600 mr-1"></i>Indikator Makro</span>
+                                        <span class="px-2.5 py-1 rounded-lg bg-slate-100"><i class="bi bi-patch-check-fill text-emerald-600 mr-1"></i>Disetujui BPS</span>
+                                    </div>
+                                </div>
+                                <div class="pt-5 mt-5 border-t border-slate-100 grid grid-cols-2 gap-2.5">
+                                    <button type="button" onclick="openPublikasiDocModal('statistik')" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-95">
+                                        <i class="bi bi-eye-fill text-amber-600"></i>
+                                        <span>Buka Dokumen</span>
+                                    </button>
+                                    <button type="button" onclick="downloadOutputDoc('statistik')" class="w-full py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer active:scale-95">
+                                        <i class="bi bi-download"></i>
+                                        <span>Unduh Dokumen</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 4. Leaflet Desa -->
+                            <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs hover:shadow-md transition flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-start justify-between gap-3 mb-4">
+                                        <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center text-2xl shadow-inner shrink-0">
+                                            <i class="bi bi-file-earmark-richtext-fill"></i>
+                                        </div>
+                                        <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 text-[11px] font-black border border-rose-200">
+                                            Leaflet Lipat 3 (HD)
+                                        </span>
+                                    </div>
+                                    <h3 id="outputDocTitleLeaflet" class="text-lg font-black text-slate-900 leading-snug">
+                                        Leaflet Infografis Tematik Desa Kamisi
+                                    </h3>
+                                    <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                                        Brosur infografis visual lipat tiga (Tri-Fold) format cetak resolusi tinggi untuk sosialisasi profil desa, potensi unggulan, layanan adminduk, dan pilar Desa Cantik ke masyarakat.
+                                    </p>
+                                    <div class="flex flex-wrap items-center gap-2 mt-4 text-[11px] font-semibold text-slate-600">
+                                        <span class="px-2.5 py-1 rounded-lg bg-slate-100"><i class="bi bi-printer-fill text-indigo-600 mr-1"></i>Siap Cetak A4</span>
+                                        <span class="px-2.5 py-1 rounded-lg bg-slate-100"><i class="bi bi-palette-fill text-rose-600 mr-1"></i>Full Color CMYK</span>
+                                        <span class="px-2.5 py-1 rounded-lg bg-slate-100"><i class="bi bi-file-earmark-pdf-fill text-rose-500 mr-1"></i>Format PDF HD</span>
+                                    </div>
+                                </div>
+                                <div class="pt-5 mt-5 border-t border-slate-100 grid grid-cols-2 gap-2.5">
+                                    <button type="button" onclick="openPublikasiDocModal('leaflet')" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-95">
+                                        <i class="bi bi-eye-fill text-rose-600"></i>
+                                        <span>Buka Dokumen</span>
+                                    </button>
+                                    <button type="button" onclick="downloadOutputDoc('leaflet')" class="w-full py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer active:scale-95">
+                                        <i class="bi bi-download"></i>
+                                        <span>Unduh Dokumen</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Rekonsiliasi & Jaminan Kualitas Dokumen BPS -->
+                        <div class="bg-[#E8F5E9]/70 border border-emerald-200 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-11 h-11 rounded-2xl bg-[#1b4332] text-white flex items-center justify-center text-xl shrink-0">
+                                    <i class="bi bi-patch-check-fill"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-xs sm:text-sm font-black text-slate-900">Jaminan Mutu Satu Data Indonesia (SDI)</h4>
+                                    <p class="text-[11px] sm:text-xs text-slate-600 mt-0.5">Seluruh dokumen luaran telah memenuhi kaidah Standar Data Statistik, Metadata Baku, Interoperabilitas, dan Kode Referensi.</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="downloadOutputDoc('all')" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#1b4332] hover:bg-[#132a1e] text-white text-xs font-bold transition flex items-center justify-center gap-2 shrink-0 cursor-pointer shadow-sm active:scale-95">
+                                <i class="bi bi-archive-fill text-amber-300"></i>
+                                <span>Unduh Semua Paket</span>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- Footer Halaman Output -->
+                    <footer id="outputSectionFooter" class="w-full bg-[#132a1e] text-emerald-50/90 py-8 mt-6 border-t border-white/10">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+                            <span class="text-emerald-100/80">&copy; 2026 Output &amp; Diseminasi Desa Cantik &bull; BPS Kabupaten Kolaka Utara</span>
                             <button type="button" onclick="switchNavMenu('dashboard')" class="font-bold text-amber-300 hover:text-amber-200 transition cursor-pointer">
                                 Kembali ke Profile Desa &rarr;
                             </button>
@@ -7484,6 +7690,7 @@ function triggerPubDownload() {
             currentNavMenu = menuKey;
             document.body.classList.toggle('profil-dashboard-mode', menuKey === 'dashboard');
             document.body.classList.toggle('profil-galeri-mode', menuKey === 'galeri');
+            document.body.classList.toggle('profil-output-mode', menuKey === 'output');
             document.body.classList.toggle('profil-video-mode', menuKey === 'video');
             document.querySelectorAll('.header-menu-pill').forEach(btn => {
                 if (btn.dataset.headerMenu === menuKey) {
@@ -7519,7 +7726,7 @@ function triggerPubDownload() {
 
             // Sync Output section titles and items when output tab is activated
             if (menuKey === 'output') {
-                const curKey = currentVillageKey || currentTargetVillage || 'kamisi';
+                const curKey = currentTargetVillage || currentVillageKey || 'kamisi';
                 const curData = (typeof villagesData !== 'undefined' && villagesData[curKey]) ? villagesData[curKey] : (villagesData?.kamisi || {});
                 const outBadge = document.getElementById('outputVillageBadge');
                 if (outBadge) outBadge.textContent = `${curData.title || 'Desa Binaan'} • Kec. ${curData.kec || 'Kodeoha'}`;
@@ -7620,6 +7827,7 @@ function triggerPubDownload() {
                 syncPretestCardUI();
                 syncPosttestCardUI();
                 if (menuKey === 'galeri') { renderPageGaleriPhotos('all', ''); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+                if (menuKey === 'output') { window.scrollTo({ top: 0, behavior: 'smooth' }); }
                 if (menuKey === 'video') { window.scrollTo({ top: 0, behavior: 'smooth' }); }
             }
             dcOnMenuChange(menuKey);

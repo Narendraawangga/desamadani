@@ -157,16 +157,20 @@
                     },
                     colors: {
                         bps: {
-                            blue: '#005ea6',
-                            dark: '#0b2545',
-                            navy: '#06182e',
-                            light: '#e0f2fe',
+                            blue: '#7A0C3C',
+                            dark: '#5A1833',
+                            navy: '#2B0917',
+                            light: '#FFF1F2',
                         },
                         descan: {
+                            wine: '#5A1833',
+                            primary: '#7A0C3C',
+                            rose: '#9F1239',
+                            accent: '#BE185D',
+                            blush: '#FDA4AF',
+                            gold: '#f1c40f',
                             emerald: '#059669',
                             leaf: '#10b981',
-                            darkgreen: '#047857',
-                            deep: '#064e3b',
                             amber: '#f59e0b',
                         }
                     }
@@ -181,7 +185,7 @@
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #f1f5f9;
+            background-color: #FFF9FA;
         }
         .font-cinzel {
             font-family: 'Cinzel', serif !important;
@@ -189,7 +193,7 @@
         }
         .descan-sidebar {
             width: 280px;
-            background: radial-gradient(circle at 10% 10%, #06182e 0%, #0b2545 65%, #051a26 100%);
+            background: radial-gradient(circle at 12% 10%, #430F25 0%, #5A1833 58%, #2B0917 100%);
             color: #ffffff;
             position: fixed;
             top: 0;
@@ -199,11 +203,11 @@
             display: flex;
             flex-direction: column;
             transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 4px 0 28px rgba(6, 24, 46, 0.3);
-            border-right: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 4px 0 28px rgba(90, 24, 51, 0.28);
+            border-right: 1px solid rgba(253, 164, 175, 0.14);
         }
         .descan-main-wrapper {
-            background-color: #f1f5f9;
+            background-color: #FFF9FA;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
@@ -230,7 +234,7 @@
             justify-content: space-between;
             width: 100%;
             padding: 0.65rem 0.85rem;
-            color: #94a3b8;
+            color: #f3d6df;
             font-size: 0.8125rem;
             font-weight: 600;
             border-radius: 0.65rem;
@@ -246,14 +250,14 @@
         }
         .sidebar-nav-btn:hover {
             color: #ffffff;
-            background-color: rgba(255, 255, 255, 0.07);
+            background-color: rgba(255, 255, 255, 0.08);
         }
         .sidebar-nav-btn.active {
             color: #ffffff !important;
-            background: linear-gradient(135deg, rgba(5, 150, 105, 0.85) 0%, rgba(4, 120, 87, 0.95) 100%) !important;
-            border-left: 3px solid #34d399 !important;
+            background: linear-gradient(135deg, rgba(122, 12, 60, 0.95) 0%, rgba(159, 18, 57, 0.95) 100%) !important;
+            border-left: 3px solid #f1c40f !important;
             font-weight: 700;
-            box-shadow: 0 4px 16px rgba(5, 150, 105, 0.25);
+            box-shadow: 0 4px 16px rgba(122, 12, 60, 0.35);
         }
         .sidebar-nav-btn .nav-ico {
             width: 28px;
@@ -264,20 +268,20 @@
             justify-content: center;
             font-size: 14px;
             background: rgba(255, 255, 255, 0.08);
-            color: #94a3b8;
+            color: #FDA4AF;
             flex-shrink: 0;
             transition: all 0.15s ease;
         }
         .sidebar-nav-btn.active .nav-ico {
             background: rgba(255, 255, 255, 0.2);
-            color: #ffffff;
+            color: #f1c40f;
         }
         .sidebar-section-label {
             font-size: 9.5px;
             font-weight: 800;
             letter-spacing: 0.12em;
             text-transform: uppercase;
-            color: #34d399;
+            color: #f1c40f;
             padding: 0.75rem 0.85rem 0.25rem 0.85rem;
             display: flex;
             align-items: center;
@@ -288,7 +292,7 @@
             width: 8px;
             height: 2px;
             border-radius: 99px;
-            background: #10b981;
+            background: #FDA4AF;
         }
         .no-scrollbar::-webkit-scrollbar {
             display: none;
@@ -299,10 +303,10 @@
         }
     </style>
 </head>
-<body class="text-slate-800 min-h-screen antialiased bg-slate-100">
+<body class="text-slate-800 min-h-screen antialiased bg-[#FFF9FA]">
 
     <!-- Mobile Backdrop -->
-    <div id="descanSidebarBackdrop" onclick="toggleDescanSidebar()" class="fixed inset-0 bg-slate-950/70 z-40 hidden lg:hidden backdrop-blur-xs transition-opacity"></div>
+    <div id="descanSidebarBackdrop" onclick="toggleDescanSidebar()" class="fixed inset-0 bg-[#2B0917]/75 z-40 hidden lg:hidden backdrop-blur-xs transition-opacity"></div>
 
     <!-- ========================================================================= -->
     <!-- 1. FIXED LEFT SIDEBAR: MASTER ADMIN DESA CANTIK BPS KOLAKA UTARA -->
@@ -320,16 +324,16 @@
                 <div>
                     <div class="font-cinzel font-black text-white text-[13px] tracking-wide leading-none flex items-center gap-1.5">
                         <span>DESA</span>
-                        <span class="text-emerald-400">CANTIK</span>
+                        <span class="text-[#f1c40f]">CANTIK</span>
                     </div>
                     <div class="text-[9px] font-extrabold uppercase tracking-widest text-amber-300 mt-1 flex items-center gap-1">
-                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#f1c40f] animate-pulse"></span>
                         <span>MASTER ADMIN BPS</span>
                     </div>
                 </div>
             </a>
             <!-- Mobile Close Button -->
-            <button type="button" onclick="toggleDescanSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition" title="Tutup Menu">
+            <button type="button" onclick="toggleDescanSidebar()" class="lg:hidden p-1.5 rounded-lg text-rose-200 hover:text-white hover:bg-white/10 transition" title="Tutup Menu">
                 <i class="bi bi-x-lg text-base"></i>
             </button>
         </div>
@@ -338,19 +342,19 @@
         <div class="px-3.5 py-3 border-b border-white/10 bg-white/5">
             <div class="flex items-center gap-2.5">
                 <div class="relative">
-                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center font-black text-white text-xs shadow-md border border-emerald-400/30">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#7A0C3C] to-[#BE185D] flex items-center justify-center font-black text-white text-xs shadow-md border border-[#FDA4AF]/40">
                         BPS
                     </div>
-                    <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#0b2545]"></span>
+                    <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#5A1833]"></span>
                 </div>
                 <div class="flex-1 min-w-0">
                     <div class="text-xs font-bold text-white truncate">Administrator BPS</div>
-                    <div class="text-[10px] text-emerald-300/90 font-mono truncate">admin@bps.go.id</div>
+                    <div class="text-[10px] text-[#FDA4AF] font-mono truncate">admin@bps.go.id</div>
                 </div>
             </div>
-            <div class="mt-2 text-[10px] text-slate-300 bg-white/5 px-2.5 py-1 rounded-lg border border-white/10 flex items-center justify-between">
+            <div class="mt-2 text-[10px] text-rose-100/90 bg-white/5 px-2.5 py-1 rounded-lg border border-white/10 flex items-center justify-between">
                 <span>Pembina 6 Desa Binaan</span>
-                <span class="text-emerald-400 font-bold">100% Aktif</span>
+                <span class="text-emerald-300 font-bold">100% Aktif</span>
             </div>
         </div>
 
@@ -392,7 +396,7 @@
                         <div class="text-[10px] opacity-75 font-normal truncate">Pre/post-test &amp; sertifikat</div>
                     </div>
                 </div>
-                <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 font-extrabold shrink-0">24 Agen</span>
+                <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-[#f1c40f]/20 text-[#f1c40f] font-extrabold shrink-0">24 Agen</span>
             </button>
 
             <!-- Tab 4: Modul Video Microlearning -->
@@ -404,7 +408,7 @@
                         <div class="text-[10px] opacity-75 font-normal truncate">4 seri modul pembinaan</div>
                     </div>
                 </div>
-                <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 font-extrabold shrink-0">4 Video</span>
+                <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-[#FDA4AF]/20 text-[#FDA4AF] font-extrabold shrink-0">4 Video</span>
             </button>
 
             <!-- Tab 5: Catatan Supervisi Lapangan -->
@@ -465,20 +469,20 @@
     <div id="descanMainWrapper" class="descan-main-wrapper">
 
         <!-- TOP STICKY HEADER BAR -->
-        <header class="sticky top-0 z-30 bg-white/95 border-b border-slate-200/90 shadow-2xs backdrop-blur-md">
+        <header class="sticky top-0 z-30 bg-[#FFFCFA]/95 border-b border-[#E8CDD5] shadow-2xs backdrop-blur-md">
             <div class="px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex items-center justify-between">
                 
                 <!-- Sisi Kiri: Tombol Hamburger Mobile & Breadcrumbs -->
                 <div class="flex items-center gap-3">
-                    <button type="button" onclick="toggleDescanSidebar()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer" title="Buka Sidebar Menu">
+                    <button type="button" onclick="toggleDescanSidebar()" class="lg:hidden p-2 rounded-xl text-[#5A1833] hover:text-[#7A0C3C] hover:bg-[#FFF1F2] transition cursor-pointer" title="Buka Sidebar Menu">
                         <i class="bi bi-list text-xl"></i>
                     </button>
 
                     <div>
-                        <div class="flex items-center gap-2 text-[11px] text-slate-400 font-semibold uppercase tracking-wider">
+                        <div class="flex items-center gap-2 text-[11px] text-slate-500 font-semibold uppercase tracking-wider">
                             <span>Master Admin Desa Cantik</span>
                             <span>•</span>
-                            <span id="breadcrumbCurrentTab" class="text-emerald-700 font-bold">1. Supervisi 6 Desa Binaan</span>
+                            <span id="breadcrumbCurrentTab" class="text-[#7A0C3C] font-bold">1. Supervisi 6 Desa Binaan</span>
                         </div>
                         <div class="text-sm sm:text-base font-black text-slate-900 tracking-tight leading-tight">
                             Badan Pusat Statistik Kabupaten Kolaka Utara
@@ -488,25 +492,25 @@
 
                 <!-- Sisi Kanan: Tautan Cepat & Profil Ringkas -->
                 <div class="flex items-center gap-2 sm:gap-2.5">
-                    <a href="/descan" target="_blank" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition" title="Buka Portal Publik Desa Cantik">
-                        <i class="bi bi-box-arrow-up-right text-xs text-emerald-600"></i>
+                    <a href="/descan" target="_blank" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F7F3EF] hover:bg-[#FFF1F2] border border-[#E8CDD5] text-[#5A1833] font-bold text-xs transition" title="Buka Portal Publik Desa Cantik">
+                        <i class="bi bi-box-arrow-up-right text-xs text-[#7A0C3C]"></i>
                         <span>Portal DESCAN</span>
                     </a>
 
-                    <a href="/admin" target="_blank" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold text-xs transition" title="Buka Portal Eksekutif Desa Madani (133 Desa)">
-                        <i class="bi bi-diagram-3-fill text-xs text-emerald-600"></i>
+                    <a href="/admin" target="_blank" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFF1F2] hover:bg-[#FCE7F3] border border-[#FDA4AF]/70 text-[#7A0C3C] font-bold text-xs transition" title="Buka Portal Eksekutif Desa Madani (133 Desa)">
+                        <i class="bi bi-diagram-3-fill text-xs text-[#9F1239]"></i>
                         <span>Portal Desa Madani (133 Desa)</span>
                     </a>
 
-                    <div class="flex items-center gap-2 pl-2 border-l border-slate-200 text-xs">
-                        <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-black flex items-center justify-center text-xs shadow-xs">
+                    <div class="flex items-center gap-2 pl-2 border-l border-[#E8CDD5] text-xs">
+                        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#5A1833] to-[#7A0C3C] text-white font-black flex items-center justify-center text-xs shadow-xs">
                             BPS
                         </div>
                         <div class="hidden xl:block text-left leading-tight">
                             <div class="font-bold text-slate-800 text-xs">Admin BPS Kolut</div>
-                            <div class="text-[10px] text-slate-400 font-mono">admin@bps.go.id</div>
+                            <div class="text-[10px] text-[#7A0C3C] font-mono">admin@bps.go.id</div>
                         </div>
-                        <button type="button" onclick="logoutMasterDescan()" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="Keluar">
+                        <button type="button" onclick="logoutMasterDescan()" class="p-2 rounded-xl text-slate-500 hover:text-[#7A0C3C] hover:bg-[#FFF1F2] transition cursor-pointer" title="Keluar">
                             <i class="bi bi-box-arrow-right text-sm"></i>
                         </button>
                     </div>
@@ -516,36 +520,38 @@
         </header>
 
         <!-- HERO KPI STRIP (PENGANTAR & 5 KARTU KPI) -->
-        <section class="bg-gradient-to-r from-[#06182e] via-[#0b2545] to-[#043323] text-white p-4 sm:p-6 lg:p-7 border-b border-slate-800 relative overflow-hidden">
-            <div class="absolute inset-0 bg-[radial-gradient(#34d399_1px,transparent_1px)] [background-size:24px_24px] opacity-15 pointer-events-none"></div>
+        <section class="text-white p-4 sm:p-6 lg:p-7 border-b border-[#5A1833]/40 relative overflow-hidden bg-[#2B0917]">
+            <img src="/images/desa-cantik-hero.jpg" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover opacity-35 scale-105 pointer-events-none select-none">
+            <div class="absolute inset-0 bg-gradient-to-r from-[#2B0917]/95 via-[#5A1833]/88 to-[#7A0C3C]/85 pointer-events-none"></div>
+            <div class="absolute inset-0 bg-[radial-gradient(#f1c40f_1px,transparent_1px)] [background-size:24px_24px] opacity-15 pointer-events-none"></div>
 
             <div class="relative z-10 space-y-4">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
-                        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[11px] font-bold mb-1 backdrop-blur-md">
-                            <i class="bi bi-shield-check text-emerald-400"></i>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#38bdf8] border border-white/20 text-[11px] font-bold mb-1.5 backdrop-blur-md">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                             <span>PUSAT PEMBINAAN STATISTIK SEKTORAL KABUPATEN KOLAKA UTARA</span>
                         </div>
                         <h1 class="text-xl sm:text-2xl font-black text-white tracking-tight">
-                            Dashboard Master Admin Desa Cantik
+                            Dashboard Master Admin <span class="text-[#f1c40f]">Desa Cantik</span>
                         </h1>
-                        <p class="text-xs text-slate-300 max-w-2xl leading-relaxed mt-0.5">
+                        <p class="text-xs text-rose-100/90 max-w-2xl leading-relaxed mt-0.5">
                             Pusat kendali resmi Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara untuk memantau, membina, dan memvalidasi literasi data serta sertifikasi agen statistik 6 desa percontohan (Kecamatan Kodeoha &amp; Kecamatan Tiwu).
                         </p>
                     </div>
 
                     <!-- Shortcut Pills di Header -->
                     <div class="flex flex-wrap items-center gap-2 shrink-0">
-                        <button type="button" onclick="switchDescanMasterTab('desa')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition shadow-sm flex items-center gap-1.5 cursor-pointer">
+                        <button type="button" onclick="switchDescanMasterTab('desa')" class="px-3.5 py-1.5 rounded-full bg-[#f1c40f] hover:bg-amber-300 text-[#2B0917] font-black text-xs transition shadow-sm flex items-center gap-1.5 cursor-pointer">
                             <i class="bi bi-buildings"></i>
                             <span>6 Desa</span>
                         </button>
-                        <button type="button" onclick="switchDescanMasterTab('agen')" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition shadow-sm flex items-center gap-1.5 cursor-pointer">
-                            <i class="bi bi-award-fill"></i>
+                        <button type="button" onclick="switchDescanMasterTab('agen')" class="px-3.5 py-1.5 rounded-full bg-[#7A0C3C] hover:bg-[#9F1239] border border-[#FDA4AF]/40 text-white font-bold text-xs transition shadow-sm flex items-center gap-1.5 cursor-pointer">
+                            <i class="bi bi-award-fill text-[#f1c40f]"></i>
                             <span>24 Agen</span>
                         </button>
-                        <button type="button" onclick="switchDescanMasterTab('video')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs transition flex items-center gap-1.5 cursor-pointer">
-                            <i class="bi bi-play-circle-fill text-emerald-300"></i>
+                        <button type="button" onclick="switchDescanMasterTab('video')" class="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-xs transition flex items-center gap-1.5 cursor-pointer backdrop-blur-md">
+                            <i class="bi bi-play-circle-fill text-[#f1c40f]"></i>
                             <span>Video</span>
                         </button>
                     </div>
@@ -555,47 +561,47 @@
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-1">
                     
                     <!-- 1. Desa Binaan -->
-                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-xl p-3 shadow-sm hover:bg-white/15 transition">
-                        <div class="flex items-center justify-between text-emerald-300 mb-0.5">
+                    <div class="bg-white/10 backdrop-blur-md border border-[#FDA4AF]/25 rounded-xl p-3 shadow-sm hover:bg-white/15 transition">
+                        <div class="flex items-center justify-between text-[#f1c40f] mb-0.5">
                             <span class="text-[9.5px] font-extrabold uppercase tracking-wider">Desa Binaan</span>
                             <i class="bi bi-houses-fill text-sm"></i>
                         </div>
                         <div class="text-xl sm:text-2xl font-black text-white font-mono">{{ $totDesa }} Desa</div>
-                        <div class="text-[10px] text-slate-300">Kodeoha &amp; Tiwu</div>
+                        <div class="text-[10px] text-rose-100/80">Kodeoha &amp; Tiwu</div>
                     </div>
 
                     <!-- 2. Penduduk Binaan -->
-                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-xl p-3 shadow-sm hover:bg-white/15 transition">
-                        <div class="flex items-center justify-between text-emerald-300 mb-0.5">
+                    <div class="bg-white/10 backdrop-blur-md border border-[#FDA4AF]/25 rounded-xl p-3 shadow-sm hover:bg-white/15 transition">
+                        <div class="flex items-center justify-between text-[#FDA4AF] mb-0.5">
                             <span class="text-[9.5px] font-extrabold uppercase tracking-wider">Populasi Binaan</span>
                             <i class="bi bi-people-fill text-sm"></i>
                         </div>
                         <div class="text-xl sm:text-2xl font-black text-white font-mono">{{ number_format($totPop, 0, ',', '.') }}</div>
-                        <div class="text-[10px] text-slate-300">{{ number_format($totKK, 0, ',', '.') }} Kepala Keluarga</div>
+                        <div class="text-[10px] text-rose-100/80">{{ number_format($totKK, 0, ',', '.') }} Kepala Keluarga</div>
                     </div>
 
                     <!-- 3. Total IKM Binaan -->
-                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-xl p-3 shadow-sm hover:bg-white/15 transition">
-                        <div class="flex items-center justify-between text-amber-300 mb-0.5">
+                    <div class="bg-white/10 backdrop-blur-md border border-[#FDA4AF]/25 rounded-xl p-3 shadow-sm hover:bg-white/15 transition">
+                        <div class="flex items-center justify-between text-[#f1c40f] mb-0.5">
                             <span class="text-[9.5px] font-extrabold uppercase tracking-wider">Industri Kecil (IKM)</span>
                             <i class="bi bi-buildings-fill text-sm"></i>
                         </div>
                         <div class="text-xl sm:text-2xl font-black text-white font-mono">{{ $totIKM }} Unit</div>
-                        <div class="text-[10px] text-slate-300">Kakao, Teri, Cengkeh, dsb.</div>
+                        <div class="text-[10px] text-rose-100/80">Kakao, Teri, Cengkeh, dsb.</div>
                     </div>
 
                     <!-- 4. Agen Terdaftar -->
-                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-xl p-3 shadow-sm hover:bg-white/15 transition">
-                        <div class="flex items-center justify-between text-sky-300 mb-0.5">
+                    <div class="bg-white/10 backdrop-blur-md border border-[#FDA4AF]/25 rounded-xl p-3 shadow-sm hover:bg-white/15 transition">
+                        <div class="flex items-center justify-between text-[#38bdf8] mb-0.5">
                             <span class="text-[9.5px] font-extrabold uppercase tracking-wider">Agen Statistik</span>
                             <i class="bi bi-person-badge-fill text-sm"></i>
                         </div>
                         <div class="text-xl sm:text-2xl font-black text-white font-mono">{{ $totAgen }} Agen</div>
-                        <div class="text-[10px] text-slate-300">4 Agen Tiap Desa Binaan</div>
+                        <div class="text-[10px] text-rose-100/80">4 Agen Tiap Desa Binaan</div>
                     </div>
 
                     <!-- 5. Status Evaluasi & Kelulusan -->
-                    <div class="col-span-2 sm:col-span-1 bg-white/10 backdrop-blur-md border border-white/15 rounded-xl p-3 shadow-sm hover:bg-white/15 transition">
+                    <div class="col-span-2 sm:col-span-1 bg-white/10 backdrop-blur-md border border-[#FDA4AF]/25 rounded-xl p-3 shadow-sm hover:bg-white/15 transition">
                         <div class="flex items-center justify-between text-emerald-300 mb-0.5">
                             <span class="text-[9.5px] font-extrabold uppercase tracking-wider">Tingkat Kelulusan</span>
                             <i class="bi bi-patch-check-fill text-sm"></i>
@@ -616,10 +622,10 @@
         <!-- ===================================================================== -->
         <section id="masterTabContent-desa" class="space-y-6">
             
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#FFFCFA] p-5 rounded-2xl border border-[#E8CDD5] shadow-xs">
                 <div>
                     <h2 class="text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
-                        <i class="bi bi-buildings-fill text-blue-700"></i>
+                        <i class="bi bi-buildings-fill text-[#7A0C3C]"></i>
                         <span>Daftar 6 Desa Binaan Prioritas Desa Cantik 2026</span>
                     </h2>
                     <p class="text-xs text-slate-500 mt-0.5">
@@ -627,7 +633,7 @@
                     </p>
                 </div>
                 <div class="flex items-center gap-2 text-xs">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF1F2] text-[#7A0C3C] border border-[#FDA4AF]/70 font-bold">
                         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                         <span>6 Desa Terverifikasi BPS</span>
                     </span>
@@ -637,18 +643,18 @@
             <!-- Grid 6 Kartu Desa Binaan -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach($desaList as $d)
-                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+                <div class="bg-[#FFFCFA] rounded-2xl border border-[#E8CDD5] hover:border-[#BE185D]/50 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
                     
                     <div>
                         <!-- Header Gambar Desa & Tag Kecamatan -->
-                        <div class="relative h-44 overflow-hidden bg-slate-900">
+                        <div class="relative h-44 overflow-hidden bg-[#2B0917]">
                             <img src="{{ $d['foto'] }}" onerror="this.src='/images/desa/kamisi.jpg'" alt="{{ $d['nama'] }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
-                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent flex flex-col justify-between p-4">
+                            <div class="absolute inset-0 bg-gradient-to-t from-[#2B0917]/95 via-[#5A1833]/35 to-transparent flex flex-col justify-between p-4">
                                 <div class="flex items-center justify-between">
                                     <span class="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-white text-[10px] font-bold border border-white/30 uppercase tracking-wider">
                                         Kecamatan {{ $d['kecamatan'] }}
                                     </span>
-                                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/80 backdrop-blur-md text-white text-[10px] font-extrabold shadow-xs">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-[#7A0C3C]/85 border border-[#FDA4AF]/40 backdrop-blur-md text-white text-[10px] font-extrabold shadow-xs">
                                         {{ $d['tahapan'] }}
                                     </span>
                                 </div>
@@ -656,7 +662,7 @@
                                     <h3 class="text-xl font-black text-white tracking-tight leading-tight">
                                         {{ $d['nama'] }}
                                     </h3>
-                                    <div class="text-[11px] text-amber-300 font-semibold mt-0.5">
+                                    <div class="text-[11px] text-[#f1c40f] font-semibold mt-0.5">
                                         {{ $d['kategori'] }}
                                     </div>
                                 </div>
@@ -665,25 +671,25 @@
 
                         <!-- Ringkasan Indikator Desa -->
                         <div class="p-4 space-y-3">
-                            <div class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100 flex items-start gap-2">
+                            <div class="text-xs text-slate-600 bg-[#FFF9FA] p-2.5 rounded-xl border border-[#E8CDD5]/70 flex items-start gap-2">
                                 <i class="bi bi-star-fill text-amber-500 shrink-0 mt-0.5 text-xs"></i>
                                 <span class="leading-relaxed"><strong>Potensi:</strong> {{ $d['komoditas'] }}</span>
                             </div>
 
                             <div class="grid grid-cols-3 gap-2 text-center text-xs">
-                                <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+                                <div class="p-2 rounded-xl bg-[#FFF9FA] border border-[#E8CDD5]/70">
                                     <div class="text-[10px] text-slate-400 font-bold uppercase">Penduduk</div>
                                     <div class="font-extrabold text-slate-800 text-sm font-mono mt-0.5">{{ number_format($d['penduduk'], 0, ',', '.') }}</div>
                                     <div class="text-[9px] text-slate-400">{{ $d['kk'] }} KK</div>
                                 </div>
-                                <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+                                <div class="p-2 rounded-xl bg-[#FFF9FA] border border-[#E8CDD5]/70">
                                     <div class="text-[10px] text-slate-400 font-bold uppercase">IMK</div>
                                     <div class="font-extrabold text-amber-600 text-sm font-mono mt-0.5">{{ $d['imk'] }} Unit</div>
                                     <div class="text-[9px] text-slate-400">Usaha Mikro</div>
                                 </div>
-                                <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+                                <div class="p-2 rounded-xl bg-[#FFF9FA] border border-[#E8CDD5]/70">
                                     <div class="text-[10px] text-slate-400 font-bold uppercase">Kemiskinan</div>
-                                    <div class="font-extrabold text-emerald-700 text-sm font-mono mt-0.5">{{ $d['kemiskinan'] }}</div>
+                                    <div class="font-extrabold text-[#7A0C3C] text-sm font-mono mt-0.5">{{ $d['kemiskinan'] }}</div>
                                     <div class="text-[9px] text-slate-400">{{ $d['stunting'] }}</div>
                                 </div>
                             </div>
@@ -692,20 +698,20 @@
                             <div>
                                 <div class="flex items-center justify-between text-xs font-semibold mb-1">
                                     <span class="text-slate-600">Progres Pembinaan BPS</span>
-                                    <span class="text-blue-700 font-bold">{{ $d['progres'] }}%</span>
+                                    <span class="text-[#7A0C3C] font-bold">{{ $d['progres'] }}%</span>
                                 </div>
-                                <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-                                    <div class="h-full bg-gradient-to-r from-blue-600 to-emerald-500 rounded-full" style="width: {{ $d['progres'] }}%;"></div>
+                                <div class="w-full h-2 rounded-full bg-[#FFF1F2] overflow-hidden">
+                                    <div class="h-full bg-gradient-to-r from-[#5A1833] via-[#7A0C3C] to-[#BE185D] rounded-full" style="width: {{ $d['progres'] }}%;"></div>
                                 </div>
                             </div>
 
                             <!-- Aparatur & Agen -->
-                            <div class="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
+                            <div class="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-[#E8CDD5]/60">
                                 <div class="truncate max-w-[160px]" title="Kepala Desa: {{ $d['kades'] }}">
-                                    <i class="bi bi-person-fill text-slate-400"></i>
+                                    <i class="bi bi-person-fill text-[#9F1239]"></i>
                                     <span class="font-medium">{{ $d['kades'] }}</span>
                                 </div>
-                                <div class="font-semibold text-emerald-700">
+                                <div class="font-semibold text-[#7A0C3C]">
                                     {{ $d['agenCount'] }} Agen Terverifikasi
                                 </div>
                             </div>
@@ -714,15 +720,15 @@
 
                     <!-- Tombol Aksi BPS (Supervisi & One-Click Impersonate) -->
                     <div class="p-4 pt-0 space-y-2">
-                        <a href="/descan/menu?desa={{ $d['slug'] }}&menu=dashboard" class="w-full py-2.5 px-3 rounded-xl bg-[#005ea6] hover:bg-[#004a82] text-white font-bold text-xs transition flex items-center justify-center gap-2 shadow-sm cursor-pointer">
+                        <a href="/descan/menu?desa={{ $d['slug'] }}&menu=dashboard" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#5A1833] to-[#7A0C3C] hover:from-[#7A0C3C] hover:to-[#9F1239] text-white font-bold text-xs transition flex items-center justify-center gap-2 shadow-sm cursor-pointer">
                             <span>Buka Dashboard Desa {{ $d['nama'] }}</span>
                             <i class="bi bi-arrow-right"></i>
                         </a>
                         <div class="grid grid-cols-2 gap-2 text-xs">
-                            <a href="/descan/menu?desa={{ $d['slug'] }}&menu=profil" class="py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-center transition">
+                            <a href="/descan/menu?desa={{ $d['slug'] }}&menu=profil" class="py-2 px-2.5 rounded-xl bg-[#F7F3EF] hover:bg-[#FFF1F2] border border-[#E8CDD5] text-[#5A1833] font-semibold text-center transition">
                                 Monografi Data
                             </a>
-                            <a href="/descan/menu?desa={{ $d['slug'] }}&menu=pretest" class="py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-center transition">
+                            <a href="/descan/menu?desa={{ $d['slug'] }}&menu=pretest" class="py-2 px-2.5 rounded-xl bg-[#F7F3EF] hover:bg-[#FFF1F2] border border-[#E8CDD5] text-[#5A1833] font-semibold text-center transition">
                                 Nilai Ujian ({{ $d['avgScore'] }})
                             </a>
                         </div>
@@ -739,11 +745,11 @@
         <!-- ===================================================================== -->
         <section id="masterTabContent-podes" class="space-y-6 hidden">
             
-            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+            <div class="bg-[#FFFCFA] p-6 rounded-2xl border border-[#E8CDD5] shadow-xs">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E8CDD5]/70">
                     <div>
                         <h2 class="text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
-                            <i class="bi bi-file-earmark-spreadsheet-fill text-emerald-600"></i>
+                            <i class="bi bi-file-earmark-spreadsheet-fill text-[#7A0C3C]"></i>
                             <span>Rekapitulasi Data Potensi Desa (PODES 2025) - 6 Desa Binaan</span>
                         </h2>
                         <p class="text-xs text-slate-500 mt-0.5">
@@ -751,11 +757,11 @@
                         </p>
                     </div>
                     <div class="flex items-center gap-2">
-                        <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer">
+                        <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-[#F7F3EF] hover:bg-[#FFF1F2] border border-[#E8CDD5] text-[#5A1833] font-bold text-xs transition flex items-center gap-1.5 cursor-pointer">
                             <i class="bi bi-printer"></i>
                             <span>Cetak Laporan</span>
                         </button>
-                        <button type="button" onclick="alert('Data PODES 6 Desa Binaan berhasil diunduh dalam format resmi BPS.')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center gap-1.5 cursor-pointer shadow-xs">
+                        <button type="button" onclick="alert('Data PODES 6 Desa Binaan berhasil diunduh dalam format resmi BPS.')" class="px-3.5 py-2 rounded-xl bg-[#5A1833] hover:bg-[#7A0C3C] text-white font-bold text-xs transition flex items-center gap-1.5 cursor-pointer shadow-xs">
                             <i class="bi bi-file-earmark-excel"></i>
                             <span>Ekspor Data</span>
                         </button>
@@ -766,7 +772,7 @@
                 <div class="overflow-x-auto mt-4">
                     <table class="w-full text-left text-xs text-slate-700 border-collapse">
                         <thead>
-                            <tr class="bg-slate-50 text-slate-600 uppercase text-[10px] tracking-wider font-extrabold border-b border-slate-200">
+                            <tr class="bg-[#FFF1F2]/75 text-[#5A1833] uppercase text-[10px] tracking-wider font-extrabold border-b border-[#E8CDD5]">
                                 <th class="p-3">Desa / Kelurahan</th>
                                 <th class="p-3">Kecamatan</th>
                                 <th class="p-3 text-right">Penduduk</th>
@@ -778,12 +784,12 @@
                                 <th class="p-3 text-center">Status Verifikasi BPS</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-100">
+                        <tbody class="divide-y divide-[#E8CDD5]/50">
                             @foreach($desaList as $d)
-                            <tr class="hover:bg-slate-50 transition">
+                            <tr class="hover:bg-[#FFF9FA] transition">
                                 <td class="p-3 font-bold text-slate-900">
                                     <div class="flex items-center gap-2">
-                                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                        <span class="w-2 h-2 rounded-full bg-[#7A0C3C]"></span>
                                         <span>{{ $d['nama'] }}</span>
                                     </div>
                                 </td>
@@ -797,7 +803,7 @@
                                     <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[10px]">Aktif (1 Unit)</span>
                                 </td>
                                 <td class="p-3 text-center">
-                                    <span class="px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 font-extrabold text-[10px] border border-blue-200">
+                                    <span class="px-2.5 py-1 rounded-full bg-[#FFF1F2] text-[#7A0C3C] font-extrabold text-[10px] border border-[#FDA4AF]/70">
                                         ✓ Terverifikasi BPS
                                     </span>
                                 </td>
@@ -805,10 +811,10 @@
                             @endforeach
                         </tbody>
                         <tfoot>
-                            <tr class="bg-slate-50 font-bold text-slate-900 border-t-2 border-slate-300">
+                            <tr class="bg-[#FFF1F2]/50 font-bold text-slate-900 border-t-2 border-[#E8CDD5]">
                                 <td class="p-3 uppercase" colspan="2">Total 6 Desa Binaan</td>
-                                <td class="p-3 text-right font-mono text-blue-800">{{ number_format($totPop, 0, ',', '.') }} Jiwa</td>
-                                <td class="p-3 text-right font-mono text-blue-800">{{ number_format($totKK, 0, ',', '.') }} KK</td>
+                                <td class="p-3 text-right font-mono text-[#7A0C3C]">{{ number_format($totPop, 0, ',', '.') }} Jiwa</td>
+                                <td class="p-3 text-right font-mono text-[#7A0C3C]">{{ number_format($totKK, 0, ',', '.') }} KK</td>
                                 <td class="p-3 text-right font-mono text-amber-700">{{ $totIKM }} Unit</td>
                                 <td class="p-3 text-right font-mono text-emerald-700">100%</td>
                                 <td class="p-3" colspan="3">Status Pembinaan: Sangat Memuaskan (Level Mandiri)</td>
@@ -826,11 +832,11 @@
         <!-- ===================================================================== -->
         <section id="masterTabContent-agen" class="space-y-6 hidden">
             
-            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+            <div class="bg-[#FFFCFA] p-6 rounded-2xl border border-[#E8CDD5] shadow-xs">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E8CDD5]/70">
                     <div>
                         <h2 class="text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
-                            <i class="bi bi-award-fill text-amber-500"></i>
+                            <i class="bi bi-award-fill text-[#7A0C3C]"></i>
                             <span>Daftar 24 Agen Statistik Resmi 6 Desa Binaan</span>
                         </h2>
                         <p class="text-xs text-slate-500 mt-0.5">
@@ -838,7 +844,7 @@
                         </p>
                     </div>
                     <div class="flex items-center gap-2">
-                        <select id="filterAgenDesa" onchange="filterAgenByDesa(this.value)" class="py-2 px-3 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <select id="filterAgenDesa" onchange="filterAgenByDesa(this.value)" class="py-2 px-3 rounded-xl border border-[#E8CDD5] bg-white text-xs font-bold text-[#5A1833] focus:outline-none focus:ring-2 focus:ring-[#7A0C3C]">
                             <option value="all">Semua Desa (24 Agen)</option>
                             <option value="kamisi">Desa Kamisi (4)</option>
                             <option value="koroha">Desa Koroha (4)</option>
@@ -854,7 +860,7 @@
                 <div class="overflow-x-auto mt-4">
                     <table class="w-full text-left text-xs text-slate-700 border-collapse">
                         <thead>
-                            <tr class="bg-slate-50 text-slate-600 uppercase text-[10px] tracking-wider font-extrabold border-b border-slate-200">
+                            <tr class="bg-[#FFF1F2]/75 text-[#5A1833] uppercase text-[10px] tracking-wider font-extrabold border-b border-[#E8CDD5]">
                                 <th class="p-3">No</th>
                                 <th class="p-3">Nama Agen Statistik</th>
                                 <th class="p-3">Desa Binaan</th>
@@ -881,18 +887,18 @@
         <!-- ===================================================================== -->
         <section id="masterTabContent-video" class="space-y-6 hidden">
             
-            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+            <div class="bg-[#FFFCFA] p-6 rounded-2xl border border-[#E8CDD5] shadow-xs">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E8CDD5]/70">
                     <div>
                         <h2 class="text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
-                            <i class="bi bi-play-circle-fill text-rose-600"></i>
+                            <i class="bi bi-play-circle-fill text-[#7A0C3C]"></i>
                             <span>Pusat Video Microlearning Pembinaan Statistik Sektoral</span>
                         </h2>
                         <p class="text-xs text-slate-500 mt-0.5">
                             Kurikulum digital 4 seri resmi BPS Kabupaten Kolaka Utara untuk pembinaan Agen Statistik Desa Mandiri.
                         </p>
                     </div>
-                    <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold w-fit">
+                    <span class="px-3 py-1 rounded-full bg-[#FFF1F2] text-[#7A0C3C] border border-[#FDA4AF]/70 text-xs font-bold w-fit">
                         4 Seri Modul Lengkap
                     </span>
                 </div>
@@ -901,7 +907,7 @@
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6 items-start">
                     
                     <!-- Sisi Kiri: Video Player Utama -->
-                    <div class="lg:col-span-8 bg-slate-950 rounded-2xl overflow-hidden shadow-xl border border-slate-800">
+                    <div class="lg:col-span-8 bg-[#2B0917] rounded-2xl overflow-hidden shadow-xl border border-[#5A1833]">
                         <div class="relative w-full aspect-video bg-black">
                             <iframe id="masterVideoIframe" 
                                     class="w-full h-full" 
@@ -913,11 +919,11 @@
                         </div>
                         <div class="p-4 sm:p-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
-                                <span id="masterVidCurrentTag" class="text-[10px] font-extrabold text-emerald-400 uppercase tracking-widest">Materi Seri 1</span>
+                                <span id="masterVidCurrentTag" class="text-[10px] font-extrabold text-[#f1c40f] uppercase tracking-widest">Materi Seri 1</span>
                                 <h3 id="masterVidCurrentTitle" class="text-lg font-bold text-white leading-tight mt-0.5">
                                     Profil &amp; Pengenalan Desa Cantik BPS Kolaka Utara
                                 </h3>
-                                <p id="masterVidCurrentDesc" class="text-xs text-slate-400 mt-1">
+                                <p id="masterVidCurrentDesc" class="text-xs text-rose-100/80 mt-1">
                                     Pengantar filosofi Satu Data Indonesia (SDI), urgensi literasi statistik bagi aparatur desa, dan roadmap pembinaan.
                                 </p>
                             </div>
@@ -931,16 +937,16 @@
                     </div>
 
                     <!-- Sisi Kanan: Playlist 4 Seri -->
-                    <div class="lg:col-span-4 bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
-                        <div class="flex items-center justify-between pb-2 border-b border-slate-200">
-                            <h4 class="font-bold text-xs text-slate-800 uppercase tracking-wider">Daftar Modul (Playlist)</h4>
-                            <span class="text-[11px] font-semibold text-slate-500">4 Seri Tersedia</span>
+                    <div class="lg:col-span-4 bg-[#FFF9FA] p-4 rounded-2xl border border-[#E8CDD5] space-y-3">
+                        <div class="flex items-center justify-between pb-2 border-b border-[#E8CDD5]/70">
+                            <h4 class="font-bold text-xs text-[#5A1833] uppercase tracking-wider">Daftar Modul (Playlist)</h4>
+                            <span class="text-[11px] font-semibold text-[#7A0C3C]">4 Seri Tersedia</span>
                         </div>
 
                         <div class="space-y-2">
                             <!-- Seri 1 -->
-                            <div onclick="selectMasterVideo(0)" id="masterPlayItem-0" class="p-3 rounded-xl bg-emerald-50 border-2 border-emerald-500 text-slate-900 cursor-pointer transition shadow-2xs">
-                                <div class="flex items-center justify-between text-[10px] font-bold text-emerald-700">
+                            <div onclick="selectMasterVideo(0)" id="masterPlayItem-0" class="p-3 rounded-xl bg-[#FFF1F2] border-2 border-[#7A0C3C] text-slate-900 cursor-pointer transition shadow-2xs">
+                                <div class="flex items-center justify-between text-[10px] font-bold text-[#7A0C3C]">
                                     <span>SERI 1 (SEDANG DIPUTAR)</span>
                                     <span>4 Menit</span>
                                 </div>
@@ -949,7 +955,7 @@
                             </div>
 
                             <!-- Seri 2 -->
-                            <div onclick="selectMasterVideo(1)" id="masterPlayItem-1" class="p-3 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-900 cursor-pointer transition shadow-2xs">
+                            <div onclick="selectMasterVideo(1)" id="masterPlayItem-1" class="p-3 rounded-xl bg-white border border-[#E8CDD5] hover:border-[#BE185D] text-slate-900 cursor-pointer transition shadow-2xs">
                                 <div class="flex items-center justify-between text-[10px] font-bold text-slate-500">
                                     <span>SERI 2</span>
                                     <span>6 Menit</span>
@@ -959,7 +965,7 @@
                             </div>
 
                             <!-- Seri 3 -->
-                            <div onclick="selectMasterVideo(2)" id="masterPlayItem-2" class="p-3 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-900 cursor-pointer transition shadow-2xs">
+                            <div onclick="selectMasterVideo(2)" id="masterPlayItem-2" class="p-3 rounded-xl bg-white border border-[#E8CDD5] hover:border-[#BE185D] text-slate-900 cursor-pointer transition shadow-2xs">
                                 <div class="flex items-center justify-between text-[10px] font-bold text-slate-500">
                                     <span>SERI 3</span>
                                     <span>8 Menit</span>
@@ -969,7 +975,7 @@
                             </div>
 
                             <!-- Seri 4 -->
-                            <div onclick="selectMasterVideo(3)" id="masterPlayItem-3" class="p-3 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-900 cursor-pointer transition shadow-2xs">
+                            <div onclick="selectMasterVideo(3)" id="masterPlayItem-3" class="p-3 rounded-xl bg-white border border-[#E8CDD5] hover:border-[#BE185D] text-slate-900 cursor-pointer transition shadow-2xs">
                                 <div class="flex items-center justify-between text-[10px] font-bold text-slate-500">
                                     <span>SERI 4</span>
                                     <span>7 Menit</span>
@@ -1002,18 +1008,18 @@
         <!-- ===================================================================== -->
         <section id="masterTabContent-log" class="space-y-6 hidden">
             
-            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+            <div class="bg-[#FFFCFA] p-6 rounded-2xl border border-[#E8CDD5] shadow-xs">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E8CDD5]/70">
                     <div>
                         <h2 class="text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
-                            <i class="bi bi-journal-check text-blue-700"></i>
+                            <i class="bi bi-journal-check text-[#7A0C3C]"></i>
                             <span>Catatan &amp; Riwayat Pembinaan Lapangan BPS</span>
                         </h2>
                         <p class="text-xs text-slate-500 mt-0.5">
                             Dokumentasi pelaksanaan bimbingan teknis statistik sektoral BPS Kabupaten Kolaka Utara ke desa binaan.
                         </p>
                     </div>
-                    <button type="button" onclick="showNewLogModal()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition flex items-center gap-1.5 cursor-pointer shadow-xs">
+                    <button type="button" onclick="showNewLogModal()" class="px-3.5 py-2 rounded-xl bg-[#5A1833] hover:bg-[#7A0C3C] text-white font-bold text-xs transition flex items-center gap-1.5 cursor-pointer shadow-xs">
                         <i class="bi bi-plus-circle"></i>
                         <span>Tambah Catatan Supervisi</span>
                     </button>
@@ -1022,7 +1028,7 @@
                 <!-- Timeline Log Supervisi -->
                 <div class="space-y-4 mt-6">
                     
-                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col md:flex-row md:items-start justify-between gap-3">
+                    <div class="p-4 rounded-2xl bg-[#FFF9FA] border border-[#E8CDD5] flex flex-col md:flex-row md:items-start justify-between gap-3">
                         <div class="space-y-1">
                             <div class="flex items-center gap-2">
                                 <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[10px]">Desa Kamisi (Kodeoha)</span>
@@ -1032,7 +1038,7 @@
                             <p class="text-xs text-slate-600 leading-relaxed">
                                 Tim BPS melakukan asistensi tatap muka bersama 4 Agen Statistik Desa Kamisi. Seluruh 9 berkas PODES berhasil divalidasi dengan status 100% konsisten.
                             </p>
-                            <div class="text-[11px] text-blue-700 font-semibold pt-1">
+                            <div class="text-[11px] text-[#7A0C3C] font-semibold pt-1">
                                 Tim Pembina BPS: Muh. Risal, S.St &amp; Tim Statistik Sosial BPS Kolaka Utara
                             </div>
                         </div>
@@ -1041,17 +1047,17 @@
                         </span>
                     </div>
 
-                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col md:flex-row md:items-start justify-between gap-3">
+                    <div class="p-4 rounded-2xl bg-[#FFF9FA] border border-[#E8CDD5] flex flex-col md:flex-row md:items-start justify-between gap-3">
                         <div class="space-y-1">
                             <div class="flex items-center gap-2">
-                                <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-extrabold text-[10px]">Desa Lapolu (Tiwu)</span>
+                                <span class="px-2 py-0.5 rounded-full bg-[#FFF1F2] text-[#7A0C3C] font-extrabold text-[10px]">Desa Lapolu (Tiwu)</span>
                                 <span class="text-xs text-slate-400">• 20 November 2026</span>
                             </div>
                             <h4 class="font-bold text-sm text-slate-900">Verifikasi Lapangan Klaster 75 IKM &amp; Uji Coba Pengisian Web Desa</h4>
                             <p class="text-xs text-slate-600 leading-relaxed">
                                 Pendampingan langsung penginputan potensi industri kecil menengah dan data monografi spasial desa. Hasil evaluasi post-test agen mencapai rata-rata 86.
                             </p>
-                            <div class="text-[11px] text-blue-700 font-semibold pt-1">
+                            <div class="text-[11px] text-[#7A0C3C] font-semibold pt-1">
                                 Tim Pembina BPS: Tim Neraca Wilayah &amp; Analisis Statistik BPS Kolut
                             </div>
                         </div>
@@ -1060,7 +1066,7 @@
                         </span>
                     </div>
 
-                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col md:flex-row md:items-start justify-between gap-3">
+                    <div class="p-4 rounded-2xl bg-[#FFF9FA] border border-[#E8CDD5] flex flex-col md:flex-row md:items-start justify-between gap-3">
                         <div class="space-y-1">
                             <div class="flex items-center gap-2">
                                 <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-extrabold text-[10px]">Kelurahan Mala-Mala (Kodeoha)</span>
@@ -1070,7 +1076,7 @@
                             <p class="text-xs text-slate-600 leading-relaxed">
                                 Pemeriksaan kelengkapan registrasi desa dan uji pemahaman aparatur kelurahan. 4 Agen dinyatakan Kompeten dengan nilai rata-rata 95.
                             </p>
-                            <div class="text-[11px] text-blue-700 font-semibold pt-1">
+                            <div class="text-[11px] text-[#7A0C3C] font-semibold pt-1">
                                 Tim Pembina BPS: Kepala BPS Kab. Kolaka Utara &amp; Koordinator Statistik Sektoral
                             </div>
                         </div>
@@ -1090,17 +1096,17 @@
         <!-- ========================================================================= -->
         <!-- FOOTER RESMI BPS KABUPATEN KOLAKA UTARA -->
         <!-- ========================================================================= -->
-        <footer class="bg-white border-t border-slate-200 text-slate-500 text-xs py-5 px-4 sm:px-6 lg:px-8 mt-auto shadow-2xs">
+        <footer class="bg-[#FFFCFA] border-t border-[#E8CDD5] text-slate-500 text-xs py-5 px-4 sm:px-6 lg:px-8 mt-auto shadow-2xs">
             <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
                 <div>
                     © {{ date('Y') }} <strong>Badan Pusat Statistik Kabupaten Kolaka Utara</strong> • Program Desa Cinta Statistik (Desa Cantik).
                 </div>
                 <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-500">
-                    <a href="/descan" class="hover:text-emerald-700 transition">Portal DESCAN</a>
+                    <a href="/descan" class="hover:text-[#7A0C3C] transition">Portal DESCAN</a>
                     <span>•</span>
-                    <a href="/admin" class="hover:text-emerald-700 transition">Desa Madani (133 Desa)</a>
+                    <a href="/admin" class="hover:text-[#7A0C3C] transition">Desa Madani (133 Desa)</a>
                     <span>•</span>
-                    <a href="https://kolutkab.bps.go.id" target="_blank" class="hover:text-emerald-700 transition">Website BPS Kolut</a>
+                    <a href="https://kolutkab.bps.go.id" target="_blank" class="hover:text-[#7A0C3C] transition">Website BPS Kolut</a>
                 </div>
             </div>
         </footer>
@@ -1217,17 +1223,17 @@
                 : MASTER_AGEN_LIST.filter(a => a.desa === filterDesa);
 
             tbody.innerHTML = filtered.map((a, idx) => `
-                <tr class="hover:bg-slate-50 transition">
+                <tr class="hover:bg-[#FFF9FA] transition">
                     <td class="p-3 text-slate-400 font-mono">${idx + 1}</td>
                     <td class="p-3">
                         <div class="font-bold text-slate-900">${a.nama}</div>
                     </td>
                     <td class="p-3">
-                        <span class="font-semibold text-blue-900">${a.desaName}</span>
+                        <span class="font-semibold text-[#5A1833]">${a.desaName}</span>
                     </td>
                     <td class="p-3 text-slate-600">${a.peran}</td>
                     <td class="p-3 text-center font-mono font-bold text-slate-600">${a.pre}</td>
-                    <td class="p-3 text-center font-mono font-black text-emerald-700 bg-emerald-50/50">${a.post}</td>
+                    <td class="p-3 text-center font-mono font-black text-[#7A0C3C] bg-[#FFF1F2]/60">${a.post}</td>
                     <td class="p-3 text-center">
                         <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[10px]">
                             ✓ ${a.status} (85+)
@@ -1235,7 +1241,7 @@
                     </td>
                     <td class="p-3 text-center font-mono text-[11px] text-slate-500">${a.noCert}</td>
                     <td class="p-3 text-center">
-                        <button type="button" onclick="openSertifikatModal('${a.nama}', '${a.desaName}', '${a.noCert}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-[11px] transition cursor-pointer shadow-2xs">
+                        <button type="button" onclick="openSertifikatModal('${a.nama}', '${a.desaName}', '${a.noCert}')" class="px-2.5 py-1 rounded-lg bg-[#FFF1F2] hover:bg-[#FCE7F3] text-[#7A0C3C] border border-[#FDA4AF] font-bold text-[11px] transition cursor-pointer shadow-2xs">
                             <i class="bi bi-printer-fill me-1"></i> Piagam
                         </button>
                     </td>
@@ -1318,13 +1324,19 @@
                 const item = document.getElementById('masterPlayItem-' + i);
                 if (item) {
                     if (i === idx) {
-                        item.className = 'p-3 rounded-xl bg-emerald-50 border-2 border-emerald-500 text-slate-900 cursor-pointer transition shadow-2xs';
+                        item.className = 'p-3 rounded-xl bg-[#FFF1F2] border-2 border-[#7A0C3C] text-slate-900 cursor-pointer transition shadow-2xs';
                         const badge = item.querySelector('span');
-                        if (badge) badge.textContent = `SERI ${i + 1} (SEDANG DIPUTAR)`;
+                        if (badge) {
+                            badge.textContent = `SERI ${i + 1} (SEDANG DIPUTAR)`;
+                            badge.parentElement.className = 'flex items-center justify-between text-[10px] font-bold text-[#7A0C3C]';
+                        }
                     } else {
-                        item.className = 'p-3 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-900 cursor-pointer transition shadow-2xs';
+                        item.className = 'p-3 rounded-xl bg-white border border-[#E8CDD5] hover:border-[#BE185D] text-slate-900 cursor-pointer transition shadow-2xs';
                         const badge = item.querySelector('span');
-                        if (badge) badge.textContent = `SERI ${i + 1}`;
+                        if (badge) {
+                            badge.textContent = `SERI ${i + 1}`;
+                            badge.parentElement.className = 'flex items-center justify-between text-[10px] font-bold text-slate-500';
+                        }
                     }
                 }
             }
