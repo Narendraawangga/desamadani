@@ -526,6 +526,7 @@ function setDescanAuth(account) {
             roleType: account.roleType || (account.isBps ? 'bps' : 'operator'),
             isBps: !!account.isBps,
             isOperator: !!account.isOperator,
+            explicitLogin: !!account.explicitLogin,
             email: account.email,
             avatar: account.avatar,
             kecamatan: account.kecamatan,
@@ -583,16 +584,10 @@ function autoLoginDesa(desaKey, role) {
 
 function validateDescanLogin(email, password, requiredDesaKey) {
     if (!email) {
-        // Jika email kosong, coba gunakan akun desa yang sedang dibuka
-        if (requiredDesaKey && DESCAN_ACCOUNTS[requiredDesaKey]) {
-            const acc = DESCAN_ACCOUNTS[requiredDesaKey];
-            setDescanAuth(acc);
-            return { success: true, account: acc };
-        }
-        return { success: false, message: 'Harap pilih atau masukkan akun desa.' };
+        return { success: false, message: 'Harap masukkan alamat email resmi akun.' };
     }
     const cleanEmail = email.trim().toLowerCase();
-    
+
     let matchedAccount = null;
     for (const key in DESCAN_ACCOUNTS) {
         const acc = DESCAN_ACCOUNTS[key];
@@ -601,24 +596,32 @@ function validateDescanLogin(email, password, requiredDesaKey) {
             break;
         }
     }
-    
+
     if (!matchedAccount) {
-        // Fallback: jika memasukkan nama desa atau key desa
-        for (const key in DESCAN_ACCOUNTS) {
-            if (key === cleanEmail || DESCAN_ACCOUNTS[key].desaName.toLowerCase().includes(cleanEmail)) {
-                matchedAccount = DESCAN_ACCOUNTS[key];
-                break;
-            }
-        }
+        return { success: false, message: 'Akun tidak terdaftar dalam sistem Desa Cantik.' };
     }
-    
-    if (!matchedAccount) {
-        return { success: false, message: 'Akun desa tidak terdaftar dalam sistem Desa Cantik.' };
+
+    if (!password || String(password) !== String(matchedAccount.password)) {
+        return { success: false, message: 'Kata sandi yang Anda masukkan salah.' };
     }
-    
-    // Masuk desa tanpa sandi
-    setDescanAuth(matchedAccount);
-    return { success: true, account: matchedAccount };
+
+    const isBpsAccount = matchedAccount.role === 'ADMIN BPS';
+    if (requiredDesaKey === 'bps' && !isBpsAccount) {
+        return { success: false, message: 'Portal ini khusus untuk Admin Desa Cantik (BPS). Akun desa hanya dapat mengakses desanya sendiri.' };
+    }
+
+    if (requiredDesaKey && requiredDesaKey !== 'bps' && !isBpsAccount && matchedAccount.desaKey !== requiredDesaKey) {
+        return { success: false, message: `Akun ini hanya memiliki akses untuk ${matchedAccount.desaName}.` };
+    }
+
+    const authenticated = {
+        ...matchedAccount,
+        isBps: isBpsAccount,
+        isOperator: !isBpsAccount,
+        explicitLogin: true
+    };
+    setDescanAuth(authenticated);
+    return { success: true, account: authenticated };
 }
 
 if (typeof window !== 'undefined') {

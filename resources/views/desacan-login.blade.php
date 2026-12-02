@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Masuk Akun Resmi - Desa Cantik (DESCAN) BPS Kolaka Utara</title>
     
     <!-- Google Fonts: Plus Jakarta Sans -->
@@ -414,7 +415,24 @@
             }
         }
 
-        function handleLoginSubmit(e) {
+        async function syncLaravelSessionLogin(email, password) {
+            if (window.location.protocol === 'file:') return;
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            try {
+                await fetch('/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': csrf
+                    },
+                    body: JSON.stringify({ login: email, password: password })
+                });
+            } catch (err) {}
+        }
+
+        async function handleLoginSubmit(e) {
             e.preventDefault();
             const email = document.getElementById('inpEmail').value.trim();
             const pass = document.getElementById('inpPassword').value.trim();
@@ -431,11 +449,12 @@
                     return;
                 }
                 setDescanAuth(res.account);
+                await syncLaravelSessionLogin(email, pass);
                 showToast('✓ Berhasil masuk sebagai Admin BPS! Membuka portal BPS...');
                 setTimeout(() => {
                     const bpsTarget = (window.location.protocol === 'file:' || window.location.pathname.endsWith('.html')) ? 'descan-bps.html' : '/descan/bps';
                     window.location.href = bpsTarget;
-                }, 600);
+                }, 400);
             } else {
                 const res = validateDescanLogin(email, pass, currentDesaKey);
                 if (!res.success) {
@@ -446,11 +465,12 @@
                     return;
                 }
                 setDescanAuth(res.account);
+                await syncLaravelSessionLogin(email, pass);
                 showToast(`✓ Berhasil masuk sebagai Operator ${res.account.desaName}! Membuka portal desa...`);
                 setTimeout(() => {
                     const opTarget = (window.location.protocol === 'file:' || window.location.pathname.endsWith('.html')) ? `descan-menu.html?desa=${res.account.desaKey}` : `/descan/operator?desa=${res.account.desaKey}`;
                     window.location.href = opTarget;
-                }, 600);
+                }, 400);
             }
         }
 

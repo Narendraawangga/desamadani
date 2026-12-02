@@ -10275,8 +10275,41 @@ function triggerPubDownload() {
             // Clean, non-intrusive hover interaction without aggressive 3D perspective
         }
 
+        window.LOCKED_DESCAN_VILLAGE = @json($lockedDesaSlug ?? null);
+
+        function getLockedDescanVillage() {
+            if (window.LOCKED_DESCAN_VILLAGE) return window.LOCKED_DESCAN_VILLAGE;
+            const auth = typeof getDescanAuth === 'function' ? getDescanAuth() : null;
+            if (auth && auth.explicitLogin && auth.isOperator && !auth.isBps && auth.desaKey) {
+                return auth.desaKey;
+            }
+            return null;
+        }
+
+        function applyVillageLockUI(lockedKey) {
+            if (!lockedKey) return;
+            const discSel = document.getElementById('discoverVillageSelect');
+            if (discSel) {
+                Array.from(discSel.options).forEach(opt => {
+                    opt.hidden = opt.value !== lockedKey;
+                    opt.disabled = opt.value !== lockedKey;
+                });
+                discSel.value = lockedKey;
+                discSel.title = 'Terkunci: Akun Operator hanya dapat mengakses desanya sendiri';
+            }
+            const dotsEl = document.getElementById('profilHeroSlideDots');
+            if (dotsEl) dotsEl.classList.add('hidden');
+        }
+
         function switchVillage(key) {
-            if (!key) key = 'kalukaluku';
+            const lockedKey = getLockedDescanVillage();
+            if (lockedKey && key && key !== lockedKey) {
+                key = lockedKey;
+                if (typeof showToast === 'function') {
+                    showToast('🔒 Akun Operator Desa hanya dapat mengakses wilayah desanya sendiri.');
+                }
+            }
+            if (!key) key = lockedKey || 'kalukaluku';
             const data = villagesData[key] || villagesData.kalukaluku;
             currentVillageKey = key;
             currentTargetVillage = key;
@@ -11533,17 +11566,15 @@ function triggerPubDownload() {
         // Initialize from URL query param (?desa=...&menu=...) with strict login enforcement
         document.addEventListener('DOMContentLoaded', () => {
             const params = new URLSearchParams(window.location.search);
-            const desaParam = (params.get('desa') || 'kamisi').toLowerCase();
+            const lockedKey = getLockedDescanVillage();
+            const desaParam = (lockedKey || params.get('desa') || 'kamisi').toLowerCase();
             const menuParam = (params.get('menu') || (window.location.hash ? window.location.hash.replace('#', '') : 'dashboard')).toLowerCase();
 
             currentTargetVillage = (typeof villagesData !== 'undefined' && villagesData[desaParam]) ? desaParam : 'kamisi';
 
-            const auth = typeof getDescanAuth === 'function' ? getDescanAuth() : null;
-
-            // Masuk langsung ke profil & dashboard desa tanpa harus login
             hideVillageLoginGate();
-            if (typeof autoLoginDesa === 'function') {
-                autoLoginDesa(currentTargetVillage);
+            if (lockedKey) {
+                applyVillageLockUI(lockedKey);
             }
             switchVillage(currentTargetVillage);
             switchNavMenu(menuParam);

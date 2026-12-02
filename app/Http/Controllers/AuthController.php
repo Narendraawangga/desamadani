@@ -34,6 +34,7 @@ class AuthController extends Controller
         if ($user && Hash::check($password, $user->password)) {
             Auth::login($user, $remember);
             $request->session()->regenerate();
+            $redirectUrl = $this->resolveRedirectForUser($user);
 
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json([
@@ -43,12 +44,16 @@ class AuthController extends Controller
                         'id' => $user->id,
                         'name' => $user->name,
                         'email' => $user->email,
+                        'role' => $user->role,
+                        'kecamatan' => $user->kecamatan,
+                        'desa' => $user->desa,
+                        'desa_slug' => $user->desaSlug(),
                     ],
-                    'redirect' => url('/admin'),
+                    'redirect' => $redirectUrl,
                 ]);
             }
 
-            return redirect()->intended(url('/admin'))->with('success', "Selamat datang kembali, {$user->name}!");
+            return redirect($redirectUrl)->with('success', "Selamat datang kembali, {$user->name}!");
         }
 
         $errorMessage = 'Email / username atau kata sandi yang Anda masukkan salah.';
@@ -96,13 +101,36 @@ class AuthController extends Controller
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
+                    'role' => $user->role,
+                    'kecamatan' => $user->kecamatan,
+                    'desa' => $user->desa,
+                    'desa_slug' => $user->desaSlug(),
                 ],
+                'redirect' => $this->resolveRedirectForUser($user),
             ]);
         }
 
         return response()->json([
             'authenticated' => false,
         ]);
+    }
+
+    /**
+     * Resolve landing route based on user role.
+     */
+    private function resolveRedirectForUser(User $user): string
+    {
+        if ($user->isAdminBps()) {
+            return url('/descan/bps');
+        }
+
+        if ($user->isOperatorDesa()) {
+            $slug = $user->desaSlug() ?? 'kamisi';
+
+            return url('/descan/operator?desa=' . $slug);
+        }
+
+        return url('/admin');
     }
 }
 

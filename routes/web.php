@@ -108,20 +108,38 @@ Route::get('/descan-output', function () {
 
 // Halaman Login Administrator & Operator Desa Madani
 Route::get('/login', function () {
-    if (\Illuminate\Support\Facades\Auth::check()) {
+    $user = \Illuminate\Support\Facades\Auth::user();
+    if ($user instanceof \App\Models\User) {
+        if ($user->isAdminBps()) {
+            return redirect('/descan/bps');
+        }
+        if ($user->isOperatorDesa()) {
+            return redirect('/descan/operator?desa=' . ($user->desaSlug() ?? 'kamisi'));
+        }
+
         return redirect('/admin');
     }
+
     return view('login');
 })->name('login');
 
 Route::get('/admin/login', function () {
-    if (\Illuminate\Support\Facades\Auth::check()) {
+    $user = \Illuminate\Support\Facades\Auth::user();
+    if ($user instanceof \App\Models\User) {
+        if ($user->isAdminBps()) {
+            return redirect('/descan/bps');
+        }
+        if ($user->isOperatorDesa()) {
+            return redirect('/descan/operator?desa=' . ($user->desaSlug() ?? 'kamisi'));
+        }
+
         return redirect('/admin');
     }
+
     return view('login');
 })->name('admin.login');
 
-// Halaman Login Akun Resmi Desa Cantik (DESCAN - 6 Desa Binaan)
+// Halaman Login Akun Resmi Desa Cantik (DESCAN - Admin BPS & 6 Desa Binaan)
 Route::get('/descan/login', function () {
     return view('desacan-login');
 });
@@ -131,34 +149,17 @@ Route::get('/desacan/login', function () {
 });
 
 // Halaman Khusus Admin BPS Desa Cantik (Monitoring, Upload Pembinaan & Video Edukasi)
-Route::get('/descan/bps', function () {
-    return view('descan-bps');
-});
-Route::get('/descan/admin-bps', function () {
-    return view('descan-bps');
-});
+Route::get('/descan/bps', [AdminController::class, 'descanBps']);
+Route::get('/descan/admin-bps', [AdminController::class, 'descanBps']);
 
 // Halaman Khusus Admin Operator Desa (View Materi BPS, Input LKE & Upload Output Program Desa)
-Route::get('/descan/operator', function () {
-    return view('desacan-menu');
-});
+Route::get('/descan/operator', [AdminController::class, 'descanMenu']);
 
 // Halaman Menu Utama Desa DESCAN (Detail Desa Binaan dengan Multi-Menu)
-Route::get('/descan/menu', function () {
-    return view('desacan-menu');
-});
-
-Route::get('/descan/desa/{slug?}', function () {
-    return view('desacan-menu');
-});
-
-Route::get('/desacan/menu', function () {
-    return view('desacan-menu');
-});
-
-Route::get('/desacan/desa/{slug?}', function () {
-    return view('desacan-menu');
-});
+Route::get('/descan/menu', [AdminController::class, 'descanMenu']);
+Route::get('/descan/desa/{slug?}', [AdminController::class, 'descanMenu']);
+Route::get('/desacan/menu', [AdminController::class, 'descanMenu']);
+Route::get('/desacan/desa/{slug?}', [AdminController::class, 'descanMenu']);
 
 Route::get('/descan/statistik', function () {
     return view('descan-statistik');
