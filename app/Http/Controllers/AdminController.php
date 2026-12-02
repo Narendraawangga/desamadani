@@ -13,11 +13,57 @@ use Illuminate\Validation\Rule;
 class AdminController extends Controller
 {
     /**
+     * Render DESCAN BPS Admin workspace (restricted from village operators).
+     */
+    public function descanBps()
+    {
+        $user = Auth::user();
+        if ($user instanceof User && $user->isOperatorDesa()) {
+            return redirect('/descan/operator?desa=' . ($user->desaSlug() ?? 'kamisi'));
+        }
+
+        return view('descan-bps');
+    }
+
+    /**
+     * Render DESCAN village menu (locks logged-in operator_desa to their own village).
+     */
+    public function descanMenu(?string $slug = null)
+    {
+        $user = Auth::user();
+        $lockedDesaSlug = null;
+
+        if ($user instanceof User && $user->isOperatorDesa()) {
+            $lockedDesaSlug = $user->desaSlug() ?? 'kamisi';
+            $requested = strtolower(preg_replace('/[\s\-]+/', '', (string) ($slug ?? request('desa', $lockedDesaSlug))));
+            if ($requested !== '' && $requested !== $lockedDesaSlug) {
+                return redirect('/descan/operator?desa=' . $lockedDesaSlug);
+            }
+        }
+
+        return view('desacan-menu', [
+            'lockedDesaSlug' => $lockedDesaSlug,
+        ]);
+    }
+
+    /**
      * Display the Executive Admin Dashboard for Desa Madani.
      */
     public function index()
     {
         $admin = Auth::user();
+
+        // Admin Desa Cantik (BPS) dikhususkan ke portal DESCAN BPS,
+        // sedangkan Operator 6 Desa DESCAN hanya mengakses desanya sendiri.
+        if ($admin instanceof User) {
+            if ($admin->isAdminBps()) {
+                return redirect('/descan/bps');
+            }
+
+            if ($admin->isOperatorDesa()) {
+                return redirect('/descan/operator?desa=' . ($admin->desaSlug() ?? 'kamisi'));
+            }
+        }
 
         // 1. Load Enriched Podes Master Data (merged with PODES 2025 portal aggregates & images)
         $kecamatanList = self::getEnrichedKecamatanList();
@@ -1461,7 +1507,7 @@ JS;
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:6'],
-            'role' => ['nullable', 'string', 'in:admin,operator_desa'],
+            'role' => ['nullable', 'string', 'in:admin,admin_bps,operator_desa'],
             'kecamatan' => ['nullable', 'string', 'max:100'],
             'desa' => ['nullable', 'string', 'max:100'],
             'phone' => ['nullable', 'string', 'max:30'],
@@ -1490,7 +1536,11 @@ JS;
             'phone' => $validated['phone'] ?? null,
         ]);
 
-        $roleText = $role === 'operator_desa' ? "Operator Desa {$validated['desa']}" : "Administrator BPS";
+        $roleText = match ($role) {
+            'operator_desa' => "Operator Desa {$validated['desa']}",
+            'admin_bps' => 'Admin Desa Cantik (BPS)',
+            default => 'Admin Desa Madani',
+        };
         return back()->with('success', "Akun {$roleText} ({$validated['name']}) berhasil ditambahkan!");
     }
 

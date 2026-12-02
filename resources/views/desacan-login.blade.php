@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Login Akun Resmi Desa - DESCAN BPS Kolaka Utara</title>
     
     <!-- Google Fonts: Plus Jakarta Sans, Cinzel & JetBrains Mono -->
@@ -446,6 +447,23 @@
             if (btnText && labelText) btnText.textContent = labelText;
         }
 
+        async function syncLaravelSessionLogin(email, password) {
+            if (window.location.protocol === 'file:') return;
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            try {
+                await fetch("{{ route('login.post') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': csrf
+                    },
+                    body: JSON.stringify({ login: email, password: password, source: 'descan' })
+                });
+            } catch (err) {}
+        }
+
         async function handleMainLoginSubmit(e) {
             e.preventDefault();
             const form = document.getElementById('mainLoginForm');
@@ -459,21 +477,29 @@
 
             if (errBox) errBox.classList.add('hidden');
 
-            // 1. Cek akun lokal DESCAN (@descan.bps.go.id) terlebih dahulu (selain admin)
+            // 1. Cek akun lokal DESCAN (@descan.bps.go.id) terlebih dahulu (selain admin@bps.go.id)
             if (email.toLowerCase() !== 'admin@bps.go.id' && email.toLowerCase() !== 'admin') {
                 const localCheck = validateDescanLogin(email, pass, null);
                 if (localCheck.success && localCheck.account && localCheck.account.desaKey !== 'admin') {
+                    await syncLaravelSessionLogin(email, pass);
+                    const isBpsLocal = !!localCheck.account.isBps || localCheck.account.desaKey === 'bps';
                     setSubmitLoading(true, 'Berhasil! Membuka Dashboard...');
-                    showLoginToast(`✓ Berhasil login sebagai ${localCheck.account.desaName}! Mengarahkan ke dashboard...`);
+                    showLoginToast(
+                        isBpsLocal
+                            ? '✓ Berhasil login sebagai Admin BPS! Membuka portal BPS...'
+                            : `✓ Berhasil login sebagai ${localCheck.account.desaName}! Mengarahkan ke dashboard...`
+                    );
                     setTimeout(() => {
-                        window.location.href = `/descan/menu?desa=${localCheck.account.desaKey}&menu=dashboard`;
-                    }, 550);
+                        window.location.href = isBpsLocal
+                            ? '/descan/bps'
+                            : `/descan/operator?desa=${localCheck.account.desaKey}`;
+                    }, 450);
                     return;
                 }
             }
 
             // 2. Autentikasi ke server Laravel (Master Admin BPS & Akun Database 6 Desa Binaan)
-            const csrfToken = form ? (form.querySelector('input[name="_token"]')?.value || '') : '';
+            const csrfToken = form ? (form.querySelector('input[name="_token"]')?.value || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '') : '';
             try {
                 setSubmitLoading(true, 'Memverifikasi Kredensial...');
                 const resp = await fetch("{{ route('login.post') }}", {
@@ -481,6 +507,7 @@
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
                         'X-CSRF-TOKEN': csrfToken
                     },
                     body: JSON.stringify({ login: email, password: pass, source: 'descan' })
@@ -490,17 +517,24 @@
                 if (resp.ok && data.success) {
                     const userRole = data.user?.role || 'admin';
                     if (userRole === 'operator_desa' && data.user?.desa) {
-                        const slug = normalizeDesaKey(data.user.desa.toLowerCase().replace(/[\s-]+/g, ''));
+                        const slug = normalizeDesaKey(data.user.desa_slug || data.user.desa.toLowerCase().replace(/[\s-]+/g, ''));
                         const desaAcc = (typeof DESCAN_ACCOUNTS !== 'undefined' && DESCAN_ACCOUNTS[slug])
-                            ? DESCAN_ACCOUNTS[slug]
-                            : { desaKey: slug, desaName: data.user.name, role: 'Admin Resmi Desa Cantik', email: data.user.email };
+                            ? { ...DESCAN_ACCOUNTS[slug], explicitLogin: true, isOperator: true, isBps: false }
+                            : { desaKey: slug, desaName: data.user.name, role: 'Admin Operator Desa', isOperator: true, explicitLogin: true, email: data.user.email };
                         setDescanAuth(desaAcc);
                         setSubmitLoading(true, 'Berhasil! Membuka Dashboard...');
                         showLoginToast(`✓ Berhasil login sebagai ${desaAcc.desaName}!`);
+                    } else if (userRole === 'admin_bps') {
+                        const bpsAcc = (typeof DESCAN_ACCOUNTS !== 'undefined' && DESCAN_ACCOUNTS.bps)
+                            ? { ...DESCAN_ACCOUNTS.bps, explicitLogin: true, isBps: true }
+                            : { desaKey: 'bps', desaName: 'BPS Kabupaten Kolaka Utara', role: 'Admin BPS', isBps: true, explicitLogin: true };
+                        setDescanAuth(bpsAcc);
+                        setSubmitLoading(true, 'Berhasil! Mengalihkan...');
+                        showLoginToast('✓ Login Berhasil! Membuka portal DESCAN BPS...');
                     } else {
                         const adminAcc = (typeof DESCAN_ACCOUNTS !== 'undefined' && DESCAN_ACCOUNTS.admin)
                             ? DESCAN_ACCOUNTS.admin
-                            : { desaKey: 'admin', desaName: 'BPS Kabupaten Kolaka Utara', role: 'Pembina Utama Desa Cantik' };
+                            : { desaKey: 'admin', desaName: 'BPS Kabupaten Kolaka Utara', role: 'Pembina Utama Desa Cantik', isBps: true };
                         setDescanAuth(adminAcc);
                         setSubmitLoading(true, 'Berhasil! Mengalihkan...');
                         showLoginToast('✓ Login Berhasil! Mengalihkan ke Master Admin Desa Cantik BPS...');

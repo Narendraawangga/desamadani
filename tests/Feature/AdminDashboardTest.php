@@ -175,12 +175,14 @@ class AdminDashboardTest extends TestCase
             'login' => 'operator.kamisi@kolut.go.id',
             'password' => 'bps7408',
         ]);
-        $loginResponse->assertRedirect(url('/admin'));
+        $loginResponse->assertRedirect(url('/descan/operator?desa=kamisi'));
 
         $dashboardResponse = $this->actingAs($operator)->get('/admin');
-        $dashboardResponse->assertStatus(200);
-        $dashboardResponse->assertSee('Operator: Desa KAMISI');
-        $dashboardResponse->assertDontSee('tabBtnUsers');
+        $dashboardResponse->assertRedirect('/descan/operator?desa=kamisi');
+
+        $operatorView = $this->actingAs($operator)->get('/descan/operator?desa=kamisi');
+        $operatorView->assertStatus(200);
+        $operatorView->assertSee('window.LOCKED_DESCAN_VILLAGE = "kamisi"', false);
     }
 
     public function test_admin_dashboard_includes_video_microlearning_tab(): void

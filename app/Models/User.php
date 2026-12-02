@@ -52,11 +52,19 @@ class User extends Authenticatable
     }
 
     /**
-     * Check if user is a Super Admin.
+     * Check if user is Admin Desa Madani (main web admin).
      */
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    /**
+     * Check if user is Admin Desa Cantik (BPS).
+     */
+    public function isAdminBps(): bool
+    {
+        return $this->role === 'admin_bps';
     }
 
     /**
@@ -65,5 +73,19 @@ class User extends Authenticatable
     public function isOperatorDesa(): bool
     {
         return $this->role === 'operator_desa';
+    }
+
+    /**
+     * Return normalized DESCAN village slug for this user.
+     */
+    public function desaSlug(): ?string
+    {
+        if (empty($this->desa)) {
+            return null;
+        }
+
+        $slug = strtolower(preg_replace('/[\s\-]+/', '', (string) $this->desa));
+
+        return $slug !== '' ? $slug : null;
     }
 }

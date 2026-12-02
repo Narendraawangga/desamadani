@@ -12,9 +12,27 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
+    /**
+     * Seed the 3-tier account structure:
+     * 1. Admin Desa Madani (web utama)
+     * 2. Admin Desa Cantik (khusus BPS)
+     * 3. Operator 6 Desa Binaan DESCAN (akses terkunci ke desanya masing-masing)
+     */
     public function run(): void
     {
-        // 1. Akun Administrator BPS (Mencakup Semua 15 Kecamatan & 133 Desa)
+        // 1. Admin Desa Madani (Web Utama)
+        User::updateOrCreate(
+            ['email' => 'admin@desamadani.go.id'],
+            [
+                'name' => 'Admin Desa Madani',
+                'password' => Hash::make('bps7408'),
+                'role' => 'admin',
+                'kecamatan' => null,
+                'desa' => null,
+            ]
+        );
+
+        // Alias kompatibilitas admin utama lama
         User::updateOrCreate(
             ['email' => 'admin@bps.go.id'],
             [
@@ -26,60 +44,73 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 2. Akun Operator Khusus 6 Desa Binaan Desa Cantik (DESCAN 2026)
-        $desaBinaan = [
+        // 2. Admin Desa Cantik (Khusus BPS)
+        User::updateOrCreate(
+            ['email' => 'admin.bps@descan.bps.go.id'],
+            [
+                'name' => 'Admin Desa Cantik (BPS Kolaka Utara)',
+                'password' => Hash::make('BpsKolut2026!'),
+                'role' => 'admin_bps',
+                'kecamatan' => null,
+                'desa' => null,
+            ]
+        );
+
+        // 3. Akun Masing-Masing 6 Desa Binaan DESCAN (Hanya akses desanya sendiri)
+        $descanVillages = [
             [
                 'name' => 'Operator Desa Kamisi',
-                'email' => 'desa.kamisi.kodeoha@kolut.go.id',
+                'email' => 'admin.kamisi@descan.bps.go.id',
+                'password' => 'Kamisi2026!',
                 'kecamatan' => 'KODEOHA',
                 'desa' => 'KAMISI',
             ],
             [
                 'name' => 'Operator Desa Koroha',
-                'email' => 'desa.koroha.kodeoha@kolut.go.id',
+                'email' => 'admin.koroha@descan.bps.go.id',
+                'password' => 'Koroha2026!',
                 'kecamatan' => 'KODEOHA',
                 'desa' => 'KOROHA',
             ],
             [
                 'name' => 'Operator Kelurahan Mala-Mala',
-                'email' => 'desa.malamala.kodeoha@kolut.go.id',
+                'email' => 'admin.malamala@descan.bps.go.id',
+                'password' => 'Malamala2026!',
                 'kecamatan' => 'KODEOHA',
                 'desa' => 'MALA-MALA',
             ],
             [
                 'name' => 'Operator Desa Lapolu',
-                'email' => 'desa.lapolu.tiwu@kolut.go.id',
+                'email' => 'admin.lapolu@descan.bps.go.id',
+                'password' => 'Lapolu2026!',
                 'kecamatan' => 'TIWU',
                 'desa' => 'LAPOLU',
             ],
             [
                 'name' => 'Operator Desa Tanggeawo',
-                'email' => 'desa.tanggeawo.tiwu@kolut.go.id',
+                'email' => 'admin.tanggeawo@descan.bps.go.id',
+                'password' => 'Tanggeawo2026!',
                 'kecamatan' => 'TIWU',
                 'desa' => 'TANGGEAWO',
             ],
             [
                 'name' => 'Operator Desa Mattiro Bulu',
-                'email' => 'desa.mattirobulu.tiwu@kolut.go.id',
+                'email' => 'admin.mattirobulu@descan.bps.go.id',
+                'password' => 'Mattirobulu2026!',
                 'kecamatan' => 'TIWU',
                 'desa' => 'MATTIRO BULU',
             ],
         ];
 
-        // Bersihkan operator desa non-binaan agar fokus tepat 6 desa binaan
-        $validEmails = array_column($desaBinaan, 'email');
-        User::where('role', 'operator_desa')->whereNotIn('email', $validEmails)->delete();
-
-        foreach ($desaBinaan as $db) {
+        foreach ($descanVillages as $village) {
             User::updateOrCreate(
-                ['email' => $db['email']],
+                ['email' => $village['email']],
                 [
-                    'name' => $db['name'],
-                    'password' => Hash::make('bps7408'),
+                    'name' => $village['name'],
+                    'password' => Hash::make($village['password']),
                     'role' => 'operator_desa',
-                    'kecamatan' => $db['kecamatan'],
-                    'desa' => $db['desa'],
-                    'phone' => null,
+                    'kecamatan' => $village['kecamatan'],
+                    'desa' => $village['desa'],
                 ]
             );
         }

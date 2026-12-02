@@ -43,19 +43,22 @@ class AuthController extends Controller
         if ($user && Hash::check($password, $user->password)) {
             Auth::login($user, $remember);
             $request->session()->regenerate();
+            $redirectUrl = $this->resolveRedirectForUser($user);
 
             $redirectTo = $request->input('redirect_to');
             if (!$redirectTo) {
                 $referer = (string) $request->header('referer', '');
                 if ($request->input('source') === 'descan' || str_contains($referer, '/descan')) {
                     if ($user->isOperatorDesa() && !empty($user->desa)) {
-                        $desaSlug = strtolower(str_replace([' ', '-'], '', (string) $user->desa));
+                        $desaSlug = $user->desaSlug() ?? strtolower(str_replace([' ', '-'], '', (string) $user->desa));
                         $redirectTo = url("/descan/menu?desa={$desaSlug}&menu=dashboard");
+                    } elseif ($user->isAdminBps()) {
+                        $redirectTo = url('/descan/bps');
                     } else {
                         $redirectTo = url('/descan/admin');
                     }
                 } else {
-                    $redirectTo = url('/admin');
+                    $redirectTo = $redirectUrl;
                 }
             }
 
@@ -68,7 +71,9 @@ class AuthController extends Controller
                         'name' => $user->name,
                         'email' => $user->email,
                         'role' => $user->role,
+                        'kecamatan' => $user->kecamatan,
                         'desa' => $user->desa,
+                        'desa_slug' => $user->desaSlug(),
                     ],
                     'redirect' => $redirectTo,
                 ]);
@@ -122,13 +127,36 @@ class AuthController extends Controller
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
+                    'role' => $user->role,
+                    'kecamatan' => $user->kecamatan,
+                    'desa' => $user->desa,
+                    'desa_slug' => $user->desaSlug(),
                 ],
+                'redirect' => $this->resolveRedirectForUser($user),
             ]);
         }
 
         return response()->json([
             'authenticated' => false,
         ]);
+    }
+
+    /**
+     * Resolve landing route based on user role.
+     */
+    private function resolveRedirectForUser(User $user): string
+    {
+        if ($user->isAdminBps()) {
+            return url('/descan/bps');
+        }
+
+        if ($user->isOperatorDesa()) {
+            $slug = $user->desaSlug() ?? 'kamisi';
+
+            return url('/descan/operator?desa=' . $slug);
+        }
+
+        return url('/admin');
     }
 }
 
