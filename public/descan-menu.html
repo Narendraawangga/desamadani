@@ -8125,9 +8125,6 @@ function triggerPubDownload() {
             if (menuKey === '20tahap' || menuKey === 'tahap' || menuKey === 'output_tahap' || menuKey === 'tahapan') menuKey = 'lke';
             if (menuKey === 'evaluasi' || menuKey === 'lembar_evaluasi') menuKey = 'lke';
             if (menuKey === 'report' || menuKey === 'laporan_akhir') menuKey = 'laporan';
-            if (menuKey === '20tahap' || menuKey === 'tahap' || menuKey === 'output_tahap' || menuKey === 'tahapan') menuKey = 'lke';
-            if (menuKey === 'evaluasi' || menuKey === 'lembar_evaluasi') menuKey = 'lke';
-            if (menuKey === 'report' || menuKey === 'laporan_akhir') menuKey = 'laporan';
             if (menuKey === 'layanan' || menuKey === 'pengaduan') {
                 openLayananModal();
                 return;
@@ -8278,7 +8275,7 @@ function triggerPubDownload() {
                 if (menuKey === 'buku') updateDigitalReaderFromData();
                 if (menuKey === 'lke') renderLkeComponents();
                 if (menuKey === 'tahapan') render20TahapanList();
-                if (menuKey === 'laporan') compileDescanReport();
+                if (menuKey === 'laporan') { compileDescanReport(); if (typeof renderVillageOperatorOutputs === 'function') renderVillageOperatorOutputs(); }
                 syncPretestCardUI();
                 syncPosttestCardUI();
                 if (menuKey === 'galeri') { renderPageGaleriPhotos('all', ''); window.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -13964,7 +13961,7 @@ Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara - Satu Data Indonesia
                         <p class="text-[11px] text-slate-500">Dokumen akan ditampilkan di Repositori Dashboard Utama</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeUploadOutputModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center cursor-pointer">
+                <button type="button" onclick="closeOperatorUploadOutputModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center cursor-pointer">
                     <i class="bi bi-x-lg text-xs"></i>
                 </button>
             </div>
@@ -14002,7 +13999,7 @@ Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara - Satu Data Indonesia
                 </div>
 
                 <div class="pt-2 flex justify-end gap-2">
-                    <button type="button" onclick="closeUploadOutputModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition cursor-pointer">Batal</button>
+                    <button type="button" onclick="closeOperatorUploadOutputModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition cursor-pointer">Batal</button>
                     <button type="submit" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#3B4D3B] to-[#3B4D3B] hover:from-[#2D3B2D] hover:to-[#3B4D3B] text-white font-bold shadow-sm hover:shadow-md transition cursor-pointer">Unggah &amp; Publikasikan ke Dashboard</button>
                 </div>
             </form>
@@ -14010,11 +14007,11 @@ Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara - Satu Data Indonesia
     </div>
 
     <script>
-        function openUploadOutputModal() {
+        function openOperatorUploadOutputModal() {
             const m = document.getElementById('modalUploadOutput');
             if (m) m.classList.remove('hidden');
         }
-        function closeUploadOutputModal() {
+        function closeOperatorUploadOutputModal() {
             const m = document.getElementById('modalUploadOutput');
             if (m) m.classList.add('hidden');
         }
@@ -14049,7 +14046,7 @@ Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara - Satu Data Indonesia
                 saveVillageOutputs(outputs);
             }
 
-            closeUploadOutputModal();
+            closeOperatorUploadOutputModal();
             document.getElementById('formVillageOutput').reset();
             alert('✓ Dokumen output berhasil diajukan! Status saat ini: Menunggu Verifikasi BPS. Dokumen akan otomatis tampil di Dashboard Utama Publik setelah disetujui oleh Pembina BPS.');
         }
@@ -14115,7 +14112,7 @@ Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara - Satu Data Indonesia
                                     "${doc.bpsNotes}"
                                 </p>
                                 <div class="pt-1 pl-5">
-                                    <button type="button" onclick="openUploadOutputModal(); document.getElementById('outJudul').value='${doc.title.replace(/'/g, "\'")}'; document.getElementById('outSummary').value='${(doc.summary||'').replace(/'/g, "\'")}';" class="px-3 py-1.5 rounded-lg bg-[#3B4D3B] text-white font-extrabold text-[11px] hover:bg-[#2D3B2D] transition cursor-pointer flex items-center gap-1">
+                                    <button type="button" onclick="openOperatorUploadOutputModal(); document.getElementById('outJudul').value='${doc.title.replace(/'/g, "\'")}'; document.getElementById('outSummary').value='${(doc.summary||'').replace(/'/g, "\'")}';" class="px-3 py-1.5 rounded-lg bg-[#3B4D3B] text-white font-extrabold text-[11px] hover:bg-[#2D3B2D] transition cursor-pointer flex items-center gap-1">
                                         <i class="bi bi-pencil-square"></i>
                                         <span>Perbaiki &amp; Kirim Ulang ke BPS</span>
                                     </button>
@@ -14151,16 +14148,7 @@ Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara - Satu Data Indonesia
             setTimeout(renderVillageOperatorOutputs, 300);
         });
 
-        const origSwitchNavMenu = window.switchNavMenu;
-        window.switchNavMenu = function(tab) {
-            if (typeof origSwitchNavMenu === 'function') origSwitchNavMenu(tab);
-            if (tab === 'output' || tab === 'diseminasi' || tab === 'laporan') {
-                setTimeout(renderVillageOperatorOutputs, 100);
-            }
-            if (tab === 'dashboard' || tab === 'tentang' || tab === 'profil' || tab === 'beranda') {
-                setTimeout(() => loadDescanProfilFromBackend(currentTargetVillage || currentVillageKey || 'kamisi'), 50);
-            }
-        };
+
 
         // =====================================================================
         // DASHBOARD PROFIL DESA ENGINE (HERO, POTENSI/WISATA, KPI & CHART.JS)
