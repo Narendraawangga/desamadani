@@ -175,14 +175,14 @@ class AdminDashboardTest extends TestCase
             'login' => 'operator.kamisi@kolut.go.id',
             'password' => 'bps7408',
         ]);
-        $loginResponse->assertRedirect(url('/descan/operator?desa=kamisi'));
+        $loginResponse->assertRedirect(url('/descan/admin?desa=kamisi&tab=profile'));
 
         $dashboardResponse = $this->actingAs($operator)->get('/admin');
-        $dashboardResponse->assertRedirect('/descan/operator?desa=kamisi');
+        $dashboardResponse->assertRedirect('/descan/admin?desa=kamisi&tab=profile');
 
-        $operatorView = $this->actingAs($operator)->get('/descan/operator?desa=kamisi');
+        $operatorView = $this->actingAs($operator)->get('/descan/admin?desa=kamisi&tab=profile');
         $operatorView->assertStatus(200);
-        $operatorView->assertSee('window.LOCKED_DESCAN_VILLAGE = "kamisi"', false);
+        $operatorView->assertSee('window.LOCKED_ADMIN_DESA = "kamisi"', false);
     }
 
     public function test_admin_dashboard_includes_video_microlearning_tab(): void
@@ -318,7 +318,7 @@ class AdminDashboardTest extends TestCase
         $response->assertStatus(200);
         $response->assertJson([
             'success' => true,
-            'redirect' => url('/descan/menu?desa=kamisi&menu=dashboard'),
+            'redirect' => url('/descan/admin?desa=kamisi&tab=profile'),
             'user' => [
                 'role' => 'operator_desa',
                 'desa' => 'KAMISI',

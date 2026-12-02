@@ -1,0 +1,87 @@
+{
+    "global": [],
+    "villages": {
+        "kamisi": {
+            "galeri": {
+                "header": {
+                    "title": "Kabar & Kegiatan Desa Kamisi",
+                    "subtitle": "Liputan dokumentasi kegiatan masyarakat, pembinaan Desa Cantik BPS, penguatan UMKM lokal, dan agenda pembangunan di Desa Kamisi."
+                },
+                "items": [
+                    {
+                        "id": "kamisi_2",
+                        "cat": "potensi",
+                        "title": "Sentra Pengeringan Ikan Teri Tradisional Kamisi",
+                        "caption": "Penjemuran teri asin higienis di para-para bambu pesisir oleh kelompok nelayan Dusun II Kamisi.",
+                        "img": "https:\/\/images.unsplash.com\/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80",
+                        "badge": "Produk Unggulan",
+                        "date": "Oktober 2025"
+                    },
+                    {
+                        "id": "kamisi_3",
+                        "cat": "pembinaan",
+                        "title": "Bimtek Pengisian Kuesioner PODES & Standar SDI BPS",
+                        "caption": "Pelatihan aparatur Desa Kamisi dalam standarisasi metadata statistik sektoral di Balai Desa Kamisi.",
+                        "img": "https:\/\/images.unsplash.com\/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=800&q=80",
+                        "badge": "Pembinaan BPS",
+                        "date": "Agustus 2025"
+                    },
+                    {
+                        "id": "kamisi_1",
+                        "cat": "alam",
+                        "title": "Pesisir Bahari & Perahu Tradisional Nelayan Kamisi",
+                        "caption": "Aktivitas armada kapal nelayan Dusun Kamisi Bahari di sepanjang perairan Teluk Bone.",
+                        "img": "https:\/\/images.unsplash.com\/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80",
+                        "badge": "Pesona Bahari",
+                        "date": "September 2025"
+                    },
+                    {
+                        "id": "kamisi_4",
+                        "cat": "potensi",
+                        "title": "Perkebunan Kakao Sambung Pucuk Dusun III Kamisi",
+                        "caption": "Pengembangan kloning kakao produktif terintegrasi seluas 190 Ha untuk peningkatan panen petani.",
+                        "img": "https:\/\/images.unsplash.com\/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80",
+                        "badge": "Perkebunan Rakyat",
+                        "date": "Juli 2025"
+                    },
+                    {
+                        "id": "kamisi_5",
+                        "cat": "pelayanan",
+                        "title": "Posyandu Terpadu Dahlia & Pengukuran Stunting Balita",
+                        "caption": "Pemeriksaan rutin kesehatan ibu dan balita dengan pencatatan digital terintegrasi sistem desa.",
+                        "img": "https:\/\/images.unsplash.com\/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=800&q=80",
+                        "badge": "Layanan Kesehatan",
+                        "date": "November 2025"
+                    },
+                    {
+                        "id": "kamisi_6",
+                        "cat": "alam",
+                        "title": "Konservasi Sabuk Hijau Mangrove Pesisir Kamisi",
+                        "caption": "Zona perlindungan pesisir dan habitat biota laut muara Teluk Bone yang dijaga swadaya warga.",
+                        "img": "https:\/\/images.unsplash.com\/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=800&q=80",
+                        "badge": "Lingkungan Hidup",
+                        "date": "Juni 2025"
+                    },
+                    {
+                        "id": "kamisi_7",
+                        "cat": "pelayanan",
+                        "title": "Pelayanan Adminduk Presisi di Kantor Desa Kamisi",
+                        "caption": "Pelayanan pembuatan surat keterangan, mutasi domisili, dan verifikasi DTKS terpadu warga Kamisi.",
+                        "img": "https:\/\/images.unsplash.com\/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=800&q=80",
+                        "badge": "Tata Kelola Desa",
+                        "date": "Mei 2025"
+                    },
+                    {
+                        "id": "kamisi_8",
+                        "cat": "potensi",
+                        "title": "Gudang Pengolahan & Pengemasan Teri Siap Pasarkan",
+                        "caption": "Klaster UMKM pengemasan hasil olahan perikanan Kamisi yang menembus pasar kabupaten dan provinsi.",
+                        "img": "https:\/\/images.unsplash.com\/photo-1589923188900-85dae523342b?auto=format&fit=crop&w=800&q=80",
+                        "badge": "UMKM Mandiri",
+                        "date": "Oktober 2025"
+                    }
+                ]
+            }
+        }
+    }
+}

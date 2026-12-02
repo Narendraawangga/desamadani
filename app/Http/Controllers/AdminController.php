@@ -22,7 +22,30 @@ class AdminController extends Controller
             return redirect('/descan/operator?desa=' . ($user->desaSlug() ?? 'kamisi'));
         }
 
-        return view('descan-bps');
+        return view('desacan-admin', [
+            'lockedDesaSlug' => null,
+        ]);
+    }
+
+    /**
+     * Render Master Admin Desa Cantik workspace (supports BPS admin & village operator).
+     */
+    public function descanAdmin()
+    {
+        $user = Auth::user();
+        $lockedDesaSlug = null;
+
+        if ($user instanceof User && $user->isOperatorDesa()) {
+            $lockedDesaSlug = $user->desaSlug() ?? 'kamisi';
+            $requested = strtolower(preg_replace('/[\s\-]+/', '', (string) request('desa', $lockedDesaSlug)));
+            if ($requested !== '' && $requested !== $lockedDesaSlug) {
+                return redirect('/descan/admin?desa=' . $lockedDesaSlug . '&tab=profile');
+            }
+        }
+
+        return view('desacan-admin', [
+            'lockedDesaSlug' => $lockedDesaSlug,
+        ]);
     }
 
     /**
@@ -61,7 +84,7 @@ class AdminController extends Controller
             }
 
             if ($admin->isOperatorDesa()) {
-                return redirect('/descan/operator?desa=' . ($admin->desaSlug() ?? 'kamisi'));
+                return redirect('/descan/admin?desa=' . ($admin->desaSlug() ?? 'kamisi') . '&tab=profile');
             }
         }
 
@@ -1998,17 +2021,96 @@ JS;
             $featuredPlaces[3]['metric'] = "{$eduTotal} Pendidikan • {$healthTotal} Kesehatan";
         }
 
+        // Apply live public profile overrides saved from DESCAN Admin Panel
+        $publicContent = self::loadDescanPublicContent();
+        $profileOverride = $publicContent['villages'][$key]['profile'] ?? [];
+        $title = !empty($profileOverride['title']) ? (string) $profileOverride['title'] : $base['title'];
+        $kecamatan = !empty($profileOverride['kecamatan']) ? (string) $profileOverride['kecamatan'] : $kecamatan;
+        $intro = !empty($profileOverride['intro']) ? (string) $profileOverride['intro'] : $base['intro'];
+        if (isset($profileOverride['penduduk']) && is_numeric($profileOverride['penduduk'])) {
+            $penduduk = (int) $profileOverride['penduduk'];
+        }
+        if (isset($profileOverride['kk']) && is_numeric($profileOverride['kk'])) {
+            $kk = (int) $profileOverride['kk'];
+        }
+        if (!empty($profileOverride['luas'])) {
+            $luas = (string) $profileOverride['luas'];
+        }
+        if (!empty($profileOverride['komoditas'])) {
+            $komoditas = (string) $profileOverride['komoditas'];
+        }
+        if (!empty($profileOverride['topografi'])) {
+            $topografi = (string) $profileOverride['topografi'];
+        }
+        if (isset($profileOverride['ikm']) && is_numeric($profileOverride['ikm'])) {
+            $ikm = (int) $profileOverride['ikm'];
+        }
+        $dusunCount = isset($profileOverride['dusun']) && is_numeric($profileOverride['dusun']) ? (int) $profileOverride['dusun'] : null;
+        $rtCount = isset($profileOverride['rt']) && is_numeric($profileOverride['rt']) ? (int) $profileOverride['rt'] : null;
+        if (isset($profileOverride['bumdes']) && is_numeric($profileOverride['bumdes'])) {
+            $bumdesCount = (int) $profileOverride['bumdes'];
+        }
+        $heroImage = !empty($profileOverride['hero_image']) ? (string) $profileOverride['hero_image'] : $base['hero_image'];
+
+        if (!empty($profileOverride['featured_places']) && is_array($profileOverride['featured_places'])) {
+            foreach ($profileOverride['featured_places'] as $idx => $ovPlace) {
+                if (isset($featuredPlaces[$idx]) && is_array($ovPlace)) {
+                    $featuredPlaces[$idx] = array_merge($featuredPlaces[$idx], array_filter($ovPlace, static fn ($val) => $val !== null && $val !== ''));
+                }
+            }
+        }
+
+        $defaultKeunggulan = [
+            [
+                'icon' => 'bi-tree-fill',
+                'tag' => 'Agrowisata',
+                'title' => 'Pertanian & Komoditas Unggul',
+                'desc' => "Didukung lahan produktif {$komoditas} yang menjadi tulang punggung ekonomi masyarakat.",
+            ],
+            [
+                'icon' => 'bi-laptop',
+                'tag' => 'Smart Village',
+                'title' => 'Desa Digital Satu Data',
+                'desc' => "Tata kelola profil dan potensi wilayah terintegrasi sistem digital bersama akses {$sinyal}.",
+            ],
+            [
+                'icon' => 'bi-people-fill',
+                'tag' => 'Sosial',
+                'title' => 'Kerukunan & Budaya Lokal',
+                'desc' => "Semangat gotong royong dan kebersamaan warga {$title} yang terjaga kuat di setiap lingkungan.",
+            ],
+            [
+                'icon' => 'bi-award-fill',
+                'tag' => "Status {$status}",
+                'title' => 'Kemandirian Tata Kelola',
+                'desc' => "Capaian Indeks Pembangunan Desa ({$ipd}) dengan pelayanan publik responsif dan tertib.",
+            ],
+        ];
+        if (!empty($profileOverride['keunggulan']) && is_array($profileOverride['keunggulan'])) {
+            foreach ($profileOverride['keunggulan'] as $idx => $ovKeung) {
+                if (isset($defaultKeunggulan[$idx]) && is_array($ovKeung)) {
+                    $defaultKeunggulan[$idx] = array_merge($defaultKeunggulan[$idx], array_filter($ovKeung, static fn ($val) => $val !== null && $val !== ''));
+                }
+            }
+        }
+
+        $usiaChart = (!empty($profileOverride['usia_chart']) && is_array($profileOverride['usia_chart']) && count($profileOverride['usia_chart']) === 4)
+            ? array_map('intval', $profileOverride['usia_chart'])
+            : [26, 48, 17, 9];
+
         return [
             'key' => $key,
             'step' => str_pad((string) $stepIndex, 2, '0', STR_PAD_LEFT),
-            'title' => $base['title'],
+            'title' => $title,
             'title_line_1' => $base['title_line_1'],
             'title_line_2' => $base['title_line_2'],
             'kecamatan' => $kecamatan,
             'kabupaten' => 'Kabupaten Kolaka Utara',
             'tagline_categories' => $base['tagline_categories'],
-            'hero_image' => $base['hero_image'],
-            'intro' => $base['intro'],
+            'hero_image' => $heroImage,
+            'intro' => $intro,
+            'keunggulan' => $defaultKeunggulan,
+            'usia_chart' => $usiaChart,
             'summary_columns' => [
                 [
                     'label' => 'Mengenal Wilayah',
@@ -2040,6 +2142,8 @@ JS;
                 'luas' => $luas,
                 'komoditas' => $komoditas,
                 'topografi' => $topografi,
+                'dusun' => $dusunCount ?? 3,
+                'rt' => $rtCount ?? 8,
                 'bumdes' => $bumdesCount,
                 'pendidikan' => $eduTotal,
                 'kesehatan' => $healthTotal,
@@ -2293,6 +2397,163 @@ JS;
     }
 
     /**
+     * Load persisted DESCAN public content overrides JSON.
+     *
+     * @return array<string, mixed>
+     */
+    public static function loadDescanPublicContent(): array
+    {
+        $path = database_path('data/descan_public_content.json');
+        if (!file_exists($path)) {
+            return [
+                'global' => [],
+                'villages' => [],
+            ];
+        }
+
+        $decoded = json_decode((string) file_get_contents($path), true);
+        if (!is_array($decoded)) {
+            return [
+                'global' => [],
+                'villages' => [],
+            ];
+        }
+
+        return [
+            'global' => is_array($decoded['global'] ?? null) ? $decoded['global'] : [],
+            'villages' => is_array($decoded['villages'] ?? null) ? $decoded['villages'] : [],
+        ];
+    }
+
+    /**
+     * Return public-facing DESCAN content (profile, galeri, mikrolearning, pretest, buku_pedoman, output).
+     */
+    public function getDescanPublicContent(?string $desaKey = null): JsonResponse
+    {
+        $content = self::loadDescanPublicContent();
+        $key = strtolower(preg_replace('/[\s\-]+/', '', (string) ($desaKey ?? 'kamisi')));
+        $villageBucket = $content['villages'][$key] ?? [];
+
+        return response()->json([
+            'success' => true,
+            'desa_key' => $key,
+            'global' => $content['global'],
+            'village' => $villageBucket,
+            'all' => $content,
+        ]);
+    }
+
+    /**
+     * Save admin edits for DESCAN public page sections.
+     */
+    public function saveDescanPublicContent(Request $request): JsonResponse
+    {
+        $authUser = Auth::user();
+        if (!($authUser instanceof User)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Silakan login sebagai Admin terlebih dahulu.',
+            ], 401);
+        }
+
+        $validated = $request->validate([
+            'desa_key' => ['nullable', 'string', 'max:40'],
+            'section' => ['required', 'string', Rule::in(['profile', 'galeri', 'mikrolearning', 'pretest', 'buku_pedoman', 'output'])],
+            'payload' => ['required', 'array'],
+        ]);
+
+        $section = $validated['section'];
+        $desaKey = strtolower(preg_replace('/[\s\-]+/', '', (string) ($validated['desa_key'] ?? 'kamisi')));
+        if ($desaKey === '') {
+            $desaKey = 'kamisi';
+        }
+
+        if ($authUser->isOperatorDesa()) {
+            $ownSlug = $authUser->desaSlug() ?? 'kamisi';
+            if ($desaKey !== $ownSlug) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Operator Desa hanya dapat mengubah konten wilayah desanya sendiri.',
+                ], 403);
+            }
+            if (in_array($section, ['mikrolearning', 'pretest', 'buku_pedoman'], true)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Pengaturan modul pembelajaran BPS hanya dapat diubah oleh Admin BPS.',
+                ], 403);
+            }
+        }
+
+        $content = self::loadDescanPublicContent();
+        if (in_array($section, ['mikrolearning', 'pretest', 'buku_pedoman'], true)) {
+            $content['global'][$section] = $validated['payload'];
+        } else {
+            if (!isset($content['villages'][$desaKey]) || !is_array($content['villages'][$desaKey])) {
+                $content['villages'][$desaKey] = [];
+            }
+            $content['villages'][$desaKey][$section] = $validated['payload'];
+        }
+
+        $path = database_path('data/descan_public_content.json');
+        $dir = dirname($path);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+
+        file_put_contents($path, json_encode($content, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Perubahan berhasil disimpan dan langsung tersinkron ke halaman publik!',
+            'section' => $section,
+            'desa_key' => $desaKey,
+            'global' => $content['global'],
+            'village' => $content['villages'][$desaKey] ?? [],
+        ]);
+    }
+
+    /**
+     * Upload an image from device/gallery for DESCAN Profile or Galeri.
+     */
+    public function uploadDescanImage(Request $request): JsonResponse
+    {
+        $authUser = Auth::user();
+        if (!($authUser instanceof User)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Silakan login terlebih dahulu.',
+            ], 401);
+        }
+
+        $request->validate([
+            'image' => ['required', 'image', 'max:5120'],
+            'desa_key' => ['nullable', 'string', 'max:40'],
+        ], [
+            'image.required' => 'Silakan pilih file gambar terlebih dahulu.',
+            'image.image' => 'File yang diunggah harus berupa gambar (JPG, PNG, WEBP).',
+            'image.max' => 'Ukuran gambar maksimal 5 MB.',
+        ]);
+
+        $file = $request->file('image');
+        $desaKey = strtolower(preg_replace('/[^a-z0-9]/', '', (string) $request->input('desa_key', 'desa'))) ?: 'desa';
+        $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
+        $filename = "descan_{$desaKey}_" . time() . '_' . Str::random(6) . ".{$ext}";
+
+        $destDir = public_path('uploads/descan');
+        if (!is_dir($destDir)) {
+            mkdir($destDir, 0755, true);
+        }
+
+        $file->move($destDir, $filename);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Gambar berhasil diunggah!',
+            'url' => '/uploads/descan/' . $filename,
+        ]);
+    }
+
+    /**
      * Get PODES Period settings (active period & available period list).
      */
     public static function getPodesPeriodSettings(): array
@@ -2355,6 +2616,151 @@ JS;
             'message' => "Periode data berhasil diubah ke {$newPeriod}!",
             'active_period' => $newPeriod,
             'available_periods' => $settings['available_periods'],
+        ]);
+    }
+
+    /**
+     * List DESCAN village operator accounts for Master Admin (admin & admin_bps only).
+     */
+    public function getDescanVillageUsers(): JsonResponse
+    {
+        $authUser = Auth::user();
+        if (!($authUser instanceof User) || $authUser->isOperatorDesa()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya Master Admin / Admin BPS yang dapat mengelola pengguna desa.',
+            ], 403);
+        }
+
+        $users = User::query()
+            ->where('role', 'operator_desa')
+            ->orderBy('desa')
+            ->orderBy('name')
+            ->get(['id', 'name', 'email', 'role', 'kecamatan', 'desa', 'phone', 'created_at']);
+
+        return response()->json([
+            'success' => true,
+            'users' => $users,
+        ]);
+    }
+
+    /**
+     * Create or update a DESCAN village operator account (admin & admin_bps only).
+     */
+    public function saveDescanVillageUser(Request $request): JsonResponse
+    {
+        $authUser = Auth::user();
+        if (!($authUser instanceof User) || $authUser->isOperatorDesa()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya Master Admin / Admin BPS yang dapat mengelola pengguna desa.',
+            ], 403);
+        }
+
+        $userId = $request->input('id');
+        $existingUser = $userId ? User::find($userId) : null;
+        if ($userId && !($existingUser instanceof User)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akun pengguna desa tidak ditemukan.',
+            ], 404);
+        }
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($existingUser?->id)],
+            'password' => [$existingUser ? 'nullable' : 'required', 'string', 'min:6'],
+            'kecamatan' => ['required', 'string', 'max:100'],
+            'desa' => ['required', 'string', 'max:100'],
+            'phone' => ['nullable', 'string', 'max:30'],
+        ], [
+            'name.required' => 'Nama operator desa wajib diisi.',
+            'email.required' => 'Email login wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email tersebut sudah digunakan oleh akun lain.',
+            'password.required' => 'Password wajib diisi untuk akun baru.',
+            'password.min' => 'Password minimal 6 karakter.',
+            'kecamatan.required' => 'Kecamatan wajib dipilih.',
+            'desa.required' => 'Desa wajib dipilih.',
+        ]);
+
+        if ($existingUser instanceof User) {
+            if (!$existingUser->isOperatorDesa()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Hanya akun Operator Desa yang dapat diubah melalui menu ini.',
+                ], 403);
+            }
+
+            $updateData = [
+                'name' => trim($validated['name']),
+                'email' => strtolower(trim($validated['email'])),
+                'kecamatan' => strtoupper(trim($validated['kecamatan'])),
+                'desa' => strtoupper(trim($validated['desa'])),
+                'phone' => !empty($validated['phone']) ? trim($validated['phone']) : null,
+            ];
+            if (!empty($validated['password'])) {
+                $updateData['password'] = Hash::make($validated['password']);
+            }
+            $existingUser->update($updateData);
+
+            return response()->json([
+                'success' => true,
+                'message' => "Akun {$existingUser->name} berhasil diperbarui.",
+                'user' => $existingUser->fresh()->only(['id', 'name', 'email', 'role', 'kecamatan', 'desa', 'phone']),
+            ]);
+        }
+
+        $created = User::create([
+            'name' => trim($validated['name']),
+            'email' => strtolower(trim($validated['email'])),
+            'password' => Hash::make((string) $validated['password']),
+            'role' => 'operator_desa',
+            'kecamatan' => strtoupper(trim($validated['kecamatan'])),
+            'desa' => strtoupper(trim($validated['desa'])),
+            'phone' => !empty($validated['phone']) ? trim($validated['phone']) : null,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => "Akun Operator Desa {$created->desa} berhasil ditambahkan.",
+            'user' => $created->only(['id', 'name', 'email', 'role', 'kecamatan', 'desa', 'phone']),
+        ]);
+    }
+
+    /**
+     * Delete a DESCAN village operator account (admin & admin_bps only).
+     */
+    public function deleteDescanVillageUser(User $user): JsonResponse
+    {
+        $authUser = Auth::user();
+        if (!($authUser instanceof User) || $authUser->isOperatorDesa()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya Master Admin / Admin BPS yang dapat menghapus pengguna desa.',
+            ], 403);
+        }
+
+        if ($user->id === $authUser->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda tidak dapat menghapus akun Anda sendiri.',
+            ], 422);
+        }
+
+        if (!$user->isOperatorDesa()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya akun Operator Desa yang dapat dihapus melalui menu ini.',
+            ], 403);
+        }
+
+        $name = $user->name;
+        $user->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => "Akun {$name} berhasil dihapus.",
         ]);
     }
 }

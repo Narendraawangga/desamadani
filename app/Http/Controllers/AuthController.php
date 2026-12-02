@@ -51,9 +51,9 @@ class AuthController extends Controller
                 if ($request->input('source') === 'descan' || str_contains($referer, '/descan')) {
                     if ($user->isOperatorDesa() && !empty($user->desa)) {
                         $desaSlug = $user->desaSlug() ?? strtolower(str_replace([' ', '-'], '', (string) $user->desa));
-                        $redirectTo = url("/descan/menu?desa={$desaSlug}&menu=dashboard");
+                        $redirectTo = url("/descan/admin?desa={$desaSlug}&tab=profile");
                     } elseif ($user->isAdminBps()) {
-                        $redirectTo = url('/descan/bps');
+                        $redirectTo = url('/descan/admin');
                     } else {
                         $redirectTo = url('/descan/admin');
                     }
@@ -153,7 +153,7 @@ class AuthController extends Controller
         if ($user->isOperatorDesa()) {
             $slug = $user->desaSlug() ?? 'kamisi';
 
-            return url('/descan/operator?desa=' . $slug);
+            return url('/descan/admin?desa=' . $slug . '&tab=profile');
         }
 
         return url('/admin');

@@ -483,16 +483,31 @@
                 if (localCheck.success && localCheck.account && localCheck.account.desaKey !== 'admin') {
                     await syncLaravelSessionLogin(email, pass);
                     const isBpsLocal = !!localCheck.account.isBps || localCheck.account.desaKey === 'bps';
-                    setSubmitLoading(true, 'Berhasil! Membuka Dashboard...');
+                    if (window.location.protocol !== 'file:') {
+                        const csrfTokenLocal = form ? (form.querySelector('input[name="_token"]')?.value || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '') : '';
+                        try {
+                            await fetch("{{ route('login.post') }}", {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Accept': 'application/json',
+                                    'X-Requested-With': 'XMLHttpRequest',
+                                    'X-CSRF-TOKEN': csrfTokenLocal
+                                },
+                                body: JSON.stringify({ login: email, password: pass, source: 'descan' })
+                            });
+                        } catch (e) {}
+                    }
+                    setSubmitLoading(true, 'Berhasil! Membuka Panel Admin...');
                     showLoginToast(
                         isBpsLocal
-                            ? '✓ Berhasil login sebagai Admin BPS! Membuka portal BPS...'
-                            : `✓ Berhasil login sebagai ${localCheck.account.desaName}! Mengarahkan ke dashboard...`
+                            ? '✓ Berhasil login sebagai Admin BPS! Membuka panel Admin DESCAN...'
+                            : `✓ Berhasil login sebagai ${localCheck.account.desaName}! Membuka panel Admin desa...`
                     );
                     setTimeout(() => {
                         window.location.href = isBpsLocal
-                            ? '/descan/bps'
-                            : `/descan/operator?desa=${localCheck.account.desaKey}`;
+                            ? '/descan/admin'
+                            : `/descan/admin?desa=${localCheck.account.desaKey}&tab=profile`;
                     }, 450);
                     return;
                 }

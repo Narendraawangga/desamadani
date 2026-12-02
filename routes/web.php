@@ -29,6 +29,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/portal-agregat/save', [AdminController::class, 'savePortalAggregate'])->name('admin.portal-agregat.save');
     Route::get('/admin/descan/data', [AdminController::class, 'getDescanMonografi'])->name('admin.descan.data');
     Route::post('/admin/descan/save', [AdminController::class, 'saveDescanMonografi'])->name('admin.descan.save');
+    Route::get('/api/descan/users', [AdminController::class, 'getDescanVillageUsers'])->name('api.descan.users.index');
+    Route::post('/api/descan/users/save', [AdminController::class, 'saveDescanVillageUser'])->name('api.descan.users.save');
+    Route::delete('/api/descan/users/{user}', [AdminController::class, 'deleteDescanVillageUser'])->name('api.descan.users.delete');
 });
 
 // Dashboard Awal: Tampilan Identik Jejaring Desa Wisata (Jadesta Kemenpar)
@@ -44,6 +47,9 @@ Route::get('/home', function () {
 Route::get('/portal/podes/table-data', [AdminController::class, 'getPodesTableData'])->name('portal.podes.table-data');
 Route::get('/portal/podes/catalog', [AdminController::class, 'getPodesCatalog'])->name('portal.podes.catalog');
 Route::get('/api/descan/profil/{desaKey?}', [AdminController::class, 'getDescanProfil'])->name('descan.api.profil');
+Route::get('/api/descan/content/{desaKey?}', [AdminController::class, 'getDescanPublicContent'])->name('descan.api.content');
+Route::post('/api/descan/content/save', [AdminController::class, 'saveDescanPublicContent'])->middleware('auth')->name('descan.api.content.save');
+Route::post('/api/descan/upload-image', [AdminController::class, 'uploadDescanImage'])->middleware('auth')->name('descan.api.upload_image');
 
 // Web Utama: Portal Satu Data, WebGIS & Analitik Kemandirian Desa Madani Kolaka Utara (5 Halaman Modular)
 Route::get('/portal', function () {
@@ -164,18 +170,10 @@ Route::get('/descan/desa/{slug?}', [AdminController::class, 'descanMenu']);
 Route::get('/desacan/menu', [AdminController::class, 'descanMenu']);
 Route::get('/desacan/desa/{slug?}', [AdminController::class, 'descanMenu']);
 
-// Halaman Master Admin Desa Cantik (Khusus BPS Kabupaten Kolaka Utara)
-Route::get('/descan/admin', function () {
-    return view('desacan-admin');
-})->name('descan.admin');
-
-Route::get('/desacan/admin', function () {
-    return view('desacan-admin');
-});
-
-Route::get('/descan/master', function () {
-    return view('desacan-admin');
-});
+// Halaman Master Admin Desa Cantik (Khusus BPS Kabupaten Kolaka Utara & Operator Desa terkunci)
+Route::get('/descan/admin', [AdminController::class, 'descanAdmin'])->name('descan.admin');
+Route::get('/desacan/admin', [AdminController::class, 'descanAdmin']);
+Route::get('/descan/master', [AdminController::class, 'descanAdmin']);
 
 Route::get('/descan/statistik', function () {
     return view('descan-statistik');
