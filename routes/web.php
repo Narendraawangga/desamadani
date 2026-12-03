@@ -34,13 +34,13 @@ Route::middleware('auth')->group(function () {
     Route::delete('/api/descan/users/{user}', [AdminController::class, 'deleteDescanVillageUser'])->name('api.descan.users.delete');
 });
 
-// Dashboard Awal: Tampilan Identik Jejaring Desa Wisata (Jadesta Kemenpar)
+// Halaman Utama: Langsung masuk ke Web Utama (Portal ditiadakan dan masuk ke Beranda)
 Route::get('/', function () {
-    return view('jadesta');
+    return view('dashboard', ['activePage' => (int) request('page', 1)]);
 });
 
 Route::get('/home', function () {
-    return view('jadesta');
+    return view('dashboard', ['activePage' => (int) request('page', 1)]);
 });
 
 // Public PODES API Routes (Integrated with Portal & Admin)

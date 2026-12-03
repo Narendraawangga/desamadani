@@ -723,10 +723,15 @@ window.PresisiEngine = (function() {
   let currentRealTableData = null;
   let activeDropdownCat = null;
   const podesTableCache = {};
+  let currentSelectedColumnKey = null;
 
   function getActiveTablePrimaryColumn() {
     if (!currentRealTableData || !currentRealTableData.columns || !currentRealTableData.columns.length) {
       return null;
+    }
+    if (currentSelectedColumnKey) {
+      const explicitCol = currentRealTableData.columns.find(c => String(c.col) === String(currentSelectedColumnKey));
+      if (explicitCol) return explicitCol;
     }
     const numCols = currentRealTableData.columns.filter(c => !c.label.toLowerCase().includes('persen') && !c.label.includes('%'));
     const colsToSearch = numCols.length > 0 ? numCols : currentRealTableData.columns;
@@ -958,6 +963,7 @@ window.PresisiEngine = (function() {
 
     // Update Presisi Charts with real table metrics
     updatePresisiCharts();
+    renderSubColumnPills();
 
     // Re-render automated ranking and comparative analytics
     updateAutomatedAnalysisSection();
@@ -1263,8 +1269,8 @@ window.PresisiEngine = (function() {
     const btnKec = document.getElementById('btnAdminLevelKec');
     const btnDesa = document.getElementById('btnAdminLevelDesa');
 
-    const activeClass = "admin-level-btn active py-1.5 rounded-lg bg-[#0b2545] text-white shadow-2xs transition font-bold";
-    const inactiveClass = "admin-level-btn py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition font-bold";
+    const activeClass = "py-2 px-2 rounded-xl bg-[#3B4D3B] text-white shadow-2xs transition font-bold cursor-pointer";
+    const inactiveClass = "py-2 px-2 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition font-bold cursor-pointer";
 
     if (btnProv) btnProv.className = inactiveClass;
     if (btnKab) btnKab.className = inactiveClass;
@@ -1305,14 +1311,35 @@ window.PresisiEngine = (function() {
     }
   }
 
+  function updateExecutiveSummaryCard(dusun, kk, jiwa, umkm, luas) {
+    const elDusun = document.getElementById('execDusunVal');
+    const elKk = document.getElementById('execKeluargaVal');
+    const elJiwa = document.getElementById('execPendudukVal');
+    const elUmkm = document.getElementById('execUmkmVal');
+    const elLuas = document.getElementById('execLuasVal');
+    const fmtInt = (v) => Number(v || 0).toLocaleString('id-ID');
+    const fmtDec = (v) => Number(v || 0).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    if (elDusun) elDusun.textContent = fmtInt(dusun);
+    if (elKk) elKk.textContent = `${fmtInt(kk)} keluarga`;
+    if (elJiwa) elJiwa.textContent = `${fmtInt(jiwa)} jiwa`;
+    if (elUmkm) elUmkm.textContent = `${fmtInt(umkm)} unit`;
+    if (elLuas) elLuas.textContent = `${fmtDec(luas)} km²`;
+  }
+
   function updateFloatingDemographyCard(kecName, desaName) {
     const elJiwa = document.getElementById('statJumlahJiwa');
     const elKeluarga = document.getElementById('statJumlahKeluarga');
-    if (!elJiwa || !elKeluarga) return;
+    const allDesa = (db && (db.desaList || db.desa)) ? (db.desaList || db.desa) : [];
 
     if (!kecName || kecName === 'ALL') {
-      elJiwa.textContent = '142.692';
-      elKeluarga.textContent = '38.077';
+      const kabDusun = allDesa.reduce((s, d) => s + (Number(d.pemerintah?.kadus) || 0), 0) || 439;
+      const kabUmkm = allDesa.reduce((s, d) => s + (Number(d.ekonomi?.ikm) || 0), 0) || 3622;
+      const kabLuas = allDesa.reduce((s, d) => s + (Number(d.umum?.luas) || 0), 0) || 3391.6;
+      const kabJiwa = Number(db?.kabupatenOverview?.penduduk_total) || 142692;
+      const kabKk = 38077;
+      updateExecutiveSummaryCard(kabDusun, kabKk, kabJiwa, kabUmkm, kabLuas);
+      if (elJiwa) elJiwa.textContent = kabJiwa.toLocaleString('id-ID');
+      if (elKeluarga) elKeluarga.textContent = kabKk.toLocaleString('id-ID');
       return;
     }
 
@@ -1328,23 +1355,30 @@ window.PresisiEngine = (function() {
       }
       if (d) {
         const jiwaCount = (d.demografi && d.demografi.penduduk_total) ? d.demografi.penduduk_total : (d.penduduk || 0);
-        const kkCount = (d.lingkungan && d.lingkungan.pln_kk) ? (d.lingkungan.pln_kk + (d.lingkungan.non_pln_kk || 0)) : (d.kk || 0);
-        elJiwa.textContent = jiwaCount ? jiwaCount.toLocaleString('id-ID') : '-';
-        elKeluarga.textContent = kkCount ? kkCount.toLocaleString('id-ID') : '-';
+        const kkCount = (d.lingkungan && d.lingkungan.pln) ? (d.lingkungan.pln + (d.lingkungan.nonPln || 0)) : ((d.lingkungan && d.lingkungan.pln_kk) ? (d.lingkungan.pln_kk + (d.lingkungan.non_pln_kk || 0)) : (d.kk || Math.round(jiwaCount / 3.7)));
+        const dusunCount = Number(d.pemerintah?.kadus) || 2;
+        const umkmCount = Number(d.ekonomi?.ikm) || 0;
+        const luasCount = Number(d.umum?.luas) || 0;
+        updateExecutiveSummaryCard(dusunCount, kkCount, jiwaCount, umkmCount, luasCount);
+        if (elJiwa) elJiwa.textContent = jiwaCount ? jiwaCount.toLocaleString('id-ID') : '-';
+        if (elKeluarga) elKeluarga.textContent = kkCount ? kkCount.toLocaleString('id-ID') : '-';
         return;
       }
     }
 
-    if (KECAMATAN_DEMOGRAPHY[cleanKec]) {
-      elJiwa.textContent = KECAMATAN_DEMOGRAPHY[cleanKec].jiwa.toLocaleString('id-ID');
-      elKeluarga.textContent = KECAMATAN_DEMOGRAPHY[cleanKec].kk.toLocaleString('id-ID');
-    } else {
-      const vList = (db && (db.desa || db.desaList) || []).filter(x => x.kecamatan.replace(/\s+/g, '').toLowerCase() === cleanKec);
-      const j = vList.reduce((acc, v) => acc + ((v.demografi && v.demografi.penduduk_total) || v.penduduk || 0), 0);
-      const k = vList.reduce((acc, v) => acc + ((v.lingkungan && v.lingkungan.pln_kk) || v.kk || 0), 0);
-      elJiwa.textContent = j ? j.toLocaleString('id-ID') : '-';
-      elKeluarga.textContent = k ? k.toLocaleString('id-ID') : '-';
-    }
+    const vList = allDesa.filter(x => x.kecamatan.replace(/\s+/g, '').toLowerCase() === cleanKec);
+    const kecDusun = vList.reduce((s, d) => s + (Number(d.pemerintah?.kadus) || 0), 0);
+    const kecUmkm = vList.reduce((s, d) => s + (Number(d.ekonomi?.ikm) || 0), 0);
+    const kecLuas = vList.reduce((s, d) => s + (Number(d.umum?.luas) || 0), 0);
+    const j = KECAMATAN_DEMOGRAPHY[cleanKec]
+      ? KECAMATAN_DEMOGRAPHY[cleanKec].jiwa
+      : vList.reduce((acc, v) => acc + ((v.demografi && v.demografi.penduduk_total) || v.penduduk || 0), 0);
+    const k = KECAMATAN_DEMOGRAPHY[cleanKec]
+      ? KECAMATAN_DEMOGRAPHY[cleanKec].kk
+      : vList.reduce((acc, v) => acc + ((v.lingkungan && (v.lingkungan.pln || v.lingkungan.pln_kk)) || v.kk || 0), 0);
+    updateExecutiveSummaryCard(kecDusun, k, j, kecUmkm, kecLuas);
+    if (elJiwa) elJiwa.textContent = j ? j.toLocaleString('id-ID') : '-';
+    if (elKeluarga) elKeluarga.textContent = k ? k.toLocaleString('id-ID') : '-';
   }
 
   function toggleTematik(enabled) {
@@ -1412,34 +1446,34 @@ window.PresisiEngine = (function() {
     // Scale Control on Top-Right (as in reference: 20 km bar)
     L.control.scale({ position: 'topright', imperial: false }).addTo(map);
 
-    // 1. Primary Base: Esri World Light Gray Canvas (Clean, Minimalist, Light & Elegant)
+    // 1. Primary Base: High Resolution Esri World Imagery Satellite (Clean, Data Desa Presisi style)
+    const baseSatellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19,
+      attribution: 'Esri, Earthstar Geographics'
+    }).addTo(map);
+
+    // 2. Alternative Light Canvas & OSM Base Layers
     const baseLight = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 19,
       attribution: '© Esri, Canvas World Light Gray'
-    }).addTo(map);
+    });
 
     const refLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 19,
       opacity: 0.95
-    }).addTo(map);
+    });
 
-    // 2. Alternative OSM Base Layer
+    // 3. Alternative OSM Base Layer
     const baseOsm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; OpenStreetMap'
     });
 
-    // 3. High Resolution Esri World Imagery Satellite
-    const baseSatellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-      maxZoom: 19,
-      attribution: 'Esri, Earthstar Geographics'
-    });
-
     // Layer Switcher Control (Bottom-Right)
     L.control.layers({
+      "Citra Satelit": baseSatellite,
       "Peta Terang (Light Canvas)": baseLight,
-      "Peta Terbuka (OSM)": baseOsm,
-      "Citra Satelit": baseSatellite
+      "Peta Terbuka (OSM)": baseOsm
     }, {
       "Label Referensi Batas": refLabels
     }, { position: 'bottomright' }).addTo(map);
@@ -1801,15 +1835,8 @@ window.PresisiEngine = (function() {
   }
 
   function createThematicLegend() {
-    if (!map) return;
-    legendControl = L.control({ position: 'bottomright' });
-    legendControl.onAdd = function() {
-      const div = L.DomUtil.create('div', 'presisi-legend bg-white/95 backdrop-blur-md rounded-xl p-3 shadow-lg border border-slate-200 text-xs');
-      div.id = 'presisiMapLegend';
-      div.innerHTML = getLegendHTML();
-      return div;
-    };
-    legendControl.addTo(map);
+    // Keep map canvas clean without floating legend clutter (Data Desa Presisi style)
+    return;
   }
 
   function updateLegendControl() {
@@ -5149,6 +5176,7 @@ window.PresisiEngine = (function() {
 
   function onModuleChange(modFile) {
     currentAnalysisModule = modFile;
+    currentSelectedColumnKey = null;
     const catalog = window.PODES_PORTAL_CATALOG || [];
     const cat = catalog.find(c => c.file === modFile);
     if (cat && cat.sheets && cat.sheets.length > 0) {
@@ -5162,29 +5190,39 @@ window.PresisiEngine = (function() {
     const catalog = window.PODES_PORTAL_CATALOG || [];
     const cat = catalog.find(c => c.file === modFile);
     const container = document.getElementById('portalPodesSheetPillsContainer');
+    const selectEl = document.getElementById('portalPodesSheetSelect');
     const badge = document.getElementById('portalSheetCountBadge');
-    if (!container || !cat) return;
+    if (!cat) return;
 
-    if (badge) badge.textContent = `${cat.sheets.length} Indikator`;
+    if (badge) badge.textContent = `${cat.sheets.length} Tabel`;
 
-    // Render Clean Titles without the word "Tabel"
-    container.innerHTML = cat.sheets.map(st => {
-      const isActive = st.sheet === currentAnalysisSheet;
-      const safeId = `sheet-pill-${st.sheet.replace(/[^a-zA-Z0-9]/g, '_')}`;
-      return `
-        <button type="button" 
-                onclick="window.PresisiEngine.selectAnalysisSheet('${modFile}', '${st.sheet}')" 
-                id="${safeId}" 
-                class="analysis-sheet-pill px-3.5 py-2 rounded-xl font-bold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer shrink-0 text-xs ${isActive ? 'bg-[#3B4D3B] text-white shadow-xs font-black' : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200/90'}">
-          <span>${st.title}</span>
-        </button>
-      `;
-    }).join('');
+    if (selectEl) {
+      selectEl.innerHTML = cat.sheets.map(st => {
+        const selected = st.sheet === currentAnalysisSheet ? 'selected' : '';
+        return `<option value="${st.sheet}" ${selected}>${st.title}</option>`;
+      }).join('');
+    }
+
+    if (container) {
+      container.innerHTML = cat.sheets.map(st => {
+        const isActive = st.sheet === currentAnalysisSheet;
+        const safeId = `sheet-pill-${st.sheet.replace(/[^a-zA-Z0-9]/g, '_')}`;
+        return `
+          <button type="button" 
+                  onclick="window.PresisiEngine.selectAnalysisSheet('${modFile}', '${st.sheet}')" 
+                  id="${safeId}" 
+                  class="analysis-sheet-pill px-3.5 py-2 rounded-xl font-bold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer shrink-0 text-xs ${isActive ? 'bg-[#3B4D3B] text-white shadow-xs font-black' : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200/90'}">
+            <span>${st.title}</span>
+          </button>
+        `;
+      }).join('');
+    }
   }
 
   function selectAnalysisSheet(modFile, sheetId, triggerUpdate = true) {
     currentAnalysisModule = modFile;
     currentAnalysisSheet = sheetId;
+    currentSelectedColumnKey = null;
 
     const catalog = window.PODES_PORTAL_CATALOG || [];
     const cat = catalog.find(c => c.file === modFile);
@@ -5217,6 +5255,56 @@ window.PresisiEngine = (function() {
     if (triggerUpdate) {
       updateAutomatedAnalysisSection();
     }
+  }
+
+  function renderSubColumnPills() {
+    const container = document.getElementById('portalPodesSubColPillsContainer');
+    const selectEl = document.getElementById('portalPodesSubColSelect');
+    const badge = document.getElementById('portalSubColCountBadge');
+    const wrap = document.getElementById('portalPodesSubColWrap');
+
+    const cols = (currentRealTableData && Array.isArray(currentRealTableData.columns))
+      ? currentRealTableData.columns.filter(c => c && c.label)
+      : [];
+
+    if (!cols.length) {
+      if (wrap) wrap.classList.add('hidden');
+      return;
+    }
+    if (wrap) wrap.classList.remove('hidden');
+    if (badge) badge.textContent = `${cols.length}`;
+
+    const activeCol = getActiveTablePrimaryColumn();
+    const activeKey = activeCol ? String(activeCol.col) : '';
+
+    if (selectEl) {
+      selectEl.innerHTML = cols.map(c => {
+        const selected = String(c.col) === activeKey ? 'selected' : '';
+        return `<option value="${String(c.col).replace(/"/g, '&quot;')}" ${selected}>${c.label}</option>`;
+      }).join('');
+    }
+
+    if (container) {
+      container.innerHTML = cols.map(c => {
+        const isActive = String(c.col) === activeKey;
+        const safeKey = String(c.col).replace(/'/g, "\\'");
+        return `
+          <button type="button"
+                  onclick="window.PresisiEngine.selectAnalysisSubColumn('${safeKey}')"
+                  class="px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer text-[11px] ${isActive ? 'bg-emerald-700 text-white shadow-xs' : 'bg-white hover:bg-emerald-50 text-slate-700 border border-slate-200'}">
+            ${c.label}
+          </button>
+        `;
+      }).join('');
+    }
+  }
+
+  function selectAnalysisSubColumn(colKey) {
+    currentSelectedColumnKey = colKey;
+    renderSubColumnPills();
+    updateAutomatedAnalysisSection();
+    renderKpiTiles();
+    updatePresisiCharts();
   }
 
   function setAnalysisTopic(topicKey) {
@@ -5260,6 +5348,10 @@ window.PresisiEngine = (function() {
     let primaryCol = hasRealData ? getActiveTablePrimaryColumn() : null;
     if (primaryCol && primaryCol.label) {
       indicatorUnit = primaryCol.label.length > 22 ? primaryCol.label.slice(0, 22) + '...' : primaryCol.label;
+      const activeBadge = document.getElementById('autoAnalysisCurrentTopicName');
+      if (activeBadge) {
+        activeBadge.textContent = `${cleanIndicatorTitle} • ${primaryCol.label}`;
+      }
     } else if (AUTO_ANALYSIS_TOPICS[autoAnalysisTopic]) {
       indicatorUnit = AUTO_ANALYSIS_TOPICS[autoAnalysisTopic].unit;
     }
@@ -5733,13 +5825,16 @@ window.PresisiEngine = (function() {
     // Automated Analysis & Cascading 2-Level Indicator Exports
     onModuleChange: onModuleChange,
     selectAnalysisSheet: selectAnalysisSheet,
+    selectAnalysisSubColumn: selectAnalysisSubColumn,
+    renderSubColumnPills: renderSubColumnPills,
     renderSheetPills: renderSheetPills,
     initPodesPortalSelector: initPodesPortalSelector,
     setAnalysisTopic: setAnalysisTopic,
     updateAutomatedAnalysisSection: updateAutomatedAnalysisSection,
     resetDesaSelection: resetDesaSelection,
     zoomToSelectedVillage: zoomToSelectedVillage,
-    toggleAutoPlay: toggleAutoPlay
+    toggleAutoPlay: toggleAutoPlay,
+    invalidateSize: function() { if (map) map.invalidateSize(); }
   };
 })();
 
