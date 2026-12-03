@@ -140,7 +140,7 @@ class AdminDescanGaleriManagementTest extends TestCase
         $adminResponse->assertSee('Pelatihan Literasi Statistik Aparatur', false);
 
         $operatorResponse = $this->actingAs($operator)->get('/admin');
-        $operatorResponse->assertStatus(200);
+        $operatorResponse->assertRedirect();
         $operatorResponse->assertDontSee('tabBtnGaleri', false);
         $operatorResponse->assertDontSee('tabContentGaleri', false);
     }
