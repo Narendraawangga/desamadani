@@ -345,36 +345,24 @@
             </button>
         </div>
 
-        <!-- Admin Profile Card -->
-        <div class="px-3.5 py-3 border-b border-white/10 bg-white/5">
-            <div class="flex items-center gap-2.5">
-                <div class="relative">
-                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#7A0C3C] to-[#BE185D] flex items-center justify-center font-black text-white text-xs shadow-md border border-[#FDA4AF]/40">
-                        {{ $isVillageOperator ? strtoupper(substr($lockedDesaSlug, 0, 3)) : 'BPS' }}
-                    </div>
-                    <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#5A1833]"></span>
-                </div>
-                <div class="flex-1 min-w-0">
-                    <div class="text-xs font-bold text-white truncate">{{ $displayUserName }}</div>
-                    <div class="text-[10px] text-[#FDA4AF] font-mono truncate">{{ $displayUserEmail }}</div>
-                </div>
-            </div>
-            <div class="mt-2 text-[10px] text-rose-100/90 bg-white/5 px-2.5 py-1 rounded-lg border border-white/10 flex items-center justify-between">
-                <span>{{ $isVillageOperator ? ('Kec. ' . $activeDesaInfo['kecamatan']) : 'Pembina 6 Desa Binaan' }}</span>
-                <span class="text-emerald-300 font-bold">{{ $isVillageOperator ? 'Akses Wilayah' : '100% Aktif' }}</span>
-            </div>
-        </div>
-
         <!-- Sidebar Navigation Menu (Scrollable) -->
         <div class="flex-1 overflow-y-auto no-scrollbar p-3 space-y-1">
-            
-            <div class="sidebar-section-label">Editor Halaman Publik (6 Menu)</div>
 
-            <button type="button" onclick="switchDescanMasterTab('profile')" id="masterTabBtn-profile" class="sidebar-nav-btn active">
+            <button type="button" onclick="switchDescanMasterTab('dashboard')" id="masterTabBtn-dashboard" class="sidebar-nav-btn active">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="nav-ico"><i class="bi bi-speedometer2"></i></span>
+                    <div class="truncate">
+                        <div class="leading-tight">Dashboard</div>
+                        <div class="text-[10px] opacity-75 font-normal truncate">Monitoring progres &amp; desa</div>
+                    </div>
+                </div>
+            </button>
+            
+            <button type="button" onclick="switchDescanMasterTab('profile')" id="masterTabBtn-profile" class="sidebar-nav-btn">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <span class="nav-ico"><i class="bi bi-compass-fill"></i></span>
                     <div class="truncate">
-                        <div class="leading-tight">1. Profile Desa</div>
+                        <div class="leading-tight">Profile Desa</div>
                         <div class="text-[10px] opacity-75 font-normal truncate">Hero, potensi &amp; KPI publik</div>
                     </div>
                 </div>
@@ -384,7 +372,7 @@
                 <div class="flex items-center gap-2.5 min-w-0">
                     <span class="nav-ico"><i class="bi bi-newspaper"></i></span>
                     <div class="truncate">
-                        <div class="leading-tight">2. Galeri Kegiatan</div>
+                        <div class="leading-tight">Galeri Kegiatan</div>
                         <div class="text-[10px] opacity-75 font-normal truncate">Berita &amp; dokumentasi desa</div>
                     </div>
                 </div>
@@ -392,30 +380,12 @@
 
             <button type="button" onclick="switchDescanMasterTab('mikrolearning')" id="masterTabBtn-mikrolearning" class="sidebar-nav-btn">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="nav-ico"><i class="bi bi-camera-video-fill"></i></span>
+                    <span class="nav-ico"><i class="bi bi-mortarboard-fill"></i></span>
                     <div class="truncate">
-                        <div class="leading-tight">3. Mikrolearning</div>
-                        <div class="text-[10px] opacity-75 font-normal truncate">Daftar video edukasi BPS</div>
-                    </div>
-                </div>
-            </button>
-
-            <button type="button" onclick="switchDescanMasterTab('pretest')" id="masterTabBtn-pretest" class="sidebar-nav-btn">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="nav-ico"><i class="bi bi-clipboard2-check-fill"></i></span>
-                    <div class="truncate">
-                        <div class="leading-tight">4. Pretest &amp; Post-test</div>
-                        <div class="text-[10px] opacity-75 font-normal truncate">Pengaturan evaluasi agen</div>
-                    </div>
-                </div>
-            </button>
-
-            <button type="button" onclick="switchDescanMasterTab('buku')" id="masterTabBtn-buku" class="sidebar-nav-btn">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="nav-ico"><i class="bi bi-journal-bookmark-fill"></i></span>
-                    <div class="truncate">
-                        <div class="leading-tight">5. Buku Pedoman</div>
-                        <div class="text-[10px] opacity-75 font-normal truncate">Modul panduan data &amp; Excel</div>
+                        <div class="leading-tight">Mikrolearning</div>
+                        <div class="text-[10px] opacity-75 font-normal truncate">
+                            {{ $isVillageOperator ? 'Pretest, Video & Materi' : 'Kelola Pretest, Video & Materi' }}
+                        </div>
                     </div>
                 </div>
             </button>
@@ -424,26 +394,21 @@
                 <div class="flex items-center gap-2.5 min-w-0">
                     <span class="nav-ico"><i class="bi bi-folder-check"></i></span>
                     <div class="truncate">
-                        <div class="leading-tight">6. Output Desa</div>
-                        <div class="text-[10px] opacity-75 font-normal truncate">Profil, Monografi &amp; 3 lainnya</div>
+                        <div class="leading-tight">Output Desa</div>
+                        <div class="text-[10px] opacity-75 font-normal truncate">Profil, Monografi, Tabel &amp; Leaflet</div>
                     </div>
                 </div>
-                <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 font-extrabold shrink-0">5 Sub</span>
             </button>
 
             @if(!$isVillageOperator)
-            <div class="text-[10px] font-bold uppercase tracking-widest text-rose-200/70 px-2 pt-3 pb-1">
-                — MASTER ADMIN BPS
-            </div>
             <button type="button" onclick="switchDescanMasterTab('users')" id="masterTabBtn-users" class="sidebar-nav-btn">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <span class="nav-ico"><i class="bi bi-people-fill"></i></span>
                     <div class="truncate">
-                        <div class="leading-tight">7. Pengguna Desa</div>
+                        <div class="leading-tight">Pengguna Desa</div>
                         <div class="text-[10px] opacity-75 font-normal truncate">Akun operator &amp; reset sandi</div>
                     </div>
                 </div>
-                <span id="descanUsersCountBadge" class="text-[9px] px-1.5 py-0.5 rounded-full bg-white/15 text-white font-extrabold shrink-0">Akun</span>
             </button>
             @endif
 
@@ -480,7 +445,7 @@
                         <div class="flex items-center gap-2 text-[11px] text-slate-500 font-semibold uppercase tracking-wider">
                             <span>{{ $isVillageOperator ? ('Panel Admin ' . $activeDesaInfo['nama']) : 'Master Admin Desa Cantik' }}</span>
                             <span>•</span>
-                            <span id="breadcrumbCurrentTab" class="text-[#7A0C3C] font-bold">1. Profile Desa (Halaman Publik)</span>
+                            <span id="breadcrumbCurrentTab" class="text-[#7A0C3C] font-bold">Dashboard Monitoring</span>
                         </div>
                         <div class="text-sm sm:text-base font-black text-slate-900 tracking-tight leading-tight">
                             {{ $isVillageOperator ? ($activeDesaInfo['nama'] . ' • Kecamatan ' . $activeDesaInfo['kecamatan']) : 'Badan Pusat Statistik Kabupaten Kolaka Utara' }}
@@ -488,21 +453,9 @@
                     </div>
                 </div>
 
-                <!-- Sisi Kanan: Tautan Cepat & Profil Ringkas -->
+                <!-- Sisi Kanan: Profil Ringkas -->
                 <div class="flex items-center gap-2 sm:gap-2.5">
-                    <a href="{{ $isVillageOperator ? ('/descan/menu?desa=' . $lockedDesaSlug) : '/descan' }}" target="_blank" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F7F3EF] hover:bg-[#FFF1F2] border border-[#E8CDD5] text-[#5A1833] font-bold text-xs transition" title="Buka Portal Publik Desa">
-                        <i class="bi bi-box-arrow-up-right text-xs text-[#7A0C3C]"></i>
-                        <span>{{ $isVillageOperator ? 'Lihat Web Publik Desa' : 'Portal DESCAN' }}</span>
-                    </a>
-
-                    @if(!$isVillageOperator)
-                    <a href="/admin" target="_blank" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFF1F2] hover:bg-[#FCE7F3] border border-[#FDA4AF]/70 text-[#7A0C3C] font-bold text-xs transition" title="Buka Portal Eksekutif Desa Madani (133 Desa)">
-                        <i class="bi bi-diagram-3-fill text-xs text-[#9F1239]"></i>
-                        <span>Portal Desa Madani (133 Desa)</span>
-                    </a>
-                    @endif
-
-                    <div class="flex items-center gap-2 pl-2 border-l border-[#E8CDD5] text-xs">
+                    <div class="flex items-center gap-2 text-xs">
                         <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#5A1833] to-[#7A0C3C] text-white font-black flex items-center justify-center text-xs shadow-xs">
                             {{ $isVillageOperator ? strtoupper(substr($lockedDesaSlug, 0, 3)) : 'BPS' }}
                         </div>
@@ -519,8 +472,20 @@
             </div>
         </header>
 
-        <!-- HERO KPI STRIP (PENGANTAR & 5 KARTU KPI) -->
-        <section class="text-white p-4 sm:p-6 lg:p-7 border-b border-[#5A1833]/40 relative overflow-hidden bg-[#2B0917]">
+        @if(!$authAdminUser)
+        <div class="px-4 sm:px-6 lg:px-8 py-2.5 bg-amber-50 border-b border-amber-200 text-amber-950 text-xs flex flex-wrap items-center justify-between gap-2">
+            <div class="font-semibold">
+                <i class="bi bi-exclamation-triangle-fill text-amber-600 me-1.5"></i>
+                Sesi login server belum aktif. Silakan masuk ulang melalui halaman Login DESCAN agar dapat menyimpan atau mengunggah file.
+            </div>
+            <a href="/descan/login" class="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] text-decoration-none shrink-0">
+                Login Sekarang &rarr;
+            </a>
+        </div>
+        @endif
+
+        <!-- HERO KPI STRIP (PENGANTAR & 5 KARTU KPI - HANYA DI OVERVIEW) -->
+        <section id="descanHeroKpiStrip" class="hidden text-white p-4 sm:p-6 lg:p-7 border-b border-[#5A1833]/40 relative overflow-hidden bg-[#2B0917]">
             <img src="/images/desa-cantik-hero.jpg" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover opacity-35 scale-105 pointer-events-none select-none">
             <div class="absolute inset-0 bg-gradient-to-r from-[#2B0917]/95 via-[#5A1833]/88 to-[#7A0C3C]/85 pointer-events-none"></div>
             <div class="absolute inset-0 bg-[radial-gradient(#f1c40f_1px,transparent_1px)] [background-size:24px_24px] opacity-15 pointer-events-none"></div>
@@ -631,6 +596,244 @@
 
         <!-- KONTEN TAB UTAMA PANEL ADMIN DESA CANTIK -->
         <main class="flex-1 p-4 sm:p-6 lg:p-8 space-y-6">
+
+        <!-- ===================================================================== -->
+        <!-- DASHBOARD MONITORING (BPS & ADMIN DESA)                            -->
+        <!-- ===================================================================== -->
+        <section id="masterTabContent-dashboard" class="space-y-6">
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-[#E8CDD5] shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FFF1F2] text-[#7A0C3C] font-extrabold text-[10px] uppercase tracking-wider mb-1">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span>Monitoring Real-Time Database</span>
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
+                        {{ $isVillageOperator ? ('Dashboard Monitoring ' . $activeDesaInfo['nama']) : 'Dashboard Monitoring Pembinaan Desa Cantik' }}
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        {{ $isVillageOperator
+                            ? 'Pantau capaian mikrolearning (Pretest, Video, Materi) serta kelengkapan data publik desa Anda secara langsung.'
+                            : 'Pantau progres mikrolearning admin desa, kelengkapan data 6 desa binaan, agen statistik, dan akun operator secara terpusat.' }}
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <span id="monLastUpdatedBadge" class="px-3 py-1.5 rounded-xl bg-[#F7F3EF] border border-[#E8CDD5] text-[11px] font-bold text-slate-600">
+                        Siap memantau
+                    </span>
+                    <button type="button" onclick="refreshDescanMonitoringDashboard()" class="px-4 py-2 rounded-xl bg-[#7A0C3C] hover:bg-[#5A1833] text-white font-bold text-xs cursor-pointer inline-flex items-center gap-1.5 shadow-xs transition">
+                        <i class="bi bi-arrow-clockwise"></i>
+                        <span>Muat Ulang Data</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 KPI Cards Monitoring -->
+            @if(!$isVillageOperator)
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl p-5 border border-[#E8CDD5] shadow-2xs space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Desa Binaan Aktif</span>
+                        <span class="w-8 h-8 rounded-xl bg-[#FFF1F2] text-[#7A0C3C] flex items-center justify-center"><i class="bi bi-houses-fill"></i></span>
+                    </div>
+                    <div class="text-2xl font-black text-slate-900 font-mono">{{ $totDesa }} Desa</div>
+                    <div class="text-[11px] text-slate-500">Kec. Kodeoha &amp; Tiwu • {{ number_format($totPop, 0, ',', '.') }} Jiwa</div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-[#E8CDD5] shadow-2xs space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Tuntas Mikrolearning</span>
+                        <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center"><i class="bi bi-mortarboard-fill"></i></span>
+                    </div>
+                    <div class="text-2xl font-black text-emerald-700 font-mono"><span id="monKpiMikroDone">0</span> / {{ $totDesa }} Desa</div>
+                    <div id="monKpiMikroHint" class="text-[11px] text-slate-500">Menghitung progres database...</div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-[#E8CDD5] shadow-2xs space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Agen Statistik Resmi</span>
+                        <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center"><i class="bi bi-award-fill"></i></span>
+                    </div>
+                    <div class="text-2xl font-black text-slate-900 font-mono">{{ $totAgen }} Agen</div>
+                    <div class="text-[11px] text-slate-500">4 Agen per desa • {{ $totIKM }} IKM terdata</div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-[#E8CDD5] shadow-2xs space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Akun Operator Desa</span>
+                        <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center"><i class="bi bi-people-fill"></i></span>
+                    </div>
+                    <div class="text-2xl font-black text-slate-900 font-mono"><span id="monKpiUserCount">0</span> Akun</div>
+                    <div class="text-[11px] text-slate-500">Terdaftar di database pengguna desa</div>
+                </div>
+            </div>
+
+            <!-- Monitoring Progres Mikrolearning 6 Desa -->
+            <div class="bg-white rounded-3xl p-6 border border-[#E8CDD5] shadow-2xs space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+                    <div>
+                        <h3 class="text-base font-black text-slate-900 flex items-center gap-2">
+                            <i class="bi bi-bar-chart-line-fill text-[#7A0C3C]"></i>
+                            <span>Monitoring Progres Mikrolearning Admin Desa (Database Live)</span>
+                        </h3>
+                        <p class="text-xs text-slate-500">Rekap nilai Pretest, status menonton Video Materi, dan penyelesaian Materi oleh operator masing-masing desa.</p>
+                    </div>
+                    <button type="button" onclick="switchDescanMasterTab('mikrolearning'); if(typeof switchBpsMikroSubTab === 'function') switchBpsMikroSubTab('rekap');" class="px-3.5 py-2 rounded-xl bg-[#F7F3EF] hover:bg-[#FFF1F2] border border-[#E8CDD5] text-[#7A0C3C] font-bold text-xs cursor-pointer">
+                        Kelola Mikrolearning &rarr;
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto rounded-2xl border border-[#E8CDD5]">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-[#F7F3EF] text-slate-700 font-extrabold uppercase text-[10px] tracking-wider">
+                            <tr>
+                                <th class="p-3">Desa Binaan</th>
+                                <th class="p-3 text-center">Tahap 1: Pretest</th>
+                                <th class="p-3 text-center">Tahap 2: Video</th>
+                                <th class="p-3 text-center">Tahap 3: Materi</th>
+                                <th class="p-3">Progres</th>
+                                <th class="p-3 text-right">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="monMikroProgressBody" class="divide-y divide-slate-100 bg-white">
+                            <tr><td colspan="6" class="p-5 text-center text-slate-400">Memuat data progres mikrolearning...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Monitoring Wilayah 6 Desa Binaan & Quick Action -->
+            <div class="bg-white rounded-3xl p-6 border border-[#E8CDD5] shadow-2xs space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+                    <div>
+                        <h3 class="text-base font-black text-slate-900 flex items-center gap-2">
+                            <i class="bi bi-buildings-fill text-[#7A0C3C]"></i>
+                            <span>Monitoring Data Wilayah &amp; Akses Cepat 6 Desa Binaan</span>
+                        </h3>
+                        <p class="text-xs text-slate-500">Pilih desa untuk langsung membuka editor konten publik atau memantau portal desa.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="switchDescanMasterTab('desa')" class="px-3.5 py-2 rounded-xl bg-[#F7F3EF] hover:bg-[#FFF1F2] border border-[#E8CDD5] text-slate-700 font-bold text-xs cursor-pointer">
+                            Kartu Supervisi 6 Desa
+                        </button>
+                        <button type="button" onclick="switchDescanMasterTab('users')" class="px-3.5 py-2 rounded-xl bg-[#F7F3EF] hover:bg-[#FFF1F2] border border-[#E8CDD5] text-slate-700 font-bold text-xs cursor-pointer">
+                            Kelola Pengguna Desa
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto rounded-2xl border border-[#E8CDD5]">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-[#F7F3EF] text-slate-700 font-extrabold uppercase text-[10px] tracking-wider">
+                            <tr>
+                                <th class="p-3">Desa / Kelurahan</th>
+                                <th class="p-3">Kecamatan</th>
+                                <th class="p-3 text-right">Penduduk / KK</th>
+                                <th class="p-3 text-right">IKM</th>
+                                <th class="p-3 text-center">Agen</th>
+                                <th class="p-3 text-right">Aksi Monitoring</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 bg-white">
+                            @foreach($desaList as $d)
+                            <tr class="hover:bg-[#FFF8F9]">
+                                <td class="p-3 font-bold text-slate-900">{{ $d['nama'] }}</td>
+                                <td class="p-3 text-slate-600">{{ $d['kecamatan'] }}</td>
+                                <td class="p-3 text-right font-mono">{{ number_format($d['penduduk'], 0, ',', '.') }} / {{ $d['kk'] }} KK</td>
+                                <td class="p-3 text-right font-mono font-bold text-amber-700">{{ $d['imk'] }} Unit</td>
+                                <td class="p-3 text-center"><span class="px-2 py-0.5 rounded-full bg-[#FFF1F2] text-[#7A0C3C] font-bold">{{ $d['agenCount'] }} Agen</span></td>
+                                <td class="p-3 text-right space-x-1 whitespace-nowrap">
+                                    <button type="button" onclick="openDesaEditorFromMonitor('{{ $d['slug'] }}', 'profile')" class="px-2.5 py-1 rounded-lg bg-[#F7F3EF] hover:bg-[#FFF1F2] border border-[#E8CDD5] text-[#7A0C3C] font-bold cursor-pointer">Profile</button>
+                                    <button type="button" onclick="openDesaEditorFromMonitor('{{ $d['slug'] }}', 'galeri')" class="px-2.5 py-1 rounded-lg bg-[#F7F3EF] hover:bg-[#FFF1F2] border border-[#E8CDD5] text-[#7A0C3C] font-bold cursor-pointer">Galeri</button>
+                                    <a href="/descan/menu?desa={{ $d['slug'] }}" target="_blank" class="inline-block px-2.5 py-1 rounded-lg bg-[#7A0C3C] hover:bg-[#5A1833] text-white font-bold">Portal Publik</a>
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            @else
+            <!-- DASHBOARD MONITORING KHUSUS ADMIN DESA -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl p-5 border border-[#E8CDD5] shadow-2xs space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Wilayah Aktif</span>
+                        <span class="w-8 h-8 rounded-xl bg-[#FFF1F2] text-[#7A0C3C] flex items-center justify-center"><i class="bi bi-geo-alt-fill"></i></span>
+                    </div>
+                    <div class="text-xl font-black text-slate-900">{{ $activeDesaInfo['nama'] }}</div>
+                    <div class="text-[11px] text-slate-500">Kec. {{ $activeDesaInfo['kecamatan'] }} • {{ $activeDesaInfo['tahapan'] }}</div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-[#E8CDD5] shadow-2xs space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Populasi &amp; IKM</span>
+                        <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center"><i class="bi bi-people-fill"></i></span>
+                    </div>
+                    <div class="text-xl font-black text-slate-900 font-mono">{{ number_format($activeDesaInfo['penduduk'], 0, ',', '.') }} Jiwa</div>
+                    <div class="text-[11px] text-slate-500">{{ $activeDesaInfo['kk'] }} KK • {{ $activeDesaInfo['imk'] }} Unit IKM</div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-[#E8CDD5] shadow-2xs space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Progres Mikrolearning</span>
+                        <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center"><i class="bi bi-mortarboard-fill"></i></span>
+                    </div>
+                    <div id="monDesaMikroStage" class="text-xl font-black text-emerald-700 font-mono">0 / 3 Tahap</div>
+                    <div id="monDesaPretestScore" class="text-[11px] text-slate-500">Skor Pretest: Belum dikerjakan</div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-[#E8CDD5] shadow-2xs space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Konten Publik Desa</span>
+                        <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center"><i class="bi bi-folder-check"></i></span>
+                    </div>
+                    <div id="monDesaContentStats" class="text-xl font-black text-slate-900 font-mono">Memuat...</div>
+                    <div class="text-[11px] text-slate-500">Berita galeri &amp; dokumen output aktif</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-3xl p-6 border border-[#E8CDD5] shadow-2xs space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h3 class="text-base font-black text-slate-900">Monitoring Alur Mikrolearning Desa</h3>
+                        <button type="button" onclick="switchDescanMasterTab('mikrolearning')" class="px-3.5 py-1.5 rounded-xl bg-[#7A0C3C] text-white font-bold text-xs cursor-pointer">
+                            Buka Mikrolearning &rarr;
+                        </button>
+                    </div>
+                    <div id="monDesaLearningStepsList" class="space-y-3 text-xs">
+                        <div class="p-3.5 rounded-2xl bg-[#F7F3EF] border border-[#E8CDD5] text-slate-500">Memuat progres belajar desa...</div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl p-6 border border-[#E8CDD5] shadow-2xs space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h3 class="text-base font-black text-slate-900">Akses Cepat Editor &amp; Portal Desa</h3>
+                        <a href="/descan/menu?desa={{ $lockedDesaSlug }}" target="_blank" class="px-3.5 py-1.5 rounded-xl bg-[#F7F3EF] hover:bg-[#FFF1F2] border border-[#E8CDD5] text-[#7A0C3C] font-bold text-xs">
+                            Buka Portal Publik &nearr;
+                        </a>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <button type="button" onclick="switchDescanMasterTab('profile')" class="p-4 rounded-2xl bg-[#F7F3EF] hover:bg-[#FFF1F2] border border-[#E8CDD5] text-left cursor-pointer transition">
+                            <div class="font-black text-slate-900"><i class="bi bi-compass-fill text-[#7A0C3C] me-1.5"></i>Profile Desa</div>
+                            <div class="text-[11px] text-slate-500 mt-1">Perbarui potensi, hero, &amp; video profil desa.</div>
+                        </button>
+                        <button type="button" onclick="switchDescanMasterTab('galeri')" class="p-4 rounded-2xl bg-[#F7F3EF] hover:bg-[#FFF1F2] border border-[#E8CDD5] text-left cursor-pointer transition">
+                            <div class="font-black text-slate-900"><i class="bi bi-newspaper text-[#7A0C3C] me-1.5"></i>Galeri Kegiatan</div>
+                            <div class="text-[11px] text-slate-500 mt-1">Unggah dokumentasi berita &amp; agenda desa.</div>
+                        </button>
+                        <button type="button" onclick="switchDescanMasterTab('mikrolearning')" class="p-4 rounded-2xl bg-[#F7F3EF] hover:bg-[#FFF1F2] border border-[#E8CDD5] text-left cursor-pointer transition">
+                            <div class="font-black text-slate-900"><i class="bi bi-mortarboard-fill text-[#7A0C3C] me-1.5"></i>Mikrolearning</div>
+                            <div class="text-[11px] text-slate-500 mt-1">Kerjakan Pretest, tonton Video, pelajari Materi.</div>
+                        </button>
+                        <button type="button" onclick="switchDescanMasterTab('output')" class="p-4 rounded-2xl bg-[#F7F3EF] hover:bg-[#FFF1F2] border border-[#E8CDD5] text-left cursor-pointer transition">
+                            <div class="font-black text-slate-900"><i class="bi bi-folder-check text-[#7A0C3C] me-1.5"></i>Output Desa</div>
+                            <div class="text-[11px] text-slate-500 mt-1">Kelola Profil, Monografi, Tabel &amp; Leaflet.</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            @endif
+        </section>
 
         <!-- ===================================================================== -->
         <!-- TAB 1: SUPERVISI 6 DESA BINAAN (BENTO GRID 6 DESA DENGAN ONE-CLICK LOGIN) -->
@@ -1402,146 +1605,274 @@
             </div>
 
             <!-- =================================================================== -->
-            <!-- EDITOR KONTEN HALAMAN PUBLIK: 3. MIKROLEARNING                      -->
+            <!-- 3. MIKROLEARNING TERPADU (PRETEST -> VIDEO -> MATERI)               -->
             <!-- =================================================================== -->
             <div id="masterTabContent-mikrolearning" class="hidden space-y-6">
+                @if(!$isVillageOperator)
+                <!-- ROLE A: MASTER ADMIN BPS (PEMBUAT SOAL PRETEST, VIDEO, & MATERI) -->
                 <div class="bg-white rounded-3xl p-6 border border-[#E8CDD5] shadow-2xs space-y-5">
-                    <div class="border-b border-slate-100 pb-4">
-                        <h3 class="text-lg font-black text-slate-900">3. Editor Video Mikrolearning</h3>
-                        <p class="text-xs text-slate-500">Ubah judul, tautan video YouTube embed, dan durasi 4 seri modul Mikrolearning.</p>
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                        <div>
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FFF1F2] text-[#7A0C3C] font-extrabold text-[10px] uppercase tracking-wider mb-1">
+                                <i class="bi bi-shield-lock-fill"></i> Master Admin BPS Builder
+                            </div>
+                            <h3 class="text-lg font-black text-slate-900">3. Pengelolaan Mikrolearning Terpadu</h3>
+                            <p class="text-xs text-slate-500">Susun <strong>Soal Pretest (Pilihan Ganda)</strong>, <strong>Video Materi</strong>, dan <strong>Materi Pembelajaran</strong> untuk dikerjakan &amp; dipelajari oleh Admin Desa.</p>
+                        </div>
+                        <button type="button" id="btnSaveUnifiedMikrolearning" onclick="saveAdminUnifiedMikrolearning()" class="px-5 py-2.5 rounded-xl bg-[#7A0C3C] hover:bg-[#5A1833] text-white font-bold text-xs cursor-pointer inline-flex items-center gap-2 shadow-xs">
+                            <i class="bi bi-check2-circle"></i>
+                            <span>Simpan Semua Pengaturan Mikrolearning</span>
+                        </button>
                     </div>
-                    <form onsubmit="saveAdminMikrolearningForm(event)" class="space-y-4 text-xs">
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 p-3.5 rounded-2xl bg-[#F7F3EF] border border-[#E8CDD5]">
-                            <div>
-                                <label class="block font-bold mb-1">Judul Seri 1</label>
-                                <input type="text" id="admVidTitle0" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold" value="1. Profil & Pengenalan Desa Cantik">
+
+                    <!-- 4 Sub-Tab Kelola Modul BPS -->
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="switchBpsMikroSubTab('pretest')" id="bpsMikroTabBtn-pretest" class="bps-mikro-sub-btn px-4 py-2 rounded-xl text-xs font-bold bg-[#7A0C3C] text-white cursor-pointer">
+                            1. Soal Pretest (Pilihan Ganda)
+                        </button>
+                        <button type="button" onclick="switchBpsMikroSubTab('video')" id="bpsMikroTabBtn-video" class="bps-mikro-sub-btn px-4 py-2 rounded-xl text-xs font-bold bg-[#F7F3EF] text-slate-700 border border-[#E8CDD5] cursor-pointer">
+                            2. Video Materi
+                        </button>
+                        <button type="button" onclick="switchBpsMikroSubTab('materi')" id="bpsMikroTabBtn-materi" class="bps-mikro-sub-btn px-4 py-2 rounded-xl text-xs font-bold bg-[#F7F3EF] text-slate-700 border border-[#E8CDD5] cursor-pointer">
+                            3. Materi &amp; Buku Pedoman
+                        </button>
+                        <button type="button" onclick="switchBpsMikroSubTab('rekap')" id="bpsMikroTabBtn-rekap" class="bps-mikro-sub-btn px-4 py-2 rounded-xl text-xs font-bold bg-[#F7F3EF] text-slate-700 border border-[#E8CDD5] cursor-pointer">
+                            Progres Admin Desa
+                        </button>
+                    </div>
+
+                    <!-- SUB-TAB 1: BUILDER SOAL PRETEST PILIHAN GANDA -->
+                    <div id="bpsMikroSubPanel-pretest" class="space-y-4 text-xs">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 rounded-2xl bg-[#F7F3EF] border border-[#E8CDD5]">
+                            <div class="md:col-span-2">
+                                <label class="block font-bold text-slate-700 mb-1">Judul Evaluasi Pretest</label>
+                                <input type="text" id="admPreTitle" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white font-semibold" value="Evaluasi Pretest Kompetensi Agen Statistik Desa Cantik 2026">
                             </div>
                             <div>
-                                <label class="block font-bold mb-1">URL / Link Video</label>
-                                <div class="flex items-center gap-1.5">
-                                    <input type="text" id="admVidUrl0" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono" value="https://www.youtube.com/embed/RXV4X0cOIA0?enablejsapi=1&rel=0">
-                                    <button type="button" onclick="playDescanVideoUrl(document.getElementById('admVidUrl0').value, 'admMikroVideoPlayerBox', document.getElementById('admVidTitle0').value)" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer shrink-0 inline-flex items-center gap-1">
-                                        <i class="bi bi-play-fill"></i><span>Putar</span>
-                                    </button>
-                                </div>
+                                <label class="block font-bold text-slate-700 mb-1">Nilai Minimal Lulus (Passing Grade)</label>
+                                <input type="number" id="admPrePassing" min="0" max="100" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white font-semibold" value="70">
                             </div>
-                            <div>
-                                <label class="block font-bold mb-1">Durasi</label>
-                                <input type="text" id="admVidDur0" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold" value="4 Menit">
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 p-3.5 rounded-2xl bg-[#F7F3EF] border border-[#E8CDD5]">
-                            <div>
-                                <label class="block font-bold mb-1">Judul Seri 2</label>
-                                <input type="text" id="admVidTitle1" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold" value="2. Konsep Dasar Statistik Sektoral">
-                            </div>
-                            <div>
-                                <label class="block font-bold mb-1">URL / Link Video</label>
-                                <div class="flex items-center gap-1.5">
-                                    <input type="text" id="admVidUrl1" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono" value="https://www.youtube.com/embed/dQw4w9WgXcQ?enablejsapi=1&rel=0">
-                                    <button type="button" onclick="playDescanVideoUrl(document.getElementById('admVidUrl1').value, 'admMikroVideoPlayerBox', document.getElementById('admVidTitle1').value)" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer shrink-0 inline-flex items-center gap-1">
-                                        <i class="bi bi-play-fill"></i><span>Putar</span>
-                                    </button>
-                                </div>
-                            </div>
-                            <div>
-                                <label class="block font-bold mb-1">Durasi</label>
-                                <input type="text" id="admVidDur1" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold" value="6 Menit">
+                            <div class="md:col-span-3">
+                                <label class="block font-bold text-slate-700 mb-1">Instruksi Pengerjaan untuk Admin Desa</label>
+                                <textarea id="admPreDesc" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white font-medium">Kerjakan soal Pretest pilihan ganda terlebih dahulu untuk membuka akses ke Video Materi dan Materi Pembelajaran.</textarea>
                             </div>
                         </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h4 class="text-sm font-extrabold text-slate-900">Daftar Soal Pilihan Ganda (A, B, C, D)</h4>
+                                <p class="text-[11px] text-slate-500">Tambahkan atau ubah soal pilihan ganda beserta kunci jawabannya.</p>
+                            </div>
+                            <button type="button" id="btnAddPretestQuestion" onclick="addBpsPretestQuestion()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer inline-flex items-center gap-1.5">
+                                <i class="bi bi-plus-circle"></i>
+                                <span>Tambah Soal Pilihan Ganda</span>
+                            </button>
+                        </div>
+
+                        <div id="bpsQuestionsList" class="space-y-3"></div>
+                    </div>
+
+                    <!-- SUB-TAB 2: BUILDER VIDEO MATERI -->
+                    <div id="bpsMikroSubPanel-video" class="hidden space-y-4 text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h4 class="text-sm font-extrabold text-slate-900">Daftar Video Materi Pembelajaran</h4>
+                                <p class="text-[11px] text-slate-500">Masukkan judul, tautan video YouTube/MP4, durasi, dan ringkasan materi video.</p>
+                            </div>
+                            <button type="button" id="btnAddMikroVideo" onclick="addBpsMikroVideo()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer inline-flex items-center gap-1.5">
+                                <i class="bi bi-plus-circle"></i>
+                                <span>Tambah Video Materi</span>
+                            </button>
+                        </div>
+
+                        <div id="bpsVideosList" class="space-y-3"></div>
+
                         <div class="p-3.5 rounded-2xl bg-[#F7F3EF] border border-[#E8CDD5] space-y-2">
                             <div class="flex items-center justify-between">
                                 <span class="font-bold text-slate-700">Pemutar Preview Video Mikrolearning</span>
                                 <button type="button" onclick="stopDescanVideoPlayer('admMikroVideoPlayerBox')" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold cursor-pointer">Stop</button>
                             </div>
                             <div id="admMikroVideoPlayerBox" class="w-full max-w-3xl aspect-video rounded-2xl overflow-hidden border border-[#E8CDD5] bg-slate-900 flex items-center justify-center text-slate-400 text-xs font-semibold">
-                                <p>Klik tombol <strong class="text-white">Putar</strong> pada salah satu seri video di atas untuk memutar link video.</p>
+                                <p>Klik tombol <strong class="text-white">Putar</strong> pada salah satu video di atas untuk melihat preview.</p>
                             </div>
                         </div>
-                        <div class="flex justify-end">
-                            <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#7A0C3C] hover:bg-[#5A1833] text-white font-bold cursor-pointer">
-                                Simpan Pengaturan Mikrolearning
+                    </div>
+
+                    <!-- SUB-TAB 3: BUILDER MATERI & BUKU PEDOMAN -->
+                    <div id="bpsMikroSubPanel-materi" class="hidden space-y-4 text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h4 class="text-sm font-extrabold text-slate-900">Daftar Materi Bacaan &amp; Buku Pedoman</h4>
+                                <p class="text-[11px] text-slate-500">Buat ringkasan materi teks dan unggah dokumen PDF/Word/PPT/Excel agar dipelajari Admin Desa.</p>
+                            </div>
+                            <button type="button" id="btnAddMikroMateri" onclick="addBpsMikroMateri()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer inline-flex items-center gap-1.5">
+                                <i class="bi bi-plus-circle"></i>
+                                <span>Tambah Materi</span>
                             </button>
                         </div>
-                    </form>
-                </div>
-            </div>
 
-            <!-- =================================================================== -->
-            <!-- EDITOR KONTEN HALAMAN PUBLIK: 4. PRETEST & POST-TEST                -->
-            <!-- =================================================================== -->
-            <div id="masterTabContent-pretest" class="hidden space-y-6">
+                        <div id="bpsMaterialsList" class="space-y-3"></div>
+                    </div>
+
+                    <!-- SUB-TAB 4: REKAP PROGRES ADMIN DESA -->
+                    <div id="bpsMikroSubPanel-rekap" class="hidden space-y-4 text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h4 class="text-sm font-extrabold text-slate-900">Rekap Pengerjaan Pretest, Video, &amp; Materi oleh Admin Desa</h4>
+                                <p class="text-[11px] text-slate-500">Pantau kelulusan pretest, penyelesaian video, dan pemahaman materi tiap desa binaan.</p>
+                            </div>
+                            <button type="button" onclick="loadAdminPublicContent(activeAdminEditorDesa)" class="px-3.5 py-1.5 rounded-xl bg-[#F7F3EF] border border-[#E8CDD5] text-[#7A0C3C] font-bold cursor-pointer inline-flex items-center gap-1">
+                                <i class="bi bi-arrow-clockwise"></i><span>Segarkan Data</span>
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+                            <table class="w-full text-left border-collapse">
+                                <thead class="bg-[#F7F3EF] text-slate-700 uppercase text-[10px]">
+                                    <tr>
+                                        <th class="p-3">Desa Binaan</th>
+                                        <th class="p-3 text-center">Tahap 1: Nilai Pretest</th>
+                                        <th class="p-3 text-center">Tahap 2: Video Materi</th>
+                                        <th class="p-3 text-center">Tahap 3: Materi</th>
+                                        <th class="p-3 text-center">Status Modul</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="bpsLearningProgressBody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                @else
+                <!-- ROLE B: ADMIN DESA (MENGERJAKAN PRETEST -> MENONTON VIDEO -> MEMPELAJARI MATERI) -->
                 <div class="bg-white rounded-3xl p-6 border border-[#E8CDD5] shadow-2xs space-y-5">
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
                         <div>
-                            <h3 class="text-lg font-black text-slate-900">4. Editor Pretest &amp; Post-test Agen Statistik</h3>
-                            <p class="text-xs text-slate-500">Atur judul evaluasi, batas nilai kelulusan (passing grade), dan instruksi tes.</p>
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-extrabold text-[10px] uppercase tracking-wider mb-1">
+                                <i class="bi bi-mortarboard-fill"></i> Modul Pembelajaran Admin Desa
+                            </div>
+                            <h3 class="text-lg font-black text-slate-900">3. Mikrolearning Desa Cantik</h3>
+                            <p class="text-xs text-slate-500">Ikuti urutan belajar: <strong>1) Kerjakan Pretest</strong> &rarr; <strong>2) Tonton Video Materi</strong> &rarr; <strong>3) Pelajari Materi</strong>.</p>
                         </div>
-                        <button type="button" onclick="switchDescanMasterTab('agen')" class="px-4 py-2 rounded-xl bg-[#FFF1F2] text-[#7A0C3C] font-bold text-xs cursor-pointer">
-                            Lihat Daftar 24 Agen &amp; Nilai &rarr;
+                        <span id="desaMikroOverallBadge" class="px-3.5 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-extrabold text-xs">
+                            Tahap 1: Kerjakan Pretest
+                        </span>
+                    </div>
+
+                    <!-- 3-Step Sequential Stepper -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                        <button type="button" id="desaStepTab-pretest" onclick="switchDesaLearningStep('pretest')" class="p-3.5 rounded-2xl border-2 border-[#7A0C3C] bg-[#FFF1F2] text-left cursor-pointer transition">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-black text-[#7A0C3C]">Langkah 1: Pretest Pilihan Ganda</span>
+                                <span id="desaStepBadge-pretest" class="px-2 py-0.5 rounded-full bg-[#7A0C3C] text-white text-[10px] font-bold">Aktif</span>
+                            </div>
+                            <div class="text-[11px] text-slate-600">Kerjakan soal pilihan ganda dari Master Admin BPS terlebih dahulu.</div>
+                        </button>
+
+                        <button type="button" id="desaStepTab-video" onclick="switchDesaLearningStep('video')" class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-left cursor-pointer transition">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-black text-slate-700">Langkah 2: Video Materi</span>
+                                <span id="desaStepBadge-video" class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold"><i class="bi bi-lock-fill me-0.5"></i>Terkunci</span>
+                            </div>
+                            <div class="text-[11px] text-slate-500">Tonton video materi pembinaan statistik desa dari BPS.</div>
+                        </button>
+
+                        <button type="button" id="desaStepTab-materi" onclick="switchDesaLearningStep('materi')" class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-left cursor-pointer transition">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-black text-slate-700">Langkah 3: Materi Pembelajaran</span>
+                                <span id="desaStepBadge-materi" class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold"><i class="bi bi-lock-fill me-0.5"></i>Terkunci</span>
+                            </div>
+                            <div class="text-[11px] text-slate-500">Pelajari bahan bacaan &amp; buku pedoman resmi dari Master Admin BPS.</div>
                         </button>
                     </div>
-                    <form onsubmit="saveAdminPretestForm(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                        <div>
-                            <label class="block font-bold text-slate-700 mb-1">Judul Modul Evaluasi</label>
-                            <input type="text" id="admPreTitle" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold" value="Evaluasi Kompetensi Agen Statistik Desa Cantik 2026">
-                        </div>
-                        <div>
-                            <label class="block font-bold text-slate-700 mb-1">Nilai Minimal Kelulusan (Passing Grade)</label>
-                            <input type="number" id="admPrePassing" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold" value="70">
-                        </div>
-                        <div class="md:col-span-2">
-                            <label class="block font-bold text-slate-700 mb-1">Instruksi Evaluasi Publik</label>
-                            <textarea id="admPreDesc" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-medium">Kerjakan Pre-test sebelum menyimak Video Mikrolearning dan selesaikan Post-test untuk memperoleh sertifikat kelulusan resmi.</textarea>
-                        </div>
-                        <div class="md:col-span-2 flex justify-end">
-                            <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#7A0C3C] hover:bg-[#5A1833] text-white font-bold cursor-pointer">
-                                Simpan Pengaturan Pretest
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
 
-            <!-- =================================================================== -->
-            <!-- EDITOR KONTEN HALAMAN PUBLIK: 5. BUKU PEDOMAN                       -->
-            <!-- =================================================================== -->
-            <div id="masterTabContent-buku" class="hidden space-y-6">
-                <div class="bg-white rounded-3xl p-6 border border-[#E8CDD5] shadow-2xs space-y-5">
-                    <div class="border-b border-slate-100 pb-4">
-                        <h3 class="text-lg font-black text-slate-900">5. Editor Buku Pedoman Data &amp; Excel</h3>
-                        <p class="text-xs text-slate-500">Perbarui judul, deskripsi, dan tautan unduhan Buku Pedoman Desa Cantik.</p>
+                    <!-- STEP 1 PANEL: ADMIN DESA PRETEST -->
+                    <div id="desaStepPanel-pretest" class="space-y-4 text-xs">
+                        <div class="p-4 rounded-2xl bg-[#F7F3EF] border border-[#E8CDD5] flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h4 id="desaPretestHeaderTitle" class="font-black text-sm text-slate-900">Evaluasi Pretest Kompetensi Agen Statistik</h4>
+                                <p id="desaPretestHeaderDesc" class="text-slate-600 mt-0.5"></p>
+                            </div>
+                            <span id="desaPretestPassingBadge" class="px-3 py-1 rounded-full bg-white border border-[#E8CDD5] text-[#7A0C3C] font-bold">KKM: 70</span>
+                        </div>
+
+                        <div id="desaPretestResultCard" class="hidden p-4 rounded-2xl border space-y-2"></div>
+
+                        <form id="desaPretestQuizForm" onsubmit="submitDesaPretestAnswers(event)" class="space-y-3">
+                            <div id="desaPretestQuestionsContainer" class="space-y-3"></div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                                <span class="text-slate-500 text-[11px]">Jawab seluruh soal pilihan ganda lalu kirim jawaban untuk membuka Video Materi.</span>
+                                <button type="submit" id="btnSubmitDesaPretest" class="px-5 py-2.5 rounded-xl bg-[#7A0C3C] hover:bg-[#5A1833] text-white font-bold cursor-pointer inline-flex items-center gap-1.5">
+                                    <i class="bi bi-send-check-fill"></i>
+                                    <span>Selesai &amp; Kirim Jawaban Pretest</span>
+                                </button>
+                            </div>
+                        </form>
                     </div>
-                    <form onsubmit="saveAdminBukuForm(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                        <div>
-                            <label class="block font-bold text-slate-700 mb-1">Judul Buku Pedoman</label>
-                            <input type="text" id="admBukuTitle" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold" value="Pedoman Praktik Statistik Sektoral & Excel Desa Cantik 2026">
-                        </div>
-                        <div>
-                            <label class="block font-bold text-slate-700 mb-1">Tautan Unduhan PDF / Drive</label>
-                            <input type="text" id="admBukuUrl" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono" value="/descan/menu?menu=buku">
-                        </div>
-                        <div class="md:col-span-2">
-                            <label class="block font-bold text-slate-700 mb-1">Ringkasan Isi Buku Pedoman</label>
-                            <textarea id="admBukuDesc" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-medium">Panduan 30 lembar praktik input data kependudukan, rumus monografi, cleansing data, dan pivot tabel standar Satu Data Indonesia.</textarea>
-                        </div>
-                        <div class="md:col-span-2 flex justify-end">
-                            <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#7A0C3C] hover:bg-[#5A1833] text-white font-bold cursor-pointer">
-                                Simpan Pengaturan Buku Pedoman
+
+                    <!-- STEP 2 PANEL: ADMIN DESA VIDEO MATERI -->
+                    <div id="desaStepPanel-video" class="hidden space-y-4 text-xs">
+                        <div id="desaVideoLockedBanner" class="hidden p-6 rounded-2xl bg-amber-50 border border-amber-200 text-center space-y-2">
+                            <div class="text-amber-700 font-black text-sm"><i class="bi bi-lock-fill me-1"></i>Video Materi Masih Terkunci</div>
+                            <p class="text-amber-800">Silakan selesaikan <strong>Pretest Pilihan Ganda (Langkah 1)</strong> terlebih dahulu untuk menonton video materi.</p>
+                            <button type="button" onclick="switchDesaLearningStep('pretest')" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold cursor-pointer">
+                                &larr; Kerjakan Pretest Sekarang
                             </button>
                         </div>
-                    </form>
+
+                        <div id="desaVideoUnlockedArea" class="hidden space-y-4">
+                            <div id="desaVideoListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+                            <div class="p-3.5 rounded-2xl bg-[#F7F3EF] border border-[#E8CDD5] space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span id="desaActiveVideoTitle" class="font-bold text-slate-800">Pemutar Video Materi BPS</span>
+                                    <button type="button" onclick="stopDescanVideoPlayer('desaVideoPlayerBox')" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold cursor-pointer">Stop</button>
+                                </div>
+                                <div id="desaVideoPlayerBox" class="w-full max-w-4xl aspect-video rounded-2xl overflow-hidden border border-[#E8CDD5] bg-slate-900 flex items-center justify-center text-slate-400 text-xs font-semibold">
+                                    <p>Klik <strong class="text-white">Tonton Video</strong> pada kartu materi video di atas.</p>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-end">
+                                <button type="button" id="btnCompleteDesaVideo" onclick="submitDesaVideoWatched()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer inline-flex items-center gap-1.5">
+                                    <i class="bi bi-check2-circle"></i>
+                                    <span>Tandai Sudah Menonton Video &amp; Lanjut ke Materi &rarr;</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 3 PANEL: ADMIN DESA MATERI PEMBELAJARAN -->
+                    <div id="desaStepPanel-materi" class="hidden space-y-4 text-xs">
+                        <div id="desaMateriLockedBanner" class="hidden p-6 rounded-2xl bg-amber-50 border border-amber-200 text-center space-y-2">
+                            <div class="text-amber-700 font-black text-sm"><i class="bi bi-lock-fill me-1"></i>Materi Pembelajaran Masih Terkunci</div>
+                            <p class="text-amber-800">Tonton dan selesaikan <strong>Video Materi (Langkah 2)</strong> terlebih dahulu untuk membuka materi pembelajaran.</p>
+                            <button type="button" onclick="switchDesaLearningStep('video')" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold cursor-pointer">
+                                &larr; Ke Langkah 2: Video Materi
+                            </button>
+                        </div>
+
+                        <div id="desaMateriUnlockedArea" class="hidden space-y-4">
+                            <div id="desaMaterialsContainer" class="space-y-3"></div>
+
+                            <div class="flex justify-end">
+                                <button type="button" id="btnCompleteDesaMateri" onclick="submitDesaMateriCompleted()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer inline-flex items-center gap-1.5">
+                                    <i class="bi bi-award-fill"></i>
+                                    <span>Tandai Materi Telah Dipelajari (Selesai Modul)</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
+                @endif
             </div>
 
             <!-- =================================================================== -->
-            <!-- EDITOR KONTEN HALAMAN PUBLIK: 6. OUTPUT (5 SUB-MENU LENGKAP)        -->
+            <!-- EDITOR KONTEN HALAMAN PUBLIK: 4. OUTPUT (5 SUB-MENU LENGKAP)        -->
             <!-- =================================================================== -->
             <div id="masterTabContent-output" class="hidden space-y-6">
                 <div class="bg-white rounded-3xl p-6 border border-[#E8CDD5] shadow-2xs space-y-6">
                     <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
                         <div>
-                            <h3 class="text-lg font-black text-slate-900">6. Editor Output Desa (5 Sub-Menu Publik)</h3>
+                            <h3 class="text-lg font-black text-slate-900">4. Editor Output Desa (5 Sub-Menu Publik)</h3>
                             <p class="text-xs text-slate-500">Di dalam menu <strong>Output</strong> terdapat 5 dokumen luaran: <strong>Profil Desa, Monografi Desa, Tabel Statistik Sektoral, Publikasi Statistik &amp; Indikator Makro, dan Leaflet Infografis</strong>.</p>
                         </div>
                         <span id="admOutputDesaBadge" class="px-3 py-1 rounded-full bg-[#FFF1F2] text-[#7A0C3C] font-bold text-xs">Desa Kamisi</span>
@@ -1589,7 +1920,7 @@
                 <div class="bg-white rounded-3xl p-6 border border-[#E8CDD5] shadow-2xs space-y-5">
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
                         <div>
-                            <h3 class="text-lg font-black text-slate-900">7. Manajemen Pengguna Desa (Operator DESCAN)</h3>
+                            <h3 class="text-lg font-black text-slate-900">5. Manajemen Pengguna Desa (Operator DESCAN)</h3>
                             <p class="text-xs text-slate-500">Tambah akun operator desa baru, ubah profil/email, reset kata sandi, atau hapus akun desa binaan.</p>
                         </div>
                         <button type="button" onclick="loadDescanVillageUsers()" class="px-3.5 py-2 rounded-xl bg-[#F7F3EF] hover:bg-[#FFF1F2] border border-[#E8CDD5] text-xs font-bold text-[#7A0C3C] cursor-pointer inline-flex items-center gap-1.5">
@@ -1744,13 +2075,12 @@
 
         // 1. Tab Switching Functionality
         const TAB_NAMES = {
+            'dashboard': 'Dashboard Monitoring',
             'profile': '1. Profile Desa (Halaman Publik)',
             'galeri': '2. Galeri Kegiatan Desa',
-            'mikrolearning': '3. Video Mikrolearning',
-            'pretest': '4. Pretest & Post-test',
-            'buku': '5. Buku Pedoman Data',
-            'output': '6. Output Desa (Profil, Monografi, Tabel, Statistik, Leaflet)',
-            'users': '7. Manajemen Pengguna Desa',
+            'mikrolearning': '3. Mikrolearning (Pretest, Video & Materi)',
+            'output': '4. Output Desa (Profil, Monografi, Tabel, Statistik, Leaflet)',
+            'users': '5. Manajemen Pengguna Desa',
             'desa': 'Supervisi 6 Desa Binaan',
             'podes': 'Verifikasi Data Monografi & PODES',
             'agen': 'Manajemen 24 Agen & Sertifikat',
@@ -1759,7 +2089,14 @@
         };
 
         function switchDescanMasterTab(tabKey) {
-            const tabs = ['profile', 'galeri', 'mikrolearning', 'pretest', 'buku', 'output', 'users', 'desa', 'podes', 'agen', 'video', 'log'];
+            if (tabKey === 'pretest' || tabKey === 'buku') {
+                const sub = tabKey === 'pretest' ? 'pretest' : 'materi';
+                tabKey = 'mikrolearning';
+                if (!window.LOCKED_ADMIN_DESA && typeof switchBpsMikroSubTab === 'function') {
+                    setTimeout(() => switchBpsMikroSubTab(sub), 0);
+                }
+            }
+            const tabs = ['dashboard', 'profile', 'galeri', 'mikrolearning', 'output', 'users', 'desa', 'podes', 'agen', 'video', 'log'];
             tabs.forEach(t => {
                 const btn = document.getElementById('masterTabBtn-' + t);
                 const content = document.getElementById('masterTabContent-' + t);
@@ -1772,11 +2109,19 @@
             if (activeBtn) activeBtn.classList.add('active');
             if (activeContent) activeContent.classList.remove('hidden');
 
+            const heroStrip = document.getElementById('descanHeroKpiStrip');
+            if (heroStrip) {
+                heroStrip.classList.toggle('hidden', tabKey !== 'desa');
+            }
+
             const breadcrumbEl = document.getElementById('breadcrumbCurrentTab');
             if (breadcrumbEl && TAB_NAMES[tabKey]) {
                 breadcrumbEl.textContent = TAB_NAMES[tabKey];
             }
 
+            if (tabKey === 'dashboard') {
+                renderDescanMonitoringDashboard();
+            }
             if (tabKey === 'agen') {
                 renderAgenTable('all');
             }
@@ -2087,32 +2432,12 @@
                 if (contRes.ok) {
                     const cJson = await contRes.json();
                     adminPublicContentCache = { global: cJson.global || {}, village: cJson.village || {} };
+                    adminLearningProgressCache = cJson.learning_progress || {};
+                    adminAllLearningProgressCache = cJson.all_learning_progress || {};
                     renderAdminGaleriList();
                     selectAdminOutputSub(activeAdminOutputSub);
-
-                    const pre = adminPublicContentCache.global.pretest || {};
-                    if (pre.title) document.getElementById('admPreTitle').value = pre.title;
-                    if (pre.passing_grade) document.getElementById('admPrePassing').value = pre.passing_grade;
-                    if (pre.desc) document.getElementById('admPreDesc').value = pre.desc;
-
-                    const buku = adminPublicContentCache.global.buku_pedoman || {};
-                    if (buku.title) document.getElementById('admBukuTitle').value = buku.title;
-                    if (buku.url) document.getElementById('admBukuUrl').value = buku.url;
-                    if (buku.desc) document.getElementById('admBukuDesc').value = buku.desc;
-
-                    const mikro = adminPublicContentCache.global.mikrolearning;
-                    if (Array.isArray(mikro)) {
-                        if (mikro[0]) {
-                            if (mikro[0].title) document.getElementById('admVidTitle0').value = mikro[0].title;
-                            if (mikro[0].url) document.getElementById('admVidUrl0').value = mikro[0].url;
-                            if (mikro[0].duration) document.getElementById('admVidDur0').value = mikro[0].duration;
-                        }
-                        if (mikro[1]) {
-                            if (mikro[1].title) document.getElementById('admVidTitle1').value = mikro[1].title;
-                            if (mikro[1].url) document.getElementById('admVidUrl1').value = mikro[1].url;
-                            if (mikro[1].duration) document.getElementById('admVidDur1').value = mikro[1].duration;
-                        }
-                    }
+                    hydrateUnifiedMikrolearningUI();
+                    renderDescanMonitoringDashboard();
 
                     const vSavedProf = adminPublicContentCache.village.profile || {};
                     const vidTitleEl = document.getElementById('admProfVideoTitle');
@@ -2146,6 +2471,7 @@
                     },
                     body: formData
                 });
+                if (handleDescanUnauthenticatedResponse(res)) return;
                 const data = await res.json();
                 if (!res.ok || !data.success || !data.url) {
                     alert(data.message || 'Gagal mengunggah gambar.');
@@ -2166,6 +2492,15 @@
             loadAdminPublicContent(key);
         }
 
+        function handleDescanUnauthenticatedResponse(res) {
+            if (res && (res.status === 401 || res.status === 419)) {
+                alert('Sesi login Anda belum aktif atau sudah habis. Anda akan diarahkan ke halaman login DESCAN.');
+                window.location.href = '/descan/login';
+                return true;
+            }
+            return false;
+        }
+
         async function postAdminPublicContent(section, payload) {
             const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             const res = await fetch('/api/descan/content/save', {
@@ -2181,12 +2516,16 @@
                     payload
                 })
             });
+            if (handleDescanUnauthenticatedResponse(res)) return false;
             const data = await res.json();
             if (!res.ok || !data.success) {
                 alert(data.message || 'Gagal menyimpan perubahan. Pastikan Anda sudah login.');
                 return false;
             }
             adminPublicContentCache = { global: data.global || {}, village: data.village || {} };
+            if (section === 'mikrolearning_module' && typeof hydrateUnifiedMikrolearningUI === 'function') {
+                hydrateUnifiedMikrolearningUI();
+            }
             alert('✓ ' + (data.message || 'Berhasil disimpan ke halaman publik!'));
             return true;
         }
@@ -2464,31 +2803,551 @@
             }
         }
 
-        async function saveAdminMikrolearningForm(e) {
-            e.preventDefault();
-            const payload = [
-                { title: document.getElementById('admVidTitle0').value.trim(), url: document.getElementById('admVidUrl0').value.trim(), duration: document.getElementById('admVidDur0').value.trim() },
-                { title: document.getElementById('admVidTitle1').value.trim(), url: document.getElementById('admVidUrl1').value.trim(), duration: document.getElementById('admVidDur1').value.trim() },
+        let adminLearningProgressCache = {};
+        let adminAllLearningProgressCache = {};
+        let bpsMikroState = {
+            pretest_title: 'Evaluasi Pretest Kompetensi Agen Statistik Desa Cantik 2026',
+            passing_grade: 70,
+            pretest_desc: '',
+            pretest_questions: [],
+            videos: [],
+            materials: []
+        };
+
+        function escapeDescanHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function hydrateUnifiedMikrolearningUI() {
+            const mod = (adminPublicContentCache.global && adminPublicContentCache.global.mikrolearning_module) || {};
+            bpsMikroState = {
+                pretest_title: mod.pretest_title || 'Evaluasi Pretest Kompetensi Agen Statistik Desa Cantik 2026',
+                passing_grade: Number(mod.passing_grade ?? 70),
+                pretest_desc: mod.pretest_desc || 'Kerjakan soal Pretest pilihan ganda terlebih dahulu untuk membuka akses ke Video Materi dan Materi Pembelajaran.',
+                pretest_questions: Array.isArray(mod.pretest_questions) ? JSON.parse(JSON.stringify(mod.pretest_questions)) : [],
+                videos: Array.isArray(mod.videos) ? JSON.parse(JSON.stringify(mod.videos)) : [],
+                materials: Array.isArray(mod.materials) ? JSON.parse(JSON.stringify(mod.materials)) : []
+            };
+
+            if (!window.LOCKED_ADMIN_DESA) {
+                const tEl = document.getElementById('admPreTitle');
+                const pEl = document.getElementById('admPrePassing');
+                const dEl = document.getElementById('admPreDesc');
+                if (tEl) tEl.value = bpsMikroState.pretest_title;
+                if (pEl) pEl.value = bpsMikroState.passing_grade;
+                if (dEl) dEl.value = bpsMikroState.pretest_desc;
+
+                renderBpsQuestionsList();
+                renderBpsVideosList();
+                renderBpsMaterialsList();
+                renderBpsLearningProgressTable();
+            } else {
+                renderDesaUnifiedLearningWorkspace();
+            }
+        }
+
+        function switchBpsMikroSubTab(subKey) {
+            ['pretest', 'video', 'materi', 'rekap'].forEach(k => {
+                const btn = document.getElementById('bpsMikroTabBtn-' + k);
+                const panel = document.getElementById('bpsMikroSubPanel-' + k);
+                const active = k === subKey;
+                if (panel) panel.classList.toggle('hidden', !active);
+                if (btn) {
+                    btn.className = active
+                        ? 'bps-mikro-sub-btn px-4 py-2 rounded-xl text-xs font-bold bg-[#7A0C3C] text-white cursor-pointer'
+                        : 'bps-mikro-sub-btn px-4 py-2 rounded-xl text-xs font-bold bg-[#F7F3EF] text-slate-700 border border-[#E8CDD5] cursor-pointer';
+                }
+            });
+        }
+
+        function renderBpsQuestionsList() {
+            const container = document.getElementById('bpsQuestionsList');
+            if (!container) return;
+            if (!bpsMikroState.pretest_questions.length) {
+                container.innerHTML = '<div class="p-4 rounded-2xl border border-dashed border-slate-300 text-center text-slate-400">Belum ada soal pretest. Klik <strong>Tambah Soal Pilihan Ganda</strong> di atas.</div>';
+                return;
+            }
+            container.innerHTML = bpsMikroState.pretest_questions.map((q, idx) => {
+                const opts = q.options || {};
+                const corr = (q.correct || 'A').toUpperCase();
+                return `
+                    <div class="p-4 rounded-2xl bg-[#F7F3EF] border border-[#E8CDD5] space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2.5 py-1 rounded-full bg-[#7A0C3C] text-white font-black text-[11px]">Soal #${idx + 1}</span>
+                            <button type="button" onclick="removeBpsPretestQuestion(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold cursor-pointer">
+                                <i class="bi bi-trash"></i> Hapus
+                            </button>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Pertanyaan Pilihan Ganda</label>
+                            <textarea rows="2" oninput="bpsMikroState.pretest_questions[${idx}].question = this.value" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">${escapeDescanHtml(q.question || '')}</textarea>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            ${['A', 'B', 'C', 'D'].map(letter => `
+                                <div>
+                                    <label class="block font-bold text-slate-700 mb-1">Pilihan ${letter}</label>
+                                    <input type="text" value="${escapeDescanHtml(opts[letter] || '')}" oninput="bpsMikroState.pretest_questions[${idx}].options = bpsMikroState.pretest_questions[${idx}].options || {}; bpsMikroState.pretest_questions[${idx}].options['${letter}'] = this.value" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white">
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Kunci Jawaban Benar</label>
+                                <select onchange="bpsMikroState.pretest_questions[${idx}].correct = this.value" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white font-bold text-emerald-700">
+                                    ${['A', 'B', 'C', 'D'].map(letter => `<option value="${letter}" ${corr === letter ? 'selected' : ''}>Pilihan ${letter}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block font-bold text-slate-700 mb-1">Pembahasan Singkat (Opsional)</label>
+                                <input type="text" value="${escapeDescanHtml(q.explanation || '')}" oninput="bpsMikroState.pretest_questions[${idx}].explanation = this.value" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white" placeholder="Penjelasan jawaban benar untuk admin desa...">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addBpsPretestQuestion() {
+            const nextNum = bpsMikroState.pretest_questions.length + 1;
+            bpsMikroState.pretest_questions.push({
+                id: 'q' + Date.now() + '_' + nextNum,
+                question: '',
+                options: { A: '', B: '', C: '', D: '' },
+                correct: 'A',
+                explanation: ''
+            });
+            renderBpsQuestionsList();
+        }
+
+        function removeBpsPretestQuestion(idx) {
+            bpsMikroState.pretest_questions.splice(idx, 1);
+            renderBpsQuestionsList();
+        }
+
+        function renderBpsVideosList() {
+            const container = document.getElementById('bpsVideosList');
+            if (!container) return;
+            if (!bpsMikroState.videos.length) {
+                container.innerHTML = '<div class="p-4 rounded-2xl border border-dashed border-slate-300 text-center text-slate-400">Belum ada video materi. Klik <strong>Tambah Video Materi</strong>.</div>';
+                return;
+            }
+            container.innerHTML = bpsMikroState.videos.map((v, idx) => `
+                <div class="p-4 rounded-2xl bg-[#F7F3EF] border border-[#E8CDD5] space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-700 text-white font-black text-[11px]">Video #${idx + 1}</span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="playDescanVideoUrl(bpsMikroState.videos[${idx}].url, 'admMikroVideoPlayerBox', bpsMikroState.videos[${idx}].title)" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer inline-flex items-center gap-1">
+                                <i class="bi bi-play-fill"></i> Putar
+                            </button>
+                            <button type="button" onclick="removeBpsMikroVideo(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold cursor-pointer">
+                                <i class="bi bi-trash"></i> Hapus
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block font-bold mb-1">Judul Video</label>
+                            <input type="text" value="${escapeDescanHtml(v.title || '')}" oninput="bpsMikroState.videos[${idx}].title = this.value" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">URL / Embed Video (YouTube/MP4)</label>
+                            <input type="text" value="${escapeDescanHtml(v.url || '')}" oninput="bpsMikroState.videos[${idx}].url = this.value" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono">
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">Durasi</label>
+                            <input type="text" value="${escapeDescanHtml(v.duration || '5 Menit')}" oninput="bpsMikroState.videos[${idx}].duration = this.value" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                        </div>
+                        <div class="md:col-span-3">
+                            <label class="block font-bold mb-1">Ringkasan Video</label>
+                            <input type="text" value="${escapeDescanHtml(v.summary || '')}" oninput="bpsMikroState.videos[${idx}].summary = this.value" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addBpsMikroVideo() {
+            bpsMikroState.videos.push({ title: '', url: '', duration: '5 Menit', summary: '' });
+            renderBpsVideosList();
+        }
+
+        function removeBpsMikroVideo(idx) {
+            bpsMikroState.videos.splice(idx, 1);
+            renderBpsVideosList();
+        }
+
+        function renderBpsMaterialsList() {
+            const container = document.getElementById('bpsMaterialsList');
+            if (!container) return;
+            if (!bpsMikroState.materials.length) {
+                container.innerHTML = '<div class="p-4 rounded-2xl border border-dashed border-slate-300 text-center text-slate-400">Belum ada materi pembelajaran. Klik <strong>Tambah Materi</strong>.</div>';
+                return;
+            }
+            container.innerHTML = bpsMikroState.materials.map((m, idx) => `
+                <div class="p-4 rounded-2xl bg-[#F7F3EF] border border-[#E8CDD5] space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="px-2.5 py-1 rounded-full bg-amber-600 text-white font-black text-[11px]">Materi #${idx + 1}</span>
+                        <button type="button" onclick="removeBpsMikroMateri(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold cursor-pointer">
+                            <i class="bi bi-trash"></i> Hapus
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block font-bold mb-1">Judul Materi / Pedoman</label>
+                            <input type="text" value="${escapeDescanHtml(m.title || '')}" oninput="bpsMikroState.materials[${idx}].title = this.value" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">Kategori / Topik</label>
+                            <input type="text" value="${escapeDescanHtml(m.category || 'Materi Pembelajaran')}" oninput="bpsMikroState.materials[${idx}].category = this.value" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block font-bold mb-1">Ringkasan Singkat</label>
+                            <input type="text" value="${escapeDescanHtml(m.summary || '')}" oninput="bpsMikroState.materials[${idx}].summary = this.value" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block font-bold mb-1">Isi Materi Bacaan Lengkap</label>
+                            <textarea rows="3" oninput="bpsMikroState.materials[${idx}].content = this.value" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">${escapeDescanHtml(m.content || '')}</textarea>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block font-bold mb-1">Tautan Unduhan / Unggah Dokumen (PDF, Word, PPT, Excel)</label>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <input type="text" id="admMatUrl_${idx}" value="${escapeDescanHtml(m.file_url || '')}" oninput="bpsMikroState.materials[${idx}].file_url = this.value" class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono" placeholder="/uploads/descan_materials/...">
+                                <input type="file" id="admMatFile_${idx}" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx" class="hidden" onchange="uploadBpsMaterialDocument(this, ${idx})">
+                                <button type="button" onclick="document.getElementById('admMatFile_${idx}')?.click()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold cursor-pointer inline-flex items-center gap-1">
+                                    <i class="bi bi-upload"></i><span>Unggah File Materi</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addBpsMikroMateri() {
+            bpsMikroState.materials.push({ title: '', category: 'Materi Pembinaan', summary: '', content: '', file_url: '' });
+            renderBpsMaterialsList();
+        }
+
+        function removeBpsMikroMateri(idx) {
+            bpsMikroState.materials.splice(idx, 1);
+            renderBpsMaterialsList();
+        }
+
+        async function uploadBpsMaterialDocument(fileInput, idx) {
+            const file = fileInput?.files?.[0];
+            if (!file) return;
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const fd = new FormData();
+            fd.append('material_file', file);
+            fd.append('title', (bpsMikroState.materials[idx]?.title || '').trim());
+            try {
+                const res = await fetch('/api/descan/learning/upload-material', {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                    body: fd
+                });
+                if (handleDescanUnauthenticatedResponse(res)) return;
+                const json = await res.json();
+                if (!res.ok || !json.success || !json.url) {
+                    alert(json?.errors?.material_file?.[0] || json?.message || 'Gagal mengunggah file materi.');
+                    return;
+                }
+                bpsMikroState.materials[idx].file_url = json.url;
+                const urlEl = document.getElementById(`admMatUrl_${idx}`);
+                if (urlEl) urlEl.value = json.url;
+                alert(`Dokumen "${json.original_name}" berhasil diunggah dan masuk ke database! Klik Simpan Semua Pengaturan Mikrolearning untuk menautkannya ke daftar materi.`);
+            } catch (err) {
+                alert('Terjadi kesalahan jaringan saat mengunggah dokumen materi.');
+            } finally {
+                fileInput.value = '';
+            }
+        }
+
+        async function saveAdminUnifiedMikrolearning() {
+            bpsMikroState.pretest_title = (document.getElementById('admPreTitle')?.value || '').trim();
+            bpsMikroState.passing_grade = parseInt(document.getElementById('admPrePassing')?.value || '70', 10);
+            bpsMikroState.pretest_desc = (document.getElementById('admPreDesc')?.value || '').trim();
+
+            await postAdminPublicContent('mikrolearning_module', bpsMikroState);
+        }
+
+        function renderBpsLearningProgressTable() {
+            const tbody = document.getElementById('bpsLearningProgressBody');
+            if (!tbody) return;
+            const villages = [
+                { key: 'kamisi', name: 'Desa Kamisi (Kodeoha)' },
+                { key: 'koroha', name: 'Desa Koroha (Kodeoha)' },
+                { key: 'malamala', name: 'Kelurahan Mala-Mala (Kodeoha)' },
+                { key: 'lapolu', name: 'Desa Lapolu (Tiwu)' },
+                { key: 'tanggeawo', name: 'Desa Tanggeawo (Tiwu)' },
+                { key: 'mattirobulu', name: 'Desa Mattiro Bulu (Tiwu)' }
             ];
-            await postAdminPublicContent('mikrolearning', payload);
+            tbody.innerHTML = villages.map(v => {
+                const p = adminAllLearningProgressCache[v.key] || {};
+                const preDone = Boolean(p.pretest_completed_at);
+                const vidDone = Boolean(p.video_completed_at);
+                const matDone = Boolean(p.materi_completed_at);
+                const preBadge = preDone
+                    ? `<span class="px-2.5 py-1 rounded-full ${p.pretest_passed ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'} border font-bold">Skor ${p.pretest_score}/100</span>`
+                    : '<span class="text-slate-400">Belum Mengerjakan</span>';
+                const vidBadge = vidDone
+                    ? '<span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">Sudah Ditonton</span>'
+                    : '<span class="text-slate-400">Belum</span>';
+                const matBadge = matDone
+                    ? '<span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">Selesai Dipelajari</span>'
+                    : '<span class="text-slate-400">Belum</span>';
+                const overall = matDone
+                    ? '<span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white font-extrabold">Tuntas 100%</span>'
+                    : (vidDone ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">2/3 Tahap</span>'
+                    : (preDone ? '<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold">1/3 Tahap</span>'
+                    : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold">0/3 Tahap</span>'));
+                return `<tr class="hover:bg-[#FFF8F9]">
+                    <td class="p-3 font-bold text-slate-900">${escapeDescanHtml(v.name)}</td>
+                    <td class="p-3 text-center">${preBadge}</td>
+                    <td class="p-3 text-center">${vidBadge}</td>
+                    <td class="p-3 text-center">${matBadge}</td>
+                    <td class="p-3 text-center">${overall}</td>
+                </tr>`;
+            }).join('');
         }
 
-        async function saveAdminPretestForm(e) {
-            e.preventDefault();
-            await postAdminPublicContent('pretest', {
-                title: document.getElementById('admPreTitle').value.trim(),
-                passing_grade: parseInt(document.getElementById('admPrePassing').value || '70', 10),
-                desc: document.getElementById('admPreDesc').value.trim(),
+        // === ADMIN DESA: ALUR KERJA 1. PRETEST -> 2. VIDEO -> 3. MATERI ===
+        let activeDesaLearningStep = 'pretest';
+
+        function renderDesaUnifiedLearningWorkspace() {
+            const p = adminLearningProgressCache || {};
+            const preDone = Boolean(p.pretest_completed_at || p.unlocked_video);
+            const vidDone = Boolean(p.video_completed_at || p.unlocked_materi);
+            const matDone = Boolean(p.materi_completed_at);
+
+            const overallEl = document.getElementById('desaMikroOverallBadge');
+            if (overallEl) {
+                if (matDone) {
+                    overallEl.className = 'px-3.5 py-1.5 rounded-full bg-emerald-600 text-white font-extrabold text-xs';
+                    overallEl.textContent = '✓ Selesai 100% (Pretest, Video & Materi)';
+                } else if (vidDone) {
+                    overallEl.className = 'px-3.5 py-1.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200 font-extrabold text-xs';
+                    overallEl.textContent = 'Tahap 3: Pelajari Materi Pembelajaran';
+                } else if (preDone) {
+                    overallEl.className = 'px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-extrabold text-xs';
+                    overallEl.textContent = 'Tahap 2: Tonton Video Materi';
+                } else {
+                    overallEl.className = 'px-3.5 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-extrabold text-xs';
+                    overallEl.textContent = 'Tahap 1: Kerjakan Pretest';
+                }
+            }
+
+            const titleEl = document.getElementById('desaPretestHeaderTitle');
+            const descEl = document.getElementById('desaPretestHeaderDesc');
+            const passEl = document.getElementById('desaPretestPassingBadge');
+            if (titleEl) titleEl.textContent = bpsMikroState.pretest_title;
+            if (descEl) descEl.textContent = bpsMikroState.pretest_desc;
+            if (passEl) passEl.textContent = `Nilai Minimal: ${bpsMikroState.passing_grade}`;
+
+            // Render Step 1 Pretest MCQs
+            const qContainer = document.getElementById('desaPretestQuestionsContainer');
+            const prevAnswers = p.pretest_answers || {};
+            if (qContainer) {
+                if (!bpsMikroState.pretest_questions.length) {
+                    qContainer.innerHTML = '<div class="p-4 rounded-2xl border bg-slate-50 text-slate-500">Master Admin BPS belum menambahkan soal pretest.</div>';
+                } else {
+                    qContainer.innerHTML = bpsMikroState.pretest_questions.map((q, idx) => {
+                        const qKey = q.id || ('q' + (idx + 1));
+                        const opts = q.options || {};
+                        const savedAns = (prevAnswers[qKey] || '').toUpperCase();
+                        return `
+                            <div class="p-4 rounded-2xl bg-white border border-[#E8CDD5] space-y-2.5 shadow-2xs">
+                                <div class="font-bold text-slate-900">${idx + 1}. ${escapeDescanHtml(q.question || '')}</div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    ${['A', 'B', 'C', 'D'].map(letter => `
+                                        <label class="flex items-start gap-2 p-2.5 rounded-xl border border-slate-200 hover:border-[#7A0C3C] hover:bg-[#FFF8F9] cursor-pointer transition">
+                                            <input type="radio" name="desa_pre_q_${escapeDescanHtml(qKey)}" value="${letter}" ${savedAns === letter ? 'checked' : ''} required class="mt-0.5 accent-[#7A0C3C]">
+                                            <span><strong class="text-[#7A0C3C]">${letter}.</strong> ${escapeDescanHtml(opts[letter] || '')}</span>
+                                        </label>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            // Show previous Pretest result if already taken
+            const resCard = document.getElementById('desaPretestResultCard');
+            if (resCard) {
+                if (p.pretest_completed_at) {
+                    resCard.classList.remove('hidden');
+                    const passed = Boolean(p.pretest_passed);
+                    resCard.className = passed
+                        ? 'p-4 rounded-2xl border bg-emerald-50 border-emerald-200 text-emerald-950 space-y-2'
+                        : 'p-4 rounded-2xl border bg-amber-50 border-amber-200 text-amber-950 space-y-2';
+                    resCard.innerHTML = `
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <div class="text-[10px] font-black uppercase tracking-wider">Hasil Pretest Anda</div>
+                                <div class="text-base font-black">Skor: ${p.pretest_score ?? 0} / 100 (${p.pretest_correct ?? 0} dari ${p.pretest_total ?? 0} benar)</div>
+                            </div>
+                            <button type="button" onclick="switchDesaLearningStep('video')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">
+                                Lanjut ke Video Materi &rarr;
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    resCard.classList.add('hidden');
+                }
+            }
+
+            // Render Step 2 Videos
+            const vidLocked = document.getElementById('desaVideoLockedBanner');
+            const vidArea = document.getElementById('desaVideoUnlockedArea');
+            const vidList = document.getElementById('desaVideoListContainer');
+            if (vidLocked && vidArea) {
+                vidLocked.classList.toggle('hidden', preDone);
+                vidArea.classList.toggle('hidden', !preDone);
+            }
+            if (vidList) {
+                vidList.innerHTML = bpsMikroState.videos.map((v, idx) => `
+                    <div class="p-4 rounded-2xl bg-[#F7F3EF] border border-[#E8CDD5] flex flex-col justify-between gap-3">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="px-2 py-0.5 rounded-full bg-white text-[#7A0C3C] border border-[#E8CDD5] font-bold text-[10px]">Video #${idx + 1}</span>
+                                <span class="text-[10px] font-bold text-slate-500"><i class="bi bi-clock me-1"></i>${escapeDescanHtml(v.duration || '')}</span>
+                            </div>
+                            <h5 class="font-extrabold text-slate-900 text-xs">${escapeDescanHtml(v.title || '')}</h5>
+                            ${v.summary ? `<p class="text-[11px] text-slate-600 mt-1">${escapeDescanHtml(v.summary)}</p>` : ''}
+                        </div>
+                        <button type="button" onclick="playDesaLearningVideo(${idx})" class="w-full py-2 rounded-xl bg-[#7A0C3C] hover:bg-[#5A1833] text-white font-bold cursor-pointer inline-flex items-center justify-center gap-1.5">
+                            <i class="bi bi-play-circle-fill"></i><span>Tonton Video</span>
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            // Render Step 3 Materials
+            const matLocked = document.getElementById('desaMateriLockedBanner');
+            const matArea = document.getElementById('desaMateriUnlockedArea');
+            const matContainer = document.getElementById('desaMaterialsContainer');
+            if (matLocked && matArea) {
+                matLocked.classList.toggle('hidden', vidDone);
+                matArea.classList.toggle('hidden', !vidDone);
+            }
+            if (matContainer) {
+                matContainer.innerHTML = bpsMikroState.materials.map((m, idx) => `
+                    <div class="p-4 rounded-2xl bg-[#F7F3EF] border border-[#E8CDD5] space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full bg-white text-[#7A0C3C] border border-[#E8CDD5] font-bold text-[10px]">${escapeDescanHtml(m.category || 'Materi')}</span>
+                            ${m.file_url ? `<a href="${escapeDescanHtml(m.file_url)}" target="_blank" class="px-3 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] inline-flex items-center gap-1 text-decoration-none"><i class="bi bi-file-earmark-arrow-down"></i>Baca / Unduh Lampiran</a>` : ''}
+                        </div>
+                        <h5 class="font-black text-slate-900 text-sm">${idx + 1}. ${escapeDescanHtml(m.title || '')}</h5>
+                        ${m.summary ? `<p class="text-slate-600 font-semibold">${escapeDescanHtml(m.summary)}</p>` : ''}
+                        ${m.content ? `<div class="p-3 rounded-xl bg-white border border-slate-200 text-slate-700 whitespace-pre-line leading-relaxed">${escapeDescanHtml(m.content)}</div>` : ''}
+                    </div>
+                `).join('');
+            }
+
+            // Update Stepper Badges
+            const setStepBadge = (step, unlocked, done) => {
+                const badge = document.getElementById('desaStepBadge-' + step);
+                if (!badge) return;
+                if (done) {
+                    badge.className = 'px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold';
+                    badge.innerHTML = '✓ Selesai';
+                } else if (unlocked) {
+                    badge.className = 'px-2 py-0.5 rounded-full bg-[#7A0C3C] text-white text-[10px] font-bold';
+                    badge.textContent = 'Terbuka';
+                } else {
+                    badge.className = 'px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold';
+                    badge.innerHTML = '<i class="bi bi-lock-fill me-0.5"></i>Terkunci';
+                }
+            };
+            setStepBadge('pretest', true, preDone);
+            setStepBadge('video', preDone, vidDone);
+            setStepBadge('materi', vidDone, matDone);
+
+            switchDesaLearningStep(activeDesaLearningStep);
+        }
+
+        function switchDesaLearningStep(step) {
+            activeDesaLearningStep = step;
+            ['pretest', 'video', 'materi'].forEach(s => {
+                const tab = document.getElementById('desaStepTab-' + s);
+                const panel = document.getElementById('desaStepPanel-' + s);
+                const active = s === step;
+                if (panel) panel.classList.toggle('hidden', !active);
+                if (tab) {
+                    tab.className = active
+                        ? 'p-3.5 rounded-2xl border-2 border-[#7A0C3C] bg-[#FFF1F2] text-left cursor-pointer transition'
+                        : 'p-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-left cursor-pointer transition';
+                }
             });
         }
 
-        async function saveAdminBukuForm(e) {
+        function playDesaLearningVideo(idx) {
+            const v = bpsMikroState.videos[idx];
+            if (!v) return;
+            const label = document.getElementById('desaActiveVideoTitle');
+            if (label) label.textContent = v.title || 'Pemutar Video Materi BPS';
+            playDescanVideoUrl(v.url, 'desaVideoPlayerBox', v.title || 'Video Materi');
+        }
+
+        async function submitDesaPretestAnswers(e) {
             e.preventDefault();
-            await postAdminPublicContent('buku_pedoman', {
-                title: document.getElementById('admBukuTitle').value.trim(),
-                url: document.getElementById('admBukuUrl').value.trim(),
-                desc: document.getElementById('admBukuDesc').value.trim(),
+            const answers = {};
+            bpsMikroState.pretest_questions.forEach((q, idx) => {
+                const qKey = q.id || ('q' + (idx + 1));
+                const checked = document.querySelector(`input[name="desa_pre_q_${qKey}"]:checked`);
+                if (checked) answers[qKey] = checked.value;
             });
+
+            await submitDesaLearningAction('pretest', { answers });
+        }
+
+        async function submitDesaVideoWatched() {
+            await submitDesaLearningAction('video_watched', {});
+            switchDesaLearningStep('materi');
+        }
+
+        async function submitDesaMateriCompleted() {
+            await submitDesaLearningAction('materi_completed', {});
+        }
+
+        async function submitDesaLearningAction(action, extraPayload) {
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            try {
+                const res = await fetch('/api/descan/learning/submit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrf
+                    },
+                    body: JSON.stringify({
+                        action,
+                        desa_key: window.LOCKED_ADMIN_DESA || activeAdminEditorDesa || 'kamisi',
+                        ...extraPayload
+                    })
+                });
+                if (handleDescanUnauthenticatedResponse(res)) return;
+                const json = await res.json();
+                if (!res.ok || !json.success) {
+                    alert(json.message || 'Gagal menyimpan progres belajar.');
+                    return;
+                }
+                adminLearningProgressCache = json.learning_progress || {};
+                if (json.module) {
+                    adminPublicContentCache.global = adminPublicContentCache.global || {};
+                    adminPublicContentCache.global.mikrolearning_module = json.module;
+                }
+                hydrateUnifiedMikrolearningUI();
+                alert(json.message || 'Progres berhasil disimpan!');
+            } catch (err) {
+                alert('Terjadi kesalahan koneksi saat menyimpan progres.');
+            }
         }
 
         function selectAdminOutputSub(subKey) {
@@ -2582,6 +3441,8 @@
         }
 
         function renderDescanVillageUsersTable() {
+            const kpiUserEl = document.getElementById('monKpiUserCount');
+            if (kpiUserEl) kpiUserEl.textContent = String(descanVillageUsersCache.length);
             const tbody = document.getElementById('descanVillageUsersBody');
             if (!tbody) return;
             const q = (document.getElementById('admUsrSearch')?.value || '').trim().toLowerCase();
@@ -2696,6 +3557,141 @@
             }
         }
 
+        function renderDescanMonitoringDashboard() {
+            const updatedBadge = document.getElementById('monLastUpdatedBadge');
+            if (updatedBadge) {
+                const now = new Date();
+                updatedBadge.textContent = 'Sinkron: ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            }
+
+            if (!window.LOCKED_ADMIN_DESA) {
+                const kpiUserEl = document.getElementById('monKpiUserCount');
+                if (kpiUserEl) kpiUserEl.textContent = String(descanVillageUsersCache.length || 0);
+
+                const villages = [
+                    { key: 'kamisi', name: 'Desa Kamisi', kec: 'Kodeoha' },
+                    { key: 'koroha', name: 'Desa Koroha', kec: 'Kodeoha' },
+                    { key: 'malamala', name: 'Kelurahan Mala-Mala', kec: 'Kodeoha' },
+                    { key: 'lapolu', name: 'Desa Lapolu', kec: 'Tiwu' },
+                    { key: 'tanggeawo', name: 'Desa Tanggeawo', kec: 'Tiwu' },
+                    { key: 'mattirobulu', name: 'Desa Mattiro Bulu', kec: 'Tiwu' }
+                ];
+
+                let completedCount = 0;
+                const tbody = document.getElementById('monMikroProgressBody');
+                if (tbody) {
+                    tbody.innerHTML = villages.map(v => {
+                        const p = adminAllLearningProgressCache[v.key] || {};
+                        const preDone = Boolean(p.pretest_completed_at);
+                        const vidDone = Boolean(p.video_completed_at);
+                        const matDone = Boolean(p.materi_completed_at);
+                        const pct = matDone ? 100 : (vidDone ? 67 : (preDone ? 33 : 0));
+                        if (matDone) completedCount++;
+
+                        const preBadge = preDone
+                            ? `<span class="px-2 py-0.5 rounded-full ${p.pretest_passed ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'} border font-bold">Skor ${p.pretest_score ?? 0}</span>`
+                            : '<span class="text-slate-400">Belum</span>';
+                        const vidBadge = vidDone
+                            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">Selesai</span>'
+                            : '<span class="text-slate-400">Terkunci / Belum</span>';
+                        const matBadge = matDone
+                            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">Selesai</span>'
+                            : '<span class="text-slate-400">Terkunci / Belum</span>';
+                        const statusPill = matDone
+                            ? '<span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white font-extrabold">Tuntas 100%</span>'
+                            : (pct > 0
+                                ? `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-bold">${pct}%</span>`
+                                : '<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-bold">Belum Mulai</span>');
+
+                        return `<tr class="hover:bg-[#FFF8F9]">
+                            <td class="p-3">
+                                <div class="font-bold text-slate-900">${escapeDescanHtml(v.name)}</div>
+                                <div class="text-[10px] text-slate-500">Kec. ${escapeDescanHtml(v.kec)}</div>
+                            </td>
+                            <td class="p-3 text-center">${preBadge}</td>
+                            <td class="p-3 text-center">${vidBadge}</td>
+                            <td class="p-3 text-center">${matBadge}</td>
+                            <td class="p-3 w-36">
+                                <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                                    <div class="h-full rounded-full ${pct === 100 ? 'bg-emerald-600' : 'bg-[#7A0C3C]'}" style="width: ${pct}%"></div>
+                                </div>
+                            </td>
+                            <td class="p-3 text-right">${statusPill}</td>
+                        </tr>`;
+                    }).join('');
+                }
+
+                const doneEl = document.getElementById('monKpiMikroDone');
+                const hintEl = document.getElementById('monKpiMikroHint');
+                if (doneEl) doneEl.textContent = String(completedCount);
+                if (hintEl) {
+                    const pctAll = Math.round((completedCount / villages.length) * 100);
+                    hintEl.textContent = `${pctAll}% desa menyelesaikan 3 tahap mikrolearning`;
+                }
+            } else {
+                const p = adminLearningProgressCache || {};
+                const preDone = Boolean(p.pretest_completed_at || p.unlocked_video);
+                const vidDone = Boolean(p.video_completed_at || p.unlocked_materi);
+                const matDone = Boolean(p.materi_completed_at);
+                const doneStages = (preDone ? 1 : 0) + (vidDone ? 1 : 0) + (matDone ? 1 : 0);
+
+                const stageEl = document.getElementById('monDesaMikroStage');
+                const scoreEl = document.getElementById('monDesaPretestScore');
+                if (stageEl) stageEl.textContent = `${doneStages} / 3 Tahap`;
+                if (scoreEl) {
+                    scoreEl.textContent = preDone
+                        ? `Skor Pretest: ${p.pretest_score ?? 0} / 100 (${p.pretest_passed ? 'Lulus KKM' : 'Perlu Penguatan'})`
+                        : 'Skor Pretest: Belum dikerjakan';
+                }
+
+                const galeriCount = Array.isArray(adminPublicContentCache?.village?.galeri?.items)
+                    ? adminPublicContentCache.village.galeri.items.length
+                    : 0;
+                const outputKeys = Object.keys(adminPublicContentCache?.village?.output || {}).length;
+                const contentEl = document.getElementById('monDesaContentStats');
+                if (contentEl) {
+                    contentEl.textContent = `${galeriCount} Berita • ${outputKeys} Output`;
+                }
+
+                const stepsEl = document.getElementById('monDesaLearningStepsList');
+                if (stepsEl) {
+                    const items = [
+                        { label: '1. Pretest Pilihan Ganda', done: preDone, detail: preDone ? `Skor ${p.pretest_score ?? 0}/100` : 'Wajib dikerjakan terlebih dahulu' },
+                        { label: '2. Video Materi Pembelajaran', done: vidDone, detail: vidDone ? 'Sudah ditonton' : (preDone ? 'Terbuka - siap ditonton' : 'Terkunci hingga Pretest selesai') },
+                        { label: '3. Materi & Buku Pedoman', done: matDone, detail: matDone ? 'Selesai dipelajari' : (vidDone ? 'Terbuka - siap dipelajari' : 'Terkunci hingga Video selesai') }
+                    ];
+                    stepsEl.innerHTML = items.map(it => `
+                        <div class="p-3.5 rounded-2xl border ${it.done ? 'bg-emerald-50/70 border-emerald-200' : 'bg-[#F7F3EF] border-[#E8CDD5]'} flex items-center justify-between gap-3">
+                            <div>
+                                <div class="font-bold text-slate-900">${escapeDescanHtml(it.label)}</div>
+                                <div class="text-[11px] text-slate-600">${escapeDescanHtml(it.detail)}</div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${it.done ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}">
+                                ${it.done ? '✓ Selesai' : 'Menunggu'}
+                            </span>
+                        </div>
+                    `).join('');
+                }
+            }
+        }
+
+        async function refreshDescanMonitoringDashboard() {
+            await loadAdminPublicContent(window.LOCKED_ADMIN_DESA || activeAdminEditorDesa || 'kamisi');
+            if (!window.LOCKED_ADMIN_DESA) {
+                await loadDescanVillageUsers();
+            }
+            renderDescanMonitoringDashboard();
+        }
+
+        function openDesaEditorFromMonitor(desaSlug, tabKey) {
+            const sel = document.getElementById('adminEditorDesaSelect');
+            if (sel) {
+                sel.value = desaSlug;
+            }
+            loadAdminPublicContent(desaSlug);
+            switchDescanMasterTab(tabKey || 'profile');
+        }
+
         // Initial setup on DOM ready
         document.addEventListener('DOMContentLoaded', () => {
             renderAgenTable('all');
@@ -2713,7 +3709,7 @@
             if (tabParam && TAB_NAMES[tabParam]) {
                 switchDescanMasterTab(tabParam);
             } else {
-                switchDescanMasterTab('profile');
+                switchDescanMasterTab('dashboard');
             }
         });
     </script>

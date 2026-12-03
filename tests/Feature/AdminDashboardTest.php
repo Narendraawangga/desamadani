@@ -195,8 +195,12 @@ class AdminDashboardTest extends TestCase
 
         $response = $this->actingAs($admin)->get('/admin');
         $response->assertStatus(200);
-        $response->assertSee('Video Microlearning', false);
-        $response->assertSee('tabBtnVideo', false);
+        $response->assertDontSee('id="tabBtnUsers"', false);
+        $response->assertDontSee('id="tabBtnVideo"', false);
+        $response->assertDontSee('Pengguna & Otoritas', false);
+        $response->assertDontSee('Kapasitas &amp; Edukasi', false);
+        $response->assertDontSee('Portal Publik WebGIS', false);
+        $response->assertDontSee('Portal Desa Cantik', false);
         $response->assertSee('tabContentVideo', false);
         $response->assertSee('adminMainVideoIframe', false);
         $response->assertSee('adminVideoPlaylistList', false);
