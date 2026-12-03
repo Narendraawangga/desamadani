@@ -442,19 +442,19 @@
         <div id="videoTopHud" class="relative z-30 w-full pt-5 sm:pt-7 px-4 sm:px-8 opacity-0 -translate-y-3 pointer-events-none transition-all duration-1000 ease-out">
             <div class="max-w-7xl mx-auto flex items-center justify-between gap-4 pointer-events-auto">
                 
-                <!-- Soft Glass Brand Capsule (Tombol Tersembunyi untuk Login Form) -->
+                <!-- Brand Logo & Title (Tombol Tersembunyi untuk Login Form) -->
                 <button type="button" 
                         onclick="openLoginModal()" 
-                        class="flex items-center gap-3 bg-slate-900/60 hover:bg-slate-900/75 backdrop-blur-2xl px-4 sm:px-5 py-2 sm:py-2.5 rounded-full border border-white/20 shadow-[0_8px_30px_rgb(0,0,0,0.25)] transition duration-300 cursor-pointer text-left focus:outline-none hover:scale-[1.02] active:scale-[0.98]" 
+                        class="flex items-center gap-3 transition duration-300 cursor-pointer text-left focus:outline-none hover:scale-[1.02] active:scale-[0.98]" 
                         title="Desa Madani Kabupaten Kolaka Utara">
                     <div class="w-9 h-9 rounded-2xl bg-white p-1 flex items-center justify-center shadow-sm flex-shrink-0">
                         <img src="/images/logo_bps.png" alt="Logo BPS" class="w-6 h-6 object-contain">
                     </div>
                     <div>
-                        <div class="text-sm sm:text-base font-extrabold text-white tracking-tight leading-none drop-shadow-xs">
+                        <div class="text-sm sm:text-base font-extrabold text-white tracking-tight leading-none drop-shadow-[0_2px_8px_rgba(0,0,0,0.75)]">
                             Desa Madani
                         </div>
-                        <div class="text-[10px] text-slate-300 font-medium tracking-wider mt-1">
+                        <div class="text-[10px] text-white/90 font-medium tracking-wider mt-1 drop-shadow-[0_2px_6px_rgba(0,0,0,0.75)]">
                             Kabupaten Kolaka Utara
                         </div>
                     </div>
@@ -477,19 +477,16 @@
             </div>
         </div>
 
-        <!-- Upper Hero Card (Interactive 3D Mouse Parallax & Welcoming Reveal - Diturunkan Sedikit ke Tengah) -->
-        <div id="heroCardWrapper" class="relative z-30 px-4 sm:px-8 mt-8 sm:mt-14 lg:mt-20 mb-auto max-w-4xl mx-auto text-center opacity-0 -translate-y-4 pointer-events-none transition-all duration-1000 ease-out parallax-layer">
+        <!-- Upper Hero Card (Interactive 3D Mouse Parallax & Welcoming Reveal - Posisi Tengah Vertikal) -->
+        <div id="heroCardWrapper" class="relative z-30 px-4 sm:px-8 my-auto max-w-4xl mx-auto text-center opacity-0 -translate-y-4 pointer-events-none transition-all duration-1000 ease-out parallax-layer">
             <div id="heroCard" class="inline-flex flex-col items-center space-y-3 sm:space-y-4 pointer-events-auto transition-transform duration-300 ease-out">
                 
-                <div id="welcomeBadge" class="inline-flex items-center px-4 py-1.5 rounded-full bg-slate-900/60 backdrop-blur-2xl border border-white/25 text-white shadow-xl transition-all duration-700">
-                    <span id="badgeText" class="tracking-widest uppercase text-[11px] font-bold text-white/95">SELAMAT DATANG DI DESA MADANI</span>
+                <div id="welcomeBadge" class="inline-flex items-center text-white transition-all duration-700">
+                    <span id="badgeText" class="tracking-widest uppercase text-[11px] font-bold text-white/95 drop-shadow-[0_2px_8px_rgba(0,0,0,0.75)]">SELAMAT DATANG DI DESA MADANI</span>
                 </div>
 
-                <!-- Typographic Hero: 'Welcome to' in Cursive Script + 'DESA MADANI' in Grand Golden Condensed -->
+                <!-- Typographic Hero: 'DESA MADANI' in Grand Golden Condensed -->
                 <div class="relative inline-block mx-auto select-none pt-2">
-                    <div class="font-handwriting text-3xl sm:text-5xl text-[#0284c7] sm:text-[#06b6d4] font-bold -rotate-3 tracking-normal drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)] mb-[-0.65rem] sm:mb-[-1rem] text-left pl-2 sm:pl-4">
-                        Welcome to
-                    </div>
                     <h1 id="heroTitle" class="font-condensed text-5xl sm:text-7xl lg:text-8xl font-black text-[#d4a373] tracking-widest uppercase leading-none drop-shadow-[0_6px_28px_rgba(0,0,0,0.85)] transition-all duration-700">
                         DESA MADANI
                     </h1>

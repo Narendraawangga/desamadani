@@ -150,6 +150,10 @@ class AdminController extends Controller
         $podesPeriode = $periodSettings['active_period'];
         $availablePodesPeriods = $periodSettings['available_periods'];
 
+        // 6. Galeri Desa Cantik (/descan)
+        $descanGaleriList = self::getDescanGalleryItems();
+        $descanGaleriImagePicker = self::getDescanGalleryPickerImages();
+
         return view('admin.dashboard', compact(
             'admin',
             'stats',
@@ -162,7 +166,9 @@ class AdminController extends Controller
             'descanMonografi',
             'portalAggregate',
             'podesPeriode',
-            'availablePodesPeriods'
+            'availablePodesPeriods',
+            'descanGaleriList',
+            'descanGaleriImagePicker'
         ));
     }
 
@@ -2352,6 +2358,7 @@ JS;
     }
 
     /**
+<<<<<<< HEAD
      * Get specific Desa Cantik Monografi data by slug.
      */
     public function getDescanMonografi(Request $request): JsonResponse
@@ -2426,6 +2433,101 @@ JS;
     }
 
     /**
+     * Allowed categories for Desa Cantik (DESCAN) public gallery.
+     *
+     * @var array<string, string>
+     */
+    public const DESCAN_GALERI_CATEGORIES = [
+        'pembinaan' => 'Pembinaan BPS',
+        'potensi' => 'Potensi & Kakao',
+        'bahari' => 'Pesona Bahari & Alam',
+        'pelayanan' => 'Pelayanan Desa',
+    ];
+
+    /**
+     * Default seeded photo items for the Desa Cantik (DESCAN) gallery modal.
+     *
+     * @return array<int, array<string, string>>
+     */
+    public static function getDescanGalleryDefaults(): array
+    {
+        return [
+            [
+                'id' => 'gal-1',
+                'cat' => 'pembinaan',
+                'desa' => 'Kec. Kodeoha',
+                'title' => 'Pelatihan Literasi Statistik Aparatur',
+                'desc' => 'Bimbingan teknis konsep, definisi, dan standarisasi kuesioner PODES bersama BPS Kolaka Utara.',
+                'img' => 'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=800&q=80',
+                'badge' => 'Pembinaan BPS',
+            ],
+            [
+                'id' => 'gal-2',
+                'cat' => 'pembinaan',
+                'desa' => 'Kec. Tiwu',
+                'title' => 'Verifikasi & Rekonsiliasi Data Sektoral',
+                'desc' => 'Penyelarasan indikator kemiskinan ekstrem dan bansos P3KE bersama tim verifikator desa.',
+                'img' => 'https://images.unsplash.com/photo-1577962917302-cd874c4e31d2?auto=format&fit=crop&w=800&q=80',
+                'badge' => 'SDI Kolut',
+            ],
+            [
+                'id' => 'gal-3',
+                'cat' => 'potensi',
+                'desa' => 'Desa Tanggeawo',
+                'title' => 'Sentra Perkebunan Kakao Unggulan',
+                'desc' => 'Budidaya kakao rakyat sambung pucuk produktif dengan pembibitan varietas unggul Kolaka Utara.',
+                'img' => 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80',
+                'badge' => 'Potensi Kakao',
+            ],
+            [
+                'id' => 'gal-4',
+                'cat' => 'potensi',
+                'desa' => 'Desa Lapolu',
+                'title' => 'Agroindustri Cengkeh & Penyulingan Nilam',
+                'desc' => 'Hasil panen perkebunan cengkeh perbukitan serta pengolahan minyak atsiri nilam bernilai ekspor.',
+                'img' => 'https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?auto=format&fit=crop&w=800&q=80',
+                'badge' => 'Cengkeh & Nilam',
+            ],
+            [
+                'id' => 'gal-5',
+                'cat' => 'bahari',
+                'desa' => 'Desa Kamisi',
+                'title' => 'Pesisir Bahari & Sentra Teri Tradisional',
+                'desc' => 'Armada nelayan Teluk Bone dan penjemuran ikan teri asin tradisional pesisir Kodeoha.',
+                'img' => 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80',
+                'badge' => 'Pesona Bahari',
+            ],
+            [
+                'id' => 'gal-6',
+                'cat' => 'bahari',
+                'desa' => 'Desa Mattiro Bulu',
+                'title' => 'Bentang Alam Perbukitan & Sumber Air',
+                'desc' => 'Panorama alam perbukitan asri yang menopang ketahanan pangan dan irigasi persawahan.',
+                'img' => 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=800&q=80',
+                'badge' => 'Panorama Alam',
+            ],
+            [
+                'id' => 'gal-7',
+                'cat' => 'pelayanan',
+                'desa' => 'Kel. Mala-Mala',
+                'title' => 'Pelayanan Adminduk Terpadu Desa',
+                'desc' => 'Pusat layanan administrasi satu pintu dan pencatatan kependudukan digital presisi.',
+                'img' => 'https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=800&q=80',
+                'badge' => 'Layanan Desa',
+            ],
+            [
+                'id' => 'gal-8',
+                'cat' => 'pelayanan',
+                'desa' => 'Desa Lametuna',
+                'title' => 'Posyandu Terpadu & Penanganan Stunting',
+                'desc' => 'Pemeriksaan rutin kesehatan ibu-anak dan pemantauan gizi balita terdata di dashboard desa.',
+                'img' => 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=800&q=80',
+                'badge' => 'Posyandu Presisi',
+            ],
+        ];
+    }
+
+    /**
      * Return public-facing DESCAN content (profile, galeri, mikrolearning, pretest, buku_pedoman, output).
      */
     public function getDescanPublicContent(?string $desaKey = null): JsonResponse
@@ -2440,6 +2542,95 @@ JS;
             'global' => $content['global'],
             'village' => $villageBucket,
             'all' => $content,
+        ]);
+    }
+
+    /**
+     * Retrieve persisted DESCAN gallery items or fall back to built-in defaults.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function getDescanGalleryItems(): array
+    {
+        $galeriFile = database_path('data/descan_galeri.json');
+        if (file_exists($galeriFile)) {
+            $decoded = json_decode((string) file_get_contents($galeriFile), true);
+            if (is_array($decoded)) {
+                $normalized = [];
+                foreach ($decoded as $index => $item) {
+                    if (!is_array($item)) {
+                        continue;
+                    }
+                    $cat = (string) ($item['cat'] ?? 'pembinaan');
+                    if (!array_key_exists($cat, self::DESCAN_GALERI_CATEGORIES)) {
+                        $cat = 'pembinaan';
+                    }
+                    $id = trim((string) ($item['id'] ?? ''));
+                    if ($id === '') {
+                        $id = 'gal-' . ($index + 1);
+                    }
+                    $normalized[] = [
+                        'id' => $id,
+                        'cat' => $cat,
+                        'desa' => trim((string) ($item['desa'] ?? 'Kolaka Utara')),
+                        'title' => trim((string) ($item['title'] ?? 'Dokumentasi Desa Cantik')),
+                        'desc' => trim((string) ($item['desc'] ?? '')),
+                        'img' => trim((string) ($item['img'] ?? '/images/desa-cantik-hero.jpg')),
+                        'badge' => trim((string) ($item['badge'] ?? '')) ?: (self::DESCAN_GALERI_CATEGORIES[$cat] ?? 'Dokumentasi BPS'),
+                        'updated_at' => $item['updated_at'] ?? null,
+                    ];
+                }
+
+                return $normalized;
+            }
+        }
+
+        return self::getDescanGalleryDefaults();
+    }
+
+    /**
+     * Collect existing image paths under public/images for quick gallery picking.
+     *
+     * @return array<int, string>
+     */
+    public static function getDescanGalleryPickerImages(): array
+    {
+        $folders = [
+            'images/descan/galeri',
+            'images/descan/artikel',
+            'images/descan',
+            'images/desa',
+            'images/kecamatan',
+            'images/jadesta',
+        ];
+        $paths = [];
+        foreach ($folders as $folder) {
+            $dir = public_path($folder);
+            if (!is_dir($dir)) {
+                continue;
+            }
+            foreach (scandir($dir) ?: [] as $file) {
+                if (preg_match('/\.(jpg|jpeg|png|webp)$/i', $file)) {
+                    $paths[] = '/' . $folder . '/' . $file;
+                }
+            }
+        }
+
+        return array_values(array_unique($paths));
+    }
+
+    /**
+     * Public API returning DESCAN gallery items for /descan and /descan/menu.
+     */
+    public function getDescanGaleriApi(): JsonResponse
+    {
+        $items = self::getDescanGalleryItems();
+
+        return response()->json([
+            'success' => true,
+            'total' => count($items),
+            'categories' => self::DESCAN_GALERI_CATEGORIES,
+            'items' => $items,
         ]);
     }
 
@@ -2762,5 +2953,234 @@ JS;
             'success' => true,
             'message' => "Akun {$name} berhasil dihapus.",
         ]);
+    }
+
+    /**
+     * Create a new DESCAN gallery item or update an existing item (Admin only).
+     */
+    public function saveDescanGaleri(Request $request): JsonResponse
+    {
+        $authUser = Auth::user();
+        if ($authUser === null || $authUser->isOperatorDesa()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya Administrator yang diizinkan menambah atau mengubah Galeri Desa Cantik.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'id' => 'nullable|string|max:60',
+            'title' => 'required|string|max:160',
+            'desc' => 'required|string|max:600',
+            'cat' => ['required', 'string', Rule::in(array_keys(self::DESCAN_GALERI_CATEGORIES))],
+            'desa' => 'required|string|max:100',
+            'badge' => 'nullable|string|max:60',
+            'img' => 'nullable|string|max:500',
+            'img_file' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+        ], [
+            'title.required' => 'Judul foto wajib diisi.',
+            'desc.required' => 'Deskripsi singkat wajib diisi.',
+            'cat.required' => 'Kategori foto wajib dipilih.',
+            'cat.in' => 'Kategori foto tidak valid.',
+            'desa.required' => 'Nama desa/wilayah wajib diisi.',
+            'img_file.image' => 'Berkas yang diunggah harus berupa gambar.',
+            'img_file.mimes' => 'Format gambar harus JPG, JPEG, PNG, atau WEBP.',
+            'img_file.max' => 'Ukuran gambar maksimal 4 MB.',
+        ]);
+
+        $title = trim($validated['title']);
+        $desc = trim($validated['desc']);
+        $desa = trim($validated['desa']);
+        $cat = trim($validated['cat']);
+        $badge = trim((string) ($validated['badge'] ?? ''));
+        if ($badge === '') {
+            $badge = self::DESCAN_GALERI_CATEGORIES[$cat] ?? 'Dokumentasi BPS';
+        }
+
+        $imgInput = trim((string) ($validated['img'] ?? ''));
+        if ($imgInput !== '' && !preg_match('#^(https?://|/)#i', $imgInput)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'URL atau path gambar harus diawali "/" atau "https://".',
+            ], 422);
+        }
+
+        $items = self::getDescanGalleryItems();
+        $targetId = trim((string) ($validated['id'] ?? ''));
+        $isEdit = $targetId !== '';
+        $editIndex = null;
+
+        if ($isEdit) {
+            foreach ($items as $idx => $entry) {
+                if ((string) ($entry['id'] ?? '') === $targetId) {
+                    $editIndex = $idx;
+                    break;
+                }
+            }
+
+            if ($editIndex === null) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Item galeri dengan ID {$targetId} tidak ditemukan.",
+                ], 404);
+            }
+        }
+
+        $uploadedImgUrl = null;
+        if ($request->hasFile('img_file')) {
+            $file = $request->file('img_file');
+            $targetDir = public_path('images/descan/galeri');
+            if (!is_dir($targetDir)) {
+                mkdir($targetDir, 0755, true);
+            }
+            $slug = Str::slug($title) ?: 'galeri';
+            $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
+            $filename = $slug . '-' . time() . '-' . Str::lower(Str::random(4)) . '.' . $ext;
+            $file->move($targetDir, $filename);
+            $uploadedImgUrl = '/images/descan/galeri/' . $filename;
+        }
+
+        if ($isEdit) {
+            $existingImg = (string) ($items[$editIndex]['img'] ?? '');
+            $finalImg = $uploadedImgUrl ?? ($imgInput !== '' ? $imgInput : $existingImg);
+            if ($finalImg === '') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Foto atau URL gambar wajib diisi.',
+                ], 422);
+            }
+
+            $savedItem = [
+                'id' => $targetId,
+                'cat' => $cat,
+                'desa' => $desa,
+                'title' => $title,
+                'desc' => $desc,
+                'img' => $finalImg,
+                'badge' => $badge,
+                'updated_at' => now()->format('d M Y H:i'),
+            ];
+            $items[$editIndex] = $savedItem;
+        } else {
+            $finalImg = $uploadedImgUrl ?? $imgInput;
+            if ($finalImg === '') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Silakan unggah foto atau isi URL/path gambar terlebih dahulu.',
+                ], 422);
+            }
+
+            $savedItem = [
+                'id' => 'gal-' . Str::lower(Str::random(8)),
+                'cat' => $cat,
+                'desa' => $desa,
+                'title' => $title,
+                'desc' => $desc,
+                'img' => $finalImg,
+                'badge' => $badge,
+                'updated_at' => now()->format('d M Y H:i'),
+            ];
+            array_unshift($items, $savedItem);
+        }
+
+        $this->writeDescanGalleryFile($items);
+
+        return response()->json([
+            'success' => true,
+            'mode' => $isEdit ? 'edit' : 'create',
+            'item' => $savedItem,
+            'items' => array_values($items),
+            'total' => count($items),
+            'message' => $isEdit
+                ? "Foto galeri \"{$title}\" berhasil diperbarui!"
+                : "Foto galeri baru \"{$title}\" berhasil ditambahkan!",
+        ]);
+    }
+
+    /**
+     * Delete a DESCAN gallery item by ID (Admin only).
+     */
+    public function deleteDescanGaleri(string $id): JsonResponse
+    {
+        $authUser = Auth::user();
+        if ($authUser === null || $authUser->isOperatorDesa()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya Administrator yang diizinkan menghapus item Galeri Desa Cantik.',
+            ], 403);
+        }
+
+        $items = self::getDescanGalleryItems();
+        $foundIndex = null;
+        $deletedItem = null;
+
+        foreach ($items as $idx => $entry) {
+            if ((string) ($entry['id'] ?? '') === $id) {
+                $foundIndex = $idx;
+                $deletedItem = $entry;
+                break;
+            }
+        }
+
+        if ($foundIndex === null) {
+            return response()->json([
+                'success' => false,
+                'message' => "Item galeri dengan ID {$id} tidak ditemukan.",
+            ], 404);
+        }
+
+        array_splice($items, $foundIndex, 1);
+        $this->writeDescanGalleryFile($items);
+
+        return response()->json([
+            'success' => true,
+            'deleted_id' => $id,
+            'items' => array_values($items),
+            'total' => count($items),
+            'message' => 'Foto galeri "' . ($deletedItem['title'] ?? $id) . '" berhasil dihapus!',
+        ]);
+    }
+
+    /**
+     * Reset DESCAN gallery items back to built-in default dataset (Admin only).
+     */
+    public function resetDescanGaleri(): JsonResponse
+    {
+        $authUser = Auth::user();
+        if ($authUser === null || $authUser->isOperatorDesa()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya Administrator yang diizinkan mereset Galeri Desa Cantik.',
+            ], 403);
+        }
+
+        $galeriFile = database_path('data/descan_galeri.json');
+        if (file_exists($galeriFile)) {
+            @unlink($galeriFile);
+        }
+
+        $defaults = self::getDescanGalleryDefaults();
+
+        return response()->json([
+            'success' => true,
+            'items' => $defaults,
+            'total' => count($defaults),
+            'message' => 'Galeri Desa Cantik dikembalikan ke 8 dokumentasi bawaan BPS.',
+        ]);
+    }
+
+    /**
+     * Persist DESCAN gallery items array into database/data/descan_galeri.json.
+     *
+     * @param  array<int, array<string, mixed>>  $items
+     */
+    private function writeDescanGalleryFile(array $items): void
+    {
+        $galeriFile = database_path('data/descan_galeri.json');
+        $dir = dirname($galeriFile);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+        file_put_contents($galeriFile, json_encode(array_values($items), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     }
 }

@@ -1132,6 +1132,26 @@
                                         </button>
                                     </div>
                                 @endif
+                                @if(!$admin->isOperatorDesa())
+                                    <div class="col-6">
+                                        <button type="button" onclick="switchAdminTab('galeri')" class="overview-shortcut-tile">
+                                            <div class="d-flex align-items-center gap-2 mb-1">
+                                                <span class="rounded-2 bg-danger-subtle text-danger p-1.5 d-inline-flex"><i class="bi bi-images"></i></span>
+                                                <span class="fw-bold text-dark" style="font-size: 12px;">Galeri Descan</span>
+                                            </div>
+                                            <div class="text-muted text-truncate" style="font-size: 11px;"><span id="overviewGaleriCount">{{ count($descanGaleriList ?? []) }}</span> foto publik /descan</div>
+                                        </button>
+                                    </div>
+                                    <div class="col-6">
+                                        <a href="/descan" target="_blank" class="overview-shortcut-tile text-decoration-none d-block">
+                                            <div class="d-flex align-items-center gap-2 mb-1">
+                                                <span class="rounded-2 bg-success-subtle text-success p-1.5 d-inline-flex"><i class="bi bi-stars"></i></span>
+                                                <span class="fw-bold text-dark" style="font-size: 12px;">Portal Descan</span>
+                                            </div>
+                                            <div class="text-muted text-truncate" style="font-size: 11px;">Lihat tampilan /descan <i class="bi bi-box-arrow-up-right ms-1"></i></div>
+                                        </a>
+                                    </div>
+                                @endif
                                 <div class="col-12">
                                     <a href="/portal/agregat" target="_blank" class="overview-shortcut-tile d-flex align-items-center justify-content-between text-decoration-none">
                                         <div class="d-flex align-items-center gap-2.5">
@@ -2386,6 +2406,252 @@
                         </div>
                     </form>
                 </div>
+
+                <!-- =================================================================
+                     TAB 3D: MANAJEMEN GALERI FOTO DESA CANTIK (/descan)
+                     ================================================================= -->
+                <div id="tabContentGaleri" style="display: none;">
+                    <!-- VIEW 1: DIREKTORI KARTU GALERI -->
+                    <div id="galeriDirectoryView">
+                        <div class="bento-card p-3 p-md-4 mb-3">
+                            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 pb-3 mb-3 border-bottom">
+                                <div class="min-w-0">
+                                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                        <h5 class="fw-bold mb-0 text-dark">Manajemen Galeri Desa Cantik (/descan)</h5>
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1 font-mono-num" style="font-size: 11px;">
+                                            <span id="galeriHeaderCount">{{ count($descanGaleriList ?? []) }}</span> Foto
+                                        </span>
+                                    </div>
+                                    <small class="text-muted d-block">
+                                        Tambah, ubah, edit, atau hapus foto dokumentasi yang tampil di menu <strong>Galeri</strong> pada halaman <code>/descan</code>.
+                                    </small>
+                                </div>
+
+                                <div class="d-flex flex-wrap align-items-center gap-2 flex-shrink-0">
+                                    <a href="/descan" target="_blank" class="btn btn-sm btn-light border rounded-pill px-3 d-inline-flex align-items-center gap-1.5 text-secondary fw-semibold text-nowrap" style="height: 36px; font-size: 12px;">
+                                        <i class="bi bi-box-arrow-up-right text-success"></i>
+                                        <span>Lihat /descan</span>
+                                    </a>
+                                    <button type="button" onclick="resetDescanGaleriData()" id="btnResetDescanGaleri" class="btn btn-sm btn-light border rounded-pill px-3 d-inline-flex align-items-center gap-1.5 text-danger fw-semibold text-nowrap" style="height: 36px; font-size: 12px;">
+                                        <i class="bi bi-arrow-counterclockwise"></i>
+                                        <span>Reset Default</span>
+                                    </button>
+                                    <button type="button" onclick="openNewGaleriEditor()" class="btn btn-sm btn-emerald rounded-pill px-3.5 d-inline-flex align-items-center gap-1.5 fw-bold text-nowrap" style="height: 36px; font-size: 12px;">
+                                        <i class="bi bi-plus-circle-fill"></i>
+                                        <span>Tambah Foto Galeri</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Pencarian & Filter Kategori -->
+                            <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center justify-content-between gap-2.5">
+                                <div class="search-pill-box d-flex align-items-center px-3 gap-2" style="width: 100%; max-width: 340px;">
+                                    <i class="bi bi-search text-muted flex-shrink-0" style="font-size: 13px;"></i>
+                                    <input type="text" id="inputSearchGaleri" onkeyup="filterGaleriCards()" placeholder="Cari judul, desa, atau deskripsi..." class="form-control form-control-sm border-0 bg-transparent shadow-none p-0 text-dark" style="font-size: 12.5px;">
+                                </div>
+                                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                    <span class="text-muted small fw-semibold d-none d-md-inline" style="font-size: 11.5px;">Kategori:</span>
+                                    <select id="filterGaleriCategory" onchange="filterGaleriCards()" class="form-select form-select-sm rounded-pill fw-semibold" style="width: auto; min-width: 190px; font-size: 12px;">
+                                        <option value="all">Semua Kategori</option>
+                                        <option value="pembinaan">Pembinaan BPS</option>
+                                        <option value="potensi">Potensi &amp; Kakao</option>
+                                        <option value="bahari">Pesona Bahari &amp; Alam</option>
+                                        <option value="pelayanan">Pelayanan Desa</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Grid Kartu Galeri -->
+                        <div id="galeriGridContainer" class="row g-3">
+                            @foreach(($descanGaleriList ?? []) as $g)
+                                @php
+                                    $gCat = $g['cat'] ?? 'pembinaan';
+                                    $gCatLabel = \App\Http\Controllers\AdminController::DESCAN_GALERI_CATEGORIES[$gCat] ?? 'Pembinaan BPS';
+                                @endphp
+                                <div class="col-12 col-sm-6 col-xl-4 col-xxl-3 galeri-card-col"
+                                     data-id="{{ $g['id'] ?? '' }}"
+                                     data-cat="{{ $gCat }}"
+                                     data-search="{{ strtolower(($g['title'] ?? '') . ' ' . ($g['desc'] ?? '') . ' ' . ($g['desa'] ?? '') . ' ' . ($g['badge'] ?? '')) }}">
+                                    <div class="bento-card overflow-hidden h-100 d-flex flex-column">
+                                        <div class="position-relative" style="aspect-ratio: 16/9; background: #0f172a;">
+                                            <img src="{{ $g['img'] ?? '/images/desa-cantik-hero.jpg' }}"
+                                                 alt="{{ $g['title'] ?? '' }}"
+                                                 class="w-100 h-100 object-fit-cover"
+                                                 onerror="this.src='/images/desa-cantik-hero.jpg'">
+                                            <div class="position-absolute top-0 start-0 end-0 p-2.5 d-flex align-items-center justify-content-between gap-2">
+                                                <span class="badge bg-dark bg-opacity-75 text-white border border-white border-opacity-25 rounded-pill text-truncate" style="font-size: 10px; max-width: 55%;">
+                                                    <i class="bi bi-geo-alt-fill text-emerald-300 me-1"></i>{{ $g['desa'] ?? '-' }}
+                                                </span>
+                                                <span class="badge bg-success text-white rounded-pill fw-bold text-truncate" style="font-size: 9.5px; max-width: 42%;">
+                                                    {{ $g['badge'] ?? $gCatLabel }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between gap-2.5 bg-white">
+                                            <div>
+                                                <div class="text-uppercase fw-bold text-success mb-1" style="font-size: 10px; letter-spacing: 0.5px;">{{ $gCatLabel }}</div>
+                                                <h6 class="fw-bold text-dark mb-1 text-truncate" title="{{ $g['title'] ?? '' }}">{{ $g['title'] ?? '-' }}</h6>
+                                                <p class="text-muted mb-0" style="font-size: 11.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">{{ $g['desc'] ?? '' }}</p>
+                                            </div>
+                                            <div class="pt-2 border-top d-flex align-items-center gap-2">
+                                                <button type="button" onclick="editGaleriById('{{ $g['id'] ?? '' }}')" class="btn btn-sm btn-outline-success flex-grow-1 rounded-pill fw-bold py-1 d-flex align-items-center justify-content-center gap-1" style="font-size: 11.5px;">
+                                                    <i class="bi bi-pencil-square"></i>
+                                                    <span>Edit</span>
+                                                </button>
+                                                <button type="button" onclick="deleteGaleriById('{{ $g['id'] ?? '' }}')" class="btn btn-sm btn-outline-danger rounded-pill fw-bold px-2.5 py-1 d-flex align-items-center justify-content-center" style="font-size: 11.5px;" title="Hapus Foto">
+                                                    <i class="bi bi-trash3"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        <div id="galeriEmptyState" class="bento-card p-5 text-center mt-3" style="display: none;">
+                            <div class="rounded-circle bg-success-subtle text-success d-inline-flex align-items-center justify-content-center mb-2" style="width: 48px; height: 48px;">
+                                <i class="bi bi-images fs-5"></i>
+                            </div>
+                            <h6 class="fw-bold text-dark mb-1">Belum Ada Foto Galeri yang Sesuai</h6>
+                            <p class="text-muted small mb-3">Ubah kata kunci pencarian atau tambahkan foto dokumentasi baru.</p>
+                            <button type="button" onclick="openNewGaleriEditor()" class="btn btn-sm btn-emerald rounded-pill px-3.5 fw-bold">
+                                <i class="bi bi-plus-circle me-1"></i>Tambah Foto Galeri
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- VIEW 2: EDITOR 2-KOLOM TAMBAH / EDIT FOTO GALERI -->
+                    <div id="galeriEditorView" style="display: none;">
+                        <div class="bento-card p-3 p-md-4 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <div class="d-flex align-items-center gap-2.5">
+                                <button type="button" onclick="closeGaleriEditor()" class="btn btn-sm btn-light border rounded-pill px-3 fw-semibold d-flex align-items-center gap-1.5">
+                                    <i class="bi bi-arrow-left"></i>
+                                    <span>Kembali</span>
+                                </button>
+                                <div class="ps-2 border-start">
+                                    <h6 class="fw-bold mb-0" id="galeriEditorTitle">Tambah Foto Galeri</h6>
+                                    <small class="text-muted" style="font-size: 11px;">Perubahan langsung tersinkron ke modal Galeri halaman <code>/descan</code></small>
+                                </div>
+                            </div>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1.5 fw-semibold" style="font-size: 11px;">
+                                <i class="bi bi-broadcast me-1"></i>Sinkron Real-Time
+                            </span>
+                        </div>
+
+                        <form id="formGaleriEditor" onsubmit="saveGaleriEditorData(event)" enctype="multipart/form-data">
+                            <input type="hidden" id="editGaleriId" value="">
+                            <div class="row g-3 align-items-stretch">
+                                <!-- Kolom Kiri: Live Preview Kartu + Upload/Picker Foto -->
+                                <div class="col-lg-4">
+                                    <div class="bento-card p-4 h-100 d-flex flex-column justify-content-between">
+                                        <div>
+                                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                                <span class="text-uppercase fw-bold text-muted" style="font-size: 10.5px; letter-spacing: 0.7px;">Live Preview Kartu</span>
+                                                <span class="badge bg-light text-secondary border font-mono-num" style="font-size: 10px;">/descan #galeri</span>
+                                            </div>
+
+                                            <div class="border rounded-4 overflow-hidden bg-white shadow-sm">
+                                                <div class="position-relative" style="aspect-ratio: 16/9; background: #0f172a;">
+                                                    <img id="galeriPreviewImg" src="/images/desa-cantik-hero.jpg" alt="Preview Foto Galeri" class="w-100 h-100 object-fit-cover" onerror="this.src='/images/desa-cantik-hero.jpg'">
+                                                    <div class="position-absolute top-0 start-0 end-0 p-2.5 d-flex align-items-center justify-content-between gap-2">
+                                                        <span class="badge bg-dark bg-opacity-75 text-white rounded-pill text-truncate" style="font-size: 10px; max-width: 55%;" id="galeriPreviewDesa">Desa Kamisi</span>
+                                                        <span class="badge bg-success text-white rounded-pill fw-bold text-truncate" style="font-size: 9.5px; max-width: 42%;" id="galeriPreviewBadge">Pembinaan BPS</span>
+                                                    </div>
+                                                </div>
+                                                <div class="p-3">
+                                                    <div class="text-uppercase fw-bold text-success mb-1" style="font-size: 10px;" id="galeriPreviewCat">Pembinaan BPS</div>
+                                                    <div class="fw-bold text-dark text-truncate" style="font-size: 13px;" id="galeriPreviewTitle">Judul Foto Dokumentasi</div>
+                                                    <div class="text-muted mt-1" style="font-size: 11px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;" id="galeriPreviewDesc">Deskripsi singkat kegiatan atau potensi desa...</div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="mt-3 pt-3 border-top">
+                                            <input type="file" id="editGaleriImgFile" accept="image/jpeg,image/png,image/webp" onchange="previewGaleriPhotoFile(this)" class="d-none">
+                                            <label for="editGaleriImgFile" class="btn btn-sm btn-outline-success w-100 rounded-pill fw-bold py-2 d-flex align-items-center justify-content-center gap-2 mb-2" style="cursor: pointer;">
+                                                <i class="bi bi-cloud-arrow-up-fill"></i>
+                                                <span>Upload Foto Baru (Max 4 MB)</span>
+                                            </label>
+                                            <div class="text-center text-muted font-mono-num mb-2 text-truncate" style="font-size: 10.5px;" id="editGaleriFileLabel">Belum ada berkas foto dipilih</div>
+
+                                            <div class="mb-2">
+                                                <select id="editGaleriImgPicker" onchange="selectGaleriPickerPhoto(this.value)" class="form-select form-select-sm rounded-pill">
+                                                    <option value="">Atau pilih foto aset server...</option>
+                                                    @foreach(($descanGaleriImagePicker ?? []) as $imgPath)
+                                                        <option value="{{ $imgPath }}">{{ ltrim(str_replace('/images/', '', $imgPath), '/') }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+
+                                            <label class="form-label fw-semibold mb-1" style="font-size: 11px;">Atau Path / URL Gambar Manual</label>
+                                            <input type="text" id="editGaleriImgUrl" oninput="updateGaleriLivePreview()" class="form-control form-control-sm font-mono-num" placeholder="https://... atau /images/descan/galeri/...">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Kolom Kanan: Form Detail Galeri -->
+                                <div class="col-lg-8">
+                                    <div class="bento-card p-4 h-100 d-flex flex-column justify-content-between">
+                                        <div class="small">
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold">Judul Foto Dokumentasi <span class="text-danger">*</span></label>
+                                                <input type="text" id="editGaleriTitle" oninput="updateGaleriLivePreview()" required maxlength="160" class="form-control fw-bold" placeholder="Contoh: Bimbingan Teknis Agen Statistik Desa Kamisi">
+                                            </div>
+
+                                            <div class="row g-3 mb-3">
+                                                <div class="col-md-6">
+                                                    <label class="form-label fw-bold">Kategori Galeri <span class="text-danger">*</span></label>
+                                                    <select id="editGaleriCat" onchange="onGaleriCategoryChange()" class="form-select fw-bold" required>
+                                                        <option value="pembinaan">Pembinaan BPS</option>
+                                                        <option value="potensi">Potensi &amp; Kakao</option>
+                                                        <option value="bahari">Pesona Bahari &amp; Alam</option>
+                                                        <option value="pelayanan">Pelayanan Desa</option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label fw-bold">Label Badge Kartu</label>
+                                                    <input type="text" id="editGaleriBadge" oninput="updateGaleriLivePreview()" maxlength="60" class="form-control" placeholder="Contoh: Pembinaan BPS / Potensi Kakao">
+                                                </div>
+                                            </div>
+
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold">Desa / Kecamatan / Lokasi <span class="text-danger">*</span></label>
+                                                <input type="text" id="editGaleriDesa" list="descanDesaPresets" oninput="updateGaleriLivePreview()" required maxlength="100" class="form-control fw-semibold" placeholder="Contoh: Desa Kamisi atau Kec. Kodeoha">
+                                                <datalist id="descanDesaPresets">
+                                                    <option value="Desa Kamisi"></option>
+                                                    <option value="Desa Koroha"></option>
+                                                    <option value="Kel. Mala-Mala"></option>
+                                                    <option value="Desa Lapolu"></option>
+                                                    <option value="Desa Tanggeawo"></option>
+                                                    <option value="Desa Mattiro Bulu"></option>
+                                                    <option value="Kec. Kodeoha"></option>
+                                                    <option value="Kec. Tiwu"></option>
+                                                    <option value="Kab. Kolaka Utara"></option>
+                                                </datalist>
+                                            </div>
+
+                                            <div class="mb-2">
+                                                <label class="form-label fw-bold">Deskripsi Singkat <span class="text-danger">*</span></label>
+                                                <textarea id="editGaleriDesc" oninput="updateGaleriLivePreview()" rows="4" required maxlength="600" class="form-control" placeholder="Tuliskan penjelasan ringkas mengenai kegiatan pembinaan, potensi desa, atau pelayanan pada foto ini..."></textarea>
+                                            </div>
+                                        </div>
+
+                                        <div class="pt-3 mt-4 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                            <small class="text-muted">Pastikan judul, lokasi, dan foto sudah sesuai sebelum menyimpan.</small>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <button type="button" onclick="closeGaleriEditor()" class="btn btn-sm btn-light border rounded-pill px-3.5 py-1.5 fw-semibold">Batal</button>
+                                                <button type="submit" id="btnSaveGaleriEditor" class="btn btn-sm btn-emerald rounded-pill px-4 py-1.5 fw-bold">
+                                                    <i class="bi bi-check2-circle me-1"></i>Simpan Foto Galeri
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
             @endif
 
             <!-- =================================================================
@@ -2946,6 +3212,13 @@
         const FLAT_DESA_DATA = @json($flatDesaList);
         const PODES_CATALOG = @json($podesCatalog);
         let PORTAL_AGGREGATE_STATE = @json($portalAggregate);
+        let DESCAN_GALERI_ITEMS = @json($descanGaleriList ?? []);
+        const DESCAN_GALERI_CATEGORY_LABELS = {
+            pembinaan: 'Pembinaan BPS',
+            potensi: 'Potensi & Kakao',
+            bahari: 'Pesona Bahari & Alam',
+            pelayanan: 'Pelayanan Desa'
+        };
 
         // State Workspace PODES
         let currentKec = 'LASUSUA';
@@ -3093,6 +3366,7 @@
             desa: 'Master Data Desa',
             kecamatan: 'Master Kecamatan (/portal/agregat)',
             aggregate: 'Ringkasan Agregat Portal',
+            galeri: 'Galeri Desa Cantik (/descan)',
             spatial: 'Pemetaan Spasial WebGIS',
             users: 'Kelola Pengguna',
             video: 'Video Microlearning BPS'
@@ -3146,6 +3420,11 @@
                     }
                 });
             }
+
+            const tabParam = new URLSearchParams(window.location.search).get('tab');
+            if (tabParam && Object.prototype.hasOwnProperty.call(TAB_NAMES, tabParam)) {
+                switchAdminTab(tabParam);
+            }
         });
 
         function toggleSidebar() {
@@ -3162,7 +3441,7 @@
 
         function switchAdminTab(tab, keepKecEditorOpen = false) {
             window.scrollTo({ top: 0, behavior: 'instant' });
-            const tabs = ['overview', 'podes', 'desa', 'kecamatan', 'aggregate', 'spatial', 'users', 'video'];
+            const tabs = ['overview', 'podes', 'desa', 'kecamatan', 'aggregate', 'galeri', 'spatial', 'users', 'video'];
             tabs.forEach(t => {
                 const content = document.getElementById('tabContent' + t.charAt(0).toUpperCase() + t.slice(1));
                 const btn = document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1));
@@ -3189,6 +3468,9 @@
 
             if (tab === 'kecamatan' && !keepKecEditorOpen) {
                 closeKecamatanEditor();
+            }
+            if (tab === 'galeri' && !keepKecEditorOpen) {
+                closeGaleriEditor();
             }
 
             const topbarTitle = document.getElementById('topbarActiveTabName');
@@ -6109,6 +6391,364 @@
                 renderAdminPlaylistUI();
                 if (typeof showToast === 'function') {
                     showToast('🎉 Selamat! Anda telah menyelesaikan seluruh 4 seri Video Microlearning!');
+                }
+            }
+        }
+
+        // =========================================================================
+        // MANAJEMEN GALERI FOTO DESA CANTIK (/descan)
+        // =========================================================================
+        function updateGaleriCountsUi() {
+            const total = Array.isArray(DESCAN_GALERI_ITEMS) ? DESCAN_GALERI_ITEMS.length : 0;
+            const headerCount = document.getElementById('galeriHeaderCount');
+            const overviewCount = document.getElementById('overviewGaleriCount');
+            if (headerCount) headerCount.textContent = total;
+            if (overviewCount) overviewCount.textContent = total;
+        }
+
+        function renderAdminGaleriGrid() {
+            const grid = document.getElementById('galeriGridContainer');
+            const emptyEl = document.getElementById('galeriEmptyState');
+            if (!grid) return;
+
+            const q = (document.getElementById('inputSearchGaleri')?.value || '').trim().toLowerCase();
+            const catFilter = document.getElementById('filterGaleriCategory')?.value || 'all';
+
+            const filtered = (DESCAN_GALERI_ITEMS || []).filter(item => {
+                const matchCat = catFilter === 'all' || item.cat === catFilter;
+                const haystack = [item.title, item.desc, item.desa, item.badge].join(' ').toLowerCase();
+                const matchQuery = !q || haystack.includes(q);
+                return matchCat && matchQuery;
+            });
+
+            updateGaleriCountsUi();
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                if (emptyEl) emptyEl.style.display = 'block';
+                return;
+            }
+            if (emptyEl) emptyEl.style.display = 'none';
+
+            grid.innerHTML = filtered.map(g => {
+                const catLabel = DESCAN_GALERI_CATEGORY_LABELS[g.cat] || 'Pembinaan BPS';
+                const safeId = escapeAdminHtml(g.id || '');
+                const safeImg = escapeAdminHtml(g.img || '/images/desa-cantik-hero.jpg');
+                const safeDesa = escapeAdminHtml(g.desa || '-');
+                const safeBadge = escapeAdminHtml(g.badge || catLabel);
+                const safeTitle = escapeAdminHtml(g.title || '-');
+                const safeDesc = escapeAdminHtml(g.desc || '');
+
+                return `
+                    <div class="col-12 col-sm-6 col-xl-4 col-xxl-3 galeri-card-col" data-id="${safeId}" data-cat="${escapeAdminHtml(g.cat || 'pembinaan')}">
+                        <div class="bento-card overflow-hidden h-100 d-flex flex-column">
+                            <div class="position-relative" style="aspect-ratio: 16/9; background: #0f172a;">
+                                <img src="${safeImg}" alt="${safeTitle}" class="w-100 h-100 object-fit-cover" onerror="this.src='/images/desa-cantik-hero.jpg'">
+                                <div class="position-absolute top-0 start-0 end-0 p-2.5 d-flex align-items-center justify-content-between gap-2">
+                                    <span class="badge bg-dark bg-opacity-75 text-white border border-white border-opacity-25 rounded-pill text-truncate" style="font-size: 10px; max-width: 55%;">
+                                        <i class="bi bi-geo-alt-fill text-emerald-300 me-1"></i>${safeDesa}
+                                    </span>
+                                    <span class="badge bg-success text-white rounded-pill fw-bold text-truncate" style="font-size: 9.5px; max-width: 42%;">
+                                        ${safeBadge}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between gap-2.5 bg-white">
+                                <div>
+                                    <div class="text-uppercase fw-bold text-success mb-1" style="font-size: 10px; letter-spacing: 0.5px;">${escapeAdminHtml(catLabel)}</div>
+                                    <h6 class="fw-bold text-dark mb-1 text-truncate" title="${safeTitle}">${safeTitle}</h6>
+                                    <p class="text-muted mb-0" style="font-size: 11.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${safeDesc}</p>
+                                </div>
+                                <div class="pt-2 border-top d-flex align-items-center gap-2">
+                                    <button type="button" onclick="editGaleriById('${safeId}')" class="btn btn-sm btn-outline-success flex-grow-1 rounded-pill fw-bold py-1 d-flex align-items-center justify-content-center gap-1" style="font-size: 11.5px;">
+                                        <i class="bi bi-pencil-square"></i>
+                                        <span>Edit</span>
+                                    </button>
+                                    <button type="button" onclick="deleteGaleriById('${safeId}')" class="btn btn-sm btn-outline-danger rounded-pill fw-bold px-2.5 py-1 d-flex align-items-center justify-content-center" style="font-size: 11.5px;" title="Hapus Foto">
+                                        <i class="bi bi-trash3"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterGaleriCards() {
+            renderAdminGaleriGrid();
+        }
+
+        function openGaleriEditorView() {
+            const dirView = document.getElementById('galeriDirectoryView');
+            const edView = document.getElementById('galeriEditorView');
+            if (dirView) dirView.style.display = 'none';
+            if (edView) edView.style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function closeGaleriEditor() {
+            const dirView = document.getElementById('galeriDirectoryView');
+            const edView = document.getElementById('galeriEditorView');
+            if (edView) edView.style.display = 'none';
+            if (dirView) dirView.style.display = 'block';
+        }
+
+        function updateGaleriLivePreview() {
+            const titleVal = document.getElementById('editGaleriTitle')?.value.trim() || 'Judul Foto Dokumentasi';
+            const descVal = document.getElementById('editGaleriDesc')?.value.trim() || 'Deskripsi singkat kegiatan atau potensi desa...';
+            const desaVal = document.getElementById('editGaleriDesa')?.value.trim() || 'Kolaka Utara';
+            const catVal = document.getElementById('editGaleriCat')?.value || 'pembinaan';
+            const catLabel = DESCAN_GALERI_CATEGORY_LABELS[catVal] || 'Pembinaan BPS';
+            const badgeVal = document.getElementById('editGaleriBadge')?.value.trim() || catLabel;
+            const imgUrl = document.getElementById('editGaleriImgUrl')?.value.trim() || '/images/desa-cantik-hero.jpg';
+
+            const fileInput = document.getElementById('editGaleriImgFile');
+            const previewImg = document.getElementById('galeriPreviewImg');
+            if (previewImg && (!fileInput || !fileInput.files || !fileInput.files[0])) {
+                previewImg.src = imgUrl;
+            }
+            const tEl = document.getElementById('galeriPreviewTitle');
+            const dEl = document.getElementById('galeriPreviewDesc');
+            const desaEl = document.getElementById('galeriPreviewDesa');
+            const catEl = document.getElementById('galeriPreviewCat');
+            const badgeEl = document.getElementById('galeriPreviewBadge');
+
+            if (tEl) tEl.textContent = titleVal;
+            if (dEl) dEl.textContent = descVal;
+            if (desaEl) desaEl.textContent = desaVal;
+            if (catEl) catEl.textContent = catLabel;
+            if (badgeEl) badgeEl.textContent = badgeVal;
+        }
+
+        function previewGaleriPhotoFile(input) {
+            if (!input || !input.files || !input.files[0]) return;
+            const file = input.files[0];
+            const labelEl = document.getElementById('editGaleriFileLabel');
+            if (labelEl) labelEl.textContent = file.name;
+            const pickerEl = document.getElementById('editGaleriImgPicker');
+            if (pickerEl) pickerEl.value = '';
+
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                const previewImg = document.getElementById('galeriPreviewImg');
+                if (previewImg && evt.target?.result) {
+                    previewImg.src = evt.target.result;
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function selectGaleriPickerPhoto(val) {
+            if (!val) return;
+            const urlInput = document.getElementById('editGaleriImgUrl');
+            const fileInput = document.getElementById('editGaleriImgFile');
+            const labelEl = document.getElementById('editGaleriFileLabel');
+            if (fileInput) fileInput.value = '';
+            if (urlInput) urlInput.value = val;
+            if (labelEl) labelEl.textContent = val.split('/').pop() || val;
+            updateGaleriLivePreview();
+        }
+
+        function onGaleriCategoryChange() {
+            const catVal = document.getElementById('editGaleriCat')?.value || 'pembinaan';
+            const badgeInput = document.getElementById('editGaleriBadge');
+            const defaults = Object.values(DESCAN_GALERI_CATEGORY_LABELS);
+            if (badgeInput && (!badgeInput.value.trim() || defaults.includes(badgeInput.value.trim()))) {
+                badgeInput.value = DESCAN_GALERI_CATEGORY_LABELS[catVal] || 'Pembinaan BPS';
+            }
+            updateGaleriLivePreview();
+        }
+
+        function openNewGaleriEditor() {
+            switchAdminTab('galeri', true);
+            document.getElementById('galeriEditorTitle').textContent = 'Tambah Foto Galeri Baru';
+            document.getElementById('editGaleriId').value = '';
+            document.getElementById('editGaleriTitle').value = '';
+            document.getElementById('editGaleriCat').value = 'pembinaan';
+            document.getElementById('editGaleriBadge').value = 'Pembinaan BPS';
+            document.getElementById('editGaleriDesa').value = '';
+            document.getElementById('editGaleriDesc').value = '';
+            document.getElementById('editGaleriImgUrl').value = '/images/descan/galeri/foto_pencanangan.png';
+
+            const fileInput = document.getElementById('editGaleriImgFile');
+            if (fileInput) fileInput.value = '';
+            const pickerEl = document.getElementById('editGaleriImgPicker');
+            if (pickerEl) pickerEl.value = '';
+            const labelEl = document.getElementById('editGaleriFileLabel');
+            if (labelEl) labelEl.textContent = 'Belum ada berkas foto dipilih';
+
+            updateGaleriLivePreview();
+            openGaleriEditorView();
+            setTimeout(() => document.getElementById('editGaleriTitle')?.focus(), 100);
+        }
+
+        function editGaleriById(id) {
+            const item = (DESCAN_GALERI_ITEMS || []).find(entry => String(entry.id) === String(id));
+            if (!item) return;
+
+            switchAdminTab('galeri', true);
+            document.getElementById('galeriEditorTitle').textContent = 'Edit Foto: ' + (item.title || '');
+            document.getElementById('editGaleriId').value = item.id || '';
+            document.getElementById('editGaleriTitle').value = item.title || '';
+            document.getElementById('editGaleriCat').value = item.cat || 'pembinaan';
+            document.getElementById('editGaleriBadge').value = item.badge || '';
+            document.getElementById('editGaleriDesa').value = item.desa || '';
+            document.getElementById('editGaleriDesc').value = item.desc || '';
+            document.getElementById('editGaleriImgUrl').value = item.img || '';
+
+            const fileInput = document.getElementById('editGaleriImgFile');
+            if (fileInput) fileInput.value = '';
+            const pickerEl = document.getElementById('editGaleriImgPicker');
+            if (pickerEl) {
+                const matchedOpt = Array.from(pickerEl.options).find(opt => opt.value === item.img);
+                pickerEl.value = matchedOpt ? item.img : '';
+            }
+            const labelEl = document.getElementById('editGaleriFileLabel');
+            if (labelEl) labelEl.textContent = item.img ? (item.img.split('/').pop() || 'Gambar aktif') : 'Belum ada berkas dipilih';
+
+            updateGaleriLivePreview();
+            openGaleriEditorView();
+            setTimeout(() => document.getElementById('editGaleriTitle')?.focus(), 100);
+        }
+
+        async function saveGaleriEditorData(e) {
+            if (e) e.preventDefault();
+
+            const id = document.getElementById('editGaleriId').value.trim();
+            const title = document.getElementById('editGaleriTitle').value.trim();
+            const cat = document.getElementById('editGaleriCat').value;
+            const badge = document.getElementById('editGaleriBadge').value.trim();
+            const desa = document.getElementById('editGaleriDesa').value.trim();
+            const desc = document.getElementById('editGaleriDesc').value.trim();
+            const imgUrl = document.getElementById('editGaleriImgUrl').value.trim();
+            const fileInput = document.getElementById('editGaleriImgFile');
+            const hasFile = Boolean(fileInput && fileInput.files && fileInput.files[0]);
+
+            if (!title || !desa || !desc) {
+                alert('Judul foto, Desa/Lokasi, dan Deskripsi singkat wajib diisi.');
+                return;
+            }
+            if (!id && !hasFile && !imgUrl) {
+                alert('Silakan unggah foto baru atau isi URL/path gambar terlebih dahulu.');
+                return;
+            }
+
+            const formData = new FormData();
+            if (id) formData.append('id', id);
+            formData.append('title', title);
+            formData.append('cat', cat);
+            formData.append('badge', badge);
+            formData.append('desa', desa);
+            formData.append('desc', desc);
+            formData.append('img', imgUrl);
+            if (hasFile) {
+                formData.append('img_file', fileInput.files[0]);
+            }
+
+            const btn = document.getElementById('btnSaveGaleriEditor');
+            const originalHtml = btn ? btn.innerHTML : 'Simpan Foto Galeri';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Menyimpan...';
+            }
+
+            try {
+                const res = await fetch('/admin/descan-galeri/save', {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: formData
+                });
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    DESCAN_GALERI_ITEMS = Array.isArray(data.items) ? data.items : DESCAN_GALERI_ITEMS;
+                    renderAdminGaleriGrid();
+                    closeGaleriEditor();
+                    showToast(data.message || 'Foto Galeri berhasil disimpan!');
+                } else {
+                    alert(data.message || 'Gagal menyimpan Foto Galeri.');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Terjadi kesalahan koneksi saat menyimpan Foto Galeri.');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = originalHtml;
+                }
+            }
+        }
+
+        async function deleteGaleriById(id) {
+            const item = (DESCAN_GALERI_ITEMS || []).find(entry => String(entry.id) === String(id));
+            const label = item?.title || id;
+            if (!confirm(`Hapus foto galeri "${label}" dari halaman /descan?`)) {
+                return;
+            }
+
+            try {
+                const res = await fetch(`/admin/descan-galeri/${encodeURIComponent(id)}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    }
+                });
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    DESCAN_GALERI_ITEMS = Array.isArray(data.items) ? data.items : DESCAN_GALERI_ITEMS;
+                    renderAdminGaleriGrid();
+                    showToast(data.message || 'Foto galeri berhasil dihapus!');
+                } else {
+                    alert(data.message || 'Gagal menghapus foto galeri.');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Terjadi kesalahan jaringan saat menghapus foto galeri.');
+            }
+        }
+
+        async function resetDescanGaleriData() {
+            if (!confirm('Kembalikan seluruh daftar Galeri Desa Cantik ke 8 dokumentasi bawaan BPS?')) {
+                return;
+            }
+
+            const btn = document.getElementById('btnResetDescanGaleri');
+            const originalHtml = btn ? btn.innerHTML : 'Reset Default';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Mereset...';
+            }
+
+            try {
+                const res = await fetch('/admin/descan-galeri/reset', {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    }
+                });
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    DESCAN_GALERI_ITEMS = Array.isArray(data.items) ? data.items : [];
+                    renderAdminGaleriGrid();
+                    showToast(data.message || 'Galeri berhasil dikembalikan ke bawaan BPS.');
+                } else {
+                    alert(data.message || 'Gagal mereset Galeri.');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Terjadi kesalahan jaringan saat mereset Galeri.');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = originalHtml;
                 }
             }
         }
