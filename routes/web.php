@@ -40,15 +40,18 @@ Route::middleware('auth')->group(function () {
     Route::get('/api/descan/users', [AdminController::class, 'getDescanVillageUsers'])->name('api.descan.users.index');
     Route::post('/api/descan/users/save', [AdminController::class, 'saveDescanVillageUser'])->name('api.descan.users.save');
     Route::delete('/api/descan/users/{user}', [AdminController::class, 'deleteDescanVillageUser'])->name('api.descan.users.delete');
+    Route::post('/admin/descan-galeri/save', [AdminController::class, 'saveDescanGaleri'])->name('admin.descan-galeri.save');
+    Route::delete('/admin/descan-galeri/{id}', [AdminController::class, 'deleteDescanGaleri'])->name('admin.descan-galeri.delete');
+    Route::post('/admin/descan-galeri/reset', [AdminController::class, 'resetDescanGaleri'])->name('admin.descan-galeri.reset');
 });
 
-// Dashboard Awal: Tampilan Identik Jejaring Desa Wisata (Jadesta Kemenpar)
+// Halaman Utama: Langsung masuk ke Web Utama (Portal ditiadakan dan masuk ke Beranda)
 Route::get('/', function () {
-    return view('jadesta');
+    return view('dashboard', ['activePage' => (int) request('page', 1)]);
 });
 
 Route::get('/home', function () {
-    return view('jadesta');
+    return view('dashboard', ['activePage' => (int) request('page', 1)]);
 });
 
 // Public PODES API Routes (Integrated with Portal & Admin)
@@ -60,6 +63,7 @@ Route::post('/api/descan/content/save', [AdminController::class, 'saveDescanPubl
 Route::post('/api/descan/upload-image', [AdminController::class, 'uploadDescanImage'])->middleware('auth')->name('descan.api.upload_image');
 Route::post('/api/descan/learning/submit', [AdminController::class, 'submitDescanLearningProgress'])->middleware('auth')->name('descan.api.learning.submit');
 Route::post('/api/descan/learning/upload-material', [AdminController::class, 'uploadDescanMaterialFile'])->middleware('auth')->name('descan.api.learning.upload_material');
+Route::get('/api/descan/galeri', [AdminController::class, 'getDescanGaleriApi'])->name('descan.api.galeri');
 
 // Web Utama: Portal Satu Data, WebGIS & Analitik Kemandirian Desa Madani Kolaka Utara (5 Halaman Modular)
 Route::get('/portal', function () {
