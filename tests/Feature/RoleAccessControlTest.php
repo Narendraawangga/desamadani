@@ -125,7 +125,7 @@ class RoleAccessControlTest extends TestCase
             ->assertDontSee('Portal Desa Madani (133 Desa)', false)
             ->assertSee('<div class="leading-tight">Profile Desa</div>', false)
             ->assertSee('<div class="leading-tight">Galeri Kegiatan</div>', false)
-            ->assertSee('<div class="leading-tight">Mikrolearning</div>', false)
+            ->assertSee('<div class="leading-tight">Microlearning</div>', false)
             ->assertDontSee('>3 Tahap<', false)
             ->assertDontSee('>5 Sub<', false)
             ->assertDontSee('id="descanUsersCountBadge"', false)
@@ -344,6 +344,24 @@ class RoleAccessControlTest extends TestCase
                 ->assertJsonPath('learning_progress.pretest_passed', true)
                 ->assertJsonPath('learning_progress.unlocked_video', true);
 
+            // Re-submitting pretest answers must be rejected (422) and original answers/score stay locked
+            $this->postJson('/api/descan/learning/submit', [
+                'action' => 'pretest',
+                'desa_key' => 'kamisi',
+                'answers' => [
+                    'custom_q1' => 'A',
+                    'custom_q2' => 'D',
+                ],
+            ])->assertStatus(422)
+                ->assertJsonPath('success', false)
+                ->assertJsonPath('locked', true)
+                ->assertJsonPath('learning_progress.pretest_score', 100);
+
+            $this->assertDatabaseHas('descan_mikrolearning_progress', [
+                'desa_key' => 'kamisi',
+                'pretest_score' => 100,
+            ]);
+
             // Step 3 cannot be completed before Step 2 (video watched)
             $this->postJson('/api/descan/learning/submit', [
                 'action' => 'materi_completed',
@@ -438,5 +456,146 @@ class RoleAccessControlTest extends TestCase
         $desaResponse->assertSee('id="masterTabBtn-dashboard"', false);
         $desaResponse->assertSee('id="masterTabContent-dashboard"', false);
         $desaResponse->assertSee('id="monDesaLearningStepsList"', false);
+    }
+
+    public function test_descan_login_and_admin_use_blue_theme_instead_of_burgundy(): void
+    {
+        $loginRes = $this->get('/descan/login');
+        $loginRes->assertOk();
+        $loginRes->assertSee('#1A75BB', false);
+        $loginRes->assertSee('#125488', false);
+        $loginRes->assertDontSee('#7A0C3C', false);
+        $loginRes->assertDontSee('#5A1833', false);
+
+        $bpsAdmin = User::factory()->create([
+            'role' => 'bps_admin',
+            'email' => 'bps-blue@test.local',
+        ]);
+
+        $adminRes = $this->actingAs($bpsAdmin)->get('/descan/admin');
+        $adminRes->assertOk();
+        $adminRes->assertSee('#1A75BB', false);
+        $adminRes->assertSee('#156EB6', false);
+        $adminRes->assertSee('#65B32E', false);
+        $adminRes->assertSee('#F58220', false);
+        $adminRes->assertSee('/images/logo-descan.png', false);
+        $adminRes->assertDontSee('#7A0C3C', false);
+        $adminRes->assertDontSee('#5A1833', false);
+        $adminRes->assertDontSee('bg-emerald-600 hover:bg-emerald-700', false);
+    }
+
+    public function test_descan_profile_editor_saves_and_loads_from_database(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertDatabaseHas('descan_public_contents', [
+            'scope_type' => 'global',
+            'scope_key' => 'global',
+            'section' => 'mikrolearning_module',
+        ]);
+        $this->assertDatabaseHas('descan_public_contents', [
+            'scope_type' => 'village',
+            'scope_key' => 'kamisi',
+            'section' => 'profile',
+        ]);
+
+        $this->postJson('/login', [
+            'login' => 'admin.bps@descan.bps.go.id',
+            'password' => 'BpsKolut2026!',
+        ])->assertOk();
+
+        $saveRes = $this->postJson('/api/descan/content/save', [
+            'desa_key' => 'kamisi',
+            'section' => 'profile',
+            'payload' => [
+                'title' => 'Desa Kamisi Mandiri',
+                'kecamatan' => 'Kodeoha',
+                'intro' => 'Profil terupdate langsung dari database.',
+                'penduduk' => 1650,
+                'kk' => 410,
+                'ikm' => 19,
+            ],
+        ]);
+
+        $saveRes->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('village.profile.title', 'Desa Kamisi Mandiri')
+            ->assertJsonPath('village.profile.penduduk', 1650);
+
+        $profilRes = $this->getJson('/api/descan/profil/kamisi');
+        $profilRes->assertOk()
+            ->assertJsonPath('village.title', 'Desa Kamisi Mandiri')
+            ->assertJsonPath('village.intro', 'Profil terupdate langsung dari database.')
+            ->assertJsonPath('village.stats.penduduk', 1650);
+
+        $this->assertDatabaseHas('descan_village_profiles', [
+            'desa_key' => 'kamisi',
+            'title' => 'Desa Kamisi Mandiri',
+            'penduduk' => 1650,
+            'kk' => 410,
+            'ikm' => 19,
+        ]);
+    }
+
+    public function test_descan_village_without_tourism_hides_destinasi_wisata_section(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->postJson('/login', [
+            'login' => 'admin.bps@descan.bps.go.id',
+            'password' => 'BpsKolut2026!',
+        ])->assertOk();
+
+        // 1. Disabling tourism removes all featured_places from API/public payload
+        $this->postJson('/api/descan/content/save', [
+            'desa_key' => 'malamala',
+            'section' => 'profile',
+            'payload' => [
+                'title' => 'Kelurahan Mala-Mala',
+                'kecamatan' => 'Kodeoha',
+                'has_tourism' => false,
+                'featured_places' => [],
+            ],
+        ])->assertOk();
+
+        $noTourismRes = $this->getJson('/api/descan/profil/malamala');
+        $noTourismRes->assertOk()
+            ->assertJsonPath('village.has_tourism', false)
+            ->assertJsonCount(0, 'village.featured_places');
+
+        $this->assertDatabaseHas('descan_village_profiles', [
+            'desa_key' => 'malamala',
+            'has_tourism' => false,
+        ]);
+
+        // 2. Custom partial list (e.g. 2 items) preserves exact count instead of forcing 4 defaults
+        $this->postJson('/api/descan/content/save', [
+            'desa_key' => 'malamala',
+            'section' => 'profile',
+            'payload' => [
+                'title' => 'Kelurahan Mala-Mala',
+                'kecamatan' => 'Kodeoha',
+                'has_tourism' => true,
+                'featured_places' => [
+                    ['title' => 'Dermaga Mala-Mala', 'subtitle' => 'Pesisir'],
+                    ['title' => 'Sentra Tenun', 'subtitle' => 'IKM Desa'],
+                ],
+            ],
+        ])->assertOk();
+
+        $customRes = $this->getJson('/api/descan/profil/malamala');
+        $customRes->assertOk()
+            ->assertJsonPath('village.has_tourism', true)
+            ->assertJsonCount(2, 'village.featured_places')
+            ->assertJsonPath('village.featured_places.0.title', 'Dermaga Mala-Mala');
+
+        $this->get('/descan/admin')->assertOk()
+            ->assertSee('id="admProfHasTourism"', false)
+            ->assertSee('toggleAdminTourismSection', false)
+            ->assertSee('saveAdminTourismChangeSilently', false);
+
+        $this->get('/descan/menu?desa=malamala')->assertOk()
+            ->assertSee('id="btnPotensiTabDestinasi"', false)
+            ->assertSee('id="profilSectionPotensiHeading"', false);
     }
 }

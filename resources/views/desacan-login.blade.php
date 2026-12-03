@@ -33,10 +33,10 @@
                             light: '#e0f2fe',
                         },
                         descan: {
-                            burgundy: '#7A0C3C',
-                            wine: '#5A1833',
-                            rose: '#9F1239',
-                            blush: '#FFF1F2',
+                            burgundy: '#1A75BB',
+                            wine: '#125488',
+                            rose: '#0284C7',
+                            blush: '#EFF6FF',
                             gold: '#f1c40f',
                             sky: '#38bdf8',
                         }
@@ -52,7 +52,7 @@
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background: radial-gradient(circle at 20% 15%, #3f0e23 0%, #240915 45%, #111827 100%);
+            background: radial-gradient(circle at 20% 15%, #0E2F56 0%, #071A31 45%, #06182E 100%);
             min-height: 100vh;
             overflow-x: hidden;
         }
@@ -81,14 +81,14 @@
         .animate-card-in { animation: fadeSlideUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both; }
         .animate-footer-in { animation: fadeSlideUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both; }
 
-        /* 3. Top Accent Shimmer Bar (Burgundy -> Gold -> Rose) */
+        /* 3. Top Accent Shimmer Bar (Logo Desa Cantik Tricolor: Biru -> Hijau -> Oranye) */
         @keyframes shimmerGradient {
             0% { background-position: 0% 50%; }
             50% { background-position: 100% 50%; }
             100% { background-position: 0% 50%; }
         }
         .animate-shimmer-bar {
-            background: linear-gradient(90deg, #5A1833, #7A0C3C, #f1c40f, #BE185D, #5A1833);
+            background: linear-gradient(90deg, #156EB6, #65B32E, #F58220, #156EB6);
             background-size: 220% 100%;
             animation: shimmerGradient 6s ease infinite;
         }
@@ -136,15 +136,15 @@
 </head>
 <body class="text-slate-800 flex flex-col justify-between p-4 sm:p-6 lg:p-8 min-h-screen selection:bg-amber-200 selection:text-amber-950 relative">
 
-    <!-- Aerial Village Landscape Backdrop + Natural Warm Burgundy Scrim (Referensi /descan) -->
+    <!-- Aerial Village Landscape Backdrop + Desa Cantik Deep Ocean Blue Scrim -->
     <div class="pointer-events-none fixed inset-0 bg-cover bg-center scale-105 opacity-35" style="background-image: url('/images/desa-cantik-hero.jpg');"></div>
-    <div class="pointer-events-none fixed inset-0 bg-gradient-to-b from-[#2b0918]/85 via-[#1e0b14]/75 to-[#0f172a]/92"></div>
-    <div class="pointer-events-none fixed -top-28 -left-24 w-[28rem] h-[28rem] bg-[#BE185D]/20 rounded-full blur-3xl animate-orb-a"></div>
-    <div class="pointer-events-none fixed -bottom-28 -right-24 w-[28rem] h-[28rem] bg-[#f1c40f]/15 rounded-full blur-3xl animate-orb-b"></div>
+    <div class="pointer-events-none fixed inset-0 bg-gradient-to-b from-[#0E4D84]/85 via-[#0A2E52]/78 to-[#06182E]/92"></div>
+    <div class="pointer-events-none fixed -top-28 -left-24 w-[28rem] h-[28rem] bg-[#156EB6]/25 rounded-full blur-3xl animate-orb-a"></div>
+    <div class="pointer-events-none fixed -bottom-28 -right-24 w-[28rem] h-[28rem] bg-[#65B32E]/18 rounded-full blur-3xl animate-orb-b"></div>
 
     <!-- MAIN LOGIN CARD CONTAINER -->
     <main class="relative z-10 w-full max-w-6xl mx-auto my-auto py-1 sm:py-2 animate-card-in">
-        <div class="bg-white rounded-3xl shadow-[0_28px_80px_-15px_rgba(30,8,18,0.65)] border border-[#E8CDD5]/40 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        <div class="bg-white rounded-3xl shadow-[0_28px_80px_-15px_rgba(6,24,46,0.65)] border border-[#BFDBFE]/40 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
             
             <!-- ===================================================================== -->
             <!-- LEFT PANEL: FULL-BLEED CINEMATIC SHOWCASE 6 DESA BINAAN (AUTO-SLIDE)  -->
@@ -157,7 +157,7 @@
                     <img id="heroPhotoLayerB" src="/images/desa/koroha.jpg" alt="Foto Desa Binaan" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-700 opacity-0">
                     <!-- Subtle warm edge gradient scrims so middle photo stays crisp & bright -->
                     <div class="absolute inset-0 bg-gradient-to-b from-slate-950/70 via-slate-900/10 to-slate-950/90 pointer-events-none"></div>
-                    <div class="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[#240915] via-[#240915]/65 to-transparent pointer-events-none"></div>
+                    <div class="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[#071A31] via-[#071A31]/65 to-transparent pointer-events-none"></div>
                 </div>
 
                 <!-- TOP BAR: CLEAN PILL STATUS -->
@@ -177,7 +177,7 @@
                             <span id="sideDesaKecamatanTag" class="px-2.5 py-0.5 rounded-full bg-[#f1c40f]/20 text-[#f1c40f] border border-[#f1c40f]/45 text-[10px] font-extrabold uppercase tracking-wider backdrop-blur-md">
                                 Kec. Kodeoha • Kab. Kolaka Utara
                             </span>
-                            <span id="sideDesaStatusBadge" class="px-2.5 py-0.5 rounded-full bg-[#7A0C3C]/70 text-[#FFF1F2] border border-[#FDA4AF]/45 text-[10px] font-extrabold backdrop-blur-md">
+                            <span id="sideDesaStatusBadge" class="px-2.5 py-0.5 rounded-full bg-[#1A75BB]/75 text-[#EFF6FF] border border-[#93C5FD]/45 text-[10px] font-extrabold backdrop-blur-md">
                                 Terverifikasi BPS (Bahari Mandiri)
                             </span>
                         </div>
@@ -201,10 +201,10 @@
                                 </div>
                             </div>
                             <div class="bg-black/45 backdrop-blur-md border border-white/20 rounded-xl px-3 py-2 flex items-center gap-2">
-                                <i class="bi bi-house-heart-fill text-[#FDA4AF] text-sm hidden sm:inline"></i>
+                                <i class="bi bi-house-heart-fill text-[#93C5FD] text-sm hidden sm:inline"></i>
                                 <div>
                                     <div id="kpiLabel2" class="text-[9px] uppercase tracking-wider text-slate-300 font-bold">Keluarga</div>
-                                    <div id="kpiVal2" class="text-xs sm:text-sm font-black text-[#FDA4AF] font-mono">394 KK</div>
+                                    <div id="kpiVal2" class="text-xs sm:text-sm font-black text-[#93C5FD] font-mono">394 KK</div>
                                 </div>
                             </div>
                             <div class="bg-black/45 backdrop-blur-md border border-white/20 rounded-xl px-3 py-2 flex items-center gap-2">
@@ -222,15 +222,15 @@
             <!-- ===================================================================== -->
             <!-- RIGHT PANEL: FORM LOGIN                                               -->
             <!-- ===================================================================== -->
-            <div class="lg:col-span-5 flex flex-col bg-[#FFFCFA]">
+            <div class="lg:col-span-5 flex flex-col bg-[#FAFCFF]">
                 <!-- Animated Shimmer Gradient Top Line -->
                 <div class="h-1.5 w-full animate-shimmer-bar"></div>
 
                 <div class="p-6 sm:p-8 lg:p-10 flex-1 flex flex-col justify-center">
                     <div class="max-w-md w-full mx-auto">
 
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFF1F2] border border-[#FDA4AF]/70 text-[#7A0C3C] text-[11px] font-bold mb-4">
-                            <i class="bi bi-flower1 text-[#9F1239]"></i>
+                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#156EB6] text-[11px] font-bold mb-4">
+                            <img src="/images/logo-descan.png" alt="Logo Desa Cantik" class="h-4 w-auto object-contain">
                             <span id="txtUnifiedBadge">Portal Terpadu Master Admin BPS &amp; 6 Desa Binaan</span>
                         </div>
 
@@ -252,8 +252,8 @@
                             <div class="group">
                                 <label for="inpEmail" id="lblEmail" class="block text-xs font-bold text-slate-700 mb-1.5">Email / Username Akun</label>
                                 <div class="relative">
-                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-[#7A0C3C] transition-colors text-sm"><i class="bi bi-envelope-fill"></i></span>
-                                    <input type="text" id="inpEmail" name="login" required autocomplete="off" placeholder="admin@bps.go.id atau admin.desa@descan.bps.go.id" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-900 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-[#7A0C3C]/15 focus:border-[#7A0C3C]">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-[#1A75BB] transition-colors text-sm"><i class="bi bi-envelope-fill"></i></span>
+                                    <input type="text" id="inpEmail" name="login" required autocomplete="off" placeholder="admin@bps.go.id atau admin.desa@descan.bps.go.id" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-900 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-[#1A75BB]/15 focus:border-[#1A75BB]">
                                 </div>
                             </div>
 
@@ -261,31 +261,31 @@
                             <div class="group">
                                 <label for="inpPassword" id="lblPassword" class="block text-xs font-bold text-slate-700 mb-1.5">Kata Sandi</label>
                                 <div class="relative">
-                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-[#7A0C3C] transition-colors text-sm"><i class="bi bi-lock-fill"></i></span>
-                                    <input type="password" id="inpPassword" name="password" required autocomplete="new-password" placeholder="Masukkan kata sandi" class="w-full pl-10 pr-12 py-3 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-900 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-[#7A0C3C]/15 focus:border-[#7A0C3C]">
-                                    <button type="button" onclick="togglePassVisibility()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-[#7A0C3C] text-sm cursor-pointer transition-colors" title="Lihat/Sembunyikan Sandi"><i id="eyePassIcon" class="bi bi-eye"></i></button>
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-[#1A75BB] transition-colors text-sm"><i class="bi bi-lock-fill"></i></span>
+                                    <input type="password" id="inpPassword" name="password" required autocomplete="new-password" placeholder="Masukkan kata sandi" class="w-full pl-10 pr-12 py-3 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-900 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-[#1A75BB]/15 focus:border-[#1A75BB]">
+                                    <button type="button" onclick="togglePassVisibility()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-[#1A75BB] text-sm cursor-pointer transition-colors" title="Lihat/Sembunyikan Sandi"><i id="eyePassIcon" class="bi bi-eye"></i></button>
                                 </div>
                             </div>
 
-                            <button type="submit" id="btnMainSubmit" class="group w-full py-3.5 rounded-xl bg-gradient-to-r from-[#5A1833] via-[#7A0C3C] to-[#9F1239] hover:from-[#7B2346] hover:to-[#BE185D] active:scale-[0.99] text-white font-black text-sm shadow-lg shadow-[#5A1833]/25 hover:shadow-xl hover:shadow-[#7A0C3C]/30 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-wait">
+                            <button type="submit" id="btnMainSubmit" class="group w-full py-3.5 rounded-xl bg-gradient-to-r from-[#0E4D84] via-[#156EB6] to-[#1E82D2] hover:from-[#0B3C6D] hover:to-[#156EB6] active:scale-[0.99] text-white font-black text-sm shadow-lg shadow-[#0E4D84]/25 hover:shadow-xl hover:shadow-[#156EB6]/30 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-wait">
                                 <span id="btnSubmitSpinner" class="hidden w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
                                 <span id="btnSubmitText">Masuk ke Dashboard</span>
-                                <i id="btnSubmitArrow" class="bi bi-arrow-right text-sm text-[#f1c40f] transition-transform duration-200 group-hover:translate-x-1"></i>
+                                <i id="btnSubmitArrow" class="bi bi-arrow-right text-sm text-[#F58220] transition-transform duration-200 group-hover:translate-x-1"></i>
                             </button>
                         </form>
 
                         <div class="flex items-center gap-3 my-5 text-[11px] text-slate-400 font-semibold">
-                            <span class="flex-1 h-px bg-[#E8CDD5]"></span><span id="txtOrLabel">atau</span><span class="flex-1 h-px bg-[#E8CDD5]"></span>
+                            <span class="flex-1 h-px bg-[#BFDBFE]"></span><span id="txtOrLabel">atau</span><span class="flex-1 h-px bg-[#BFDBFE]"></span>
                         </div>
 
                         <div class="space-y-3">
-                            <button type="button" onclick="loginAsGuestViewer()" id="btnGuestViewer" class="w-full py-2.5 px-3 rounded-xl bg-[#FFF1F2] hover:bg-[#FCE7F3] active:scale-[0.99] border border-[#FDA4AF]/70 text-[#7A0C3C] font-bold text-xs transition-all cursor-pointer flex items-center justify-center gap-2 shadow-2xs">
-                                <i class="bi bi-eye-fill text-[#9F1239] text-sm"></i>
+                            <button type="button" onclick="loginAsGuestViewer()" id="btnGuestViewer" class="w-full py-2.5 px-3 rounded-xl bg-[#EFF6FF] hover:bg-[#DBEAFE] active:scale-[0.99] border border-[#93C5FD]/70 text-[#1A75BB] font-bold text-xs transition-all cursor-pointer flex items-center justify-center gap-2 shadow-2xs">
+                                <i class="bi bi-eye-fill text-[#0284C7] text-sm"></i>
                                 <span id="txtGuest">Masuk sebagai Tamu</span>
                             </button>
 
                             <div class="text-center pt-1">
-                                <a href="/login" class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 hover:text-[#7A0C3C] transition-colors">
+                                <a href="/login" class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 hover:text-[#1A75BB] transition-colors">
                                     <span>Admin 133 Desa Kabupaten?</span>
                                     <span class="underline">Login Portal Desa Madani</span>
                                     <i class="bi bi-chevron-right text-[10px]"></i>
@@ -300,12 +300,12 @@
     </main>
 
     <!-- FOOTER -->
-    <footer class="relative z-10 w-full max-w-6xl mx-auto text-center text-xs text-rose-100/80 pt-3 animate-footer-in">
+    <footer class="relative z-10 w-full max-w-6xl mx-auto text-center text-xs text-blue-100/80 pt-3 animate-footer-in">
         © 2024–2026 Badan Pusat Statistik Kabupaten Kolaka Utara • Program Desa Cantik (DESCAN)
     </footer>
 
     <!-- Toast Notification (Smooth Slide-Up) -->
-    <div id="loginToast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-2xl bg-[#240915]/95 backdrop-blur-md text-white text-xs font-bold shadow-2xl border border-[#f1c40f]/40 flex items-center gap-2"></div>
+    <div id="loginToast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-2xl bg-[#071A31]/95 backdrop-blur-md text-white text-xs font-bold shadow-2xl border border-[#38bdf8]/40 flex items-center gap-2"></div>
 
     <!-- SCRIPT LOGIC -->
     <script>
@@ -612,8 +612,8 @@
             const txtGuest = document.getElementById('txtGuest');
 
             if (lang === 'en') {
-                if (btnEN) btnEN.className = 'px-2.5 py-1 rounded-full bg-[#5A1833] text-white shadow-xs transition-all cursor-pointer font-bold text-[11px]';
-                if (btnID) btnID.className = 'px-2.5 py-1 rounded-full text-slate-600 hover:text-[#7A0C3C] transition-all cursor-pointer font-bold text-[11px]';
+                if (btnEN) btnEN.className = 'px-2.5 py-1 rounded-full bg-[#125488] text-white shadow-xs transition-all cursor-pointer font-bold text-[11px]';
+                if (btnID) btnID.className = 'px-2.5 py-1 rounded-full text-slate-600 hover:text-[#1A75BB] transition-all cursor-pointer font-bold text-[11px]';
                 if (txtBack) txtBack.textContent = 'Back to 6 Villages';
                 if (txtBadge) txtBadge.textContent = 'Unified Portal for BPS Master Admin & 6 Villages';
                 if (titleEl) titleEl.textContent = 'Sign in to DESCAN Portal';
@@ -624,8 +624,8 @@
                 if (txtOr) txtOr.textContent = 'or';
                 if (txtGuest) txtGuest.textContent = 'Enter as Guest';
             } else {
-                if (btnID) btnID.className = 'px-2.5 py-1 rounded-full bg-[#5A1833] text-white shadow-xs transition-all cursor-pointer font-bold text-[11px]';
-                if (btnEN) btnEN.className = 'px-2.5 py-1 rounded-full text-slate-600 hover:text-[#7A0C3C] transition-all cursor-pointer font-bold text-[11px]';
+                if (btnID) btnID.className = 'px-2.5 py-1 rounded-full bg-[#125488] text-white shadow-xs transition-all cursor-pointer font-bold text-[11px]';
+                if (btnEN) btnEN.className = 'px-2.5 py-1 rounded-full text-slate-600 hover:text-[#1A75BB] transition-all cursor-pointer font-bold text-[11px]';
                 if (txtBack) txtBack.textContent = 'Kembali ke 6 Desa';
                 if (txtBadge) txtBadge.textContent = 'Portal Terpadu Master Admin BPS & 6 Desa Binaan';
                 if (titleEl) titleEl.textContent = 'Masuk ke Portal DESCAN';

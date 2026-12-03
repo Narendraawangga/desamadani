@@ -1149,7 +1149,7 @@
                                     <span class="w-2 h-2 rounded-full bg-amber-500"></span>
                                     <span>Potensi &amp; Pesona Wilayah</span>
                                 </span>
-                                <h2 class="font-sans text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                                <h2 id="profilSectionPotensiHeading" class="font-sans text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
                                     Destinasi &amp; Keunggulan Desa
                                 </h2>
                             </div>
@@ -1159,7 +1159,7 @@
                                 <button type="button" onclick="filterProfilPotensiTab('all')" data-potensi-tab="all" class="potensi-tab-btn px-4 py-2 rounded-full text-xs font-bold bg-[#1b4332] text-white shadow-xs transition cursor-pointer">
                                     Semua
                                 </button>
-                                <button type="button" onclick="filterProfilPotensiTab('destinasi')" data-potensi-tab="destinasi" class="potensi-tab-btn px-4 py-2 rounded-full text-xs font-bold bg-white hover:bg-emerald-50 text-slate-700 border border-slate-200 transition cursor-pointer">
+                                <button type="button" id="btnPotensiTabDestinasi" onclick="filterProfilPotensiTab('destinasi')" data-potensi-tab="destinasi" class="potensi-tab-btn px-4 py-2 rounded-full text-xs font-bold bg-white hover:bg-emerald-50 text-slate-700 border border-slate-200 transition cursor-pointer">
                                     Destinasi Wisata
                                 </button>
                                 <button type="button" onclick="filterProfilPotensiTab('keunggulan')" data-potensi-tab="keunggulan" class="potensi-tab-btn px-4 py-2 rounded-full text-xs font-bold bg-white hover:bg-emerald-50 text-slate-700 border border-slate-200 transition cursor-pointer">
@@ -13558,6 +13558,9 @@ Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara - Satu Data Indonesia
         }
 
         function filterProfilPotensiTab(tabKey) {
+            if (!window._activeProfilHasTourism && tabKey === 'destinasi') {
+                tabKey = 'all';
+            }
             document.querySelectorAll('.potensi-tab-btn').forEach(btn => {
                 if (btn.dataset.potensiTab === tabKey) {
                     btn.className = 'potensi-tab-btn px-4 py-2 rounded-full text-xs font-bold bg-[#1b4332] text-white shadow-xs transition cursor-pointer';
@@ -13573,6 +13576,10 @@ Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara - Satu Data Indonesia
             };
             Object.entries(blocks).forEach(([k, el]) => {
                 if (!el) return;
+                if (k === 'destinasi' && !window._activeProfilHasTourism) {
+                    el.classList.add('hidden');
+                    return;
+                }
                 if (tabKey === 'all' || tabKey === k) {
                     el.classList.remove('hidden');
                 } else {
@@ -13904,30 +13911,44 @@ Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara - Satu Data Indonesia
                 `).join('');
             }
 
-            // B2. Destinasi Wisata & Ikon Desa (4 Image Cards)
+            // B2. Destinasi Wisata & Ikon Desa (hanya tampil jika desa memiliki destinasi wisata)
+            const hasTourism = record.has_tourism !== false && Array.isArray(record.featured_places) && record.featured_places.length > 0;
+            window._activeProfilHasTourism = hasTourism;
+            const dBlock = document.getElementById('profilBlockDestinasi');
+            const dTabBtn = document.getElementById('btnPotensiTabDestinasi');
+            const dHeading = document.getElementById('profilSectionPotensiHeading');
+            if (dBlock) dBlock.classList.toggle('hidden', !hasTourism);
+            if (dTabBtn) dTabBtn.classList.toggle('hidden', !hasTourism);
+            if (dHeading) dHeading.textContent = hasTourism ? 'Destinasi & Keunggulan Desa' : 'Potensi & Keunggulan Desa';
+
             const dEl = document.getElementById('profilDestinasiCards');
-            if (dEl && Array.isArray(record.featured_places)) {
-                dEl.innerHTML = record.featured_places.map((p, idx) => `
-                    <div onclick="selectProfilPlaceCard(${idx})" class="bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-2xs hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col justify-between group cursor-pointer">
-                        <div>
-                            <div class="relative h-44 bg-slate-100 overflow-hidden">
-                                <img src="${p.image || record.hero_image}" alt="${p.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold shadow-xs">
-                                    ${p.metric || 'Ikon Desa'}
-                                </span>
+            if (dEl) {
+                if (!hasTourism) {
+                    dEl.innerHTML = '';
+                    filterProfilPotensiTab('all');
+                } else {
+                    dEl.innerHTML = record.featured_places.map((p, idx) => `
+                        <div onclick="selectProfilPlaceCard(${idx})" class="bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-2xs hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col justify-between group cursor-pointer">
+                            <div>
+                                <div class="relative h-44 bg-slate-100 overflow-hidden">
+                                    <img src="${p.image || record.hero_image}" alt="${p.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                    <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold shadow-xs">
+                                        ${p.metric || 'Ikon Desa'}
+                                    </span>
+                                </div>
+                                <div class="p-4 space-y-1.5">
+                                    <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">${p.subtitle || record.kecamatan}</div>
+                                    <h4 class="font-sans text-sm sm:text-base font-bold text-slate-900 leading-snug group-hover:text-[#1b4332] transition line-clamp-1">${p.title || ''}</h4>
+                                    <p class="text-xs text-slate-500 leading-relaxed line-clamp-2">${p.description || ''}</p>
+                                </div>
                             </div>
-                            <div class="p-4 space-y-1.5">
-                                <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">${p.subtitle || record.kecamatan}</div>
-                                <h4 class="font-sans text-sm sm:text-base font-bold text-slate-900 leading-snug group-hover:text-[#1b4332] transition line-clamp-1">${p.title || ''}</h4>
-                                <p class="text-xs text-slate-500 leading-relaxed line-clamp-2">${p.description || ''}</p>
+                            <div class="px-4 py-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-[#1b4332]">
+                                <span>Lihat Detail</span>
+                                <i class="bi bi-arrow-right group-hover:translate-x-1 transition-transform"></i>
                             </div>
                         </div>
-                        <div class="px-4 py-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-[#1b4332]">
-                            <span>Lihat Detail</span>
-                            <i class="bi bi-arrow-right group-hover:translate-x-1 transition-transform"></i>
-                        </div>
-                    </div>
-                `).join('');
+                    `).join('');
+                }
             }
 
             // B3. Potensi Ekonomi / UMKM (3 Summary Cards)

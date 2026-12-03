@@ -114,5 +114,7 @@ class DatabaseSeeder extends Seeder
                 ]
             );
         }
+
+        \App\Http\Controllers\AdminController::seedBaselineDescanPublicContents();
     }
 }

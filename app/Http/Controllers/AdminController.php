@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\DescanGuidebook;
 use App\Models\DescanMikrolearningProgress;
 use App\Models\DescanPublicContent;
+use App\Models\DescanVillageProfile;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -3376,11 +3377,38 @@ JS;
         }
         $heroImage = !empty($profileOverride['hero_image']) ? (string) $profileOverride['hero_image'] : $base['hero_image'];
 
-        if (!empty($profileOverride['featured_places']) && is_array($profileOverride['featured_places'])) {
-            foreach ($profileOverride['featured_places'] as $idx => $ovPlace) {
-                if (isset($featuredPlaces[$idx]) && is_array($ovPlace)) {
-                    $featuredPlaces[$idx] = array_merge($featuredPlaces[$idx], array_filter($ovPlace, static fn ($val) => $val !== null && $val !== ''));
+        $hasTourism = array_key_exists('has_tourism', $profileOverride)
+            ? filter_var($profileOverride['has_tourism'], FILTER_VALIDATE_BOOLEAN)
+            : !(array_key_exists('featured_places', $profileOverride) && is_array($profileOverride['featured_places']) && count($profileOverride['featured_places']) === 0);
+
+        if (!$hasTourism) {
+            $featuredPlaces = [];
+        } elseif (!empty($profileOverride['featured_places']) && is_array($profileOverride['featured_places'])) {
+            $customPlaces = [];
+            foreach (array_values($profileOverride['featured_places']) as $idx => $ovPlace) {
+                if (!is_array($ovPlace)) {
+                    continue;
                 }
+                $ovTitle = trim((string) ($ovPlace['title'] ?? ''));
+                $ovSub = trim((string) ($ovPlace['subtitle'] ?? ''));
+                $ovDesc = trim((string) ($ovPlace['description'] ?? ''));
+                $ovImg = trim((string) ($ovPlace['image'] ?? ''));
+                if ($ovTitle === '' && $ovSub === '' && $ovDesc === '' && $ovImg === '') {
+                    continue;
+                }
+                $basePlace = $featuredPlaces[$idx] ?? [
+                    'title' => $ovTitle,
+                    'subtitle' => $kecamatan,
+                    'metric' => 'Potensi Desa',
+                    'image' => $heroImage,
+                    'description' => $ovDesc,
+                    'category_type' => $categoryCycle[$idx] ?? 'andalan',
+                ];
+                $customPlaces[] = array_merge($basePlace, array_filter($ovPlace, static fn ($val) => $val !== null && $val !== ''));
+            }
+            $featuredPlaces = $customPlaces;
+            if (empty($featuredPlaces)) {
+                $hasTourism = false;
             }
         }
 
@@ -3432,6 +3460,7 @@ JS;
             'kabupaten' => 'Kabupaten Kolaka Utara',
             'tagline_categories' => $base['tagline_categories'],
             'hero_image' => $heroImage,
+            'has_tourism' => $hasTourism,
             'intro' => $intro,
             'keunggulan' => $defaultKeunggulan,
             'usia_chart' => $usiaChart,
@@ -3841,6 +3870,15 @@ JS;
             }
         }
 
+        if (Schema::hasTable('descan_village_profiles')) {
+            foreach (DescanVillageProfile::all() as $profRow) {
+                if (!isset($villages[$profRow->desa_key]) || !is_array($villages[$profRow->desa_key])) {
+                    $villages[$profRow->desa_key] = [];
+                }
+                $villages[$profRow->desa_key]['profile'] = $profRow->toProfilePayload();
+            }
+        }
+
         if (Schema::hasTable('descan_mikrolearning_progress')) {
             foreach (DescanMikrolearningProgress::all() as $prog) {
                 $learningProgress[$prog->desa_key] = $prog->toApiArray();
@@ -3919,6 +3957,93 @@ JS;
                 'updated_by' => $userId,
             ]
         );
+
+        if ($scopeType === 'village' && $section === 'profile' && Schema::hasTable('descan_village_profiles')) {
+            DescanVillageProfile::upsertFromPayload($scopeKey, $payload, $userId);
+        }
+    }
+
+    /**
+     * Populate baseline DESCAN profiles and unified Mikrolearning curriculum into SQL database if missing.
+     */
+    public static function seedBaselineDescanPublicContents(?int $userId = null): int
+    {
+        if (!Schema::hasTable('descan_public_contents')) {
+            return 0;
+        }
+
+        $seeded = 0;
+
+        $globalRow = DescanPublicContent::firstOrCreate(
+            [
+                'scope_type' => 'global',
+                'scope_key' => 'global',
+                'section' => 'mikrolearning_module',
+            ],
+            [
+                'payload' => self::defaultDescanMicrolearningModule(),
+                'updated_by' => $userId,
+            ]
+        );
+        if ($globalRow->wasRecentlyCreated) {
+            $seeded++;
+        }
+
+        $controller = new self();
+        $profilJson = $controller->getDescanProfil('all')->getData(true);
+        $villages = is_array($profilJson['villages'] ?? null) ? $profilJson['villages'] : [];
+
+        foreach ($villages as $key => $v) {
+            if (!is_array($v)) {
+                continue;
+            }
+            $stats = is_array($v['stats'] ?? null) ? $v['stats'] : [];
+            $profilePayload = [
+                'title' => (string) ($v['title'] ?? ''),
+                'kecamatan' => (string) ($v['kecamatan'] ?? ''),
+                'hero_image' => (string) ($v['hero_image'] ?? ''),
+                'intro' => (string) ($v['intro'] ?? ''),
+                'penduduk' => (int) ($stats['penduduk'] ?? 0),
+                'kk' => (int) ($stats['kk'] ?? 0),
+                'luas' => (string) ($stats['luas'] ?? ''),
+                'dusun' => (int) ($stats['dusun'] ?? 3),
+                'rt' => (int) ($stats['rt'] ?? 8),
+                'komoditas' => (string) ($stats['komoditas'] ?? ''),
+                'topografi' => (string) ($stats['topografi'] ?? ''),
+                'ikm' => (int) ($stats['ikm'] ?? 0),
+                'bumdes' => (int) ($stats['bumdes'] ?? 1),
+                'usia_chart' => is_array($v['usia_chart'] ?? null) ? $v['usia_chart'] : [26, 48, 17, 9],
+                'has_tourism' => (bool) ($v['has_tourism'] ?? true),
+                'featured_places' => is_array($v['featured_places'] ?? null) ? array_slice($v['featured_places'], 0, 4) : [],
+                'keunggulan' => is_array($v['keunggulan'] ?? null) ? array_slice($v['keunggulan'], 0, 4) : [],
+                'video_title' => '',
+                'video_url' => '',
+            ];
+
+            $row = DescanPublicContent::firstOrCreate(
+                [
+                    'scope_type' => 'village',
+                    'scope_key' => (string) $key,
+                    'section' => 'profile',
+                ],
+                [
+                    'payload' => $profilePayload,
+                    'updated_by' => $userId,
+                ]
+            );
+            if ($row->wasRecentlyCreated) {
+                $seeded++;
+            }
+
+            if (Schema::hasTable('descan_village_profiles')) {
+                $existingProfile = DescanVillageProfile::where('desa_key', (string) $key)->first();
+                if (!$existingProfile) {
+                    DescanVillageProfile::upsertFromPayload((string) $key, $profilePayload, $userId);
+                }
+            }
+        }
+
+        return $seeded;
     }
 
     /**
@@ -4359,6 +4484,15 @@ JS;
         $action = $validated['action'];
 
         if ($action === 'pretest') {
+            if (!empty($progress['pretest_completed_at'])) {
+                return response()->json([
+                    'success' => false,
+                    'locked' => true,
+                    'learning_progress' => $progress,
+                    'message' => 'Jawaban Pretest sudah dikirim dan dikunci. Jawaban tidak dapat diubah kembali.',
+                ], 422);
+            }
+
             $questions = $module['pretest_questions'] ?? [];
             $answers = is_array($validated['answers'] ?? null) ? $validated['answers'] : [];
             $total = count($questions);
