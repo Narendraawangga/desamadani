@@ -773,7 +773,7 @@
         <!-- ============================================================== -->
         <!-- 1. HERO SECTION: CLEAN, WELCOMING & HIGH CONTRAST              -->
         <!-- ============================================================== -->
-        <section id="beranda" class="relative w-full min-h-[92vh] sm:min-h-screen flex flex-col justify-between items-center overflow-hidden pt-24 sm:pt-28 pb-10 select-none">
+        <section id="beranda" class="relative w-full min-h-[92vh] sm:min-h-screen flex flex-col justify-center items-center overflow-hidden pt-12 pb-12 select-none">
             
             <!-- Aerial Drone Indonesian Village Photo -->
             <div class="absolute inset-0 bg-cover bg-center pointer-events-none transition-transform duration-1000 scale-102" style="background-image: url('/images/desa-cantik-hero.jpg');"></div>
@@ -784,17 +784,8 @@
             <!-- Soft Ambient Sunrise Glow -->
             <div class="absolute right-[8%] top-[25%] w-80 h-80 rounded-full bg-amber-400/20 blur-3xl pointer-events-none mix-blend-screen"></div>
 
-            <!-- Spacer Top -->
-            <div class="h-4 sm:h-8"></div>
-
             <!-- Center Content -->
             <div class="relative z-10 w-full max-w-4xl mx-auto px-6 text-center space-y-4 my-auto animate-in fade-in zoom-in-95 duration-700">
-                
-                <!-- Hero Subtitle Label -->
-                <div class="inline-flex items-center text-white text-xs font-bold drop-shadow-[0_2px_8px_rgba(0,0,0,0.75)]">
-                    <span>BPS Kabupaten Kolaka Utara &bull; Desa Cinta Statistik 2026</span>
-                </div>
-
                 <!-- Typographic Headline: Selamat Datang in cursive + DESA CANTIK in bold golden condensed -->
                 <div class="relative inline-block mx-auto select-none pt-1 sm:pt-2">
                     <div class="font-handwriting text-3xl sm:text-5xl md:text-6xl text-white font-bold -rotate-3 sm:-rotate-4 tracking-normal drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)] mb-[-0.65rem] sm:mb-[-1.1rem] text-left pl-3 sm:pl-6">
@@ -805,6 +796,9 @@
                     </h1>
                 </div>
             </div>
+
+            <!-- Seamless Soft Gradient Transition uniting hero photo into white section below -->
+            <div class="absolute -bottom-1 left-0 right-0 h-24 sm:h-32 bg-gradient-to-t from-white via-white/65 to-transparent pointer-events-none z-20"></div>
         </section>
 
         <!-- ============================================================== -->
@@ -1313,78 +1307,48 @@
         </section>
 
         <!-- ============================================================== -->
-        <!-- 3. DATA & INDIKATOR PODES: CLEAN METRICS & INSIGHTS            -->
+        <!-- 3. TENTANG PROGRAM DESA CANTIK (INFORMASI RESMI DESCAN)        -->
         <!-- ============================================================== -->
         <section id="data" class="scroll-mt-20 w-full max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 py-14 sm:py-20 space-y-8 border-t border-slate-200/70">
 
             <!-- Section Header -->
             <div class="text-center max-w-2xl mx-auto space-y-2.5">
                 <span class="px-3.5 py-1 rounded-full bg-[#EFF6FF] text-[#1A75BB] text-[11px] font-black uppercase tracking-wider border border-[#93C5FD]/60 inline-flex items-center gap-1.5">
-                    <i class="bi bi-database-check"></i>
-                    <span>Satu Data Desa Binaan</span>
+                    <i class="bi bi-info-circle-fill"></i>
+                    <span>Tentang Program Desa Cantik</span>
                 </span>
                 <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-                    Ringkasan Statistik 6 Desa Binaan
+                    Mengenal Program Desa Cantik
                 </h2>
                 <p class="text-xs sm:text-sm text-slate-500 leading-relaxed font-medium">
-                    Sintesis komparatif data potensi desa (PODES 2025) di 6 desa binaan BPS Kabupaten Kolaka Utara.
+                    Program Desa Cinta Statistik (DESCAN) merupakan inisiatif pembinaan Badan Pusat Statistik (BPS) untuk membangun kapasitas, literasi, dan kemandirian pengelolaan data statistik di tingkat desa.
                 </p>
             </div>
 
-            <!-- 4 Quick Metric Cards -->
+            <!-- 4 Pilar Informasi Desa Cantik -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
                 <div class="h-full p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:shadow-md transition flex flex-col justify-between">
-                    <div class="text-[10.5px] font-black text-slate-400 uppercase tracking-wider">Desa Binaan</div>
-                    <div class="text-2xl sm:text-3xl font-black text-[#1A75BB] mt-1.5">6 Desa</div>
-                    <div class="text-[11px] text-slate-500 mt-1">Kec. Kodeoha &amp; Tiwu</div>
+                    <div class="text-[10.5px] font-black text-slate-400 uppercase tracking-wider">Pengertian</div>
+                    <div class="text-lg sm:text-xl font-black text-[#1A75BB] mt-1.5 leading-snug">Desa Cinta Statistik</div>
+                    <div class="text-[11px] text-slate-500 mt-1.5">Program pembinaan statistik sektoral desa oleh BPS</div>
                 </div>
                 <div class="h-full p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:shadow-md transition flex flex-col justify-between">
-                    <div class="text-[10.5px] font-black text-slate-400 uppercase tracking-wider">Kepala Keluarga</div>
-                    <div class="text-2xl sm:text-3xl font-black text-slate-900 mt-1.5">2.426 KK</div>
-                    <div class="text-[11px] text-emerald-700 font-bold mt-1">100% Terdata Lengkap</div>
+                    <div class="text-[10.5px] font-black text-slate-400 uppercase tracking-wider">Tujuan Utama</div>
+                    <div class="text-lg sm:text-xl font-black text-slate-900 mt-1.5 leading-snug">Kemandirian Data</div>
+                    <div class="text-[11px] text-emerald-700 font-bold mt-1.5">Aparatur desa mampu kelola data mandiri</div>
                 </div>
                 <div class="h-full p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:shadow-md transition flex flex-col justify-between">
-                    <div class="text-[10.5px] font-black text-slate-400 uppercase tracking-wider">Jumlah Penduduk</div>
-                    <div class="text-2xl sm:text-3xl font-black text-blue-700 mt-1.5">8.734 Jiwa</div>
-                    <div class="text-[11px] text-slate-500 mt-1">Cakupan Kependudukan</div>
+                    <div class="text-[10.5px] font-black text-slate-400 uppercase tracking-wider">Penggerak Lokal</div>
+                    <div class="text-lg sm:text-xl font-black text-[#1A75BB] mt-1.5 leading-snug">Agen Statistik Desa</div>
+                    <div class="text-[11px] text-slate-500 mt-1.5">Perangkat &amp; kader terlatih pendampingan BPS</div>
                 </div>
                 <div class="h-full p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:shadow-md transition flex flex-col justify-between">
-                    <div class="text-[10.5px] font-black text-slate-400 uppercase tracking-wider">Evaluasi Mandiri LKE</div>
-                    <div class="text-2xl sm:text-3xl font-black text-amber-600 mt-1.5">88.50</div>
-                    <div class="text-[11px] text-amber-700 font-bold mt-1">Predikat: Sangat Baik</div>
+                    <div class="text-[10.5px] font-black text-slate-400 uppercase tracking-wider">Acuan Nasional</div>
+                    <div class="text-lg sm:text-xl font-black text-emerald-700 mt-1.5 leading-snug">Satu Data Indonesia</div>
+                    <div class="text-[11px] text-slate-500 mt-1.5">Berbasis standar metadata &amp; definisi baku</div>
                 </div>
             </div>
 
-            <!-- 3 Concise Insight Boxes -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch text-xs">
-                <div class="h-full p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:shadow-sm transition flex items-start gap-3.5">
-                    <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/70 flex items-center justify-center font-bold shrink-0">
-                        <i class="bi bi-shield-check text-sm"></i>
-                    </div>
-                    <div>
-                        <h4 class="font-bold text-slate-800">Standar Satu Data Indonesia</h4>
-                        <p class="text-slate-500 mt-1 leading-relaxed font-medium">Seluruh data telah disinkronkan dengan kaidah metadata statistik resmi BPS.</p>
-                    </div>
-                </div>
-                <div class="h-full p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:shadow-sm transition flex items-start gap-3.5">
-                    <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 border border-blue-200/70 flex items-center justify-center font-bold shrink-0">
-                        <i class="bi bi-graph-up-arrow text-sm"></i>
-                    </div>
-                    <div>
-                        <h4 class="font-bold text-slate-800">Potensi Unggulan Daerah</h4>
-                        <p class="text-slate-500 mt-1 leading-relaxed font-medium">Komoditas kakao, cengkeh, minyak nilam, dan perikanan terdata secara komprehensif.</p>
-                    </div>
-                </div>
-                <div class="h-full p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:shadow-sm transition flex items-start gap-3.5">
-                    <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-700 border border-purple-200/70 flex items-center justify-center font-bold shrink-0">
-                        <i class="bi bi-journal-text text-sm"></i>
-                    </div>
-                    <div>
-                        <h4 class="font-bold text-slate-800">Monografi Siap Pakai</h4>
-                        <p class="text-slate-500 mt-1 leading-relaxed font-medium">Tersedia dokumen monografi dan publikasi sektoral siap baca dan unduh di portal desa.</p>
-                    </div>
-                </div>
-            </div>
         </section>
 
     </main>
