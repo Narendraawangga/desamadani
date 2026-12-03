@@ -32,6 +32,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/api/descan/users', [AdminController::class, 'getDescanVillageUsers'])->name('api.descan.users.index');
     Route::post('/api/descan/users/save', [AdminController::class, 'saveDescanVillageUser'])->name('api.descan.users.save');
     Route::delete('/api/descan/users/{user}', [AdminController::class, 'deleteDescanVillageUser'])->name('api.descan.users.delete');
+    Route::post('/admin/descan-galeri/save', [AdminController::class, 'saveDescanGaleri'])->name('admin.descan-galeri.save');
+    Route::delete('/admin/descan-galeri/{id}', [AdminController::class, 'deleteDescanGaleri'])->name('admin.descan-galeri.delete');
+    Route::post('/admin/descan-galeri/reset', [AdminController::class, 'resetDescanGaleri'])->name('admin.descan-galeri.reset');
 });
 
 // Dashboard Awal: Tampilan Identik Jejaring Desa Wisata (Jadesta Kemenpar)
@@ -50,6 +53,7 @@ Route::get('/api/descan/profil/{desaKey?}', [AdminController::class, 'getDescanP
 Route::get('/api/descan/content/{desaKey?}', [AdminController::class, 'getDescanPublicContent'])->name('descan.api.content');
 Route::post('/api/descan/content/save', [AdminController::class, 'saveDescanPublicContent'])->middleware('auth')->name('descan.api.content.save');
 Route::post('/api/descan/upload-image', [AdminController::class, 'uploadDescanImage'])->middleware('auth')->name('descan.api.upload_image');
+Route::get('/api/descan/galeri', [AdminController::class, 'getDescanGaleriApi'])->name('descan.api.galeri');
 
 // Web Utama: Portal Satu Data, WebGIS & Analitik Kemandirian Desa Madani Kolaka Utara (5 Halaman Modular)
 Route::get('/portal', function () {

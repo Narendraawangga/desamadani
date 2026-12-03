@@ -87,6 +87,12 @@
                             <span>Ringkasan Portal</span>
                         </span>
                     </button>
+                    <button type="button" onclick="switchAdminTab('galeri')" id="tabBtnGaleri" class="sidebar-nav-link w-100 text-start">
+                        <span class="d-flex align-items-center gap-2.5">
+                            <i class="bi bi-images fs-6"></i>
+                            <span>Galeri Desa Cantik</span>
+                        </span>
+                    </button>
                 @endif
                 @if($admin->isAdmin())
                     <button type="button" onclick="openSyncSpreadsheetModal()" class="sidebar-nav-link w-100 text-start">
