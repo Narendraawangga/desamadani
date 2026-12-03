@@ -815,9 +815,9 @@
                 </a>
             </div>
 
-            <!-- Sisi Kanan: Menu Navigasi Merapat ke Kanan + Bahasa -->
-            <div class="flex items-center gap-5 sm:gap-6 lg:gap-8 shrink-0">
-                <nav class="hidden md:flex items-center gap-5 sm:gap-6 lg:gap-8 text-xs font-bold text-slate-600 whitespace-nowrap shrink-0">
+            <!-- Sisi Kanan: Menu Navigasi Merapat ke Kanan + Bahasa + Tombol Login -->
+            <div class="flex items-center gap-3 sm:gap-4 lg:gap-6 shrink-0">
+                <nav class="hidden md:flex items-center gap-4 lg:gap-6 text-xs font-bold text-slate-600 whitespace-nowrap shrink-0">
                     <a href="/portal" id="navLinkPage1" onclick="window.onNavClick(event, 1, '/portal')" class="portal-nav-link hover:text-[#3B4D3B] transition py-1 relative {{ $curPage === 1 ? 'active' : '' }}">
                         Beranda
                     </a>
@@ -865,9 +865,15 @@
                     </div>
                 </nav>
 
-                <div class="flex items-center bg-white/80 rounded-full p-0.5 text-xs font-bold border border-[#DCE3DD] shrink-0 shadow-2xs">
-                    <button type="button" id="btnLangID" onclick="window.setPortalLanguage('id')" class="px-2 py-0.5 rounded-full bg-[#3B4D3B] text-white shadow-2xs transition-all cursor-pointer font-bold text-[11px]">ID</button>
-                    <button type="button" id="btnLangEN" onclick="window.setPortalLanguage('en')" class="px-2 py-0.5 rounded-full text-slate-600 hover:text-[#0b2545] transition-all cursor-pointer font-bold text-[11px]">EN</button>
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <div class="flex items-center bg-white/80 rounded-full p-0.5 text-xs font-bold border border-[#DCE3DD] shrink-0 shadow-2xs">
+                        <button type="button" id="btnLangID" onclick="window.setPortalLanguage('id')" class="px-2 py-0.5 rounded-full bg-[#3B4D3B] text-white shadow-2xs transition-all cursor-pointer font-bold text-[11px]">ID</button>
+                        <button type="button" id="btnLangEN" onclick="window.setPortalLanguage('en')" class="px-2 py-0.5 rounded-full text-slate-600 hover:text-[#0b2545] transition-all cursor-pointer font-bold text-[11px]">EN</button>
+                    </div>
+
+                    <a href="{{ url('/login') }}" id="portalNavLoginBtn" class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#15803d] hover:bg-[#166534] text-white font-bold text-xs shadow-sm hover:shadow transition-all whitespace-nowrap shrink-0 cursor-pointer">
+                        <span>{{ Auth::check() ? 'Dashboard' : 'Login' }}</span>
+                    </a>
                 </div>
             </div>
         </div>

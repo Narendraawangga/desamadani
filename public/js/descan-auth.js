@@ -416,28 +416,28 @@ function getBpsMaterials() {
     try {
         const stored = localStorage.getItem('descan_bps_materials');
         if (stored) return JSON.parse(stored);
-    } catch(e) {}
+    } catch (e) { }
     return DEFAULT_BPS_MATERIALS;
 }
 
 function saveBpsMaterials(materials) {
     try {
         localStorage.setItem('descan_bps_materials', JSON.stringify(materials));
-    } catch(e) {}
+    } catch (e) { }
 }
 
 function getBpsVideos() {
     try {
         const stored = localStorage.getItem('descan_bps_videos');
         if (stored) return JSON.parse(stored);
-    } catch(e) {}
+    } catch (e) { }
     return DEFAULT_BPS_VIDEOS;
 }
 
 function saveBpsVideos(videos) {
     try {
         localStorage.setItem('descan_bps_videos', JSON.stringify(videos));
-    } catch(e) {}
+    } catch (e) { }
 }
 
 
@@ -460,12 +460,12 @@ function approveVillageOutput(outputId, verifierName) {
     const outputs = getVillageOutputs();
     const idx = outputs.findIndex(o => o.id === outputId);
     if (idx === -1) return { success: false, message: 'Dokumen tidak ditemukan.' };
-    
+
     outputs[idx].status = DESCAN_STATUS.APPROVED;
     outputs[idx].verifiedAt = new Date().toISOString();
     outputs[idx].verifiedBy = verifierName || 'Tim Pembina BPS Kolut';
     delete outputs[idx].bpsNotes;
-    
+
     saveVillageOutputs(outputs);
     return { success: true, item: outputs[idx] };
 }
@@ -477,12 +477,12 @@ function rejectVillageOutput(outputId, revisionNote, verifierName) {
     const outputs = getVillageOutputs();
     const idx = outputs.findIndex(o => o.id === outputId);
     if (idx === -1) return { success: false, message: 'Dokumen tidak ditemukan.' };
-    
+
     outputs[idx].status = DESCAN_STATUS.REVISION;
     outputs[idx].bpsNotes = revisionNote.trim();
     outputs[idx].rejectedAt = new Date().toISOString();
     outputs[idx].verifiedBy = verifierName || 'Tim Pembina BPS Kolut';
-    
+
     saveVillageOutputs(outputs);
     return { success: true, item: outputs[idx] };
 }
@@ -502,7 +502,7 @@ function submitVillageOutput(outputData) {
             return { success: true, item: outputs[idx], isUpdate: true };
         }
     }
-    
+
     const newOutput = {
         ...outputData,
         id: outputData.id || ('out-' + Date.now()),
@@ -518,14 +518,14 @@ function getVillageOutputs() {
     try {
         const stored = localStorage.getItem('descan_village_outputs');
         if (stored) return JSON.parse(stored);
-    } catch(e) {}
+    } catch (e) { }
     return DEFAULT_VILLAGE_OUTPUTS;
 }
 
 function saveVillageOutputs(outputs) {
     try {
         localStorage.setItem('descan_village_outputs', JSON.stringify(outputs));
-    } catch(e) {}
+    } catch (e) { }
 }
 
 function getDescanAuth() {
@@ -598,7 +598,7 @@ function autoLoginDesa(desaKey, role) {
         try {
             localStorage.setItem('descan_auth_session', JSON.stringify(sessionPayload));
             sessionStorage.setItem('descan_auth_session', JSON.stringify(sessionPayload));
-        } catch(e) {}
+        } catch (e) { }
         return sessionPayload;
     }
     return null;

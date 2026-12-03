@@ -2,13 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DescanGuidebook;
+use App\Models\DescanMikrolearningProgress;
+use App\Models\DescanPublicContent;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AdminController extends Controller
 {
@@ -342,6 +347,7 @@ class AdminController extends Controller
                 'message' => "Data Tabel {$table} untuk Desa {$desa} (Kec. {$kecamatan}) berhasil diperbarui dan langsung disinkronkan ke /portal/peta!",
                 'synced_to_portal' => $syncResult['success'] ?? true,
                 'sync_detail' => $syncResult['message'] ?? '',
+                'portal_aggregate' => self::getPortalAggregateSummary(),
             ]);
         }
 
@@ -391,53 +397,7 @@ class AdminController extends Controller
 
         // 1. Jika ada data spesifik yang diupdate, perbarui langsung record terkait
         if ($kecamatan && $desa && $newValues !== null) {
-            $cleanKec = strtoupper(str_replace([' ', '-', '_'], '', $kecamatan));
-            $cleanDesa = strtoupper(preg_replace('/^(DESA|KELURAHAN)\s+/i', '', trim($desa)));
-
-            // Update di $complete['desa']
-            foreach ($complete['desa'] as &$d) {
-                $dKec = strtoupper(str_replace([' ', '-', '_'], '', $d['kecamatan'] ?? ''));
-                $dDesa = strtoupper(preg_replace('/^(DESA|KELURAHAN)\s+/i', '', trim($d['nama'] ?? '')));
-                if (($dKec === $cleanKec || strtoupper($d['kecamatan'] ?? '') === $kecamatan) &&
-                    ($dDesa === $cleanDesa || strtoupper($d['nama'] ?? '') === $desa)) {
-                    $this->applyValuesToCompleteDesa($d, $module, $table, $newValues);
-                    break;
-                }
-            }
-            unset($d);
-
-            // Update di $complete['kecamatan'][$kec]['desa_list']
-            $matchingKecKey = null;
-            foreach (array_keys($complete['kecamatan'] ?? []) as $kKey) {
-                if (str_replace([' ', '-', '_'], '', strtoupper($kKey)) === $cleanKec) {
-                    $matchingKecKey = $kKey;
-                    break;
-                }
-            }
-            if ($matchingKecKey && isset($complete['kecamatan'][$matchingKecKey]['desa_list'])) {
-                foreach ($complete['kecamatan'][$matchingKecKey]['desa_list'] as &$d) {
-                    $dDesa = strtoupper(preg_replace('/^(DESA|KELURAHAN)\s+/i', '', trim($d['nama'] ?? '')));
-                    if ($dDesa === $cleanDesa || strtoupper($d['nama'] ?? '') === $desa) {
-                        $this->applyValuesToCompleteDesa($d, $module, $table, $newValues);
-                        break;
-                    }
-                }
-                unset($d);
-            }
-
-            // Update di $complete['desaList'] (format camelCase untuk PresisiEngine)
-            if (!empty($complete['desaList'])) {
-                foreach ($complete['desaList'] as &$d) {
-                    $dKec = strtoupper(str_replace([' ', '-', '_'], '', $d['kecamatan'] ?? ''));
-                    $dDesa = strtoupper(preg_replace('/^(DESA|KELURAHAN)\s+/i', '', trim($d['nama'] ?? '')));
-                    if (($dKec === $cleanKec || strtoupper($d['kecamatan'] ?? '') === $kecamatan) &&
-                        ($dDesa === $cleanDesa || strtoupper($d['nama'] ?? '') === $desa)) {
-                        $this->applyValuesToDesaListItem($d, $module, $table, $newValues);
-                        break;
-                    }
-                }
-                unset($d);
-            }
+            $this->applySingleDesaRecordToComplete($complete, $module, $table, $kecamatan, $desa, $newValues);
         }
 
         // 2. Rekalkulasi agregat seluruh kecamatan dan kabupaten
@@ -453,6 +413,106 @@ class AdminController extends Controller
             'success' => true,
             'message' => 'Dataset resmi /portal/peta berhasil disinkronkan (15 Kecamatan & 133 Desa).',
         ];
+    }
+
+    /**
+     * Batch-sync multiple updated PODES rows from Excel import into portal dataset and recalculate aggregates.
+     *
+     * @param array<int, array{kecamatan: string, desa: string, values: array<string, mixed>}> $updatedRows
+     * @return array<string, mixed>
+     */
+    private function syncBatchPodesRowsToPortal(string $module, string $table, array $updatedRows): array
+    {
+        $completeJsonPath = public_path('data/podes_kolut_complete_2025.json');
+        $completeJsPath = public_path('data/podes_kolut_complete_2025.js');
+        if (!file_exists($completeJsonPath)) {
+            return ['success' => false, 'message' => 'File podes_kolut_complete_2025.json tidak ditemukan.'];
+        }
+
+        $complete = json_decode(file_get_contents($completeJsonPath), true) ?: [];
+        if (empty($complete['desa'])) {
+            return ['success' => false, 'message' => 'Struktur desa pada complete JSON kosong.'];
+        }
+
+        foreach ($updatedRows as $entry) {
+            $this->applySingleDesaRecordToComplete(
+                $complete,
+                $module,
+                $table,
+                (string) ($entry['kecamatan'] ?? ''),
+                (string) ($entry['desa'] ?? ''),
+                is_array($entry['values'] ?? null) ? $entry['values'] : []
+            );
+        }
+
+        $this->recalculateCompleteAggregates($complete);
+        file_put_contents($completeJsonPath, json_encode($complete, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        $this->compileCompleteJs($complete, $completeJsPath);
+
+        return [
+            'success' => true,
+            'message' => 'Dataset portal berhasil diperbarui secara batch dari impor Excel PODES.',
+        ];
+    }
+
+    /**
+     * Apply updated values for one village across all complete dataset collections.
+     *
+     * @param array<string, mixed> $complete
+     * @param array<string, mixed> $newValues
+     */
+    private function applySingleDesaRecordToComplete(
+        array &$complete,
+        ?string $module,
+        ?string $table,
+        string $kecamatan,
+        string $desa,
+        array $newValues
+    ): void {
+        $cleanKec = strtoupper(str_replace([' ', '-', '_'], '', $kecamatan));
+        $cleanDesa = strtoupper(preg_replace('/^(DESA|KELURAHAN)\s+/i', '', trim($desa)));
+
+        foreach ($complete['desa'] as &$d) {
+            $dKec = strtoupper(str_replace([' ', '-', '_'], '', $d['kecamatan'] ?? ''));
+            $dDesa = strtoupper(preg_replace('/^(DESA|KELURAHAN)\s+/i', '', trim($d['nama'] ?? '')));
+            if (($dKec === $cleanKec || strtoupper($d['kecamatan'] ?? '') === $kecamatan) &&
+                ($dDesa === $cleanDesa || strtoupper($d['nama'] ?? '') === $desa)) {
+                $this->applyValuesToCompleteDesa($d, $module, $table, $newValues);
+                break;
+            }
+        }
+        unset($d);
+
+        $matchingKecKey = null;
+        foreach (array_keys($complete['kecamatan'] ?? []) as $kKey) {
+            if (str_replace([' ', '-', '_'], '', strtoupper($kKey)) === $cleanKec) {
+                $matchingKecKey = $kKey;
+                break;
+            }
+        }
+        if ($matchingKecKey && isset($complete['kecamatan'][$matchingKecKey]['desa_list'])) {
+            foreach ($complete['kecamatan'][$matchingKecKey]['desa_list'] as &$d) {
+                $dDesa = strtoupper(preg_replace('/^(DESA|KELURAHAN)\s+/i', '', trim($d['nama'] ?? '')));
+                if ($dDesa === $cleanDesa || strtoupper($d['nama'] ?? '') === $desa) {
+                    $this->applyValuesToCompleteDesa($d, $module, $table, $newValues);
+                    break;
+                }
+            }
+            unset($d);
+        }
+
+        if (!empty($complete['desaList'])) {
+            foreach ($complete['desaList'] as &$d) {
+                $dKec = strtoupper(str_replace([' ', '-', '_'], '', $d['kecamatan'] ?? ''));
+                $dDesa = strtoupper(preg_replace('/^(DESA|KELURAHAN)\s+/i', '', trim($d['nama'] ?? '')));
+                if (($dKec === $cleanKec || strtoupper($d['kecamatan'] ?? '') === $kecamatan) &&
+                    ($dDesa === $cleanDesa || strtoupper($d['nama'] ?? '') === $desa)) {
+                    $this->applyValuesToDesaListItem($d, $module, $table, $newValues);
+                    break;
+                }
+            }
+            unset($d);
+        }
     }
 
     /**
@@ -546,9 +606,17 @@ class AdminController extends Controller
         if (str_contains($modUpper, 'KEPENDUDUKAN') && $table === '2.1') {
             if (isset($newValues['B']) && is_numeric($newValues['B'])) $d['demografi']['penduduk_l'] = (int) $newValues['B'];
             if (isset($newValues['C']) && is_numeric($newValues['C'])) $d['demografi']['penduduk_p'] = (int) $newValues['C'];
-            if (isset($newValues['D']) && is_numeric($newValues['D'])) $d['demografi']['penduduk_total'] = (int) $newValues['D'];
+            if (isset($newValues['D']) && is_numeric($newValues['D'])) {
+                $d['demografi']['penduduk_total'] = (int) $newValues['D'];
+            } elseif (isset($newValues['B']) || isset($newValues['C'])) {
+                $d['demografi']['penduduk_total'] = (int) ($d['demografi']['penduduk_l'] ?? 0) + (int) ($d['demografi']['penduduk_p'] ?? 0);
+            }
             if (isset($newValues['F']) && is_numeric($newValues['F'])) $d['demografi']['kepadatan_km2'] = (float) $newValues['F'];
-            if (isset($newValues['G']) && is_numeric($newValues['G'])) $d['demografi']['sex_ratio'] = (float) $newValues['G'];
+            if (isset($newValues['G']) && is_numeric($newValues['G'])) {
+                $d['demografi']['sex_ratio'] = (float) $newValues['G'];
+            } elseif ((int) ($d['demografi']['penduduk_p'] ?? 0) > 0 && (isset($newValues['B']) || isset($newValues['C']))) {
+                $d['demografi']['sex_ratio'] = round(((int) ($d['demografi']['penduduk_l'] ?? 0) / (int) $d['demografi']['penduduk_p']) * 100, 1);
+            }
         }
 
         // 10. Status Pemerintahan (Tabel 1.1)
@@ -1528,6 +1596,1241 @@ JS;
     }
 
     /**
+     * Upload a new or replacement PODES Excel (.xlsx/.xls) workbook into storage/app/podes_raw
+     * and trigger catalog/table/portal synchronization when valid.
+     */
+    public function uploadPodesExcel(Request $request): JsonResponse|\Illuminate\Http\RedirectResponse
+    {
+        $authUser = Auth::user();
+        if (!($authUser instanceof User) || $authUser->isOperatorDesa() || $authUser->isAdminBps()) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Hanya Administrator Desa Madani yang diizinkan mengunggah file master Excel PODES.',
+                ], 403);
+            }
+
+            return back()->withErrors(['excel_file' => 'Hanya Administrator Desa Madani yang diizinkan mengunggah file Excel PODES.']);
+        }
+
+        $validated = $request->validate([
+            'excel_file' => ['required', 'file', 'extensions:xlsx,xls', 'max:25600'],
+            'target_module' => ['nullable', 'string', 'max:255'],
+        ], [
+            'excel_file.required' => 'Silakan pilih file Excel (.xlsx atau .xls) terlebih dahulu.',
+            'excel_file.extensions' => 'Format file harus berupa Excel (.xlsx atau .xls).',
+            'excel_file.max' => 'Ukuran file Excel maksimal 25 MB.',
+        ]);
+
+        $file = $request->file('excel_file');
+        $rawDir = storage_path('app/podes_raw');
+        if (!is_dir($rawDir)) {
+            mkdir($rawDir, 0755, true);
+        }
+
+        $targetModule = trim((string) ($validated['target_module'] ?? ''));
+        if ($targetModule !== '') {
+            $safeName = basename($targetModule);
+        } else {
+            $ext = strtolower($file->getClientOriginalExtension() ?: 'xlsx');
+            $base = preg_replace('/[^A-Za-z0-9._\-\s,()]+/', '', pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME));
+            $base = trim((string) $base) !== '' ? trim((string) $base) : ('PODES_UPLOAD_' . time());
+            $safeName = $base . '.' . $ext;
+        }
+
+        if (!preg_match('/\.(xlsx|xls)$/i', $safeName)) {
+            $safeName .= '.xlsx';
+        }
+
+        $file->move($rawDir, $safeName);
+        $savedPath = $rawDir . DIRECTORY_SEPARATOR . $safeName;
+
+        $syncedData = false;
+        if ($this->isValidXlsxWorkbook($savedPath)) {
+            $scriptCatalog = database_path('data/build_podes_catalog.py');
+            if (file_exists($scriptCatalog)) {
+                shell_exec('python ' . escapeshellarg($scriptCatalog));
+            }
+
+            $scriptTables = database_path('data/build_podes_tables_data.py');
+            if (file_exists($scriptTables)) {
+                shell_exec('python ' . escapeshellarg($scriptTables));
+            }
+
+            $this->syncPodesToPortal();
+            $syncedData = true;
+        }
+
+        $message = $syncedData
+            ? "File Excel \"{$safeName}\" berhasil dimasukkan & disinkronkan ke basis data PODES!"
+            : "File Excel \"{$safeName}\" berhasil disimpan ke storage/app/podes_raw/.";
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'filename' => $safeName,
+                'synced' => $syncedData,
+                'message' => $message,
+            ]);
+        }
+
+        return back()->with('success', $message);
+    }
+
+    /**
+     * Check whether the uploaded file is a genuine OOXML (.xlsx) workbook archive.
+     */
+    private function isValidXlsxWorkbook(string $path): bool
+    {
+        if (!file_exists($path) || filesize($path) < 100 || !class_exists(\ZipArchive::class)) {
+            return false;
+        }
+
+        $zip = new \ZipArchive();
+        if ($zip->open($path) !== true) {
+            return false;
+        }
+
+        $hasWorkbook = $zip->locateName('xl/workbook.xml') !== false;
+        $zip->close();
+
+        return $hasWorkbook;
+    }
+
+    /**
+     * Read and preview sheets, columns, and sample rows from an uploaded .xlsx file
+     * without saving to the master dataset yet.
+     */
+    public function previewPodesExcel(Request $request): JsonResponse
+    {
+        $authUser = Auth::user();
+        if (!($authUser instanceof User) || $authUser->isOperatorDesa() || $authUser->isAdminBps()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya Administrator Desa Madani yang diizinkan membaca preview Excel PODES.',
+            ], 403);
+        }
+
+        $tmpDir = storage_path('app/podes_tmp');
+        if (!is_dir($tmpDir)) {
+            mkdir($tmpDir, 0755, true);
+        }
+        $this->pruneExpiredTmpExcelFiles($tmpDir);
+
+        $uploadToken = preg_replace('/[^A-Za-z0-9_-]/', '', (string) $request->input('upload_token', ''));
+        $filename = trim((string) $request->input('filename', ''));
+
+        if ($request->hasFile('excel_file')) {
+            $request->validate([
+                'excel_file' => ['required', 'file', 'extensions:xlsx,xls', 'max:25600'],
+            ], [
+                'excel_file.required' => 'Silakan pilih file Excel (.xlsx) terlebih dahulu.',
+                'excel_file.extensions' => 'Format file harus berupa Excel (.xlsx).',
+                'excel_file.max' => 'Ukuran file Excel maksimal 25 MB.',
+            ]);
+
+            $file = $request->file('excel_file');
+            $ext = strtolower($file->getClientOriginalExtension() ?: 'xlsx');
+            if ($ext === 'xls') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Format .xls (Excel lama) belum mendukung preview otomatis. Silakan Save As ke format .xlsx lalu unggah ulang.',
+                ], 422);
+            }
+
+            $uploadToken = Str::random(24);
+            $filename = basename($file->getClientOriginalName());
+            $file->move($tmpDir, $uploadToken . '.xlsx');
+        }
+
+        if ($uploadToken === '' || !file_exists($tmpDir . DIRECTORY_SEPARATOR . $uploadToken . '.xlsx')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Sesi preview file Excel tidak ditemukan. Silakan pilih file Excel kembali.',
+            ], 404);
+        }
+
+        $tmpPath = $tmpDir . DIRECTORY_SEPARATOR . $uploadToken . '.xlsx';
+        if (!$this->isValidXlsxWorkbook($tmpPath)) {
+            @unlink($tmpPath);
+            return response()->json([
+                'success' => false,
+                'message' => 'File tidak terbaca sebagai workbook .xlsx yang valid. Pastikan file tidak rusak atau terenkripsi password.',
+            ], 422);
+        }
+
+        $requestedSheet = $request->input('sheet');
+        $parsed = $this->parseXlsxWorkbookForPreview($tmpPath, is_string($requestedSheet) ? $requestedSheet : null);
+        if (!$parsed['success']) {
+            return response()->json($parsed, 422);
+        }
+
+        return response()->json([
+            'success' => true,
+            'upload_token' => $uploadToken,
+            'filename' => $filename !== '' ? $filename : 'Dokumen.xlsx',
+            'sheets' => $parsed['sheets'],
+            'selected_sheet' => $parsed['selected_sheet'],
+            'title' => $parsed['title'],
+            'columns' => $parsed['columns'],
+            'preview_rows' => $parsed['rows'],
+            'total_rows' => count($parsed['rows']),
+            'suggested_key_col' => $parsed['suggested_key_col'],
+        ]);
+    }
+
+    /**
+     * Import only the user-selected & mapped columns from a previously previewed .xlsx file
+     * into the target PODES module & table, then sync to /portal/peta.
+     */
+    public function importPodesExcelColumns(Request $request): JsonResponse
+    {
+        $authUser = Auth::user();
+        if (!($authUser instanceof User) || $authUser->isOperatorDesa() || $authUser->isAdminBps()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya Administrator Desa Madani yang diizinkan mengimpor kolom Excel PODES.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'upload_token' => ['required', 'string', 'regex:/^[A-Za-z0-9_-]+$/'],
+            'sheet' => ['required', 'string', 'max:120'],
+            'target_module' => ['required', 'string', 'max:255'],
+            'target_table' => ['required', 'string', 'max:64'],
+            'key_col' => ['required', 'string', 'regex:/^[A-Z]{1,3}$/'],
+            'selected_columns' => ['required', 'array', 'min:1'],
+            'selected_columns.*.source_col' => ['required', 'string', 'regex:/^[A-Z]{1,3}$/'],
+            'selected_columns.*.target_col' => ['required', 'string', 'max:20'],
+            'selected_columns.*.label' => ['nullable', 'string', 'max:255'],
+        ], [
+            'selected_columns.required' => 'Pilih minimal 1 kolom Excel yang ingin diinput.',
+            'selected_columns.min' => 'Pilih minimal 1 kolom Excel yang ingin diinput.',
+        ]);
+
+        $tmpPath = storage_path('app/podes_tmp/' . $validated['upload_token'] . '.xlsx');
+        if (!file_exists($tmpPath) || !$this->isValidXlsxWorkbook($tmpPath)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'File preview sudah kedaluwarsa. Silakan pilih file Excel lagi.',
+            ], 404);
+        }
+
+        $parsed = $this->parseXlsxWorkbookForPreview($tmpPath, $validated['sheet']);
+        if (!$parsed['success']) {
+            return response()->json($parsed, 422);
+        }
+
+        $dataPath = database_path('data/podes_all_tables.json');
+        if (!file_exists($dataPath)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Basis data PODES (podes_all_tables.json) tidak ditemukan.',
+            ], 404);
+        }
+
+        $allData = json_decode(file_get_contents($dataPath), true) ?: [];
+        $targetModule = $validated['target_module'];
+        $targetTable = $validated['target_table'];
+
+        if (!isset($allData[$targetModule][$targetTable]['rows'])) {
+            return response()->json([
+                'success' => false,
+                'message' => "Tabel tujuan {$targetTable} pada modul {$targetModule} tidak ditemukan.",
+            ], 404);
+        }
+
+        $existingCols = $allData[$targetModule][$targetTable]['columns'] ?? [];
+        $existingColLetters = array_map(fn ($c) => strtoupper((string) ($c['col'] ?? '')), $existingCols);
+
+        $columnMappings = [];
+        $addedColumns = 0;
+        foreach ($validated['selected_columns'] as $sel) {
+            $srcCol = strtoupper($sel['source_col']);
+            $tgtCol = strtoupper(trim((string) $sel['target_col']));
+            $label = trim((string) ($sel['label'] ?? ''));
+
+            if ($tgtCol === '__NEW__' || !preg_match('/^[A-Z]{1,3}$/', $tgtCol)) {
+                $tgtCol = $this->nextAvailableExcelColumn($existingColLetters);
+                $existingColLetters[] = $tgtCol;
+                $existingCols[] = [
+                    'col' => $tgtCol,
+                    'label' => $label !== '' ? $label : "Kolom {$tgtCol}",
+                ];
+                $addedColumns++;
+            } elseif (!in_array($tgtCol, $existingColLetters, true)) {
+                $existingColLetters[] = $tgtCol;
+                $existingCols[] = [
+                    'col' => $tgtCol,
+                    'label' => $label !== '' ? $label : "Kolom {$tgtCol}",
+                ];
+                $addedColumns++;
+            }
+
+            $columnMappings[] = [
+                'source_col' => $srcCol,
+                'target_col' => $tgtCol,
+            ];
+        }
+        $allData[$targetModule][$targetTable]['columns'] = $existingCols;
+
+        // Index source rows from uploaded sheet by normalized village name
+        $keyCol = strtoupper($validated['key_col']);
+        $sourceByDesa = [];
+        $sourceByDesaAndKec = [];
+        $kecHints = ['RANTEANGIN', 'LAMBAI', 'WAWO', 'LASUSUA', 'KATOI', 'KODEOHA', 'TIWU', 'NGAPA', 'WATUNOHU', 'PAKUE', 'PAKUETENGAH', 'PAKUEUTARA', 'BATUPUTIH', 'POREHU', 'TOLALA'];
+        $currentSrcKec = '';
+
+        foreach ($parsed['rows'] as $srcRow) {
+            $rawName = trim((string) ($srcRow['values'][$keyCol] ?? ''));
+            if ($rawName === '') {
+                continue;
+            }
+            $collapsedUpper = str_replace([' ', '-', '_'], '', strtoupper($rawName));
+            if (in_array($collapsedUpper, $kecHints, true)) {
+                $currentSrcKec = $collapsedUpper;
+                continue;
+            }
+            $cleanDesa = $this->normalizeDesaKeyForImport($rawName);
+            if ($cleanDesa === '' || str_contains(strtoupper($rawName), 'KOLAKA UTARA') || str_contains(strtoupper($rawName), 'KABUPATEN')) {
+                continue;
+            }
+
+            $sourceByDesa[$cleanDesa] = $srcRow['values'];
+            if ($currentSrcKec !== '') {
+                $sourceByDesaAndKec[$currentSrcKec . '|' . $cleanDesa] = $srcRow['values'];
+            }
+        }
+
+        $updatedRows = 0;
+        $batchSyncRows = [];
+        foreach ($allData[$targetModule][$targetTable]['rows'] as &$row) {
+            if (!empty($row['is_total']) || empty($row['desa'])) {
+                continue;
+            }
+            $rowDesa = $this->normalizeDesaKeyForImport((string) $row['desa']);
+            $rowKec = str_replace([' ', '-', '_'], '', strtoupper((string) ($row['kecamatan'] ?? '')));
+
+            $matchedValues = $sourceByDesaAndKec[$rowKec . '|' . $rowDesa] ?? ($sourceByDesa[$rowDesa] ?? null);
+            if ($matchedValues === null) {
+                continue;
+            }
+
+            if (!isset($row['values']) || !is_array($row['values'])) {
+                $row['values'] = [];
+            }
+
+            $mappedForDesa = [];
+            foreach ($columnMappings as $map) {
+                $val = $matchedValues[$map['source_col']] ?? '';
+                if ($val === '-' || $val === '−') {
+                    $val = '0';
+                }
+                $row['values'][$map['target_col']] = (string) $val;
+                $mappedForDesa[$map['target_col']] = (string) $val;
+            }
+            $batchSyncRows[] = [
+                'kecamatan' => strtoupper((string) ($row['kecamatan'] ?? '')),
+                'desa' => strtoupper((string) $row['desa']),
+                'values' => $mappedForDesa,
+            ];
+            $updatedRows++;
+        }
+        unset($row);
+
+        file_put_contents($dataPath, json_encode($allData, JSON_UNESCAPED_UNICODE));
+        $syncResult = $this->syncBatchPodesRowsToPortal($targetModule, $targetTable, $batchSyncRows);
+        @unlink($tmpPath);
+
+        $colCount = count($columnMappings);
+        return response()->json([
+            'success' => true,
+            'updated_rows' => $updatedRows,
+            'imported_columns' => $colCount,
+            'added_columns' => $addedColumns,
+            'synced_to_portal' => (bool) ($syncResult['success'] ?? false),
+            'message' => "{$colCount} kolom terpilih dari Excel berhasil diinput ke {$updatedRows} baris desa pada {$targetTable}!",
+            'portal_aggregate' => self::getPortalAggregateSummary(),
+        ]);
+    }
+
+    /**
+     * Parse an OOXML (.xlsx) file cleanly using PHP ZipArchive & SimpleXML for preview & import.
+     *
+     * @return array{success: bool, message?: string, sheets?: array<int, array<string, mixed>>, selected_sheet?: string, title?: string, columns?: array<int, array<string, string>>, rows?: array<int, array<string, mixed>>, suggested_key_col?: string}
+     */
+    private function parseXlsxWorkbookForPreview(string $path, ?string $requestedSheet = null): array
+    {
+        $zip = new \ZipArchive();
+        if ($zip->open($path) !== true) {
+            return ['success' => false, 'message' => 'Gagal membuka arsip .xlsx.'];
+        }
+
+        try {
+            $sharedStrings = [];
+            $ssXml = $zip->getFromName('xl/sharedStrings.xml');
+            if ($ssXml !== false) {
+                $ssTree = @simplexml_load_string($ssXml);
+                if ($ssTree !== false) {
+                    foreach ($ssTree->si as $si) {
+                        if (isset($si->t)) {
+                            $sharedStrings[] = (string) $si->t;
+                        } else {
+                            $parts = [];
+                            foreach ($si->r as $run) {
+                                $parts[] = (string) ($run->t ?? '');
+                            }
+                            $sharedStrings[] = implode('', $parts);
+                        }
+                    }
+                }
+            }
+
+            $wbXml = $zip->getFromName('xl/workbook.xml');
+            $relsXml = $zip->getFromName('xl/_rels/workbook.xml.rels');
+            if ($wbXml === false || $relsXml === false) {
+                return ['success' => false, 'message' => 'Struktur XML workbook (.xlsx) tidak lengkap.'];
+            }
+
+            $wbTree = @simplexml_load_string($wbXml);
+            $relsTree = @simplexml_load_string($relsXml);
+            if ($wbTree === false || $relsTree === false) {
+                return ['success' => false, 'message' => 'Gagal membaca metadata sheet pada workbook Excel.'];
+            }
+
+            $relMap = [];
+            foreach ($relsTree->Relationship as $rel) {
+                $id = (string) $rel['Id'];
+                $target = ltrim((string) $rel['Target'], '/');
+                if (!str_starts_with($target, 'xl/')) {
+                    $target = 'xl/' . $target;
+                }
+                $relMap[$id] = $target;
+            }
+
+            $sheetTargets = [];
+            $sheetsMeta = [];
+            foreach ($wbTree->sheets->sheet as $sheetEl) {
+                $name = (string) $sheetEl['name'];
+                $rAttrs = $sheetEl->attributes('http://schemas.openxmlformats.org/officeDocument/2006/relationships');
+                $rId = (string) ($rAttrs['id'] ?? '');
+                if ($name !== '' && isset($relMap[$rId])) {
+                    $sheetTargets[$name] = $relMap[$rId];
+                    $sheetsMeta[] = ['name' => $name];
+                }
+            }
+
+            if (empty($sheetTargets)) {
+                return ['success' => false, 'message' => 'Tidak ditemukan sheet yang dapat dibaca pada file Excel ini.'];
+            }
+
+            $selectedSheet = ($requestedSheet !== null && isset($sheetTargets[$requestedSheet]))
+                ? $requestedSheet
+                : array_key_first($sheetTargets);
+
+            // Prefer first non-MONITORING sheet by default when none explicitly requested
+            if ($requestedSheet === null) {
+                foreach (array_keys($sheetTargets) as $candidate) {
+                    if (strtoupper($candidate) !== 'MONITORING') {
+                        $selectedSheet = $candidate;
+                        break;
+                    }
+                }
+            }
+
+            $sheetXml = $zip->getFromName($sheetTargets[$selectedSheet]);
+            if ($sheetXml === false) {
+                return ['success' => false, 'message' => "Konten sheet '{$selectedSheet}' tidak ditemukan."];
+            }
+
+            $sheetTree = @simplexml_load_string($sheetXml);
+            if ($sheetTree === false) {
+                return ['success' => false, 'message' => "Konten XML sheet '{$selectedSheet}' tidak valid."];
+            }
+
+            $rawRows = [];
+            $allColSet = [];
+            if (isset($sheetTree->sheetData->row)) {
+                foreach ($sheetTree->sheetData->row as $rowEl) {
+                    $rowNum = (int) ($rowEl['r'] ?? (count($rawRows) + 1));
+                    $vals = [];
+                    foreach ($rowEl->c as $cellEl) {
+                        $ref = (string) ($cellEl['r'] ?? '');
+                        $col = preg_replace('/[^A-Z]/i', '', strtoupper($ref));
+                        if ($col === '') {
+                            continue;
+                        }
+                        $type = (string) ($cellEl['t'] ?? '');
+                        $val = '';
+                        if ($type === 'inlineStr' && isset($cellEl->is)) {
+                            if (isset($cellEl->is->t)) {
+                                $val = (string) $cellEl->is->t;
+                            } else {
+                                $tParts = [];
+                                foreach ($cellEl->is->r as $run) {
+                                    $tParts[] = (string) ($run->t ?? '');
+                                }
+                                $val = implode('', $tParts);
+                            }
+                        } elseif (isset($cellEl->v)) {
+                            $rawVal = (string) $cellEl->v;
+                            if ($type === 's') {
+                                $idx = (int) $rawVal;
+                                $val = $sharedStrings[$idx] ?? $rawVal;
+                            } else {
+                                $val = $rawVal;
+                            }
+                        }
+                        $val = trim(str_replace(["\r\n", "\r", "\n"], ' ', $val));
+                        $vals[$col] = $val;
+                        $allColSet[$col] = true;
+                    }
+
+                    $hasNonEmpty = false;
+                    foreach ($vals as $v) {
+                        if ($v !== '') {
+                            $hasNonEmpty = true;
+                            break;
+                        }
+                    }
+                    if ($hasNonEmpty) {
+                        $rawRows[] = ['row' => $rowNum, 'values' => $vals];
+                    }
+                }
+            }
+
+            if (empty($rawRows)) {
+                return ['success' => false, 'message' => "Sheet '{$selectedSheet}' kosong."];
+            }
+
+            $cols = array_keys($allColSet);
+            usort($cols, fn (string $a, string $b) => $this->excelColumnToIndex($a) <=> $this->excelColumnToIndex($b));
+
+            // Detect PODES template (RANTEANGIN start row) vs generic tabular Excel (row 0 as header)
+            $dataStartIdx = -1;
+            foreach ($rawRows as $idx => $rr) {
+                $valA = strtoupper((string) ($rr['values']['A'] ?? ''));
+                if ($valA !== '' && str_contains($valA, 'RANTEANGIN')) {
+                    $dataStartIdx = $idx;
+                    break;
+                }
+            }
+
+            $title = '';
+            $colLabels = [];
+            $dataRows = [];
+
+            if ($dataStartIdx > 0) {
+                $title = (string) ($rawRows[0]['values']['A'] ?? ($rawRows[1]['values']['A'] ?? $selectedSheet));
+                $headerRows = array_slice($rawRows, 1, $dataStartIdx - 1);
+                foreach ($cols as $c) {
+                    $parts = [];
+                    foreach ($headerRows as $hr) {
+                        $hv = trim((string) ($hr['values'][$c] ?? ''));
+                        if ($hv !== '' && !str_starts_with($hv, '(') && !str_starts_with($hv, '[') && !in_array($hv, $parts, true)) {
+                            $parts[] = $hv;
+                        }
+                    }
+                    $colLabels[$c] = !empty($parts) ? implode(' - ', $parts) : "Kolom {$c}";
+                }
+                $dataRows = array_slice($rawRows, $dataStartIdx);
+            } else {
+                // Scan first few non-empty rows to pick actual multi-column header row (skipping single-cell banner titles)
+                $headerRowIdx = 0;
+                $scanLimit = min(6, count($rawRows));
+                $bestCount = 0;
+                for ($i = 0; $i < $scanLimit; $i++) {
+                    $nonEmptyCount = 0;
+                    foreach ($rawRows[$i]['values'] as $v) {
+                        if (trim((string) $v) !== '') {
+                            $nonEmptyCount++;
+                        }
+                    }
+                    if ($nonEmptyCount > $bestCount && ($i === 0 || $bestCount <= 1)) {
+                        $bestCount = $nonEmptyCount;
+                        $headerRowIdx = $i;
+                    }
+                }
+
+                $title = $headerRowIdx > 0
+                    ? trim((string) (reset($rawRows[0]['values']) ?: $selectedSheet))
+                    : $selectedSheet;
+                $headerRow = $rawRows[$headerRowIdx]['values'];
+                foreach ($cols as $c) {
+                    $hv = trim((string) ($headerRow[$c] ?? ''));
+                    $colLabels[$c] = $hv !== '' ? $hv : "Kolom {$c}";
+                }
+                $dataRows = array_slice($rawRows, $headerRowIdx + 1);
+            }
+
+            // Fill missing column keys consistently per row & pick sample values
+            $formattedRows = [];
+            $sampleByCol = [];
+            foreach ($dataRows as $dr) {
+                $rowVals = [];
+                foreach ($cols as $c) {
+                    $v = (string) ($dr['values'][$c] ?? '');
+                    $rowVals[$c] = $v;
+                    if (!isset($sampleByCol[$c]) && $v !== '') {
+                        $sampleByCol[$c] = $v;
+                    }
+                }
+                $formattedRows[] = [
+                    'row' => $dr['row'],
+                    'values' => $rowVals,
+                ];
+            }
+
+            // Drop completely empty ghost columns that lack both a header label and any data cell
+            $activeCols = [];
+            foreach ($cols as $c) {
+                $hasHeader = ($colLabels[$c] ?? '') !== "Kolom {$c}";
+                $hasSample = isset($sampleByCol[$c]);
+                if ($hasHeader || $hasSample) {
+                    $activeCols[] = $c;
+                }
+            }
+            if (!empty($activeCols)) {
+                $cols = $activeCols;
+            }
+
+            $suggestedKeyCol = $cols[0] ?? 'A';
+            foreach ($cols as $c) {
+                $lbl = strtolower($colLabels[$c] ?? '');
+                if (str_contains($lbl, 'desa') || str_contains($lbl, 'kelurahan') || str_contains($lbl, 'wilayah')) {
+                    $suggestedKeyCol = $c;
+                    break;
+                }
+            }
+
+            $columnsMeta = [];
+            foreach ($cols as $c) {
+                $columnsMeta[] = [
+                    'col' => $c,
+                    'label' => $colLabels[$c] ?? "Kolom {$c}",
+                    'sample' => $sampleByCol[$c] ?? '-',
+                ];
+            }
+
+            return [
+                'success' => true,
+                'sheets' => $sheetsMeta,
+                'selected_sheet' => $selectedSheet,
+                'title' => $title !== '' ? $title : $selectedSheet,
+                'columns' => $columnsMeta,
+                'rows' => $formattedRows,
+                'suggested_key_col' => $suggestedKeyCol,
+            ];
+        } finally {
+            $zip->close();
+        }
+    }
+
+    /**
+     * Convert Excel column letters (e.g. A, Z, AA) to 1-based numeric index.
+     */
+    private function excelColumnToIndex(string $col): int
+    {
+        $col = strtoupper($col);
+        $index = 0;
+        for ($i = 0; $i < strlen($col); $i++) {
+            $index = $index * 26 + (ord($col[$i]) - ord('A') + 1);
+        }
+
+        return $index;
+    }
+
+    /**
+     * Return the next unused uppercase Excel column letter after all existing columns.
+     *
+     * @param array<int, string> $existingColLetters
+     */
+    private function nextAvailableExcelColumn(array $existingColLetters): string
+    {
+        $maxIdx = 1;
+        foreach ($existingColLetters as $c) {
+            if ($c !== '') {
+                $maxIdx = max($maxIdx, $this->excelColumnToIndex($c));
+            }
+        }
+        $n = $maxIdx + 1;
+        $letter = '';
+        while ($n > 0) {
+            $rem = ($n - 1) % 26;
+            $letter = chr(ord('A') + $rem) . $letter;
+            $n = intdiv($n - 1, 26);
+        }
+
+        return $letter;
+    }
+
+    /**
+     * Normalize village names for resilient matching between Excel and PODES rows.
+     */
+    private function normalizeDesaKeyForImport(string $name): string
+    {
+        $clean = strtoupper(trim($name));
+        $clean = preg_replace('/^[0-9]+[\.\)\-\s]+/', '', $clean);
+        $clean = preg_replace('/^(DESA|KELURAHAN|KEL\.?)\s+/i', '', (string) $clean);
+        $clean = preg_replace('/[\s_-]+/', ' ', (string) $clean);
+
+        return trim((string) $clean);
+    }
+
+    /**
+     * Remove temporary uploaded preview workbooks older than 2 hours.
+     */
+    private function pruneExpiredTmpExcelFiles(string $tmpDir): void
+    {
+        $files = glob($tmpDir . DIRECTORY_SEPARATOR . '*.xlsx') ?: [];
+        $cutoff = time() - 7200;
+        foreach ($files as $f) {
+            if (is_file($f) && filemtime($f) < $cutoff) {
+                @unlink($f);
+            }
+        }
+    }
+
+    /**
+     * Load custom PODES Excel templates manifest.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function getCustomTemplatesManifest(): array
+    {
+        $manifestPath = storage_path('app/podes_templates/manifest.json');
+        if (!file_exists($manifestPath)) {
+            return [];
+        }
+
+        $decoded = json_decode(file_get_contents($manifestPath), true);
+
+        return is_array($decoded) ? $decoded : [];
+    }
+
+    /**
+     * Persist custom PODES Excel templates manifest.
+     *
+     * @param array<string, array<string, mixed>> $manifest
+     */
+    private function saveCustomTemplatesManifest(array $manifest): void
+    {
+        $dir = storage_path('app/podes_templates');
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+
+        file_put_contents(
+            $dir . DIRECTORY_SEPARATOR . 'manifest.json',
+            json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)
+        );
+    }
+
+    /**
+     * Resolve an uploaded custom template file for a module if present on disk.
+     *
+     * @return array{path: string, meta: array<string, mixed>}|null
+     */
+    private function resolveCustomTemplatePath(string $module): ?array
+    {
+        $manifest = $this->getCustomTemplatesManifest();
+        $entry = $manifest[$module] ?? null;
+        if (!is_array($entry) || empty($entry['stored_name'])) {
+            return null;
+        }
+
+        $safeName = basename((string) $entry['stored_name']);
+        $fullPath = storage_path('app/podes_templates/' . $safeName);
+        if (!is_file($fullPath)) {
+            return null;
+        }
+
+        return [
+            'path' => $fullPath,
+            'meta' => $entry,
+        ];
+    }
+
+    /**
+     * Check whether a PODES module file exists in podes_catalog.json.
+     */
+    private function catalogHasModule(string $module): bool
+    {
+        $catalogPath = database_path('data/podes_catalog.json');
+        if (!file_exists($catalogPath)) {
+            return false;
+        }
+
+        $catalog = json_decode(file_get_contents($catalogPath), true) ?: [];
+        foreach ($catalog as $entry) {
+            if (($entry['file'] ?? '') === $module) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Return JSON status of templates for each PODES file (custom vs default).
+     */
+    public function listPodesTemplates(): JsonResponse
+    {
+        $catalogPath = database_path('data/podes_catalog.json');
+        $catalog = file_exists($catalogPath) ? (json_decode(file_get_contents($catalogPath), true) ?: []) : [];
+        $manifest = $this->getCustomTemplatesManifest();
+
+        $items = [];
+        foreach ($catalog as $entry) {
+            $file = (string) ($entry['file'] ?? '');
+            if ($file === '') {
+                continue;
+            }
+            $custom = $this->resolveCustomTemplatePath($file);
+            $meta = $custom['meta'] ?? ($manifest[$file] ?? null);
+
+            $items[] = [
+                'file' => $file,
+                'tables_count' => count($entry['tables'] ?? []),
+                'has_custom' => $custom !== null,
+                'original_name' => $custom ? (string) ($meta['original_name'] ?? '') : null,
+                'uploaded_at' => $custom ? (string) ($meta['uploaded_at'] ?? '') : null,
+                'uploaded_by' => $custom ? (string) ($meta['uploaded_by'] ?? '') : null,
+                'size_bytes' => $custom ? (int) filesize($custom['path']) : null,
+            ];
+        }
+
+        return response()->json([
+            'success' => true,
+            'templates' => $items,
+        ]);
+    }
+
+    /**
+     * Upload a custom Excel template (.xlsx/.xls) for a specific PODES file/module.
+     */
+    public function uploadPodesTemplate(Request $request): JsonResponse
+    {
+        $authUser = Auth::user();
+        if (!($authUser instanceof User) || $authUser->isOperatorDesa() || $authUser->isAdminBps()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya Administrator Desa Madani yang diizinkan mengunggah template Excel PODES.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'module' => ['required', 'string', 'max:255'],
+            'template_file' => ['required', 'file', 'extensions:xlsx,xls', 'max:25600'],
+        ], [
+            'module.required' => 'Target file PODES wajib dipilih.',
+            'template_file.required' => 'Pilih file template Excel (.xlsx atau .xls) terlebih dahulu.',
+            'template_file.extensions' => 'Format template harus berupa Excel (.xlsx atau .xls).',
+            'template_file.max' => 'Ukuran file template maksimal 25 MB.',
+        ]);
+
+        $module = trim($validated['module']);
+        if (!$this->catalogHasModule($module)) {
+            return response()->json([
+                'success' => false,
+                'message' => "File PODES \"{$module}\" tidak ditemukan dalam katalog.",
+            ], 404);
+        }
+
+        $file = $request->file('template_file');
+        $ext = strtolower($file->getClientOriginalExtension() ?: 'xlsx');
+        if ($ext === 'xlsx' && !$this->isValidXlsxWorkbook($file->getRealPath())) {
+            return response()->json([
+                'success' => false,
+                'message' => 'File .xlsx bukan workbook Excel yang valid atau rusak.',
+            ], 422);
+        }
+
+        $tplDir = storage_path('app/podes_templates');
+        if (!is_dir($tplDir)) {
+            mkdir($tplDir, 0755, true);
+        }
+
+        $manifest = $this->getCustomTemplatesManifest();
+        if (!empty($manifest[$module]['stored_name'])) {
+            $oldPath = $tplDir . DIRECTORY_SEPARATOR . basename((string) $manifest[$module]['stored_name']);
+            if (is_file($oldPath)) {
+                @unlink($oldPath);
+            }
+        }
+
+        $storedName = 'tpl_' . substr(sha1($module), 0, 16) . '.' . $ext;
+        $file->move($tplDir, $storedName);
+
+        $baseName = preg_replace('/[^A-Za-z0-9._-]+/', '_', pathinfo($module, PATHINFO_FILENAME));
+        $downloadName = 'TEMPLATE_' . trim((string) $baseName, '_') . '.' . $ext;
+        $savedPath = $tplDir . DIRECTORY_SEPARATOR . $storedName;
+
+        $meta = [
+            'stored_name' => $storedName,
+            'download_name' => $downloadName,
+            'original_name' => basename($file->getClientOriginalName()),
+            'uploaded_at' => now()->toIso8601String(),
+            'uploaded_by' => $authUser->name ?? $authUser->email,
+        ];
+        $manifest[$module] = $meta;
+        $this->saveCustomTemplatesManifest($manifest);
+
+        return response()->json([
+            'success' => true,
+            'module' => $module,
+            'message' => "Template untuk \"{$module}\" berhasil diunggah.",
+            'template' => [
+                'file' => $module,
+                'has_custom' => true,
+                'original_name' => $meta['original_name'],
+                'uploaded_at' => $meta['uploaded_at'],
+                'uploaded_by' => $meta['uploaded_by'],
+                'size_bytes' => is_file($savedPath) ? (int) filesize($savedPath) : null,
+            ],
+        ]);
+    }
+
+    /**
+     * Delete custom uploaded template for a PODES file so downloads revert to default.
+     */
+    public function deletePodesTemplate(Request $request): JsonResponse
+    {
+        $authUser = Auth::user();
+        if (!($authUser instanceof User) || $authUser->isOperatorDesa() || $authUser->isAdminBps()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya Administrator Desa Madani yang diizinkan menghapus template khusus.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'module' => ['required', 'string', 'max:255'],
+        ]);
+
+        $module = trim($validated['module']);
+        $manifest = $this->getCustomTemplatesManifest();
+        if (isset($manifest[$module])) {
+            $oldName = basename((string) ($manifest[$module]['stored_name'] ?? ''));
+            if ($oldName !== '') {
+                $oldPath = storage_path('app/podes_templates/' . $oldName);
+                if (is_file($oldPath)) {
+                    @unlink($oldPath);
+                }
+            }
+            unset($manifest[$module]);
+            $this->saveCustomTemplatesManifest($manifest);
+        }
+
+        return response()->json([
+            'success' => true,
+            'module' => $module,
+            'message' => "Template khusus untuk \"{$module}\" dihapus dan dikembalikan ke template bawaan sistem.",
+        ]);
+    }
+
+    /**
+     * Download an .xlsx input template for a specific PODES file/cluster.
+     * Serves custom uploaded template if present, otherwise builds from master schema.
+     */
+    public function downloadPodesTemplate(Request $request): BinaryFileResponse|JsonResponse
+    {
+        $module = trim((string) $request->query('module', ''));
+        $requestedTable = trim((string) $request->query('table', ''));
+
+        if ($requestedTable === '') {
+            $custom = $this->resolveCustomTemplatePath($module);
+            if ($custom !== null) {
+                $ext = strtolower(pathinfo($custom['path'], PATHINFO_EXTENSION) ?: 'xlsx');
+                $mime = $ext === 'xls'
+                    ? 'application/vnd.ms-excel'
+                    : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+                $baseName = preg_replace('/[^A-Za-z0-9._-]+/', '_', pathinfo($module, PATHINFO_FILENAME));
+                $downloadName = $custom['meta']['download_name'] ?? ('TEMPLATE_' . trim((string) $baseName, '_') . '.' . $ext);
+
+                return response()->download($custom['path'], $downloadName, ['Content-Type' => $mime]);
+            }
+        }
+
+        $catalogPath = database_path('data/podes_catalog.json');
+        $dataPath = database_path('data/podes_all_tables.json');
+        if (!file_exists($catalogPath) || !file_exists($dataPath)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Katalog atau data master PODES belum tersedia.',
+            ], 404);
+        }
+
+        $catalog = json_decode(file_get_contents($catalogPath), true) ?: [];
+        $allData = json_decode(file_get_contents($dataPath), true) ?: [];
+
+        $catalogEntry = null;
+        foreach ($catalog as $entry) {
+            if (($entry['file'] ?? '') === $module) {
+                $catalogEntry = $entry;
+                break;
+            }
+        }
+
+        if ($catalogEntry === null || !isset($allData[$module])) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Template file PODES tidak ditemukan.',
+            ], 404);
+        }
+
+        $tablesMeta = $catalogEntry['tables'] ?? [];
+        if ($requestedTable !== '') {
+            $tablesMeta = array_values(array_filter(
+                $tablesMeta,
+                fn (array $t): bool => (string) ($t['sheet'] ?? '') === $requestedTable
+            ));
+        }
+
+        $sheetsSpec = [];
+        $usedSheetNames = [];
+
+        foreach ($tablesMeta as $tblMeta) {
+            $sheetKey = (string) ($tblMeta['sheet'] ?? '');
+            if ($sheetKey === '' || !isset($allData[$module][$sheetKey])) {
+                continue;
+            }
+
+            $tableData = $allData[$module][$sheetKey];
+            $sheetName = $this->sanitizeXlsxSheetName($sheetKey, $usedSheetNames);
+            $usedSheetNames[] = $sheetName;
+
+            $sheetsSpec[] = [
+                'name' => $sheetName,
+                'title' => trim((string) ($tableData['title'] ?? $tblMeta['title'] ?? $sheetKey)) . ' (TEMPLATE PODES)',
+                'columns' => $tableData['columns'] ?? [],
+                'rows' => $tableData['rows'] ?? [],
+            ];
+        }
+
+        if (empty($sheetsSpec)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tidak ada sub-tabel yang dapat dibuatkan template pada file ini.',
+            ], 404);
+        }
+
+        $tmpPath = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'podes_tpl_' . Str::random(16) . '.xlsx';
+        if (!$this->buildPodesTemplateXlsx($sheetsSpec, $tmpPath)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal membuat file template Excel (.xlsx).',
+            ], 500);
+        }
+
+        $baseName = preg_replace('/[^A-Za-z0-9._-]+/', '_', pathinfo($module, PATHINFO_FILENAME));
+        $downloadFilename = 'TEMPLATE_' . trim((string) $baseName, '_') . '.xlsx';
+
+        return response()->download(
+            $tmpPath,
+            $downloadFilename,
+            ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']
+        )->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Build a multi-sheet OOXML .xlsx template workbook from PODES table schemas.
+     *
+     * @param array<int, array{name: string, title: string, columns: array<int, array<string, mixed>>, rows: array<int, array<string, mixed>>}> $sheetsSpec
+     */
+    private function buildPodesTemplateXlsx(array $sheetsSpec, string $outputPath): bool
+    {
+        if (!class_exists(\ZipArchive::class)) {
+            return false;
+        }
+
+        $zip = new \ZipArchive();
+        if ($zip->open($outputPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
+            return false;
+        }
+
+        $sharedStrings = [];
+        $sharedMap = [];
+        $addSharedString = function (string $text) use (&$sharedStrings, &$sharedMap): int {
+            if (!isset($sharedMap[$text])) {
+                $sharedMap[$text] = count($sharedStrings);
+                $sharedStrings[] = $text;
+            }
+
+            return $sharedMap[$text];
+        };
+
+        $sheetFilesXml = [];
+        $workbookSheetsXml = '';
+        $workbookRelsXml = '';
+        $overrideTypesXml = '';
+
+        foreach ($sheetsSpec as $idx => $spec) {
+            $sheetNum = $idx + 1;
+            $rId = 'rId' . $sheetNum;
+
+            $workbookSheetsXml .= '<sheet name="' . htmlspecialchars($spec['name'], ENT_XML1 | ENT_QUOTES, 'UTF-8') . '" sheetId="' . $sheetNum . '" r:id="' . $rId . '"/>';
+            $workbookRelsXml .= '<Relationship Id="' . $rId . '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' . $sheetNum . '.xml"/>';
+            $overrideTypesXml .= '<Override PartName="/xl/worksheets/sheet' . $sheetNum . '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';
+
+            $columns = $spec['columns'];
+            $titleStrIdx = $addSharedString($spec['title']);
+
+            $rowsXml = '<row r="1"><c r="A1" t="s" s="3"><v>' . $titleStrIdx . '</v></c></row>';
+
+            $headerCells = '<c r="A2" t="s" s="1"><v>' . $addSharedString('Nama Desa / Kecamatan') . '</v></c>';
+            foreach ($columns as $colDef) {
+                $colLetter = strtoupper(trim((string) ($colDef['col'] ?? '')));
+                if (!preg_match('/^[A-Z]{1,3}$/', $colLetter) || $colLetter === 'A') {
+                    continue;
+                }
+                $colLabel = trim((string) ($colDef['label'] ?? "Kolom {$colLetter}"));
+                $headerCells .= '<c r="' . $colLetter . '2" t="s" s="1"><v>' . $addSharedString($colLabel) . '</v></c>';
+            }
+            $rowsXml .= '<row r="2">' . $headerCells . '</row>';
+
+            $rowNum = 3;
+            $lastKec = '';
+            foreach ($spec['rows'] as $row) {
+                $rawDesa = trim((string) ($row['desa'] ?? ''));
+                if (!empty($row['is_total']) || $rawDesa === '' || str_contains(strtoupper($rawDesa), '[TOTAL')) {
+                    continue;
+                }
+
+                $kecName = strtoupper(trim((string) ($row['kecamatan'] ?? '')));
+                if ($kecName !== '' && $kecName !== $lastKec) {
+                    $lastKec = $kecName;
+                    $kecIdx = $addSharedString($kecName);
+                    $rowsXml .= '<row r="' . $rowNum . '"><c r="A' . $rowNum . '" t="s" s="2"><v>' . $kecIdx . '</v></c></row>';
+                    $rowNum++;
+                }
+
+                $desaIdx = $addSharedString($rawDesa);
+                $rowsXml .= '<row r="' . $rowNum . '"><c r="A' . $rowNum . '" t="s" s="0"><v>' . $desaIdx . '</v></c></row>';
+                $rowNum++;
+            }
+
+            $colsWidthXml = '<cols><col min="1" max="1" width="32" customWidth="1"/>';
+            if (!empty($columns)) {
+                $maxColIdx = 2;
+                foreach ($columns as $colDef) {
+                    $cL = strtoupper(trim((string) ($colDef['col'] ?? '')));
+                    if ($cL !== '') {
+                        $maxColIdx = max($maxColIdx, $this->excelColumnToIndex($cL));
+                    }
+                }
+                $colsWidthXml .= '<col min="2" max="' . $maxColIdx . '" width="22" customWidth="1"/>';
+            }
+            $colsWidthXml .= '</cols>';
+
+            $sheetFilesXml[$sheetNum] = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                . '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+                . $colsWidthXml
+                . '<sheetData>' . $rowsXml . '</sheetData>'
+                . '</worksheet>';
+        }
+
+        $relIdx = count($sheetsSpec) + 1;
+        $workbookRelsXml .= '<Relationship Id="rId' . $relIdx . '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/>';
+        $workbookRelsXml .= '<Relationship Id="rId' . ($relIdx + 1) . '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>';
+
+        $siXml = '';
+        foreach ($sharedStrings as $str) {
+            $siXml .= '<si><t xml:space="preserve">' . htmlspecialchars($str, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</t></si>';
+        }
+
+        $stylesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            . '<fonts count="3">'
+            . '<font><sz val="11"/><name val="Calibri"/></font>'
+            . '<font><b/><sz val="11"/><color rgb="FF1E3A8A"/><name val="Calibri"/></font>'
+            . '<font><b/><sz val="11"/><color rgb="FF065F46"/><name val="Calibri"/></font>'
+            . '</fonts>'
+            . '<fills count="4">'
+            . '<fill><patternFill patternType="none"/></fill>'
+            . '<fill><patternFill patternType="gray125"/></fill>'
+            . '<fill><patternFill patternType="solid"><fgColor rgb="FFEFF6FF"/></patternFill></fill>'
+            . '<fill><patternFill patternType="solid"><fgColor rgb="FFECFDF5"/></patternFill></fill>'
+            . '</fills>'
+            . '<borders count="2">'
+            . '<border><left/><right/><top/><bottom/><diagonal/></border>'
+            . '<border><left style="thin"><color rgb="FFCBD5E1"/></left><right style="thin"><color rgb="FFCBD5E1"/></right><top style="thin"><color rgb="FFCBD5E1"/></top><bottom style="thin"><color rgb="FFCBD5E1"/></bottom></border>'
+            . '</borders>'
+            . '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+            . '<cellXfs count="4">'
+            . '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+            . '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>'
+            . '<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>'
+            . '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
+            . '</cellXfs>'
+            . '</styleSheet>';
+
+        $contentTypesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.relationships+xml"/>'
+            . '<Default Extension="xml" ContentType="application/xml"/>'
+            . '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+            . '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>'
+            . '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+            . $overrideTypesXml
+            . '</Types>';
+
+        $rootRelsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+            . '</Relationships>';
+
+        $workbookXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+            . '<sheets>' . $workbookSheetsXml . '</sheets>'
+            . '</workbook>';
+
+        $workbookRelsFullXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            . $workbookRelsXml
+            . '</Relationships>';
+
+        $sharedStringsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="' . count($sharedStrings) . '" uniqueCount="' . count($sharedStrings) . '">'
+            . $siXml
+            . '</sst>';
+
+        $zip->addFromString('[Content_Types].xml', $contentTypesXml);
+        $zip->addFromString('_rels/.rels', $rootRelsXml);
+        $zip->addFromString('xl/workbook.xml', $workbookXml);
+        $zip->addFromString('xl/_rels/workbook.xml.rels', $workbookRelsFullXml);
+        $zip->addFromString('xl/styles.xml', $stylesXml);
+        $zip->addFromString('xl/sharedStrings.xml', $sharedStringsXml);
+
+        foreach ($sheetFilesXml as $num => $xml) {
+            $zip->addFromString('xl/worksheets/sheet' . $num . '.xml', $xml);
+        }
+
+        return $zip->close();
+    }
+
+    /**
+     * Sanitize an Excel worksheet tab name to be unique and <= 31 characters.
+     *
+     * @param array<int, string> $existingNames
+     */
+    private function sanitizeXlsxSheetName(string $name, array $existingNames): string
+    {
+        $clean = preg_replace('/[\\\\\/\?\*\:\[\]]/', '_', trim($name)) ?: 'Sheet';
+        $base = mb_substr($clean, 0, 31);
+        $candidate = $base;
+        $counter = 2;
+
+        while (in_array($candidate, $existingNames, true)) {
+            $suffix = '_' . $counter;
+            $candidate = mb_substr($base, 0, 31 - strlen($suffix)) . $suffix;
+            $counter++;
+        }
+
+        return $candidate;
+    }
+
+    /**
      * Store new system user (Admin or Operator Desa).
      */
     public function storeUser(Request $request)
@@ -1833,7 +3136,22 @@ JS;
             'updated_by' => $updatedBy,
             'defaults' => $defaults,
             'active' => $active,
+            'meta' => [
+                'total_non_pln_kk' => $totalNonPln,
+                'total_tanpa_listrik_kk' => $totalTanpaListrik,
+            ],
         ];
+    }
+
+    /**
+     * Return fresh Portal Aggregate Summary computed live from PODES datasets.
+     */
+    public function getPortalAggregateSummaryJson(): JsonResponse
+    {
+        return response()->json([
+            'success' => true,
+            'aggregate' => self::getPortalAggregateSummary(),
+        ]);
     }
 
     /**
@@ -2358,7 +3676,6 @@ JS;
     }
 
     /**
-<<<<<<< HEAD
      * Get specific Desa Cantik Monografi data by slug.
      */
     public function getDescanMonografi(Request $request): JsonResponse
@@ -2404,32 +3721,204 @@ JS;
     }
 
     /**
-     * Load persisted DESCAN public content overrides JSON.
+     * Default unified Microlearning module curriculum (Pretest MCQs, Videos, Materials).
+     *
+     * @return array<string, mixed>
+     */
+    public static function defaultDescanMicrolearningModule(): array
+    {
+        return [
+            'pretest_title' => 'Evaluasi Pretest Kompetensi Agen Statistik Desa Cantik 2026',
+            'passing_grade' => 70,
+            'pretest_desc' => 'Kerjakan soal Pretest pilihan ganda terlebih dahulu untuk membuka akses ke Video Materi dan Materi Pembelajaran.',
+            'pretest_questions' => [
+                [
+                    'id' => 'q1',
+                    'question' => 'Apa tujuan utama penyelenggaraan program Desa Cinta Statistik (Desa Cantik) oleh BPS?',
+                    'options' => [
+                        'A' => 'Menggantikan seluruh perangkat desa dengan tenaga luar',
+                        'B' => 'Meningkatkan kapasitas aparat/agen desa dalam tata kelola data statistik sektoral yang berkualitas',
+                        'C' => 'Mengurangi jumlah pendataan penduduk di tingkat kecamatan',
+                        'D' => 'Menghapus kewajiban pelaporan monografi desa',
+                    ],
+                    'correct' => 'B',
+                    'explanation' => 'Program Desa Cantik bertujuan membina aparat dan agen desa agar mampu mengelola data statistik mikro secara mandiri sesuai standar Satu Data Indonesia.',
+                ],
+                [
+                    'id' => 'q2',
+                    'question' => 'Standar pengelolaan data nasional yang menjadi acuan integrasi data Desa Cantik & PODES adalah...',
+                    'options' => [
+                        'A' => 'Format Bebas Tanpa Metadata',
+                        'B' => 'Satu Data Indonesia (SDI)',
+                        'C' => 'Arsip Manual Kertas Lepas',
+                        'D' => 'Sistem Acak Tanpa Validasi',
+                    ],
+                    'correct' => 'B',
+                    'explanation' => 'Seluruh variabel statistik desa disusun dengan prinsip Satu Data Indonesia (standar data, metadata, interoperabilitas, dan kode referensi).',
+                ],
+                [
+                    'id' => 'q3',
+                    'question' => 'Langkah pertama yang wajib dilakukan operator desa sebelum menginput angka indikator ke template Excel PODES/Monografi adalah...',
+                    'options' => [
+                        'A' => 'Memeriksa kelengkapan, konsistensi, dan definisi operasional tiap kolom variabel',
+                        'B' => 'Mengisi angka perkiraan tanpa verifikasi lapangan',
+                        'C' => 'Menghapus kolom nama desa dan kecamatan',
+                        'D' => 'Mengubah format file menjadi gambar JPEG',
+                    ],
+                    'correct' => 'A',
+                    'explanation' => 'Pengecekan definisi operasional dan konsistensi antar-kolom mencegah kesalahan hitung saat sinkronisasi ke portal.',
+                ],
+                [
+                    'id' => 'q4',
+                    'question' => 'Manfaat utama penyajian Monografi dan Statistik Sektoral Desa yang akurat bagi pemerintah desa adalah...',
+                    'options' => [
+                        'A' => 'Sekadar formalitas dokumentasi tahunan',
+                        'B' => 'Dasar perencanaan pembangunan desa dan penentuan sasaran program yang tepat guna',
+                        'C' => 'Menambah beban administrasi tanpa fungsi evaluasi',
+                        'D' => 'Membatasi akses informasi bagi masyarakat',
+                    ],
+                    'correct' => 'B',
+                    'explanation' => 'Data statistik yang akurat menjadi landasan perencanaan berbasis bukti (evidence-based planning) di tingkat desa.',
+                ],
+            ],
+            'videos' => [
+                [
+                    'title' => '1. Profil & Pengenalan Program Desa Cantik (DESCAN)',
+                    'url' => 'https://www.youtube.com/embed/RXV4X0cOIA0?enablejsapi=1&rel=0',
+                    'duration' => '4 Menit',
+                    'summary' => 'Memahami konsep dasar Desa Cinta Statistik, peran Agen Statistik Desa, serta integrasi data dengan BPS.',
+                ],
+                [
+                    'title' => '2. Konsep Dasar Statistik Sektoral & Pengolahan Data Desa',
+                    'url' => 'https://www.youtube.com/embed/dQw4w9WgXcQ?enablejsapi=1&rel=0',
+                    'duration' => '6 Menit',
+                    'summary' => 'Panduan praktis memahami metadata, verifikasi data kependudukan, dan penyusunan indikator mikro desa.',
+                ],
+            ],
+            'materials' => [
+                [
+                    'title' => 'Pedoman Praktik Statistik Sektoral & Excel Desa Cantik 2026',
+                    'category' => 'Buku Pedoman Utama',
+                    'summary' => 'Panduan 30 lembar praktik input data kependudukan, rumus monografi, cleansing data, dan pivot tabel standar Satu Data Indonesia.',
+                    'content' => "1. Pastikan nama desa/kelurahan dan kecamatan sesuai master kode wilayah BPS.\n2. Lakukan data cleansing untuk angka kosong, tanda strip (-), dan penjumlahan otomatis antar kolom.\n3. Simpan hasil akhir dalam format Excel (.xlsx) sesuai template resmi sebelum diunggah.",
+                    'file_url' => '/descan/menu?menu=buku',
+                ],
+                [
+                    'title' => 'Panduan Pengisian Lembar Kerja Evaluasi (LKE) & Monografi Desa',
+                    'category' => 'Modul Evaluasi Desa',
+                    'summary' => 'Acuan resmi penyusunan bukti dukung dokumen output desa Cantik dan sinkronisasi data PODES.',
+                    'content' => "1. Siapkan SK Tim Agen Statistik Desa dan dokumentasi pencanangan.\n2. Susun Profil Desa, Monografi Desa, Tabel Statistik Sektoral, Publikasi Makro, dan Leaflet Infografis.\n3. Lakukan verifikasi berkala bersama Pembina BPS Kabupaten Kolaka Utara.",
+                    'file_url' => '/descan/output',
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Load persisted DESCAN public content & learning data from SQL database (with JSON fallback).
      *
      * @return array<string, mixed>
      */
     public static function loadDescanPublicContent(): array
     {
         $path = database_path('data/descan_public_content.json');
-        if (!file_exists($path)) {
-            return [
-                'global' => [],
-                'villages' => [],
-            ];
+        $decoded = file_exists($path) ? json_decode((string) file_get_contents($path), true) : null;
+
+        $global = is_array($decoded['global'] ?? null) ? $decoded['global'] : [];
+        $villages = is_array($decoded['villages'] ?? null) ? $decoded['villages'] : [];
+        $learningProgress = is_array($decoded['learning_progress'] ?? null) ? $decoded['learning_progress'] : [];
+
+        if (Schema::hasTable('descan_public_contents')) {
+            foreach (DescanPublicContent::all() as $row) {
+                if ($row->scope_type === 'global') {
+                    $global[$row->section] = $row->payload;
+                } else {
+                    if (!isset($villages[$row->scope_key]) || !is_array($villages[$row->scope_key])) {
+                        $villages[$row->scope_key] = [];
+                    }
+                    $villages[$row->scope_key][$row->section] = $row->payload;
+                }
+            }
         }
 
-        $decoded = json_decode((string) file_get_contents($path), true);
-        if (!is_array($decoded)) {
-            return [
-                'global' => [],
-                'villages' => [],
-            ];
+        if (Schema::hasTable('descan_mikrolearning_progress')) {
+            foreach (DescanMikrolearningProgress::all() as $prog) {
+                $learningProgress[$prog->desa_key] = $prog->toApiArray();
+            }
         }
+
+        $defaultModule = self::defaultDescanMicrolearningModule();
+        $savedModule = is_array($global['mikrolearning_module'] ?? null) ? $global['mikrolearning_module'] : [];
+
+        // Keep legacy overrides if an older payload already wrote mikrolearning/pretest/buku_pedoman
+        if (empty($savedModule)) {
+            if (!empty($global['pretest']) && is_array($global['pretest'])) {
+                $savedModule['pretest_title'] = $global['pretest']['title'] ?? $defaultModule['pretest_title'];
+                $savedModule['passing_grade'] = $global['pretest']['passing_grade'] ?? $defaultModule['passing_grade'];
+                $savedModule['pretest_desc'] = $global['pretest']['desc'] ?? $defaultModule['pretest_desc'];
+            }
+            if (!empty($global['mikrolearning']) && is_array($global['mikrolearning'])) {
+                $savedModule['videos'] = $global['mikrolearning'];
+            }
+            if (!empty($global['buku_pedoman']) && is_array($global['buku_pedoman'])) {
+                $bp = $global['buku_pedoman'];
+                $savedModule['materials'] = [[
+                    'title' => (string) ($bp['title'] ?? $defaultModule['materials'][0]['title']),
+                    'category' => 'Buku Pedoman Utama',
+                    'summary' => (string) ($bp['desc'] ?? $defaultModule['materials'][0]['summary']),
+                    'content' => $defaultModule['materials'][0]['content'],
+                    'file_url' => (string) ($bp['url'] ?? '/descan/menu?menu=buku'),
+                ]];
+            }
+        }
+
+        $mergedModule = [
+            'pretest_title' => trim((string) ($savedModule['pretest_title'] ?? $defaultModule['pretest_title'])) ?: $defaultModule['pretest_title'],
+            'passing_grade' => (int) ($savedModule['passing_grade'] ?? $defaultModule['passing_grade']),
+            'pretest_desc' => trim((string) ($savedModule['pretest_desc'] ?? $defaultModule['pretest_desc'])) ?: $defaultModule['pretest_desc'],
+            'pretest_questions' => (is_array($savedModule['pretest_questions'] ?? null) && !empty($savedModule['pretest_questions']))
+                ? array_values($savedModule['pretest_questions'])
+                : $defaultModule['pretest_questions'],
+            'videos' => (is_array($savedModule['videos'] ?? null) && !empty($savedModule['videos']))
+                ? array_values($savedModule['videos'])
+                : $defaultModule['videos'],
+            'materials' => (is_array($savedModule['materials'] ?? null) && !empty($savedModule['materials']))
+                ? array_values($savedModule['materials'])
+                : $defaultModule['materials'],
+        ];
+
+        $global['mikrolearning_module'] = $mergedModule;
 
         return [
-            'global' => is_array($decoded['global'] ?? null) ? $decoded['global'] : [],
-            'villages' => is_array($decoded['villages'] ?? null) ? $decoded['villages'] : [],
+            'global' => $global,
+            'villages' => $villages,
+            'learning_progress' => $learningProgress,
         ];
+    }
+
+    /**
+     * Upsert one section payload into descan_public_contents SQL table.
+     *
+     * @param array<string, mixed> $payload
+     */
+    private function upsertDescanContentRecord(
+        string $scopeType,
+        string $scopeKey,
+        string $section,
+        array $payload,
+        ?int $userId
+    ): void {
+        DescanPublicContent::updateOrCreate(
+            [
+                'scope_type' => $scopeType,
+                'scope_key' => $scopeKey,
+                'section' => $section,
+            ],
+            [
+                'payload' => $payload,
+                'updated_by' => $userId,
+            ]
+        );
     }
 
     /**
@@ -2528,21 +4017,53 @@ JS;
     }
 
     /**
-     * Return public-facing DESCAN content (profile, galeri, mikrolearning, pretest, buku_pedoman, output).
+     * Return public-facing DESCAN content (profile, galeri, mikrolearning_module, output) & village learning progress.
      */
     public function getDescanPublicContent(?string $desaKey = null): JsonResponse
     {
         $content = self::loadDescanPublicContent();
         $key = strtolower(preg_replace('/[\s\-]+/', '', (string) ($desaKey ?? 'kamisi')));
         $villageBucket = $content['villages'][$key] ?? [];
+        $progressBucket = $content['learning_progress'][$key] ?? [];
 
-        return response()->json([
+        $authUser = Auth::user();
+        $isMasterAdmin = $authUser instanceof User && !$authUser->isOperatorDesa();
+        $isOperator = $authUser instanceof User && $authUser->isOperatorDesa();
+        if ($isOperator) {
+            $ownKey = $authUser->desaSlug() ?? $key;
+            $progressBucket = $content['learning_progress'][$ownKey] ?? [];
+        }
+
+        $global = $content['global'];
+        // Hide answer keys from uncompleted operator/public quiz payloads until pretest is submitted
+        $hasCompletedPretest = !empty($progressBucket['pretest_completed_at']);
+        if (!$isMasterAdmin && !$hasCompletedPretest && isset($global['mikrolearning_module']['pretest_questions'])) {
+            $global['mikrolearning_module']['pretest_questions'] = array_map(
+                function (array $q): array {
+                    unset($q['correct'], $q['explanation']);
+                    return $q;
+                },
+                $global['mikrolearning_module']['pretest_questions']
+            );
+        }
+
+        $response = [
             'success' => true,
             'desa_key' => $key,
-            'global' => $content['global'],
+            'global' => $global,
             'village' => $villageBucket,
-            'all' => $content,
-        ]);
+            'learning_progress' => $progressBucket,
+            'all' => [
+                'global' => $global,
+                'villages' => $content['villages'],
+            ],
+        ];
+
+        if ($isMasterAdmin) {
+            $response['all_learning_progress'] = $content['learning_progress'];
+        }
+
+        return response()->json($response);
     }
 
     /**
@@ -2649,7 +4170,7 @@ JS;
 
         $validated = $request->validate([
             'desa_key' => ['nullable', 'string', 'max:40'],
-            'section' => ['required', 'string', Rule::in(['profile', 'galeri', 'mikrolearning', 'pretest', 'buku_pedoman', 'output'])],
+            'section' => ['required', 'string', Rule::in(['profile', 'galeri', 'mikrolearning', 'pretest', 'buku_pedoman', 'mikrolearning_module', 'output'])],
             'payload' => ['required', 'array'],
         ]);
 
@@ -2667,39 +4188,345 @@ JS;
                     'message' => 'Operator Desa hanya dapat mengubah konten wilayah desanya sendiri.',
                 ], 403);
             }
-            if (in_array($section, ['mikrolearning', 'pretest', 'buku_pedoman'], true)) {
+            if (in_array($section, ['mikrolearning', 'pretest', 'buku_pedoman', 'mikrolearning_module'], true)) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Pengaturan modul pembelajaran BPS hanya dapat diubah oleh Admin BPS.',
+                    'message' => 'Pengaturan modul Mikrolearning (Pretest, Video, dan Materi) hanya dapat diubah oleh Master Admin BPS.',
                 ], 403);
             }
         }
 
-        $content = self::loadDescanPublicContent();
-        if (in_array($section, ['mikrolearning', 'pretest', 'buku_pedoman'], true)) {
-            $content['global'][$section] = $validated['payload'];
-        } else {
-            if (!isset($content['villages'][$desaKey]) || !is_array($content['villages'][$desaKey])) {
-                $content['villages'][$desaKey] = [];
+        if ($section === 'mikrolearning_module') {
+            $normalizedModule = $this->normalizeMicrolearningModulePayload($validated['payload']);
+            $this->upsertDescanContentRecord('global', 'global', 'mikrolearning_module', $normalizedModule, $authUser->id);
+            $this->upsertDescanContentRecord('global', 'global', 'mikrolearning', $normalizedModule['videos'], $authUser->id);
+            $this->upsertDescanContentRecord('global', 'global', 'pretest', [
+                'title' => $normalizedModule['pretest_title'],
+                'passing_grade' => $normalizedModule['passing_grade'],
+                'desc' => $normalizedModule['pretest_desc'],
+            ], $authUser->id);
+
+            $firstMaterial = $normalizedModule['materials'][0] ?? null;
+            if ($firstMaterial) {
+                $this->upsertDescanContentRecord('global', 'global', 'buku_pedoman', [
+                    'title' => $firstMaterial['title'],
+                    'url' => $firstMaterial['file_url'],
+                    'desc' => $firstMaterial['summary'],
+                ], $authUser->id);
             }
-            $content['villages'][$desaKey][$section] = $validated['payload'];
+        } elseif (in_array($section, ['mikrolearning', 'pretest', 'buku_pedoman'], true)) {
+            $this->upsertDescanContentRecord('global', 'global', $section, $validated['payload'], $authUser->id);
+        } else {
+            $this->upsertDescanContentRecord('village', $desaKey, $section, $validated['payload'], $authUser->id);
         }
 
-        $path = database_path('data/descan_public_content.json');
-        $dir = dirname($path);
-        if (!is_dir($dir)) {
-            mkdir($dir, 0755, true);
-        }
-
-        file_put_contents($path, json_encode($content, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        $content = self::loadDescanPublicContent();
 
         return response()->json([
             'success' => true,
-            'message' => 'Perubahan berhasil disimpan dan langsung tersinkron ke halaman publik!',
+            'message' => 'Perubahan berhasil disimpan ke database dan langsung tersinkron ke halaman publik!',
             'section' => $section,
             'desa_key' => $desaKey,
             'global' => $content['global'],
             'village' => $content['villages'][$desaKey] ?? [],
+        ]);
+    }
+
+    /**
+     * Sanitize and normalize unified Mikrolearning module payload from Master Admin BPS.
+     *
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>
+     */
+    private function normalizeMicrolearningModulePayload(array $payload): array
+    {
+        $questions = [];
+        foreach (($payload['pretest_questions'] ?? []) as $idx => $q) {
+            if (!is_array($q)) {
+                continue;
+            }
+            $text = trim((string) ($q['question'] ?? ''));
+            if ($text === '') {
+                continue;
+            }
+            $opts = is_array($q['options'] ?? null) ? $q['options'] : [];
+            $correct = strtoupper(trim((string) ($q['correct'] ?? 'A')));
+            if (!in_array($correct, ['A', 'B', 'C', 'D'], true)) {
+                $correct = 'A';
+            }
+            $questions[] = [
+                'id' => trim((string) ($q['id'] ?? '')) ?: ('q' . ($idx + 1)),
+                'question' => $text,
+                'options' => [
+                    'A' => trim((string) ($opts['A'] ?? '')),
+                    'B' => trim((string) ($opts['B'] ?? '')),
+                    'C' => trim((string) ($opts['C'] ?? '')),
+                    'D' => trim((string) ($opts['D'] ?? '')),
+                ],
+                'correct' => $correct,
+                'explanation' => trim((string) ($q['explanation'] ?? '')),
+            ];
+        }
+
+        $videos = [];
+        foreach (($payload['videos'] ?? []) as $v) {
+            if (!is_array($v)) {
+                continue;
+            }
+            $title = trim((string) ($v['title'] ?? ''));
+            $url = trim((string) ($v['url'] ?? ''));
+            if ($title === '' && $url === '') {
+                continue;
+            }
+            $videos[] = [
+                'title' => $title !== '' ? $title : 'Video Materi',
+                'url' => $url,
+                'duration' => trim((string) ($v['duration'] ?? '5 Menit')),
+                'summary' => trim((string) ($v['summary'] ?? '')),
+            ];
+        }
+
+        $materials = [];
+        foreach (($payload['materials'] ?? []) as $m) {
+            if (!is_array($m)) {
+                continue;
+            }
+            $title = trim((string) ($m['title'] ?? ''));
+            if ($title === '') {
+                continue;
+            }
+            $materials[] = [
+                'title' => $title,
+                'category' => trim((string) ($m['category'] ?? 'Materi Pembelajaran')) ?: 'Materi Pembelajaran',
+                'summary' => trim((string) ($m['summary'] ?? '')),
+                'content' => trim((string) ($m['content'] ?? '')),
+                'file_url' => trim((string) ($m['file_url'] ?? '')),
+            ];
+        }
+
+        $passingGrade = max(0, min(100, (int) ($payload['passing_grade'] ?? 70)));
+
+        return [
+            'pretest_title' => trim((string) ($payload['pretest_title'] ?? '')) ?: 'Pretest Kompetensi Agen Statistik Desa Cantik',
+            'passing_grade' => $passingGrade,
+            'pretest_desc' => trim((string) ($payload['pretest_desc'] ?? '')),
+            'pretest_questions' => $questions,
+            'videos' => $videos,
+            'materials' => $materials,
+        ];
+    }
+
+    /**
+     * Record village operator progress through Mikrolearning: 1) Pretest -> 2) Video -> 3) Materi.
+     */
+    public function submitDescanLearningProgress(Request $request): JsonResponse
+    {
+        $authUser = Auth::user();
+        if (!($authUser instanceof User)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Silakan login terlebih dahulu.',
+            ], 401);
+        }
+
+        $validated = $request->validate([
+            'action' => ['required', 'string', Rule::in(['pretest', 'video_watched', 'materi_completed'])],
+            'desa_key' => ['nullable', 'string', 'max:40'],
+            'answers' => ['nullable', 'array'],
+            'item_index' => ['nullable', 'integer', 'min:0'],
+        ]);
+
+        $desaKey = strtolower(preg_replace('/[\s\-]+/', '', (string) ($validated['desa_key'] ?? 'kamisi')));
+        if ($authUser->isOperatorDesa()) {
+            $ownSlug = $authUser->desaSlug() ?? 'kamisi';
+            if ($validated['desa_key'] !== null && $validated['desa_key'] !== '' && $desaKey !== $ownSlug) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Operator Desa hanya dapat mengerjakan dan menyimpan progres desanya sendiri.',
+                ], 403);
+            }
+            $desaKey = $ownSlug;
+        } elseif ($desaKey === '') {
+            $desaKey = 'kamisi';
+        }
+
+        $content = self::loadDescanPublicContent();
+        $module = $content['global']['mikrolearning_module'];
+        $progress = is_array($content['learning_progress'][$desaKey] ?? null)
+            ? $content['learning_progress'][$desaKey]
+            : [];
+
+        $action = $validated['action'];
+
+        if ($action === 'pretest') {
+            $questions = $module['pretest_questions'] ?? [];
+            $answers = is_array($validated['answers'] ?? null) ? $validated['answers'] : [];
+            $total = count($questions);
+            $correctCount = 0;
+            $review = [];
+
+            foreach ($questions as $idx => $q) {
+                $qId = (string) ($q['id'] ?? ('q' . ($idx + 1)));
+                $selected = strtoupper(trim((string) ($answers[$qId] ?? ($answers[$idx] ?? ''))));
+                $expected = strtoupper(trim((string) ($q['correct'] ?? 'A')));
+                $isCorrect = $selected !== '' && $selected === $expected;
+                if ($isCorrect) {
+                    $correctCount++;
+                }
+                $review[] = [
+                    'id' => $qId,
+                    'selected' => $selected,
+                    'correct' => $expected,
+                    'is_correct' => $isCorrect,
+                    'explanation' => (string) ($q['explanation'] ?? ''),
+                ];
+            }
+
+            $score = $total > 0 ? (int) round(($correctCount / $total) * 100) : 100;
+            $passingGrade = (int) ($module['passing_grade'] ?? 70);
+
+            $progress['pretest_score'] = $score;
+            $progress['pretest_correct'] = $correctCount;
+            $progress['pretest_total'] = $total;
+            $progress['pretest_passed'] = $score >= $passingGrade;
+            $progress['pretest_answers'] = $answers;
+            $progress['pretest_review'] = $review;
+            $progress['pretest_completed_at'] = now()->toIso8601String();
+            $progress['unlocked_video'] = true;
+            $progress['updated_by'] = $authUser->name;
+        } elseif ($action === 'video_watched') {
+            if (empty($progress['unlocked_video']) && empty($progress['pretest_completed_at'])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Kerjakan Pretest terlebih dahulu sebelum menonton Video Materi.',
+                ], 422);
+            }
+
+            $watched = is_array($progress['watched_videos'] ?? null) ? $progress['watched_videos'] : [];
+            if (isset($validated['item_index'])) {
+                $idx = (int) $validated['item_index'];
+                if (!in_array($idx, $watched, true)) {
+                    $watched[] = $idx;
+                }
+            } else {
+                $videoCount = count($module['videos'] ?? []);
+                $watched = $videoCount > 0 ? range(0, $videoCount - 1) : [0];
+            }
+
+            $progress['watched_videos'] = array_values($watched);
+            $progress['video_completed_at'] = now()->toIso8601String();
+            $progress['unlocked_materi'] = true;
+            $progress['updated_by'] = $authUser->name;
+        } elseif ($action === 'materi_completed') {
+            if (empty($progress['unlocked_materi']) && empty($progress['video_completed_at'])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Tonton Video Materi terlebih dahulu sebelum menyelesaikan Materi.',
+                ], 422);
+            }
+
+            $completed = is_array($progress['completed_materials'] ?? null) ? $progress['completed_materials'] : [];
+            if (isset($validated['item_index'])) {
+                $idx = (int) $validated['item_index'];
+                if (!in_array($idx, $completed, true)) {
+                    $completed[] = $idx;
+                }
+            } else {
+                $matCount = count($module['materials'] ?? []);
+                $completed = $matCount > 0 ? range(0, $matCount - 1) : [0];
+            }
+
+            $progress['completed_materials'] = array_values($completed);
+            $progress['materi_completed_at'] = now()->toIso8601String();
+            $progress['updated_by'] = $authUser->name;
+        }
+
+        $savedProgress = DescanMikrolearningProgress::updateOrCreate(
+            ['desa_key' => $desaKey],
+            [
+                'pretest_score' => $progress['pretest_score'] ?? null,
+                'pretest_correct' => $progress['pretest_correct'] ?? null,
+                'pretest_total' => $progress['pretest_total'] ?? null,
+                'pretest_passed' => (bool) ($progress['pretest_passed'] ?? false),
+                'pretest_answers' => $progress['pretest_answers'] ?? null,
+                'pretest_review' => $progress['pretest_review'] ?? null,
+                'pretest_completed_at' => $progress['pretest_completed_at'] ?? null,
+                'unlocked_video' => (bool) ($progress['unlocked_video'] ?? false),
+                'watched_videos' => $progress['watched_videos'] ?? null,
+                'video_completed_at' => $progress['video_completed_at'] ?? null,
+                'unlocked_materi' => (bool) ($progress['unlocked_materi'] ?? false),
+                'completed_materials' => $progress['completed_materials'] ?? null,
+                'materi_completed_at' => $progress['materi_completed_at'] ?? null,
+                'updated_by' => $authUser->name,
+            ]
+        );
+
+        return response()->json([
+            'success' => true,
+            'desa_key' => $desaKey,
+            'learning_progress' => $savedProgress->toApiArray(),
+            'module' => $module,
+            'message' => match ($action) {
+                'pretest' => 'Pretest selesai! Akses Video Materi sekarang telah terbuka.',
+                'video_watched' => 'Video Materi selesai ditonton! Akses Materi Pembelajaran sekarang telah terbuka.',
+                default => 'Selamat! Seluruh rangkaian Mikrolearning telah dipelajari.',
+            },
+        ]);
+    }
+
+    /**
+     * Upload a learning material document (PDF/Word/PPT/Excel) for DESCAN Mikrolearning (Master Admin BPS only).
+     */
+    public function uploadDescanMaterialFile(Request $request): JsonResponse
+    {
+        $authUser = Auth::user();
+        if (!($authUser instanceof User) || $authUser->isOperatorDesa()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya Master Admin BPS yang diizinkan mengunggah dokumen materi pembelajaran.',
+            ], 403);
+        }
+
+        $request->validate([
+            'material_file' => ['required', 'file', 'extensions:pdf,doc,docx,ppt,pptx,xls,xlsx', 'max:20480'],
+        ], [
+            'material_file.required' => 'Pilih file dokumen materi terlebih dahulu.',
+            'material_file.extensions' => 'Format file harus PDF, Word, PowerPoint, atau Excel.',
+            'material_file.max' => 'Ukuran file materi maksimal 20 MB.',
+        ]);
+
+        $file = $request->file('material_file');
+        $ext = strtolower($file->getClientOriginalExtension() ?: 'pdf');
+        $originalName = basename($file->getClientOriginalName());
+        $fileSize = (int) ($file->getSize() ?: 0);
+        $filename = 'materi_' . time() . '_' . Str::random(6) . '.' . $ext;
+
+        $destDir = public_path('uploads/descan_materials');
+        if (!is_dir($destDir)) {
+            mkdir($destDir, 0755, true);
+        }
+
+        $file->move($destDir, $filename);
+        $publicUrl = '/uploads/descan_materials/' . $filename;
+
+        $guidebook = DescanGuidebook::create([
+            'judul' => trim((string) $request->input('title', '')) ?: pathinfo($originalName, PATHINFO_FILENAME),
+            'kategori' => 'Materi Mikrolearning',
+            'kode_referensi' => 'MIKRO-' . now()->format('YmdHis'),
+            'deskripsi' => 'Dokumen materi pembelajaran Mikrolearning DESCAN oleh ' . ($authUser->name ?? 'Master Admin BPS'),
+            'file_path' => $publicUrl,
+            'file_name' => $originalName,
+            'file_ext' => $ext,
+            'file_size' => $fileSize,
+            'uploaded_by' => $authUser->id,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Dokumen materi berhasil diunggah dan tersimpan di database!',
+            'guidebook_id' => $guidebook->id,
+            'url' => $publicUrl,
+            'original_name' => $originalName,
         ]);
     }
 

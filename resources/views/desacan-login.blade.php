@@ -477,33 +477,12 @@
 
             if (errBox) errBox.classList.add('hidden');
 
-            // 1. Cek akun lokal DESCAN (@descan.bps.go.id) terlebih dahulu (selain admin@bps.go.id)
-            if (email.toLowerCase() !== 'admin@bps.go.id' && email.toLowerCase() !== 'admin') {
+            // 1. Mode offline file:// hanya memakai akun lokal JS
+            if (window.location.protocol === 'file:') {
                 const localCheck = validateDescanLogin(email, pass, null);
                 if (localCheck.success && localCheck.account && localCheck.account.desaKey !== 'admin') {
-                    await syncLaravelSessionLogin(email, pass);
                     const isBpsLocal = !!localCheck.account.isBps || localCheck.account.desaKey === 'bps';
-                    if (window.location.protocol !== 'file:') {
-                        const csrfTokenLocal = form ? (form.querySelector('input[name="_token"]')?.value || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '') : '';
-                        try {
-                            await fetch("{{ route('login.post') }}", {
-                                method: 'POST',
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                    'Accept': 'application/json',
-                                    'X-Requested-With': 'XMLHttpRequest',
-                                    'X-CSRF-TOKEN': csrfTokenLocal
-                                },
-                                body: JSON.stringify({ login: email, password: pass, source: 'descan' })
-                            });
-                        } catch (e) {}
-                    }
                     setSubmitLoading(true, 'Berhasil! Membuka Panel Admin...');
-                    showLoginToast(
-                        isBpsLocal
-                            ? '✓ Berhasil login sebagai Admin BPS! Membuka panel Admin DESCAN...'
-                            : `✓ Berhasil login sebagai ${localCheck.account.desaName}! Membuka panel Admin desa...`
-                    );
                     setTimeout(() => {
                         window.location.href = isBpsLocal
                             ? '/descan/admin'
@@ -513,7 +492,7 @@
                 }
             }
 
-            // 2. Autentikasi ke server Laravel (Master Admin BPS & Akun Database 6 Desa Binaan)
+            // 2. Autentikasi wajib ke server Laravel agar session cookie aktif untuk unggah & simpan data
             const csrfToken = form ? (form.querySelector('input[name="_token"]')?.value || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '') : '';
             try {
                 setSubmitLoading(true, 'Memverifikasi Kredensial...');

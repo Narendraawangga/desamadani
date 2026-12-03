@@ -633,6 +633,86 @@
             border-radius: 14px;
             color: #ffffff;
         }
+
+        /* Responsive Full-Height & Full-Width Excel Preview Modal */
+        #modalUploadExcel .modal-upload-excel-dialog {
+            width: 96vw;
+            max-width: 1520px;
+            height: 94vh;
+            margin: 1.5vh auto;
+        }
+        #modalUploadExcel .modal-upload-excel-dialog.modal-fullscreen {
+            width: 100vw;
+            max-width: 100vw;
+            height: 100vh;
+            margin: 0;
+        }
+        #modalUploadExcel .modal-upload-excel-dialog.modal-fullscreen .modal-content {
+            border-radius: 0 !important;
+        }
+        @media (max-width: 991.98px) {
+            #modalUploadExcel .modal-upload-excel-dialog {
+                width: 100vw;
+                max-width: 100vw;
+                height: 100vh;
+                margin: 0;
+            }
+            #modalUploadExcel .modal-upload-excel-dialog .modal-content {
+                border-radius: 0 !important;
+            }
+        }
+        #modalUploadExcel .modal-content {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        #modalUploadExcel #formUploadPodesExcel {
+            display: flex;
+            flex-direction: column;
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow: hidden;
+        }
+        #modalUploadExcel .modal-body {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+        }
+        #modalUploadExcel .excel-pane-scroll {
+            height: clamp(280px, 50vh, 640px);
+            overflow: auto;
+        }
+        #modalUploadExcel .modal-fullscreen .excel-pane-scroll {
+            height: clamp(340px, 60vh, 760px);
+        }
+        #modalUploadExcel #excelPreviewTableHead th {
+            font-size: 11px;
+            line-height: 1.25;
+            padding: 0.4rem 0.5rem;
+            vertical-align: top;
+        }
+        #modalUploadExcel #excelPreviewTableBody td {
+            padding: 0.32rem 0.5rem;
+            white-space: nowrap;
+        }
+        #modalUploadExcel .excel-sticky-col-row {
+            position: sticky;
+            left: 0;
+            z-index: 2;
+            background-color: #f8fafc;
+        }
+        #modalUploadExcel .excel-sticky-col-key {
+            position: sticky;
+            left: 44px;
+            z-index: 2;
+            background-color: #ffffff;
+            box-shadow: 2px 0 4px rgba(15, 23, 42, 0.06);
+        }
+        #modalUploadExcel thead .excel-sticky-col-row,
+        #modalUploadExcel thead .excel-sticky-col-key {
+            z-index: 4;
+            background-color: #f1f5f9;
+        }
     </style>
 </head>
 <body>
@@ -676,75 +756,6 @@
                             <span>Operator: Desa {{ $admin->desa }} (Kec. {{ $admin->kecamatan }})</span>
                         </span>
                     @endif
-                </div>
-
-                <!-- Right Actions: PODES Tab Mode (Exact Match with Screenshot - Single Top Bar!) -->
-                <div class="d-flex flex-wrap align-items-center gap-2" id="navbarPodesControls" style="display: none !important;">
-                    @if($admin->isOperatorDesa())
-                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-1.5 fw-bold" style="font-size: 11.5px;">
-                            <i class="bi bi-lock-fill me-1"></i>Desa {{ $admin->desa }} (Kec. {{ $admin->kecamatan }})
-                        </span>
-                        <select id="podesSelectKec" class="d-none"><option value="{{ strtoupper($admin->kecamatan) }}">{{ $admin->kecamatan }}</option></select>
-                        <select id="podesSelectDesa" class="d-none"><option value="{{ strtoupper($admin->desa) }}">{{ $admin->desa }}</option></select>
-                    @else
-                        <!-- Kec Selector -->
-                        <div class="d-flex align-items-center gap-1.5">
-                            <span class="text-dark fw-bold small" style="font-size: 12px;">Kec.</span>
-                            <select id="podesSelectKec" onchange="onPodesKecChange()" class="form-select form-select-sm rounded-3 border-secondary-subtle fw-bold text-dark py-1 px-2.5 pe-4 shadow-2xs" style="width: auto; min-width: 110px; font-size: 12px; cursor: pointer; background-color: #ffffff;">
-                                @foreach($kecamatanList as $k)
-                                    <option value="{{ strtoupper($k['nama']) }}" {{ strtoupper($k['nama']) == 'LASUSUA' ? 'selected' : '' }}>
-                                        {{ $k['nama'] }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <!-- Desa Selector -->
-                        <div class="d-flex align-items-center gap-1.5">
-                            <span class="text-dark fw-bold small" style="font-size: 12px;">Desa</span>
-                            <select id="podesSelectDesa" onchange="onPodesDesaChange()" class="form-select form-select-sm rounded-3 border-secondary-subtle fw-bold text-dark py-1 px-2.5 pe-4 shadow-2xs" style="width: auto; min-width: 140px; font-size: 12px; cursor: pointer; background-color: #ffffff;">
-                                <!-- Populated via JS -->
-                            </select>
-                        </div>
-
-                        <!-- Prev / Next Desa Buttons -->
-                        <div class="d-flex align-items-center gap-1">
-                            <button type="button" onclick="navigatePodesDesa(-1)" class="btn btn-sm btn-light border rounded-2 px-2 py-1 text-secondary hover:text-dark shadow-2xs" title="Desa Sebelumnya">
-                                <i class="bi bi-chevron-left" style="font-size: 11px;"></i>
-                            </button>
-                            <button type="button" onclick="navigatePodesDesa(1)" class="btn btn-sm btn-light border rounded-2 px-2 py-1 text-secondary hover:text-dark shadow-2xs" title="Desa Berikutnya">
-                                <i class="bi bi-chevron-right" style="font-size: 11px;"></i>
-                            </button>
-                        </div>
-                    @endif
-
-                    <!-- PODES 2024-2025 Pill Badge -->
-                    <span class="badge rounded-pill fw-bold font-mono" style="background: #eff6ff; color: #2563eb; border: 1px solid #dbeafe; font-size: 11px; padding: 6px 12px;">
-                        PODES 2024-2025
-                    </span>
-
-                    <!-- Lihat Portal Peta Button -->
-                    <a href="/portal/peta" target="_blank" class="btn btn-sm btn-white border rounded-pill px-3 py-1.5 shadow-2xs text-secondary hover:text-dark fw-bold d-inline-flex align-items-center gap-1.5 text-decoration-none" style="font-size: 12px; background: #ffffff;" title="Buka Halaman Analisis Komparatif /portal/peta">
-                        <i class="bi bi-box-arrow-up-right text-success"></i>
-                        <span>Lihat /portal/peta</span>
-                    </a>
-
-                    <!-- Sinkron ke /portal/peta Button -->
-                    <button type="button" onclick="syncPodesToPortalManual()" id="btnSyncPortalPeta" class="btn btn-sm btn-white border rounded-pill px-3 py-1.5 shadow-2xs text-dark fw-bold hover:bg-light d-inline-flex align-items-center gap-1.5" style="font-size: 12px; background: #ffffff;" title="Sinkronkan data PODES dengan analitik /portal/peta">
-                        <i class="bi bi-arrow-repeat text-success"></i>
-                        <span>Sinkron /portal/peta</span>
-                    </button>
-
-                    <!-- Sinkron Excel Button -->
-                    <button type="button" onclick="openSyncSpreadsheetModal()" class="btn btn-sm btn-white border rounded-pill px-3 py-1.5 shadow-2xs text-dark fw-bold hover:bg-light" style="font-size: 12px; background: #ffffff;">
-                        <span>Sinkron Excel</span>
-                    </button>
-
-                    <!-- Input Desa Baru Button -->
-                    <button type="button" onclick="openNewDesaModal()" class="btn btn-sm btn-emerald rounded-pill px-3 py-1.5 d-flex align-items-center gap-1 shadow-2xs fw-bold" style="font-size: 12px;">
-                        <i class="bi bi-plus-lg"></i>
-                        <span>Input Desa Baru</span>
-                    </button>
                 </div>
 
             </div>
@@ -1176,34 +1187,74 @@
                  ================================================================= -->
             <div id="tabContentPodes" style="display: none;">
 
-                <!-- Status Integrasi /portal/peta Banner -->
-                <div class="bento-card p-3 px-md-4 py-md-3 mb-3 bg-white border border-emerald-200 shadow-2xs">
-                    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2.5">
-                        <div class="d-flex align-items-center gap-2.5">
-                            <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-success bg-opacity-10 text-success flex-shrink-0" style="width: 34px; height: 34px;">
-                                <i class="bi bi-link-45deg fs-5"></i>
-                            </span>
-                            <div>
-                                <div class="d-flex flex-wrap align-items-center gap-2">
-                                    <span class="fw-bold text-dark" style="font-size: 13px;">Terintegrasi dengan Analisis Wilayah /portal/peta</span>
-                                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-0.5 fw-bold" style="font-size: 10.5px;">
-                                        <i class="bi bi-broadcast me-1"></i>Live Sync Aktif
-                                    </span>
+                <!-- Filter Wilayah & Kontrol Aksi PODES (Tepat di Atas Section 12 Klaster PODES) -->
+                <div class="bento-card p-3.5 px-4 mb-3" id="podesControlsSection">
+                    <div class="row g-2.5 align-items-end" id="navbarPodesControls">
+                        @if($admin->isOperatorDesa())
+                            <div class="col-12 col-md-6 col-xl-5">
+                                <label class="form-label text-muted fw-bold text-uppercase mb-1 d-block" style="font-size: 10.5px; letter-spacing: 0.04em;">Wilayah Tugas</label>
+                                <div class="d-flex align-items-center gap-2 px-3 py-1.5 rounded-3 bg-primary-subtle text-primary border border-primary-subtle fw-bold" style="font-size: 12px;">
+                                    <i class="bi bi-lock-fill"></i>
+                                    <span class="text-truncate">Desa {{ $admin->desa }} (Kec. {{ $admin->kecamatan }})</span>
                                 </div>
-                                <small class="text-muted d-block" style="font-size: 11.5px;">
-                                    Data tabel yang disimpan di sini langsung terhubung &amp; memperbarui grafik komparatif IMK, listrik, pendidikan, kesehatan, dan ranking desa pada halaman publik.
-                                </small>
+                                <select id="podesSelectKec" class="d-none"><option value="{{ strtoupper($admin->kecamatan) }}">{{ $admin->kecamatan }}</option></select>
+                                <select id="podesSelectDesa" class="d-none"><option value="{{ strtoupper($admin->desa) }}">{{ $admin->desa }}</option></select>
                             </div>
+                        @else
+                            <!-- Kec Selector -->
+                            <div class="col-12 col-sm-6 col-md-3 col-xl-2">
+                                <label for="podesSelectKec" class="form-label text-muted fw-bold text-uppercase mb-1 d-block" style="font-size: 10.5px; letter-spacing: 0.04em;">Kecamatan</label>
+                                <select id="podesSelectKec" onchange="onPodesKecChange()" class="form-select form-select-sm rounded-3 border-secondary-subtle fw-bold text-dark py-1.5 px-2.5 shadow-2xs w-100" style="font-size: 12.5px; cursor: pointer; background-color: #ffffff;">
+                                    @foreach($kecamatanList as $k)
+                                        <option value="{{ strtoupper($k['nama']) }}" {{ strtoupper($k['nama']) == 'LASUSUA' ? 'selected' : '' }}>
+                                            {{ $k['nama'] }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <!-- Desa Selector + Prev/Next -->
+                            <div class="col-12 col-sm-6 col-md-5 col-xl-3">
+                                <label for="podesSelectDesa" class="form-label text-muted fw-bold text-uppercase mb-1 d-block" style="font-size: 10.5px; letter-spacing: 0.04em;">Desa / Kelurahan</label>
+                                <div class="d-flex align-items-center gap-1.5">
+                                    <select id="podesSelectDesa" onchange="onPodesDesaChange()" class="form-select form-select-sm rounded-3 border-secondary-subtle fw-bold text-dark py-1.5 px-2.5 shadow-2xs flex-grow-1" style="font-size: 12.5px; cursor: pointer; background-color: #ffffff;">
+                                        <!-- Populated via JS -->
+                                    </select>
+                                    <button type="button" onclick="navigatePodesDesa(-1)" class="btn btn-sm btn-light border rounded-3 px-2 py-1.5 text-secondary hover:text-dark shadow-2xs flex-shrink-0" title="Desa Sebelumnya" style="line-height: 1.1;">
+                                        <i class="bi bi-chevron-left" style="font-size: 11px;"></i>
+                                    </button>
+                                    <button type="button" onclick="navigatePodesDesa(1)" class="btn btn-sm btn-light border rounded-3 px-2 py-1.5 text-secondary hover:text-dark shadow-2xs flex-shrink-0" title="Desa Berikutnya" style="line-height: 1.1;">
+                                        <i class="bi bi-chevron-right" style="font-size: 11px;"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        @endif
+
+                        <!-- Dropdown Pilih Tahun / Periode PODES -->
+                        <div class="col-12 col-sm-6 col-md-4 col-xl-3">
+                            <label for="podesSelectPeriode" class="form-label text-muted fw-bold text-uppercase mb-1 d-block" style="font-size: 10.5px; letter-spacing: 0.04em;">Tahun / Periode PODES</label>
+                            <select id="podesSelectPeriode" onchange="onPodesPeriodChange(this)" aria-label="Pilih Tahun Periode PODES" title="Pilih Tahun / Periode PODES" class="form-select form-select-sm rounded-3 fw-bold font-mono shadow-2xs py-1.5 px-2.5 w-100" style="background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-size: 12px; cursor: pointer;">
+                                @foreach(($availablePodesPeriods ?? ['PODES 2024-2025', 'PODES 2025-2026', 'PODES 2026', 'PODES 2026-2027']) as $periodOpt)
+                                    <option value="{{ $periodOpt }}" {{ ($podesPeriode ?? 'PODES 2024-2025') === $periodOpt ? 'selected' : '' }}>
+                                        {{ $periodOpt }}
+                                    </option>
+                                @endforeach
+                                <option value="__CUSTOM__">+ Tahun Lain...</option>
+                            </select>
                         </div>
-                        <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                            <a href="/portal/peta" target="_blank" class="btn btn-sm btn-light border rounded-pill px-3 py-1.5 fw-semibold text-secondary hover:text-dark d-inline-flex align-items-center gap-1.5 text-decoration-none" style="font-size: 12px;">
-                                <i class="bi bi-box-arrow-up-right text-success"></i>
-                                <span>Buka /portal/peta</span>
-                            </a>
-                            <button type="button" onclick="syncPodesToPortalManual()" class="btn btn-sm btn-emerald rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5" style="font-size: 12px;">
-                                <i class="bi bi-arrow-repeat"></i>
-                                <span>Sinkronkan Ulang</span>
-                            </button>
+
+                        <!-- Aksi Input Data -->
+                        <div class="col-12 col-sm-6 col-md-12 col-xl-4">
+                            <div class="d-flex flex-wrap align-items-center justify-content-xl-end gap-2">
+                                <button type="button" onclick="openUploadExcelModal()" id="btnOpenUploadExcel" class="btn btn-sm btn-white border border-success-subtle rounded-3 px-3 py-1.5 shadow-2xs text-success fw-bold hover:bg-light d-inline-flex align-items-center gap-1.5 text-nowrap" style="font-size: 12px; background: #ffffff;" title="Unggah & masukkan file Excel (.xlsx/.xls) PODES baru">
+                                    <i class="bi bi-file-earmark-arrow-up"></i>
+                                    <span>Masukkan File Excel</span>
+                                </button>
+                                <button type="button" onclick="openNewDesaModal()" class="btn btn-sm btn-emerald rounded-3 px-3 py-1.5 d-inline-flex align-items-center gap-1.5 shadow-2xs fw-bold text-nowrap" style="font-size: 12px;" title="Input Desa Baru">
+                                    <i class="bi bi-plus-lg"></i>
+                                    <span>Input Desa Baru</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1225,38 +1276,61 @@
                     </div>
                 </div>
 
-                <!-- 3. Lower Section: 2 Columns (Main Form 9 Cols + Summary 3 Cols) -->
+                <!-- 3. Lower Section: Work Area Full Width -->
                 <div class="row g-4 align-items-start">
                     
-                    <!-- Left Column: Work Area (Col 9) -->
-                    <div class="col-lg-8 col-xl-9">
+                    <!-- Main Form Work Area (Full Width) -->
+                    <div class="col-12">
                         <div class="bento-card p-4 p-md-4">
                             
-                            <!-- Header Row: [Tabel 1.1] Keterangan Umum Desa + Segmented Control -->
+                            <!-- Header Row: [Tabel 1.1] Keterangan Umum Desa + Mode Formulir -->
                             <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 mb-3.5 pb-3 border-bottom">
                                 <div class="d-flex align-items-center gap-2.5 overflow-hidden">
                                     <span class="badge text-white px-2 py-1 fw-bold font-mono-num rounded-2 shadow-2xs" style="background: #059669; font-size: 11px;" id="currentTableBadge">Tabel 1.1</span>
                                     <span class="text-dark fw-bold" style="font-size: 17px;" id="currentModuleBreadcrumb">Keterangan Umum Desa</span>
                                 </div>
 
-                                <!-- Segmented Mode Control (Formulir, Matrix, Chart, Monitoring) -->
-                                <div class="mode-segmented-control" role="group">
-                                    <button type="button" onclick="switchWorkAreaMode('form')" id="modeBtnForm" class="mode-seg-btn active">
-                                        <span>Formulir</span>
-                                    </button>
-                                    <button type="button" onclick="switchWorkAreaMode('matrix')" id="modeBtnMatrix" class="mode-seg-btn">
-                                        <span>Matrix</span>
-                                    </button>
-                                    <button type="button" onclick="switchWorkAreaMode('chart')" id="modeBtnChart" class="mode-seg-btn">
-                                        <span>Chart</span>
-                                    </button>
-                                    <button type="button" onclick="switchWorkAreaMode('monitoring')" id="modeBtnMonitoring" class="mode-seg-btn">
-                                        <span>Monitoring</span>
-                                    </button>
+                                <!-- Aksi Template Tiap File & Mode Input Aktif (Formulir) -->
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <div class="dropdown">
+                                        <button type="button" id="btnDropdownTemplatePodes" class="btn btn-sm btn-white border border-success-subtle rounded-pill px-3 py-1 fw-bold text-success d-inline-flex align-items-center gap-1.5 shadow-2xs dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" style="font-size: 12px; background: #ffffff;" title="Unduh Template Excel (.xlsx) untuk masing-masing file/klaster PODES">
+                                            <i class="bi bi-file-earmark-arrow-down"></i>
+                                            <span>Template Tiap File (.xlsx)</span>
+                                        </button>
+                                        <div class="dropdown-menu dropdown-menu-end shadow-lg border rounded-3 p-2" aria-labelledby="btnDropdownTemplatePodes" style="min-width: 310px; max-height: 360px; overflow-y: auto;">
+                                            @if(!$admin->isOperatorDesa() && !$admin->isAdminBps())
+                                                <button type="button" id="btnOpenManageTemplatesModal" onclick="openManagePodesTemplatesModal()" class="dropdown-item rounded-2 py-2 px-2.5 fw-bold text-primary bg-primary-subtle d-flex align-items-center justify-content-between gap-2 mb-1.5" style="font-size: 12px;">
+                                                    <span><i class="bi bi-cloud-arrow-up me-1.5"></i>Upload / Kelola Template Tiap File</span>
+                                                    <span class="badge bg-white text-primary border border-primary-subtle" style="font-size: 10px;">Admin</span>
+                                                </button>
+                                            @endif
+                                            <button type="button" onclick="downloadPodesTemplate(currentModule)" class="dropdown-item rounded-2 py-2 px-2.5 fw-bold text-success bg-success-subtle d-flex align-items-center justify-content-between gap-2 mb-1.5" style="font-size: 12px;">
+                                                <span><i class="bi bi-download me-1.5"></i>Unduh Template Klaster Aktif</span>
+                                                <span class="badge bg-white text-success border border-success-subtle" id="activeTemplateKlasterBadge">Aktif</span>
+                                            </button>
+                                            <div class="px-2 py-1 text-uppercase text-muted fw-bold" style="font-size: 10px; letter-spacing: 0.04em;">Semua Template File PODES (12 Klaster)</div>
+                                            @foreach($podesCatalog as $catItem)
+                                                @php $fileName = $catItem['file'] ?? ''; @endphp
+                                                <a href="{{ route('admin.podes.template', ['module' => $fileName]) }}" class="dropdown-item rounded-2 py-1.5 px-2.5 d-flex align-items-center justify-content-between gap-2" style="font-size: 11.5px;">
+                                                    <span class="text-truncate fw-semibold text-dark" title="{{ $fileName }}">
+                                                        <i class="bi bi-file-earmark-excel text-success me-1.5"></i>{{ $fileName }}
+                                                    </span>
+                                                    <span class="badge bg-light text-secondary border font-mono-num flex-shrink-0" style="font-size: 10px;">
+                                                        {{ count($catItem['tables'] ?? []) }} tabel
+                                                    </span>
+                                                </a>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                    <div class="mode-segmented-control" role="group">
+                                        <button type="button" onclick="switchWorkAreaMode('form')" id="modeBtnForm" class="mode-seg-btn active">
+                                            <span>Formulir</span>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
 
-                            <!-- Sub-Table Dropdown Selector (Exact like Screenshot) -->
+                            <!-- Sub-Table Dropdown Selector -->
                             <div class="mb-3.5" id="subTableDropdownSection">
                                 <label class="form-label text-muted fw-semibold mb-1" style="font-size: 11px;" id="subTableDropdownLabel">
                                     Pilih sub-tabel (1 dari 5)
@@ -1279,8 +1353,8 @@
                                 </div>
 
                                 <form id="podesDynamicForm" onsubmit="submitPodesForm(event)">
-                                    <div class="row g-3.5 mb-4" id="formInputsContainer">
-                                        <!-- Dynamic Inputs Rendered via JS in 4 Columns -->
+                                    <div class="list-group list-group-flush border rounded-3 overflow-hidden mb-4" id="formInputsContainer">
+                                        <!-- Dynamic Inputs Rendered via JS as List -->
                                     </div>
 
                                     <div class="pt-4 border-top d-flex flex-wrap align-items-center justify-content-between gap-2 mt-4">
@@ -1303,176 +1377,7 @@
                                 </form>
                             </div>
 
-                            <!-- PANEL 2: MATRIX SE-KECAMATAN -->
-                            <div id="panelWorkMatrix" style="display: none;">
-                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2.5">
-                                    <div class="small text-muted d-flex align-items-center gap-1.5">
-                                        <i class="bi bi-info-circle-fill text-success"></i>
-                                        <span>Daftar komparasi seluruh desa di <strong class="text-dark" id="matrixKecTitle">Kec. Lasusua</strong></span>
-                                    </div>
-                                    <span class="badge bg-light text-secondary border rounded-pill px-2.5 py-1 font-mono" style="font-size: 10px;">
-                                        <i class="bi bi-hand-index-thumb me-1"></i>Klik baris untuk memilih desa
-                                    </span>
-                                </div>
-                                <div class="table-responsive matrix-table-container no-scrollbar" style="max-height: 520px;">
-                                    <table class="table align-middle table-sm mb-0" id="matrixTableElement">
-                                        <thead class="sticky-top bg-light" id="matrixTableHead" style="border-bottom: 2px solid #e2e8f0; z-index: 5;">
-                                        </thead>
-                                        <tbody class="small" id="matrixTableBody">
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-
-                            <!-- PANEL 3: VISUALISASI GRAFIK / CHART -->
-                            <div id="panelWorkChart" style="display: none;">
-                                <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2.5 mb-3 pb-3 border-bottom">
-                                    <div class="d-flex flex-wrap align-items-center gap-2">
-                                        <div class="d-flex align-items-center bg-light rounded-pill p-1 border">
-                                            <button type="button" onclick="setChartCompareScope('desa')" id="scopeBtnDesa" class="btn btn-sm btn-emerald rounded-pill px-2.5 py-1 fw-bold" style="font-size: 11px;">
-                                                <i class="bi bi-houses me-1"></i>Antar Desa
-                                            </button>
-                                            <button type="button" onclick="setChartCompareScope('kecamatan')" id="scopeBtnKecamatan" class="btn btn-sm btn-light border-0 text-muted rounded-pill px-2.5 py-1 fw-bold" style="font-size: 11px;">
-                                                <i class="bi bi-geo-alt me-1"></i>Antar Kecamatan
-                                            </button>
-                                        </div>
-
-                                        <div class="d-flex align-items-center gap-1.5 bg-light rounded-pill px-2.5 py-1 border">
-                                            <i class="bi bi-funnel-fill text-success" style="font-size: 12px;"></i>
-                                            <span class="small text-muted fw-bold" style="font-size: 11px;">Variabel:</span>
-                                            <select id="podesChartColSelect" onchange="updatePodesChart()" class="form-select form-select-sm border-0 bg-transparent fw-bold text-dark py-0 pe-4" style="max-width: 250px; font-size: 12px; cursor: pointer;">
-                                            </select>
-                                        </div>
-
-                                        <div class="d-flex align-items-center gap-1.5 bg-light rounded-pill px-2.5 py-1 border">
-                                            <i class="bi bi-pie-chart text-muted" style="font-size: 12px;"></i>
-                                            <span class="small text-muted fw-bold" style="font-size: 11px;">Tipe:</span>
-                                            <select id="podesChartTypeSelect" onchange="updatePodesChart()" class="form-select form-select-sm border-0 bg-transparent fw-bold text-dark py-0 pe-4" style="width: auto; font-size: 12px; cursor: pointer;">
-                                                <option value="bar">Bar (Vertikal)</option>
-                                                <option value="horizontalBar">Bar (Horizontal)</option>
-                                                <option value="line">Line (Garis Trend)</option>
-                                                <option value="doughnut">Doughnut (Proporsi)</option>
-                                            </select>
-                                        </div>
-                                    </div>
-
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span class="badge bg-light text-muted border font-mono-num" style="font-size: 11px;" id="chartDesaCountBadge">
-                                            0 Desa
-                                        </span>
-                                        <button type="button" onclick="updatePodesChart()" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-muted" title="Segarkan Grafik">
-                                            <i class="bi bi-arrow-clockwise"></i>
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div class="row g-2.5 mb-3" id="chartMiniStatsRow">
-                                    <div class="col-6 col-md-3">
-                                        <div class="p-2.5 rounded-3 border bg-success-subtle border-success-subtle text-success-emphasis">
-                                            <div class="small fw-semibold text-truncate" style="font-size: 11px;" id="chartStatActiveLabel">Desa Terpilih</div>
-                                            <div class="fs-5 fw-black font-mono-num text-success text-truncate" id="chartStatActiveValue">0</div>
-                                        </div>
-                                    </div>
-                                    <div class="col-6 col-md-3">
-                                        <div class="p-2.5 rounded-3 border bg-light text-secondary">
-                                            <div class="small fw-semibold text-muted text-truncate" style="font-size: 11px;" id="chartStatAvgLabel">Rata-Rata Kec.</div>
-                                            <div class="fs-5 fw-black font-mono-num text-dark text-truncate" id="chartStatAvgValue">0</div>
-                                        </div>
-                                    </div>
-                                    <div class="col-6 col-md-3">
-                                        <div class="p-2.5 rounded-3 border bg-light text-secondary">
-                                            <div class="small fw-semibold text-muted text-truncate" style="font-size: 11px;" id="chartStatMaxLabel">Nilai Tertinggi</div>
-                                            <div class="fs-5 fw-black font-mono-num text-primary text-truncate" id="chartStatMaxValue">0</div>
-                                        </div>
-                                    </div>
-                                    <div class="col-6 col-md-3">
-                                        <div class="p-2.5 rounded-3 border bg-light text-secondary">
-                                            <div class="small fw-semibold text-muted text-truncate" style="font-size: 11px;" id="chartStatMinLabel">Nilai Terendah</div>
-                                            <div class="fs-5 fw-black font-mono-num text-muted text-truncate" id="chartStatMinValue">0</div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="border rounded-3 p-3 bg-white position-relative" style="min-height: 380px;">
-                                    <div id="chartCanvasWrapper" style="position: relative; height: 360px; width: 100%;">
-                                        <canvas id="podesChartCanvas"></canvas>
-                                    </div>
-                                </div>
-                                <div class="mt-2.5 d-flex flex-wrap align-items-center justify-content-between text-muted small gap-2" style="font-size: 11px;">
-                                    <span id="chartFooterHint"><i class="bi bi-info-circle text-primary me-1"></i>Warna <strong class="text-success">hijau</strong> menandai wilayah aktif (<span id="chartActiveLegend">Desa</span>). Klik batang grafik untuk memilih.</span>
-                                    <span class="font-mono-num fw-bold text-dark" id="chartKecamatanNameFooter">Kecamatan LASUSUA</span>
-                                </div>
-                            </div>
-
-                            <!-- PANEL 4: MONITORING KELENGKAPAN -->
-                            <div id="panelWorkMonitoring" style="display: none;">
-                                <div class="d-flex align-items-center justify-content-between mb-2 small">
-                                    <span class="text-muted">Diadopsi dari lembar <em>Monitoring Kelengkapan Data</em> BPS</span>
-                                    <span class="badge bg-success-subtle text-success border border-success-subtle">100% Aman</span>
-                                </div>
-                                <div class="table-responsive border rounded-3">
-                                    <table class="table table-hover align-middle table-sm mb-0">
-                                        <thead class="table-light small fw-bold text-uppercase" style="font-size: 11px;">
-                                            <tr>
-                                                <th>#</th>
-                                                <th>Tabel</th>
-                                                <th>Variabel yang Dicek</th>
-                                                <th>Sumber</th>
-                                                <th>Status</th>
-                                                <th>Keterangan / Temuan</th>
-                                                <th>Prioritas</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody class="small" id="monitoringTableBody" style="font-size: 11px;">
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-
                         </div>
-                    </div>
-
-                    <!-- Right Column: 3 Sidebar Info Cards (Col 3 - Exact like Screenshot) -->
-                    <div class="col-lg-4 col-xl-3">
-                        
-                        <!-- Card 1: Ringkasan Desa -->
-                        <div class="bento-card p-4 mb-3.5">
-                            <h6 class="fw-bold text-dark mb-3 pb-2.5 border-bottom" style="font-size: 13.5px;">Ringkasan Desa</h6>
-                            <div class="d-flex justify-content-between py-1.5 text-sm" style="font-size: 12.5px;">
-                                <span class="text-muted">Desa</span>
-                                <span class="fw-bold text-dark" id="summarySidebarDesa">Sulaho</span>
-                            </div>
-                            <div class="d-flex justify-content-between py-1.5 text-sm" style="font-size: 12.5px;">
-                                <span class="text-muted">Kecamatan</span>
-                                <span class="fw-bold text-dark" id="summarySidebarKec">Lasusua</span>
-                            </div>
-                            <div class="d-flex justify-content-between py-1.5 text-sm" style="font-size: 12.5px;">
-                                <span class="text-muted">Periode</span>
-                                <span class="fw-semibold text-secondary">PODES 2024-2025</span>
-                            </div>
-                        </div>
-
-                        <!-- Card 2: Validasi -->
-                        <div class="bento-card p-4 mb-3.5">
-                            <h6 class="fw-bold text-dark mb-3 pb-2.5 border-bottom" style="font-size: 13.5px;">Validasi</h6>
-                            <div class="small mb-2.5 d-flex align-items-center gap-2 text-success fw-semibold" style="font-size: 12px;" id="summaryValidationCheck">
-                                <i class="bi bi-check-lg text-success fw-bold"></i>
-                                <span>Jumlah sesuai B + C + D</span>
-                            </div>
-                            <div class="small d-flex align-items-start gap-2 text-warning-emphasis fw-semibold" style="font-size: 12px;" id="summaryValidationWarning">
-                                <i class="bi bi-exclamation-triangle-fill text-warning mt-0.5"></i>
-                                <span id="summaryValidationWarningText">2 tabel di klaster ini belum terisi</span>
-                            </div>
-                        </div>
-
-                        <!-- Card 3: Riwayat Perubahan -->
-                        <div class="bento-card p-4">
-                            <h6 class="fw-bold text-dark mb-3 pb-2.5 border-bottom" style="font-size: 13.5px;">Riwayat Perubahan</h6>
-                            <p class="text-muted small mb-0 lh-base" style="font-size: 11.5px;" id="summaryAuditLog">
-                                Belum ada perubahan pada sesi ini.
-                            </p>
-                        </div>
-
                     </div>
 
                 </div>
@@ -2236,49 +2141,6 @@
                         </div>
                     </div>
 
-                    <!-- Live Preview Identik dengan Tampilan /portal/agregat -->
-                    <div class="bento-card p-3 p-md-4 mb-3 bg-light">
-                        <div class="d-flex align-items-center justify-content-between mb-2.5">
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="desa-status-dot" style="width: 8px; height: 8px; background-color: #3B4D3B;"></span>
-                                <span class="fw-bold text-uppercase text-dark" style="font-size: 11.5px; letter-spacing: 0.05em;" id="aggPreviewJudul">{{ $aggAct['judul_ringkasan'] ?? 'Ringkasan Agregat Kabupaten Kolaka Utara' }}</span>
-                            </div>
-                            <span class="text-muted fw-semibold font-mono-num" style="font-size: 11px;" id="aggPreviewSumber">{{ $aggAct['label_sumber'] ?? 'BPS PODES 2025' }}</span>
-                        </div>
-
-                        <div class="bg-white rounded-4 border shadow-2xs overflow-hidden">
-                            <div class="row g-0">
-                                <div class="col-12 col-sm-6 col-xl-3 p-3.5 border-end border-bottom border-xl-bottom-0">
-                                    <div class="font-mono-num text-muted mb-1" style="font-size: 11px;">01</div>
-                                    <div class="fw-bold text-uppercase text-dark mb-2" style="font-size: 12.5px; letter-spacing: 0.04em;">Total Penduduk Riil</div>
-                                    <div class="fw-black font-mono-num" style="font-size: 28px; color: #3B4D3B; line-height: 1.1;" id="aggPreviewTotalPenduduk">{{ number_format((int) ($aggAct['total_penduduk'] ?? 0), 0, ',', '.') }}</div>
-                                    <div class="text-muted mt-1.5 font-mono-num" style="font-size: 11.5px;" id="aggPreviewLP">L: {{ number_format((int) ($aggAct['total_penduduk_l'] ?? 0), 0, ',', '.') }} &bull; P: {{ number_format((int) ($aggAct['total_penduduk_p'] ?? 0), 0, ',', '.') }}</div>
-                                </div>
-                                <div class="col-12 col-sm-6 col-xl-3 p-3.5 border-end border-bottom border-xl-bottom-0">
-                                    <div class="font-mono-num text-muted mb-1" style="font-size: 11px;">02</div>
-                                    <div class="fw-bold text-uppercase text-dark mb-2" style="font-size: 12.5px; letter-spacing: 0.04em;">Rata-Rata Kepadatan</div>
-                                    <div class="fw-black font-mono-num text-dark" style="font-size: 28px; line-height: 1.1;">
-                                        <span id="aggPreviewKepadatan">{{ number_format((float) ($aggAct['kepadatan_rata'] ?? 0), 1) }}</span>
-                                        <span class="fw-semibold text-muted" style="font-size: 11.5px;">Jiwa/km&sup2;</span>
-                                    </div>
-                                    <div class="text-muted mt-1.5" style="font-size: 11.5px;" id="aggPreviewCakupan">Cakupan {{ (int) ($aggAct['total_kecamatan'] ?? 15) }} Kecamatan / {{ (int) ($aggAct['total_desa'] ?? 133) }} Desa</div>
-                                </div>
-                                <div class="col-12 col-sm-6 col-xl-3 p-3.5 border-end border-bottom border-sm-bottom-0">
-                                    <div class="font-mono-num text-muted mb-1" style="font-size: 11px;">03</div>
-                                    <div class="fw-bold text-uppercase text-dark mb-2" style="font-size: 12.5px; letter-spacing: 0.04em;">Rasio Jenis Kelamin</div>
-                                    <div class="fw-black font-mono-num" style="font-size: 28px; color: #566B53; line-height: 1.1;" id="aggPreviewSexRatio">{{ number_format((float) ($aggAct['rasio_jenis_kelamin'] ?? 100), 1) }}</div>
-                                    <div class="text-muted mt-1.5" style="font-size: 11.5px;">Laki-laki per 100 Perempuan</div>
-                                </div>
-                                <div class="col-12 col-sm-6 col-xl-3 p-3.5">
-                                    <div class="font-mono-num text-muted mb-1" style="font-size: 11px;">04</div>
-                                    <div class="fw-bold text-uppercase text-dark mb-2" style="font-size: 12.5px; letter-spacing: 0.04em;">Sentra &amp; IMK Produktif</div>
-                                    <div class="fw-black font-mono-num" style="font-size: 28px; color: #3B4D3B; line-height: 1.1;" id="aggPreviewImk">{{ number_format((int) ($aggAct['total_imk'] ?? 0), 0, ',', '.') }}</div>
-                                    <div class="text-muted mt-1.5 font-mono-num" style="font-size: 11.5px;" id="aggPreviewPln">Listrik PLN: {{ number_format((float) ($aggAct['rasio_listrik'] ?? 0), 2) }}%</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
                     <!-- Form Editor 4 Kartu -->
                     <form id="formPortalAggregate" onsubmit="savePortalAggregateData(event, 'save')">
                         <div class="row g-3 mb-3">
@@ -2376,7 +2238,7 @@
                                         </div>
                                         <div class="col-sm-4">
                                             <label class="form-label fw-semibold">Berlistrik PLN (KK)</label>
-                                            <input type="number" min="0" id="aggInputPlnKk" oninput="updatePortalAggregatePreview()" class="form-control font-mono-num fw-bold rounded-3" value="{{ (int) ($aggAct['total_pln_kk'] ?? 0) }}" required>
+                                            <input type="number" min="0" id="aggInputPlnKk" oninput="onAggregatePlnKkInput()" class="form-control font-mono-num fw-bold rounded-3" value="{{ (int) ($aggAct['total_pln_kk'] ?? 0) }}" required>
                                         </div>
                                     </div>
                                 </div>
@@ -3061,14 +2923,260 @@
                         @endforeach
                     </div>
                 </div>
-                <div class="modal-footer border-top py-2 px-4">
-                    <button type="button" class="btn btn-sm btn-light border rounded-pill px-3" data-bs-dismiss="modal">Tutup</button>
-                    <form method="POST" action="/admin/podes/sync">
-                        @csrf
-                        <button type="submit" class="btn btn-sm btn-emerald rounded-pill px-4">
-                            <i class="bi bi-arrow-repeat me-1"></i>Sinkronkan Ulang Sekarang
+                <div class="modal-footer border-top py-2 px-4 d-flex justify-content-between align-items-center">
+                    <button type="button" onclick="if (syncModal) syncModal.hide(); openUploadExcelModal();" class="btn btn-sm btn-light border border-success-subtle text-success fw-bold rounded-pill px-3 d-inline-flex align-items-center gap-1.5">
+                        <i class="bi bi-file-earmark-arrow-up"></i>
+                        <span>Masukkan File Excel</span>
+                    </button>
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="button" class="btn btn-sm btn-light border rounded-pill px-3" data-bs-dismiss="modal">Tutup</button>
+                        <form method="POST" action="/admin/podes/sync">
+                            @csrf
+                            <button type="submit" class="btn btn-sm btn-emerald rounded-pill px-4">
+                                <i class="bi bi-arrow-repeat me-1"></i>Sinkronkan Ulang Sekarang
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         BOOTSTRAP MODAL: MASUKKAN / PREVIEW & PILIH KOLOM EXCEL PODES (.xlsx)
+         ========================================================================= -->
+    <div class="modal fade" id="modalUploadExcel" tabindex="-1" aria-labelledby="modalUploadExcelLabel" aria-hidden="true">
+        <div id="modalUploadExcelDialog" class="modal-dialog modal-dialog-centered modal-upload-excel-dialog">
+            <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+                <div class="modal-header border-bottom py-2.5 px-3 px-md-4">
+                    <div class="d-flex align-items-center gap-2.5 min-w-0">
+                        <div class="rounded-3 bg-success bg-opacity-10 text-success p-2 flex-shrink-0">
+                            <i class="bi bi-file-earmark-spreadsheet fs-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h6 class="modal-title fw-bold mb-0 text-truncate" id="modalUploadExcelLabel">Masukkan File Excel PODES (.xlsx)</h6>
+                            <small class="text-muted font-mono-num d-none d-sm-block" style="font-size: 11px;">Baca isi dokumen Excel terlebih dahulu &rarr; Pilih kolom yang akan diinput ke data PODES</small>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 flex-shrink-0 ms-2">
+                        <button type="button" id="btnToggleUploadExcelFullscreen" onclick="toggleUploadExcelFullscreen()" class="btn btn-xs btn-light border rounded-pill px-2.5 py-1 fw-semibold d-none d-lg-inline-flex align-items-center gap-1" style="font-size: 11.5px;" title="Perbesar / Kecilkan Tampilan Modal">
+                            <i class="bi bi-arrows-fullscreen"></i>
+                            <span>Layar Penuh</span>
                         </button>
-                    </form>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                </div>
+                <form id="formUploadPodesExcel" method="POST" action="/admin/podes/upload-excel" enctype="multipart/form-data" onsubmit="submitImportSelectedExcelColumns(event)">
+                    @csrf
+                    <div class="modal-body p-3 px-md-4">
+                        <div id="uploadExcelFeedback" class="alert d-none small py-2 px-3 rounded-3 mb-2" role="alert"></div>
+
+                        <!-- STEP 1: Pilih File Excel -->
+                        <div class="p-2.5 px-3 rounded-3 border bg-light mb-2.5">
+                            <div class="row g-2 align-items-center">
+                                <div class="col-md-8">
+                                    <label for="podesExcelFileInput" class="form-label small fw-bold text-dark mb-1" style="font-size: 12px;">
+                                        1. Pilih Dokumen Excel (.xlsx) <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="file" id="podesExcelFileInput" name="excel_file" accept=".xlsx,.xls" onchange="onExcelFileSelected(this)" class="form-control form-control-sm">
+                                </div>
+                                <div class="col-md-4 d-flex align-items-end justify-content-md-end pt-md-3">
+                                    <button type="button" id="btnPreviewUploadExcel" onclick="previewUploadedExcelFile()" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold w-100 w-md-auto d-inline-flex align-items-center justify-content-center gap-1.5">
+                                        <i class="bi bi-eye"></i>
+                                        <span>Baca &amp; Tampilkan Isi Excel</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="selectedExcelFileMeta" class="small text-muted mt-1.5 mb-0" style="font-size: 11.5px;">
+                                Pilih file .xlsx untuk membaca isi sheet, kolom, dan keseluruhan datanya secara otomatis.
+                            </div>
+                            <div class="mt-2 pt-2 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                <span class="text-muted fw-semibold" style="font-size: 11px;">
+                                    <i class="bi bi-file-earmark-excel text-success me-1"></i>Template Tiap File (.xlsx):
+                                </span>
+                                <div class="d-flex flex-wrap align-items-center gap-1.5 flex-grow-1 justify-content-md-end">
+                                    <select id="templatePodesModuleSelect" aria-label="Pilih Template File PODES" class="form-select form-select-sm rounded-3" style="max-width: 310px; font-size: 11.5px;">
+                                        @foreach($podesCatalog as $catItem)
+                                            <option value="{{ $catItem['file'] }}">{{ $catItem['file'] }} ({{ count($catItem['tables'] ?? []) }} sheet)</option>
+                                        @endforeach
+                                    </select>
+                                    <button type="button" id="btnDownloadExcelTemplate" onclick="downloadPodesTemplate()" class="btn btn-sm btn-white border border-success-subtle rounded-pill px-2.5 py-1 text-success fw-bold d-inline-flex align-items-center gap-1 text-nowrap" style="font-size: 11.5px; background: #ffffff;">
+                                        <i class="bi bi-download"></i>
+                                        <span>Unduh Template</span>
+                                    </button>
+                                    @if(!$admin->isOperatorDesa() && !$admin->isAdminBps())
+                                        <button type="button" id="btnOpenManageTemplatesFromUpload" onclick="openManagePodesTemplatesModal()" class="btn btn-sm btn-white border border-primary-subtle rounded-pill px-2.5 py-1 text-primary fw-bold d-inline-flex align-items-center gap-1 text-nowrap" style="font-size: 11.5px; background: #ffffff;" title="Upload / Ganti Template Excel Tiap File">
+                                            <i class="bi bi-cloud-arrow-up"></i>
+                                            <span>Upload / Atur Template</span>
+                                        </button>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- STEP 2: Preview Data & Pilih Kolom (Muncul setelah file berhasil dibaca) -->
+                        <div id="excelPreviewWorkspace" class="d-none">
+                            <!-- Target Mapping Controls -->
+                            <div class="row g-2 mb-2.5 p-2 px-3 rounded-3 border bg-white shadow-2xs align-items-end">
+                                <div class="col-6 col-md-3">
+                                    <label for="previewExcelSheetSelect" class="form-label fw-bold text-dark mb-1" style="font-size: 11px;">
+                                        Sheet Dokumen Excel
+                                    </label>
+                                    <select id="previewExcelSheetSelect" onchange="onPreviewSheetChanged(this.value)" class="form-select form-select-sm rounded-3"></select>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <label for="importKeyColSelect" class="form-label fw-bold text-dark mb-1" style="font-size: 11px;">
+                                        Kolom Kunci (Nama Desa)
+                                    </label>
+                                    <select id="importKeyColSelect" onchange="renderExcelPreviewTable()" class="form-select form-select-sm rounded-3"></select>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <label for="importTargetModuleSelect" class="form-label fw-bold text-dark mb-1" style="font-size: 11px;">
+                                        Target Klaster / Modul PODES
+                                    </label>
+                                    <select id="importTargetModuleSelect" onchange="onImportTargetModuleChanged()" class="form-select form-select-sm rounded-3"></select>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <label for="importTargetTableSelect" class="form-label fw-bold text-dark mb-1" style="font-size: 11px;">
+                                        Target Sub-Tabel Tujuan
+                                    </label>
+                                    <select id="importTargetTableSelect" onchange="onImportTargetTableChanged()" class="form-select form-select-sm rounded-3"></select>
+                                </div>
+                            </div>
+
+                            <!-- Toolbar Mode Tampilan untuk Layar Kecil -->
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                                <div class="btn-group btn-group-sm rounded-pill p-0.5 bg-light border" role="group" aria-label="Mode tampilan preview Excel">
+                                    <button type="button" id="btnExcelLayoutSplit" onclick="setExcelPreviewLayoutMode('split')" class="btn btn-sm btn-emerald rounded-pill px-2.5 py-1 fw-semibold" style="font-size: 11px;">
+                                        <i class="bi bi-layout-split me-1"></i>Pisah
+                                    </button>
+                                    <button type="button" id="btnExcelLayoutTable" onclick="setExcelPreviewLayoutMode('table')" class="btn btn-sm btn-light border-0 rounded-pill px-2.5 py-1 fw-semibold text-secondary" style="font-size: 11px;">
+                                        <i class="bi bi-table me-1"></i>Fokus Tabel (Lebar Penuh)
+                                    </button>
+                                    <button type="button" id="btnExcelLayoutCols" onclick="setExcelPreviewLayoutMode('cols')" class="btn btn-sm btn-light border-0 rounded-pill px-2.5 py-1 fw-semibold text-secondary" style="font-size: 11px;">
+                                        <i class="bi bi-ui-checks me-1"></i>Pilih Kolom
+                                    </button>
+                                </div>
+                                <small class="text-muted d-none d-sm-inline" style="font-size: 11px;">
+                                    Tip layar kecil: klik <strong>Fokus Tabel</strong> atau <strong>Layar Penuh</strong> untuk memperluas tabel Excel.
+                                </small>
+                            </div>
+
+                            <!-- Split Side-by-Side: Kiri Checklist Kolom, Kanan Preview Keseluruhan Data Excel -->
+                            <div class="row g-2.5 align-items-stretch">
+                                <!-- Kiri: Checklist Pilih Kolom -->
+                                <div id="excelChecklistColumnPane" class="col-lg-4">
+                                    <div class="p-2.5 px-3 rounded-3 border bg-white h-100 d-flex flex-column">
+                                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2 pb-2 border-bottom">
+                                            <div>
+                                                <span class="fw-bold text-dark small">2. Pilih Kolom yang Mau Diinput</span>
+                                                <span id="excelColumnsCountBadge" class="badge bg-success-subtle text-success border border-success-subtle rounded-pill ms-1" style="font-size: 10.5px;">0 dipilih</span>
+                                            </div>
+                                            <div class="d-flex align-items-center gap-1">
+                                                <button type="button" onclick="toggleAllPreviewColumns(true)" class="btn btn-xs btn-light border rounded-pill px-2 py-0.5 fw-semibold" style="font-size: 11px;">Pilih Semua</button>
+                                                <button type="button" onclick="toggleAllPreviewColumns(false)" class="btn btn-xs btn-light border rounded-pill px-2 py-0.5 fw-semibold" style="font-size: 11px;">Kosongkan</button>
+                                            </div>
+                                        </div>
+                                        <div id="excelColumnsChecklist" class="row g-2 flex-grow-1 excel-pane-scroll" style="align-content: flex-start;"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Kanan: Preview Keseluruhan Isi Data Excel -->
+                                <div id="excelPreviewTablePane" class="col-lg-8">
+                                    <div class="rounded-3 border bg-white overflow-hidden h-100 d-flex flex-column">
+                                        <div class="px-3 py-2 bg-light border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                            <div class="small fw-bold text-dark min-w-0">
+                                                <i class="bi bi-table text-success me-1"></i>
+                                                <span>3. Isi Keseluruhan Data Excel</span>
+                                                <span id="excelPreviewTitleBadge" class="text-muted fw-normal ms-1 d-block d-sm-inline" style="font-size: 11px;"></span>
+                                            </div>
+                                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                                <input type="text" id="previewExcelRowSearch" oninput="renderExcelPreviewTable()" placeholder="Cari baris / nama desa..." class="form-control form-control-sm rounded-pill px-2.5 py-0.5" style="width: 170px; font-size: 11px;">
+                                                <span id="excelPreviewRowsSummary" class="badge bg-white text-secondary border rounded-pill font-mono-num" style="font-size: 10.5px;">0 baris</span>
+                                            </div>
+                                        </div>
+                                        <div class="table-responsive flex-grow-1 excel-pane-scroll">
+                                            <table class="table table-sm table-bordered table-hover align-middle mb-0" style="font-size: 11.5px;">
+                                                <thead id="excelPreviewTableHead" class="table-light sticky-top"></thead>
+                                                <tbody id="excelPreviewTableBody"></tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top py-2.5 px-3 px-md-4 bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <small class="text-muted d-none d-sm-inline" style="font-size: 11px;">
+                            <i class="bi bi-info-circle me-1"></i>Kolom berwarna hijau pada preview akan diinput sesuai nama desa.
+                        </small>
+                        <div class="d-flex align-items-center gap-2 ms-auto">
+                            <button type="button" class="btn btn-sm btn-light border rounded-pill px-3" data-bs-dismiss="modal">Batal</button>
+                            <button type="submit" id="btnSubmitUploadExcel" disabled class="btn btn-sm btn-emerald rounded-pill px-4 fw-bold d-inline-flex align-items-center gap-1.5">
+                                <i class="bi bi-check2-circle"></i>
+                                <span>Input Kolom Terpilih</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         BOOTSTRAP MODAL: KELOLA & UPLOAD TEMPLATE TIAP FILE PODES (.xlsx)
+         ========================================================================= -->
+    <div class="modal fade" id="modalManagePodesTemplates" tabindex="-1" aria-labelledby="modalManagePodesTemplatesLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
+            <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+                <div class="modal-header border-bottom py-3 px-4 bg-white">
+                    <div class="d-flex align-items-center gap-2.5">
+                        <div class="rounded-3 bg-primary bg-opacity-10 text-primary p-2">
+                            <i class="bi bi-folder-check fs-5"></i>
+                        </div>
+                        <div>
+                            <h6 class="modal-title fw-bold mb-0" id="modalManagePodesTemplatesLabel">Kelola &amp; Upload Template Excel Tiap File PODES</h6>
+                            <small class="text-muted" style="font-size: 11px;">Unggah template (.xlsx/.xls) khusus untuk masing-masing klaster/file agar siap diunduh operator.</small>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-3 p-md-4">
+                    <div id="manageTemplatesFeedback" class="alert d-none small py-2 px-3 rounded-3 mb-3" role="alert"></div>
+
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                        <div class="input-group input-group-sm" style="max-width: 320px;">
+                            <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                            <input type="text" id="manageTemplatesSearchInput" oninput="renderManagePodesTemplatesTable()" placeholder="Cari nama file klaster..." class="form-control border-start-0">
+                        </div>
+                        <span id="manageTemplatesCustomBadge" class="badge bg-light text-secondary border rounded-pill px-3 py-1.5 font-mono-num" style="font-size: 11px;">
+                            Memuat daftar file...
+                        </span>
+                    </div>
+
+                    <div class="table-responsive border rounded-3">
+                        <table class="table table-hover align-middle table-sm mb-0" style="font-size: 12px;">
+                            <thead class="table-light text-uppercase text-secondary" style="font-size: 10.5px; letter-spacing: 0.04em;">
+                                <tr>
+                                    <th class="py-2.5 px-3 text-center" style="width: 48px;">No</th>
+                                    <th class="py-2.5 px-3">File / Klaster PODES</th>
+                                    <th class="py-2.5 px-3">Status Template Saat Ini</th>
+                                    <th class="py-2.5 px-3 text-end" style="min-width: 280px;">Aksi Template</th>
+                                </tr>
+                            </thead>
+                            <tbody id="manageTemplatesTableBody">
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4">Memuat daftar 12 file PODES...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer border-top py-2.5 px-4 bg-light d-flex justify-content-between align-items-center">
+                    <small class="text-muted" style="font-size: 11px;">
+                        <i class="bi bi-info-circle me-1"></i>Jika belum ada template khusus yang diunggah, sistem otomatis menyediakan template bawaan dari master skema tabel.
+                    </small>
+                    <button type="button" class="btn btn-sm btn-light border rounded-pill px-3.5 fw-semibold" data-bs-dismiss="modal">Tutup</button>
                 </div>
             </div>
         </div>
@@ -3223,6 +3331,7 @@
         // State Workspace PODES
         let currentKec = 'LASUSUA';
         let currentDesa = '';
+        let activePodesPeriod = @json($podesPeriode ?? config('podes.periode_label', 'PODES 2024-2025'));
         let currentModule = 'KETERANGAN UMUM DESA.xlsx';
         let currentTable = '1.1';
         let currentColumns = [];
@@ -3373,11 +3482,16 @@
         };
 
         let syncModal = null;
+        let uploadExcelModal = null;
+        let managePodesTemplatesModal = null;
         let editDesaModal = null;
         let newUserModal = null;
 
         document.addEventListener('DOMContentLoaded', () => {
             syncModal = new bootstrap.Modal(document.getElementById('modalSyncSpreadsheet'));
+            uploadExcelModal = new bootstrap.Modal(document.getElementById('modalUploadExcel'));
+            const manageTplEl = document.getElementById('modalManagePodesTemplates');
+            if (manageTplEl) managePodesTemplatesModal = new bootstrap.Modal(manageTplEl);
             editDesaModal = new bootstrap.Modal(document.getElementById('modalEditDesa'));
             newUserModal = new bootstrap.Modal(document.getElementById('modalNewUser'));
 
@@ -3478,23 +3592,19 @@
                 topbarTitle.textContent = TAB_NAMES[tab];
             }
 
-            // Toggle top navbar controls: PODES vs General
             const navGeneral = document.getElementById('navbarGeneralControls');
-            const navPodes = document.getElementById('navbarPodesControls');
-            if (navGeneral && navPodes) {
-                if (tab === 'podes') {
-                    navGeneral.style.setProperty('display', 'none', 'important');
-                    navPodes.style.removeProperty('display');
-                } else {
-                    navGeneral.style.removeProperty('display');
-                    navPodes.style.setProperty('display', 'none', 'important');
-                }
+            if (navGeneral) {
+                navGeneral.style.removeProperty('display');
             }
 
             if (tab === 'podes') {
                 loadPodesTableData();
             } else if (tab === 'video') {
                 if (typeof renderAdminPlaylistUI === 'function') renderAdminPlaylistUI();
+            } else if (tab === 'aggregate') {
+                if (typeof refreshPortalAggregateFromPodes === 'function') {
+                    refreshPortalAggregateFromPodes(false);
+                }
             } else if (tab === 'overview') {
                 requestAnimationFrame(() => {
                     Object.values(overviewCharts).forEach(ch => {
@@ -3800,45 +3910,53 @@
             }
         }
 
-        // Render Dynamic Form Inputs (Clean 4 Columns with Sublabels - Exact like Screenshot)
+        // Render Dynamic Form Inputs as Vertical List
         function renderFormInputs(columns, desaRow) {
             const container = document.getElementById('formInputsContainer');
             if (!container) return;
 
             const values = desaRow ? desaRow.values : {};
-            let html = '';
+            if (!columns || columns.length === 0) {
+                container.innerHTML = '<div class="list-group-item text-center text-muted py-4 small">Tidak ada kolom variabel pada sub-tabel ini.</div>';
+                return;
+            }
 
-            const colClass = columns.length <= 4 ? 'col-sm-6 col-lg-3' : 'col-sm-6 col-lg-4 col-xl-3';
+            let html = '';
 
             columns.forEach((col, idx) => {
                 const rawVal = values[col.col] !== undefined ? values[col.col] : '0';
                 const displayVal = formatCleanValue(rawVal);
                 const isNumeric = !isNaN(displayVal.replace(',', '.')) && displayVal !== '';
-                const isTotalCol = col.label.toLowerCase().includes('jumlah') || col.label.toLowerCase().includes('total');
+                const isTotalCol = (col.label || '').toLowerCase().includes('jumlah') || (col.label || '').toLowerCase().includes('total');
 
-                let subLabelText = `Kolom ${col.col}`;
+                let subLabelText = `Kolom ${escapeHtml(col.col)}`;
                 if (isTotalCol) {
-                    const prevCols = columns.slice(0, idx).map(c => c.col).join(' + ');
-                    subLabelText = `Kolom ${col.col} · otomatis ${prevCols || 'B + C + D'}`;
+                    const prevCols = columns.slice(0, idx).map(c => escapeHtml(c.col)).join(' + ');
+                    subLabelText = `Kolom ${escapeHtml(col.col)} · otomatis ${prevCols || 'B + C + D'}`;
                 }
 
                 html += `
-                    <div class="${colClass}">
-                        <div class="h-100 d-flex flex-column justify-content-between">
-                            <div class="mb-2">
-                                <label class="form-label fw-bold text-dark mb-0.5 d-block text-truncate" style="font-size: 13px;" title="${col.label}">
-                                    ${col.label}
+                    <div class="list-group-item px-3 py-2.5 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2.5 ${isTotalCol ? 'bg-light' : 'bg-white'}">
+                        <div class="d-flex align-items-start align-items-sm-center gap-2.5 min-w-0 flex-grow-1">
+                            <span class="badge rounded-2 font-mono-num fw-bold flex-shrink-0 ${isTotalCol ? 'bg-secondary-subtle text-secondary border border-secondary-subtle' : 'bg-success-subtle text-success border border-success-subtle'}" style="min-width: 34px; font-size: 11px; padding: 5px 6px;">
+                                ${escapeHtml(col.col)}
+                            </span>
+                            <div class="min-w-0">
+                                <label class="form-label fw-bold text-dark mb-0 d-block" style="font-size: 13px; line-height: 1.35;">
+                                    ${escapeHtml(col.label)}
                                 </label>
-                                <div class="text-muted text-truncate" style="font-size: 11px;">
+                                <div class="text-muted" style="font-size: 11px;">
                                     ${subLabelText}
                                 </div>
                             </div>
-                            <input type="${isNumeric ? 'number' : 'text'}" 
-                                   name="col_${col.col}" 
-                                   data-col="${col.col}"
-                                   value="${displayVal}" 
+                        </div>
+                        <div class="flex-shrink-0" style="width: 220px; max-width: 100%;">
+                            <input type="${isNumeric ? 'number' : 'text'}"
+                                   name="col_${escapeHtml(col.col)}"
+                                   data-col="${escapeHtml(col.col)}"
+                                   value="${escapeHtml(displayVal)}"
                                    oninput="markFormDirty()"
-                                   class="form-control podes-form-input rounded-3 py-2.5 px-3 fw-bold font-mono-num text-dark shadow-2xs ${isTotalCol ? 'bg-light border-secondary-subtle' : 'bg-white border-secondary-subtle'}" 
+                                   class="form-control form-control-sm podes-form-input rounded-3 py-2 px-3 fw-bold font-mono-num text-dark shadow-2xs ${isTotalCol ? 'bg-white border-secondary-subtle' : 'bg-white border-secondary-subtle'}"
                                    style="font-size: 13.5px;"
                                    placeholder="0">
                         </div>
@@ -4343,6 +4461,12 @@
                         `;
                     }
                     loadPodesTableData();
+                    if (data.portal_aggregate) {
+                        PORTAL_AGGREGATE_STATE = data.portal_aggregate;
+                        if (!PORTAL_AGGREGATE_STATE.is_custom && typeof setPortalAggregateFormValues === 'function') {
+                            setPortalAggregateFormValues(PORTAL_AGGREGATE_STATE.active);
+                        }
+                    }
                 } else {
                     alert(data.message || 'Gagal menyimpan data.');
                 }
@@ -4420,8 +4544,696 @@
             }, 3500);
         }
 
+        async function onPodesPeriodChange(selectEl) {
+            if (!selectEl) return;
+            let chosen = selectEl.value;
+
+            if (chosen === '__CUSTOM__') {
+                const customLabel = window.prompt('Masukkan label tahun/periode PODES (contoh: PODES 2027):', 'PODES 2027');
+                if (!customLabel || !customLabel.trim()) {
+                    selectEl.value = activePodesPeriod;
+                    return;
+                }
+                chosen = customLabel.trim();
+            }
+
+            const prevPeriod = activePodesPeriod;
+            selectEl.disabled = true;
+
+            try {
+                const res = await fetch('/admin/podes/set-periode', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+                    },
+                    body: JSON.stringify({ period: chosen })
+                });
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    activePodesPeriod = data.active_period || chosen;
+                    const periods = Array.isArray(data.available_periods) ? data.available_periods : [];
+                    if (periods.length > 0) {
+                        selectEl.innerHTML = periods.map(p =>
+                            `<option value="${escapeHtml(p)}" ${p === activePodesPeriod ? 'selected' : ''}>${escapeHtml(p)}</option>`
+                        ).join('') + '<option value="__CUSTOM__">+ Tahun Lain...</option>';
+                    } else if (!Array.from(selectEl.options).some(o => o.value === activePodesPeriod)) {
+                        const opt = new Option(activePodesPeriod, activePodesPeriod, true, true);
+                        selectEl.add(opt, selectEl.options.length - 1);
+                    }
+                    selectEl.value = activePodesPeriod;
+
+                    const overviewPeriod = document.getElementById('overviewTahunBasisData');
+                    if (overviewPeriod) overviewPeriod.textContent = activePodesPeriod;
+                    const sidebarPeriod = document.getElementById('summarySidebarPeriode');
+                    if (sidebarPeriod) sidebarPeriod.textContent = activePodesPeriod;
+
+                    showToast('📅 ' + (data.message || `Periode PODES diubah ke ${activePodesPeriod}`));
+                } else {
+                    selectEl.value = prevPeriod;
+                    showToast('⚠️ ' + (data.message || 'Gagal mengubah tahun periode PODES.'));
+                }
+            } catch (err) {
+                selectEl.value = prevPeriod;
+                showToast('⚠️ Terjadi kesalahan saat menyimpan tahun periode PODES.');
+            } finally {
+                selectEl.disabled = false;
+            }
+        }
+
         function openSyncSpreadsheetModal() {
             if (syncModal) syncModal.show();
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        let excelPreviewState = {
+            uploadToken: '',
+            filename: '',
+            sheets: [],
+            selectedSheet: '',
+            title: '',
+            columns: [],
+            previewRows: [],
+            totalRows: 0,
+            suggestedKeyCol: 'A',
+            targetColumns: []
+        };
+
+        function openUploadExcelModal() {
+            const feedback = document.getElementById('uploadExcelFeedback');
+            if (feedback) {
+                feedback.className = 'alert d-none small py-2 px-3 rounded-3 mb-3';
+                feedback.textContent = '';
+            }
+            populateImportTargetSelectors();
+            if (uploadExcelModal) uploadExcelModal.show();
+        }
+
+        function onExcelFileSelected(inputEl) {
+            const metaEl = document.getElementById('selectedExcelFileMeta');
+            const file = inputEl && inputEl.files ? inputEl.files[0] : null;
+            if (!file) {
+                if (metaEl) metaEl.textContent = 'Pilih file .xlsx untuk membaca isi sheet, kolom, dan contoh datanya secara otomatis.';
+                return;
+            }
+            const kb = (file.size / 1024).toFixed(1);
+            if (metaEl) {
+                metaEl.innerHTML = `<strong class="text-success"><i class="bi bi-check-circle-fill me-1"></i>${file.name}</strong> (${kb} KB) &mdash; sedang membaca isi dokumen...`;
+            }
+            previewUploadedExcelFile();
+        }
+
+        function downloadPodesTemplate(moduleFile = null) {
+            const mod = moduleFile || document.getElementById('templatePodesModuleSelect')?.value || currentModule;
+            if (!mod) return;
+            window.location.href = `/admin/podes/template?module=${encodeURIComponent(mod)}`;
+        }
+
+        let manageTemplatesItems = [];
+
+        async function openManagePodesTemplatesModal() {
+            const fb = document.getElementById('manageTemplatesFeedback');
+            if (fb) {
+                fb.className = 'alert d-none small py-2 px-3 rounded-3 mb-3';
+                fb.textContent = '';
+            }
+            if (managePodesTemplatesModal) managePodesTemplatesModal.show();
+            await loadManagePodesTemplatesList();
+        }
+
+        async function loadManagePodesTemplatesList() {
+            const tbody = document.getElementById('manageTemplatesTableBody');
+            try {
+                const res = await fetch('/admin/podes/templates', {
+                    headers: { 'Accept': 'application/json' }
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    manageTemplatesItems = Array.isArray(data.templates) ? data.templates : [];
+                    renderManagePodesTemplatesTable();
+                } else if (tbody) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="text-center text-danger py-4">Gagal memuat daftar template file.</td></tr>';
+                }
+            } catch (err) {
+                if (tbody) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="text-center text-danger py-4">Terjadi kesalahan jaringan saat memuat daftar template.</td></tr>';
+                }
+            }
+        }
+
+        function renderManagePodesTemplatesTable() {
+            const tbody = document.getElementById('manageTemplatesTableBody');
+            const badge = document.getElementById('manageTemplatesCustomBadge');
+            const q = (document.getElementById('manageTemplatesSearchInput')?.value || '').trim().toLowerCase();
+            if (!tbody) return;
+
+            const customCount = manageTemplatesItems.filter(it => it.has_custom).length;
+            if (badge) {
+                badge.textContent = `${customCount} dari ${manageTemplatesItems.length} file memakai template khusus`;
+            }
+
+            const filtered = manageTemplatesItems
+                .map((item, idx) => ({ item, idx }))
+                .filter(({ item }) => q === '' || (item.file || '').toLowerCase().includes(q));
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4">Tidak ada file PODES yang cocok dengan pencarian.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(({ item, idx }, rowNum) => {
+                const statusHtml = item.has_custom
+                    ? `<span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1"><i class="bi bi-check-circle-fill me-1"></i>Template Khusus</span>
+                       <div class="text-muted mt-1 text-truncate" style="font-size: 11px; max-width: 280px;" title="${escapeHtml(item.original_name || '')}">
+                           File: <strong>${escapeHtml(item.original_name || '-')}</strong>
+                       </div>`
+                    : `<span class="badge bg-light text-secondary border rounded-pill px-2.5 py-1">Template Bawaan Sistem</span>
+                       <div class="text-muted mt-1" style="font-size: 11px;">Otomatis dari ${item.tables_count} sub-tabel master</div>`;
+
+                const resetBtn = item.has_custom
+                    ? `<button type="button" onclick="deleteCustomPodesTemplate(${idx})" class="btn btn-xs btn-outline-danger rounded-pill px-2.5 py-1 fw-semibold" style="font-size: 11px;" title="Hapus template khusus dan kembali ke bawaan sistem">
+                           <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+                       </button>`
+                    : '';
+
+                return `<tr>
+                    <td class="text-center text-muted font-mono-num">${rowNum + 1}</td>
+                    <td>
+                        <div class="fw-bold text-dark"><i class="bi bi-file-earmark-excel text-success me-1.5"></i>${escapeHtml(item.file)}</div>
+                        <span class="badge bg-light text-secondary border font-mono-num mt-1" style="font-size: 10px;">${item.tables_count} sub-tabel</span>
+                    </td>
+                    <td>${statusHtml}</td>
+                    <td class="text-end">
+                        <div class="d-inline-flex flex-wrap align-items-center justify-content-end gap-1.5">
+                            <input type="file" id="tplUploadFileInput_${idx}" accept=".xlsx,.xls" class="d-none" onchange="uploadPodesTemplateByIndex(this, ${idx})">
+                            <button type="button" id="btnTriggerTplUpload_${idx}" onclick="document.getElementById('tplUploadFileInput_${idx}')?.click()" class="btn btn-xs ${item.has_custom ? 'btn-outline-primary' : 'btn-primary'} rounded-pill px-2.5 py-1 fw-bold" style="font-size: 11px;">
+                                <i class="bi bi-cloud-arrow-up me-1"></i>${item.has_custom ? 'Ganti Template' : 'Upload Template'}
+                            </button>
+                            <a href="/admin/podes/template?module=${encodeURIComponent(item.file)}" class="btn btn-xs btn-white border border-success-subtle text-success rounded-pill px-2.5 py-1 fw-semibold text-decoration-none" style="font-size: 11px; background: #ffffff;">
+                                <i class="bi bi-download me-1"></i>Unduh
+                            </a>
+                            ${resetBtn}
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        async function uploadPodesTemplateByIndex(inputEl, idx) {
+            const item = manageTemplatesItems[idx];
+            const file = inputEl && inputEl.files ? inputEl.files[0] : null;
+            if (!item || !file) return;
+
+            const fb = document.getElementById('manageTemplatesFeedback');
+            const btn = document.getElementById(`btnTriggerTplUpload_${idx}`);
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Mengunggah...';
+            }
+
+            const formData = new FormData();
+            formData.append('module', item.file);
+            formData.append('template_file', file);
+
+            try {
+                const res = await fetch('/admin/podes/upload-template', {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+                    },
+                    body: formData
+                });
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    if (fb) {
+                        fb.className = 'alert alert-success small py-2 px-3 rounded-3 mb-3';
+                        fb.textContent = data.message || 'Template berhasil diunggah.';
+                    }
+                    if (typeof showToast === 'function') showToast('✅ ' + (data.message || 'Template berhasil diunggah.'));
+                    await loadManagePodesTemplatesList();
+                } else {
+                    const errMsg = data?.errors?.template_file?.[0] || data?.message || 'Gagal mengunggah template.';
+                    if (fb) {
+                        fb.className = 'alert alert-danger small py-2 px-3 rounded-3 mb-3';
+                        fb.textContent = errMsg;
+                    }
+                }
+            } catch (err) {
+                if (fb) {
+                    fb.className = 'alert alert-danger small py-2 px-3 rounded-3 mb-3';
+                    fb.textContent = 'Terjadi kesalahan saat mengunggah file template.';
+                }
+            } finally {
+                inputEl.value = '';
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function deleteCustomPodesTemplate(idx) {
+            const item = manageTemplatesItems[idx];
+            if (!item) return;
+
+            const fb = document.getElementById('manageTemplatesFeedback');
+            try {
+                const res = await fetch(`/admin/podes/template?module=${encodeURIComponent(item.file)}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+                    }
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    if (fb) {
+                        fb.className = 'alert alert-info small py-2 px-3 rounded-3 mb-3';
+                        fb.textContent = data.message;
+                    }
+                    if (typeof showToast === 'function') showToast('🔄 ' + data.message);
+                    await loadManagePodesTemplatesList();
+                }
+            } catch (err) {
+                if (fb) {
+                    fb.className = 'alert alert-danger small py-2 px-3 rounded-3 mb-3';
+                    fb.textContent = 'Gagal mereset template khusus.';
+                }
+            }
+        }
+
+        function populateImportTargetSelectors() {
+            const tplSel = document.getElementById('templatePodesModuleSelect');
+            if (tplSel && currentModule) tplSel.value = currentModule;
+            const modSel = document.getElementById('importTargetModuleSelect');
+            if (!modSel) return;
+            modSel.innerHTML = (PODES_CATALOG || []).map(c =>
+                `<option value="${escapeHtml(c.file)}">${escapeHtml(c.file)}</option>`
+            ).join('');
+            if (currentModule) modSel.value = currentModule;
+            onImportTargetModuleChanged(currentTable);
+        }
+
+        function onImportTargetModuleChanged(preferredTable = null) {
+            const modSel = document.getElementById('importTargetModuleSelect');
+            const tblSel = document.getElementById('importTargetTableSelect');
+            if (!modSel || !tblSel) return;
+            const cat = (PODES_CATALOG || []).find(c => c.file === modSel.value);
+            const tables = (cat && Array.isArray(cat.tables)) ? cat.tables : [];
+            tblSel.innerHTML = tables.map(t =>
+                `<option value="${escapeHtml(t.sheet)}">${escapeHtml(t.sheet)} — ${escapeHtml(t.title || t.sheet)}</option>`
+            ).join('');
+            if (preferredTable && tables.some(t => t.sheet === preferredTable)) {
+                tblSel.value = preferredTable;
+            }
+            onImportTargetTableChanged();
+        }
+
+        async function onImportTargetTableChanged() {
+            const mod = document.getElementById('importTargetModuleSelect')?.value;
+            const tbl = document.getElementById('importTargetTableSelect')?.value;
+            if (!mod || !tbl) return;
+            try {
+                const res = await fetch(`/admin/podes/table-data?module=${encodeURIComponent(mod)}&table=${encodeURIComponent(tbl)}&kecamatan=LASUSUA`, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                const data = await res.json();
+                excelPreviewState.targetColumns = (res.ok && data.success && Array.isArray(data.columns)) ? data.columns : [];
+            } catch (err) {
+                excelPreviewState.targetColumns = [];
+            }
+            if (excelPreviewState.columns.length > 0) {
+                renderExcelColumnsChecklist();
+                renderExcelPreviewTable();
+            }
+        }
+
+        async function previewUploadedExcelFile(sheetOverride = null) {
+            const fileInput = document.getElementById('podesExcelFileInput');
+            const feedback = document.getElementById('uploadExcelFeedback');
+            const btn = document.getElementById('btnPreviewUploadExcel');
+            const metaEl = document.getElementById('selectedExcelFileMeta');
+            const ws = document.getElementById('excelPreviewWorkspace');
+
+            const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+            if (!sheetOverride && !file) {
+                if (feedback) {
+                    feedback.className = 'alert alert-warning small py-2 px-3 rounded-3 mb-3';
+                    feedback.textContent = 'Pilih file Excel (.xlsx) terlebih dahulu.';
+                }
+                return;
+            }
+
+            if (feedback) feedback.classList.add('d-none');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span><span>Membaca...</span>';
+            }
+
+            const formData = new FormData();
+            if (sheetOverride && excelPreviewState.uploadToken) {
+                formData.append('upload_token', excelPreviewState.uploadToken);
+                formData.append('filename', excelPreviewState.filename);
+                formData.append('sheet', sheetOverride);
+            } else if (file) {
+                formData.append('excel_file', file);
+            }
+
+            try {
+                const res = await fetch('/admin/podes/preview-excel', {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+                    },
+                    body: formData
+                });
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    excelPreviewState.uploadToken = data.upload_token;
+                    excelPreviewState.filename = data.filename;
+                    excelPreviewState.sheets = data.sheets || [];
+                    excelPreviewState.selectedSheet = data.selected_sheet || '';
+                    excelPreviewState.title = data.title || data.selected_sheet || '';
+                    excelPreviewState.columns = data.columns || [];
+                    excelPreviewState.previewRows = data.preview_rows || [];
+                    excelPreviewState.totalRows = data.total_rows || 0;
+                    excelPreviewState.suggestedKeyCol = data.suggested_key_col || 'A';
+
+                    if (ws) ws.classList.remove('d-none');
+                    if (metaEl) {
+                        metaEl.innerHTML = `<strong class="text-success"><i class="bi bi-check-circle-fill me-1"></i>${escapeHtml(data.filename)}</strong> terbaca (${data.total_rows} baris data, ${excelPreviewState.sheets.length} sheet).`;
+                    }
+
+                    const sheetSel = document.getElementById('previewExcelSheetSelect');
+                    if (sheetSel) {
+                        sheetSel.innerHTML = excelPreviewState.sheets.map(s =>
+                            `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`
+                        ).join('');
+                        sheetSel.value = excelPreviewState.selectedSheet;
+                    }
+
+                    const keySel = document.getElementById('importKeyColSelect');
+                    if (keySel) {
+                        keySel.innerHTML = excelPreviewState.columns.map(c =>
+                            `<option value="${escapeHtml(c.col)}">Kolom ${escapeHtml(c.col)} — ${escapeHtml(c.label)}</option>`
+                        ).join('');
+                        keySel.value = excelPreviewState.suggestedKeyCol;
+                    }
+
+                    await onImportTargetTableChanged();
+                    renderExcelColumnsChecklist();
+                    renderExcelPreviewTable();
+                } else {
+                    if (ws) ws.classList.add('d-none');
+                    const errMsg = data?.errors?.excel_file?.[0] || data?.message || 'Gagal membaca isi dokumen Excel.';
+                    if (feedback) {
+                        feedback.className = 'alert alert-danger small py-2 px-3 rounded-3 mb-3';
+                        feedback.textContent = errMsg;
+                    }
+                    if (metaEl) metaEl.textContent = errMsg;
+                }
+            } catch (err) {
+                if (feedback) {
+                    feedback.className = 'alert alert-danger small py-2 px-3 rounded-3 mb-3';
+                    feedback.textContent = 'Terjadi kesalahan saat membaca dokumen Excel.';
+                }
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="bi bi-eye"></i><span>Baca &amp; Tampilkan Isi Excel</span>';
+                }
+            }
+        }
+
+        function onPreviewSheetChanged(sheetName) {
+            if (sheetName) previewUploadedExcelFile(sheetName);
+        }
+
+        function renderExcelColumnsChecklist() {
+            const container = document.getElementById('excelColumnsChecklist');
+            const keyCol = document.getElementById('importKeyColSelect')?.value || excelPreviewState.suggestedKeyCol;
+            if (!container) return;
+
+            const tgtCols = excelPreviewState.targetColumns || [];
+            container.innerHTML = excelPreviewState.columns.map((c, idx) => {
+                const isKey = c.col === keyCol;
+                const defaultChecked = !isKey;
+                const targetOptions = tgtCols.map(tc => {
+                    const selected = tc.col === c.col ? 'selected' : '';
+                    return `<option value="${escapeHtml(tc.col)}" ${selected}>Ke Kolom ${escapeHtml(tc.col)} (${escapeHtml((tc.label || '').slice(0, 28))})</option>`;
+                }).join('') + `<option value="__NEW__" ${!tgtCols.some(tc => tc.col === c.col) ? 'selected' : ''}>+ Tambah Kolom Baru (${escapeHtml(c.label.slice(0, 20))})</option>`;
+
+                return `
+                    <div class="col-12">
+                        <div class="p-2 rounded-3 border ${isKey ? 'bg-light opacity-75' : 'bg-white'} d-flex flex-column gap-1.5">
+                            <div class="form-check mb-0 d-flex align-items-start gap-2">
+                                <input class="form-check-input excel-col-checkbox mt-1" type="checkbox" value="${escapeHtml(c.col)}" data-label="${escapeHtml(c.label)}" id="chkExcelCol_${idx}" ${defaultChecked ? 'checked' : ''} ${isKey ? 'disabled' : ''} onchange="onExcelColumnCheckboxToggle()">
+                                <label class="form-check-label small w-100 cursor-pointer" for="chkExcelCol_${idx}">
+                                    <div class="d-flex align-items-center justify-content-between gap-1">
+                                        <span class="fw-bold text-dark">Kolom ${escapeHtml(c.col)}: ${escapeHtml(c.label)}</span>
+                                        ${isKey ? '<span class="badge bg-secondary-subtle text-secondary" style="font-size: 9.5px;">Kunci Desa</span>' : ''}
+                                    </div>
+                                    <div class="text-muted text-truncate" style="font-size: 10.5px; max-width: 300px;">Contoh: ${escapeHtml(c.sample)}</div>
+                                </label>
+                            </div>
+                            ${!isKey ? `
+                                <select class="form-select form-select-sm excel-col-target-map rounded-2" data-source-col="${escapeHtml(c.col)}" style="font-size: 11px;">
+                                    ${targetOptions}
+                                </select>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            onExcelColumnCheckboxToggle();
+        }
+
+        function onExcelColumnCheckboxToggle() {
+            const checkedCount = document.querySelectorAll('.excel-col-checkbox:checked:not(:disabled)').length;
+            const badge = document.getElementById('excelColumnsCountBadge');
+            const submitBtn = document.getElementById('btnSubmitUploadExcel');
+            if (badge) badge.textContent = `${checkedCount} kolom dipilih`;
+            if (submitBtn) submitBtn.disabled = checkedCount === 0 || !excelPreviewState.uploadToken;
+            renderExcelPreviewTable();
+        }
+
+        function toggleAllPreviewColumns(state) {
+            document.querySelectorAll('.excel-col-checkbox:not(:disabled)').forEach(cb => {
+                cb.checked = !!state;
+            });
+            onExcelColumnCheckboxToggle();
+        }
+
+        function toggleUploadExcelFullscreen() {
+            const dialog = document.getElementById('modalUploadExcelDialog');
+            const btn = document.getElementById('btnToggleUploadExcelFullscreen');
+            if (!dialog) return;
+
+            const isFullscreen = dialog.classList.toggle('modal-fullscreen');
+            if (btn) {
+                btn.innerHTML = isFullscreen
+                    ? '<i class="bi bi-fullscreen-exit"></i><span>Normal</span>'
+                    : '<i class="bi bi-arrows-fullscreen"></i><span>Layar Penuh</span>';
+            }
+        }
+
+        function setExcelPreviewLayoutMode(mode) {
+            const checklistPane = document.getElementById('excelChecklistColumnPane');
+            const tablePane = document.getElementById('excelPreviewTablePane');
+            const btns = {
+                split: document.getElementById('btnExcelLayoutSplit'),
+                table: document.getElementById('btnExcelLayoutTable'),
+                cols: document.getElementById('btnExcelLayoutCols'),
+            };
+            if (!checklistPane || !tablePane) return;
+
+            checklistPane.classList.remove('d-none', 'col-lg-4', 'col-12');
+            tablePane.classList.remove('d-none', 'col-lg-8', 'col-12');
+
+            if (mode === 'table') {
+                checklistPane.classList.add('d-none');
+                tablePane.classList.add('col-12');
+            } else if (mode === 'cols') {
+                tablePane.classList.add('d-none');
+                checklistPane.classList.add('col-12');
+            } else {
+                checklistPane.classList.add('col-lg-4');
+                tablePane.classList.add('col-lg-8');
+            }
+
+            Object.entries(btns).forEach(([k, el]) => {
+                if (!el) return;
+                const active = k === mode;
+                el.classList.toggle('btn-emerald', active);
+                el.classList.toggle('btn-light', !active);
+                el.classList.toggle('border-0', !active);
+                el.classList.toggle('text-secondary', !active);
+            });
+        }
+
+        function renderExcelPreviewTable() {
+            const thead = document.getElementById('excelPreviewTableHead');
+            const tbody = document.getElementById('excelPreviewTableBody');
+            const titleBadge = document.getElementById('excelPreviewTitleBadge');
+            const summaryBadge = document.getElementById('excelPreviewRowsSummary');
+            if (!thead || !tbody) return;
+
+            const keyCol = document.getElementById('importKeyColSelect')?.value || excelPreviewState.suggestedKeyCol;
+            const searchQuery = (document.getElementById('previewExcelRowSearch')?.value || '').trim().toLowerCase();
+            const selectedSet = new Set(
+                Array.from(document.querySelectorAll('.excel-col-checkbox:checked:not(:disabled)')).map(cb => cb.value)
+            );
+
+            const filteredRows = searchQuery === ''
+                ? excelPreviewState.previewRows
+                : excelPreviewState.previewRows.filter(r =>
+                    Object.values(r.values || {}).some(v => String(v ?? '').toLowerCase().includes(searchQuery))
+                );
+
+            if (titleBadge) titleBadge.textContent = `(${excelPreviewState.title})`;
+            if (summaryBadge) {
+                const shown = filteredRows.length;
+                summaryBadge.textContent = searchQuery === ''
+                    ? `Menampilkan seluruh ${excelPreviewState.totalRows} baris`
+                    : `${shown} dari ${excelPreviewState.totalRows} baris`;
+            }
+
+            thead.innerHTML = `<tr>
+                <th class="text-center text-muted excel-sticky-col-row" style="width: 44px; min-width: 44px;">Baris</th>
+                ${excelPreviewState.columns.map(c => {
+                    const isSel = selectedSet.has(c.col);
+                    const isKey = c.col === keyCol;
+                    const stickyCls = isKey ? 'excel-sticky-col-key' : '';
+                    const cls = isSel ? 'table-success text-success-emphasis' : (isKey ? 'table-secondary' : '');
+                    return `<th class="${cls} ${stickyCls}" style="min-width: 115px; max-width: 190px;">
+                        <div class="font-mono-num" style="font-size: 10px;">Kolom ${escapeHtml(c.col)} ${isKey ? '(Desa)' : (isSel ? '✓' : '')}</div>
+                        <div>${escapeHtml(c.label)}</div>
+                    </th>`;
+                }).join('')}
+            </tr>`;
+
+            if (filteredRows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="${excelPreviewState.columns.length + 1}" class="text-center text-muted py-4">Tidak ada baris yang cocok dengan pencarian "${escapeHtml(searchQuery)}".</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filteredRows.map(r => `<tr>
+                <td class="text-center text-muted font-mono-num excel-sticky-col-row" style="width: 44px; min-width: 44px;">${r.row}</td>
+                ${excelPreviewState.columns.map(c => {
+                    const isSel = selectedSet.has(c.col);
+                    const isKey = c.col === keyCol;
+                    const stickyCls = isKey ? 'excel-sticky-col-key fw-semibold' : '';
+                    const cls = isSel ? 'table-success fw-semibold' : '';
+                    return `<td class="${cls} ${stickyCls}">${escapeHtml((r.values && r.values[c.col]) ?? '')}</td>`;
+                }).join('')}
+            </tr>`).join('');
+        }
+
+        async function submitImportSelectedExcelColumns(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnSubmitUploadExcel');
+            const feedback = document.getElementById('uploadExcelFeedback');
+
+            const targetModule = document.getElementById('importTargetModuleSelect')?.value || currentModule;
+            const targetTable = document.getElementById('importTargetTableSelect')?.value || currentTable;
+            const keyCol = document.getElementById('importKeyColSelect')?.value || 'A';
+
+            const selectedColumns = [];
+            document.querySelectorAll('.excel-col-checkbox:checked:not(:disabled)').forEach(cb => {
+                const srcCol = cb.value;
+                const mapSelect = document.querySelector(`.excel-col-target-map[data-source-col="${srcCol}"]`);
+                selectedColumns.push({
+                    source_col: srcCol,
+                    target_col: mapSelect ? mapSelect.value : srcCol,
+                    label: cb.getAttribute('data-label') || ''
+                });
+            });
+
+            if (!excelPreviewState.uploadToken || selectedColumns.length === 0) {
+                if (feedback) {
+                    feedback.className = 'alert alert-warning small py-2 px-3 rounded-3 mb-3';
+                    feedback.textContent = 'Baca file Excel dan pilih minimal 1 kolom terlebih dahulu.';
+                }
+                return;
+            }
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Menginput Kolom...';
+            }
+            if (feedback) feedback.classList.add('d-none');
+
+            try {
+                const res = await fetch('/admin/podes/import-excel-columns', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+                    },
+                    body: JSON.stringify({
+                        upload_token: excelPreviewState.uploadToken,
+                        sheet: excelPreviewState.selectedSheet,
+                        target_module: targetModule,
+                        target_table: targetTable,
+                        key_col: keyCol,
+                        selected_columns: selectedColumns
+                    })
+                });
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    if (uploadExcelModal) uploadExcelModal.hide();
+                    document.getElementById('formUploadPodesExcel')?.reset();
+                    document.getElementById('excelPreviewWorkspace')?.classList.add('d-none');
+                    excelPreviewState.uploadToken = '';
+                    if (typeof showToast === 'function') {
+                        showToast(data.message || 'Kolom Excel berhasil diinput!');
+                    }
+                    if (targetModule === currentModule && targetTable === currentTable && typeof loadPodesTableData === 'function') {
+                        loadPodesTableData();
+                    }
+                    if (data.portal_aggregate) {
+                        PORTAL_AGGREGATE_STATE = data.portal_aggregate;
+                        if (!PORTAL_AGGREGATE_STATE.is_custom && typeof setPortalAggregateFormValues === 'function') {
+                            setPortalAggregateFormValues(PORTAL_AGGREGATE_STATE.active);
+                        }
+                    }
+                } else {
+                    const errMsg = data?.message || 'Gagal mengimpor kolom terpilih.';
+                    if (feedback) {
+                        feedback.className = 'alert alert-danger small py-2 px-3 rounded-3 mb-3';
+                        feedback.textContent = errMsg;
+                    }
+                }
+            } catch (err) {
+                if (feedback) {
+                    feedback.className = 'alert alert-danger small py-2 px-3 rounded-3 mb-3';
+                    feedback.textContent = 'Terjadi gangguan jaringan saat mengimpor kolom.';
+                }
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="bi bi-check2-circle"></i><span>Input Kolom Terpilih</span>';
+                }
+            }
         }
 
         function setDesaStatusFilter(statusVal) {
@@ -6059,10 +6871,50 @@
             return base;
         }
 
-        function fillAggregateFromDefaults() {
-            const defs = computeLiveKecamatanAggregateDefaults();
-            setPortalAggregateFormValues(defs);
-            showToast('Nilai form diisi ulang dari hitungan otomatis Master Kecamatan. Klik Simpan untuk mempublikasikan.');
+        function onAggregatePlnKkInput() {
+            const plnKk = parseInt(document.getElementById('aggInputPlnKk')?.value || '0', 10) || 0;
+            const meta = (PORTAL_AGGREGATE_STATE && PORTAL_AGGREGATE_STATE.meta) ? PORTAL_AGGREGATE_STATE.meta : null;
+            const pctEl = document.getElementById('aggInputRasioListrik');
+            if (pctEl && meta) {
+                const nonPln = Number(meta.total_non_pln_kk || 0);
+                const tanpa = Number(meta.total_tanpa_listrik_kk || 0);
+                const denom = plnKk + nonPln + tanpa;
+                if (denom > 0) {
+                    pctEl.value = ((plnKk / denom) * 100).toFixed(2);
+                }
+            }
+            updatePortalAggregatePreview();
+        }
+
+        async function refreshPortalAggregateFromPodes(forceFillDefaults = false) {
+            try {
+                const res = await fetch('/admin/portal-agregat/summary', {
+                    headers: { 'Accept': 'application/json' }
+                });
+                const data = await res.json();
+                if (res.ok && data.success && data.aggregate) {
+                    PORTAL_AGGREGATE_STATE = data.aggregate;
+                    if (forceFillDefaults) {
+                        setPortalAggregateFormValues(PORTAL_AGGREGATE_STATE.defaults || PORTAL_AGGREGATE_STATE.active);
+                        showToast('✅ Nilai form diisi otomatis dari akumulasi data PODES terbaru!');
+                    } else if (!PORTAL_AGGREGATE_STATE.is_custom && PORTAL_AGGREGATE_STATE.active) {
+                        setPortalAggregateFormValues(PORTAL_AGGREGATE_STATE.active);
+                    }
+                    return true;
+                }
+            } catch (err) {
+                console.error(err);
+            }
+            return false;
+        }
+
+        async function fillAggregateFromDefaults() {
+            const ok = await refreshPortalAggregateFromPodes(true);
+            if (!ok) {
+                const defs = computeLiveKecamatanAggregateDefaults();
+                setPortalAggregateFormValues(defs);
+                showToast('Nilai form diisi ulang dari hitungan otomatis Master Kecamatan. Klik Simpan untuk mempublikasikan.');
+            }
         }
 
         async function savePortalAggregateData(e, action = 'save') {

@@ -22,11 +22,19 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/podes/table-data', [AdminController::class, 'getPodesTableData'])->name('admin.podes.table-data');
     Route::post('/admin/podes/save', [AdminController::class, 'savePodesData'])->name('admin.podes.save');
     Route::post('/admin/podes/sync', [AdminController::class, 'syncPodesFiles'])->name('admin.podes.sync');
+    Route::get('/admin/podes/template', [AdminController::class, 'downloadPodesTemplate'])->name('admin.podes.template');
+    Route::get('/admin/podes/templates', [AdminController::class, 'listPodesTemplates'])->name('admin.podes.templates');
+    Route::post('/admin/podes/upload-template', [AdminController::class, 'uploadPodesTemplate'])->name('admin.podes.upload-template');
+    Route::delete('/admin/podes/template', [AdminController::class, 'deletePodesTemplate'])->name('admin.podes.delete-template');
+    Route::post('/admin/podes/upload-excel', [AdminController::class, 'uploadPodesExcel'])->name('admin.podes.upload-excel');
+    Route::post('/admin/podes/preview-excel', [AdminController::class, 'previewPodesExcel'])->name('admin.podes.preview-excel');
+    Route::post('/admin/podes/import-excel-columns', [AdminController::class, 'importPodesExcelColumns'])->name('admin.podes.import-excel-columns');
     Route::post('/admin/podes/sync-portal', [AdminController::class, 'syncPodesToPortalAction'])->name('admin.podes.sync-portal');
     Route::post('/admin/podes/set-periode', [AdminController::class, 'setPodesPeriod'])->name('admin.podes.set-periode');
     Route::post('/admin/desa/save', [AdminController::class, 'saveDesaMaster'])->name('admin.desa.save');
     Route::post('/admin/kecamatan/save', [AdminController::class, 'saveKecamatan'])->name('admin.kecamatan.save');
     Route::post('/admin/portal-agregat/save', [AdminController::class, 'savePortalAggregate'])->name('admin.portal-agregat.save');
+    Route::get('/admin/portal-agregat/summary', [AdminController::class, 'getPortalAggregateSummaryJson'])->name('admin.portal-agregat.summary');
     Route::get('/admin/descan/data', [AdminController::class, 'getDescanMonografi'])->name('admin.descan.data');
     Route::post('/admin/descan/save', [AdminController::class, 'saveDescanMonografi'])->name('admin.descan.save');
     Route::get('/api/descan/users', [AdminController::class, 'getDescanVillageUsers'])->name('api.descan.users.index');
@@ -53,6 +61,8 @@ Route::get('/api/descan/profil/{desaKey?}', [AdminController::class, 'getDescanP
 Route::get('/api/descan/content/{desaKey?}', [AdminController::class, 'getDescanPublicContent'])->name('descan.api.content');
 Route::post('/api/descan/content/save', [AdminController::class, 'saveDescanPublicContent'])->middleware('auth')->name('descan.api.content.save');
 Route::post('/api/descan/upload-image', [AdminController::class, 'uploadDescanImage'])->middleware('auth')->name('descan.api.upload_image');
+Route::post('/api/descan/learning/submit', [AdminController::class, 'submitDescanLearningProgress'])->middleware('auth')->name('descan.api.learning.submit');
+Route::post('/api/descan/learning/upload-material', [AdminController::class, 'uploadDescanMaterialFile'])->middleware('auth')->name('descan.api.learning.upload_material');
 Route::get('/api/descan/galeri', [AdminController::class, 'getDescanGaleriApi'])->name('descan.api.galeri');
 
 // Web Utama: Portal Satu Data, WebGIS & Analitik Kemandirian Desa Madani Kolaka Utara (5 Halaman Modular)

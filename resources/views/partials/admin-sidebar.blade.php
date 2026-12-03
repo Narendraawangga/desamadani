@@ -111,62 +111,6 @@
             </div>
         </div>
 
-        <!-- Grup 3: Manajemen Pengguna & Otoritas (Dropdown) -->
-        @if($admin->isAdmin())
-            <div class="admin-nav-group mb-2">
-                <button type="button" class="btn btn-sm w-100 text-start text-white-50 fw-bold px-2 py-1.5 d-flex align-items-center justify-content-between text-uppercase border-0 shadow-none" onclick="toggleAdminNavGroup('group-admin-users')" style="font-size: 9.5px; letter-spacing: 0.8px;">
-                    <span class="d-flex align-items-center gap-1.5">
-                        <span class="rounded-circle bg-amber-400 d-inline-block" style="width: 6px; height: 6px;"></span>
-                        <span>Pengguna & Otoritas</span>
-                    </span>
-                    <i class="bi bi-chevron-down fs-8 text-white-50" id="icon-group-admin-users"></i>
-                </button>
-                <div id="group-admin-users" class="space-y-1 mt-1">
-                    <button type="button" onclick="switchAdminTab('users')" id="tabBtnUsers" class="sidebar-nav-link w-100 text-start">
-                        <span class="d-flex align-items-center gap-2.5">
-                            <i class="bi bi-people fs-6"></i>
-                            <span>Kelola Pengguna</span>
-                        </span>
-                    </button>
-                </div>
-            </div>
-        @endif
-
-        <!-- Grup 3b: Kapasitas & Edukasi -->
-        <div class="admin-nav-group mb-2">
-            <div class="text-uppercase text-white-50 fw-bold px-2 mb-2" style="font-size: 9.5px; letter-spacing: 0.8px;">
-                Kapasitas &amp; Edukasi
-            </div>
-            <button type="button" onclick="switchAdminTab('video')" id="tabBtnVideo" class="sidebar-nav-link w-100 text-start">
-                <span class="d-flex align-items-center gap-2.5">
-                    <i class="bi bi-play-circle fs-6"></i>
-                    <span>Video Microlearning</span>
-                </span>
-                <span class="badge rounded-pill fw-bold" style="background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); font-size: 10px; padding: 2px 8px;">4 Seri</span>
-            </button>
-        </div>
-
-        <!-- Grup 4: Tautan Eksternal & Publik -->
-        <div class="admin-nav-group mb-2">
-            <div class="text-uppercase text-white-50 fw-bold px-2 mb-2" style="font-size: 9.5px; letter-spacing: 0.8px;">
-                Portal Eksternal
-            </div>
-            <a href="/portal" target="_blank" class="sidebar-nav-link w-100 text-start text-decoration-none">
-                <span class="d-flex align-items-center gap-2.5">
-                    <i class="bi bi-globe2 fs-6 text-warning"></i>
-                    <span>Portal Publik WebGIS</span>
-                </span>
-                <i class="bi bi-box-arrow-up-right text-white-50" style="font-size: 10px;"></i>
-            </a>
-            <a href="/descan" target="_blank" class="sidebar-nav-link w-100 text-start text-decoration-none mt-1">
-                <span class="d-flex align-items-center gap-2.5">
-                    <i class="bi bi-stars fs-6 text-info"></i>
-                    <span>Portal Desa Cantik</span>
-                </span>
-                <i class="bi bi-box-arrow-up-right text-white-50" style="font-size: 10px;"></i>
-            </a>
-        </div>
-
     </div>
 
     <!-- Sidebar Footer: Profile & Logout -->

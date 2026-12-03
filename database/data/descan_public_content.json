@@ -1,5 +1,115 @@
 {
-    "global": [],
+    "global": {
+        "mikrolearning_module": {
+            "pretest_title": "Evaluasi Pretest Kompetensi Agen Statistik Desa Cantik 2026",
+            "passing_grade": 70,
+            "pretest_desc": "Kerjakan soal Pretest pilihan ganda terlebih dahulu untuk membuka akses ke Video Materi dan Materi Pembelajaran.",
+            "pretest_questions": [
+                {
+                    "id": "q1",
+                    "question": "Apa tujuan utama penyelenggaraan program Desa Cinta Statistik (Desa Cantik) oleh BPS?",
+                    "options": {
+                        "A": "Menggantikan seluruh perangkat desa dengan tenaga luar",
+                        "B": "Meningkatkan kapasitas aparat\/agen desa dalam tata kelola data statistik sektoral yang berkualitas",
+                        "C": "Mengurangi jumlah pendataan penduduk di tingkat kecamatan",
+                        "D": "Menghapus kewajiban pelaporan monografi desa"
+                    },
+                    "correct": "B",
+                    "explanation": "Program Desa Cantik bertujuan membina aparat dan agen desa agar mampu mengelola data statistik mikro secara mandiri sesuai standar Satu Data Indonesia."
+                },
+                {
+                    "id": "q2",
+                    "question": "Standar pengelolaan data nasional yang menjadi acuan integrasi data Desa Cantik & PODES adalah...",
+                    "options": {
+                        "A": "Format Bebas Tanpa Metadata",
+                        "B": "Satu Data Indonesia (SDI)",
+                        "C": "Arsip Manual Kertas Lepas",
+                        "D": "Sistem Acak Tanpa Validasi"
+                    },
+                    "correct": "B",
+                    "explanation": "Seluruh variabel statistik desa disusun dengan prinsip Satu Data Indonesia (standar data, metadata, interoperabilitas, dan kode referensi)."
+                },
+                {
+                    "id": "q3",
+                    "question": "Langkah pertama yang wajib dilakukan operator desa sebelum menginput angka indikator ke template Excel PODES\/Monografi adalah...",
+                    "options": {
+                        "A": "Memeriksa kelengkapan, konsistensi, dan definisi operasional tiap kolom variabel",
+                        "B": "Mengisi angka perkiraan tanpa verifikasi lapangan",
+                        "C": "Menghapus kolom nama desa dan kecamatan",
+                        "D": "Mengubah format file menjadi gambar JPEG"
+                    },
+                    "correct": "A",
+                    "explanation": "Pengecekan definisi operasional dan konsistensi antar-kolom mencegah kesalahan hitung saat sinkronisasi ke portal."
+                },
+                {
+                    "id": "q4",
+                    "question": "Manfaat utama penyajian Monografi dan Statistik Sektoral Desa yang akurat bagi pemerintah desa adalah...",
+                    "options": {
+                        "A": "Sekadar formalitas dokumentasi tahunan",
+                        "B": "Dasar perencanaan pembangunan desa dan penentuan sasaran program yang tepat guna",
+                        "C": "Menambah beban administrasi tanpa fungsi evaluasi",
+                        "D": "Membatasi akses informasi bagi masyarakat"
+                    },
+                    "correct": "B",
+                    "explanation": "Data statistik yang akurat menjadi landasan perencanaan berbasis bukti (evidence-based planning) di tingkat desa."
+                }
+            ],
+            "videos": [
+                {
+                    "title": "1. Profil & Pengenalan Program Desa Cantik (DESCAN)",
+                    "url": "https:\/\/www.youtube.com\/embed\/RXV4X0cOIA0?enablejsapi=1&rel=0",
+                    "duration": "4 Menit",
+                    "summary": "Memahami konsep dasar Desa Cinta Statistik, peran Agen Statistik Desa, serta integrasi data dengan BPS."
+                },
+                {
+                    "title": "2. Konsep Dasar Statistik Sektoral & Pengolahan Data Desa",
+                    "url": "https:\/\/www.youtube.com\/embed\/dQw4w9WgXcQ?enablejsapi=1&rel=0",
+                    "duration": "6 Menit",
+                    "summary": "Panduan praktis memahami metadata, verifikasi data kependudukan, dan penyusunan indikator mikro desa."
+                }
+            ],
+            "materials": [
+                {
+                    "title": "Pedoman Praktik Statistik Sektoral & Excel Desa Cantik 2026",
+                    "category": "Buku Pedoman Utama",
+                    "summary": "Panduan 30 lembar praktik input data kependudukan, rumus monografi, cleansing data, dan pivot tabel standar Satu Data Indonesia.",
+                    "content": "1. Pastikan nama desa\/kelurahan dan kecamatan sesuai master kode wilayah BPS.\n2. Lakukan data cleansing untuk angka kosong, tanda strip (-), dan penjumlahan otomatis antar kolom.\n3. Simpan hasil akhir dalam format Excel (.xlsx) sesuai template resmi sebelum diunggah.",
+                    "file_url": "\/descan\/menu?menu=buku"
+                },
+                {
+                    "title": "Panduan Pengisian Lembar Kerja Evaluasi (LKE) & Monografi Desa",
+                    "category": "Modul Evaluasi Desa",
+                    "summary": "Acuan resmi penyusunan bukti dukung dokumen output desa Cantik dan sinkronisasi data PODES.",
+                    "content": "1. Siapkan SK Tim Agen Statistik Desa dan dokumentasi pencanangan.\n2. Susun Profil Desa, Monografi Desa, Tabel Statistik Sektoral, Publikasi Makro, dan Leaflet Infografis.\n3. Lakukan verifikasi berkala bersama Pembina BPS Kabupaten Kolaka Utara.",
+                    "file_url": "\/descan\/output"
+                }
+            ]
+        },
+        "mikrolearning": [
+            {
+                "title": "1. Profil & Pengenalan Program Desa Cantik (DESCAN)",
+                "url": "https:\/\/www.youtube.com\/embed\/RXV4X0cOIA0?enablejsapi=1&rel=0",
+                "duration": "4 Menit",
+                "summary": "Memahami konsep dasar Desa Cinta Statistik, peran Agen Statistik Desa, serta integrasi data dengan BPS."
+            },
+            {
+                "title": "2. Konsep Dasar Statistik Sektoral & Pengolahan Data Desa",
+                "url": "https:\/\/www.youtube.com\/embed\/dQw4w9WgXcQ?enablejsapi=1&rel=0",
+                "duration": "6 Menit",
+                "summary": "Panduan praktis memahami metadata, verifikasi data kependudukan, dan penyusunan indikator mikro desa."
+            }
+        ],
+        "pretest": {
+            "title": "Evaluasi Pretest Kompetensi Agen Statistik Desa Cantik 2026",
+            "passing_grade": 70,
+            "desc": "Kerjakan soal Pretest pilihan ganda terlebih dahulu untuk membuka akses ke Video Materi dan Materi Pembelajaran."
+        },
+        "buku_pedoman": {
+            "title": "Pedoman Praktik Statistik Sektoral & Excel Desa Cantik 2026",
+            "url": "\/descan\/menu?menu=buku",
+            "desc": "Panduan 30 lembar praktik input data kependudukan, rumus monografi, cleansing data, dan pivot tabel standar Satu Data Indonesia."
+        }
+    },
     "villages": {
         "kamisi": {
             "galeri": {
@@ -83,5 +193,6 @@
                 ]
             }
         }
-    }
+    },
+    "learning_progress": []
 }

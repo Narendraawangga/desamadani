@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 
 class RoleAccessControlTest extends TestCase
@@ -88,7 +89,7 @@ class RoleAccessControlTest extends TestCase
         $this->get('/descan/admin?desa=lapolu')->assertRedirect('/descan/admin?desa=kamisi&tab=profile');
         $this->get('/descan/admin?desa=kamisi&tab=profile')->assertOk()
             ->assertSee('window.LOCKED_ADMIN_DESA = "kamisi"', false)
-            ->assertSee('1. Profile Desa', false)
+            ->assertSee('<div class="leading-tight">Profile Desa</div>', false)
             ->assertSee('Desa Kamisi', false)
             ->assertSee('Ganti dari Galeri', false)
             ->assertSee('uploadDescanAdminImage', false)
@@ -116,18 +117,27 @@ class RoleAccessControlTest extends TestCase
         ])->assertOk();
 
         $this->get('/descan/admin')->assertOk()
-            ->assertSee('1. Profile Desa', false)
-            ->assertSee('2. Galeri Kegiatan', false)
-            ->assertSee('3. Mikrolearning', false)
-            ->assertSee('4. Pretest &amp; Post-test', false)
-            ->assertSee('5. Buku Pedoman', false)
-            ->assertSee('6. Output Desa', false)
+            ->assertDontSee('Pembina 6 Desa Binaan', false)
+            ->assertDontSee('Editor &amp; Modul DESCAN (4 Menu)', false)
+            ->assertDontSee('— MASTER ADMIN BPS', false)
+            ->assertDontSee('<span>Portal DESCAN</span>', false)
+            ->assertDontSee('Lihat Web Publik Desa', false)
+            ->assertDontSee('Portal Desa Madani (133 Desa)', false)
+            ->assertSee('<div class="leading-tight">Profile Desa</div>', false)
+            ->assertSee('<div class="leading-tight">Galeri Kegiatan</div>', false)
+            ->assertSee('<div class="leading-tight">Mikrolearning</div>', false)
+            ->assertDontSee('>3 Tahap<', false)
+            ->assertDontSee('>5 Sub<', false)
+            ->assertDontSee('id="descanUsersCountBadge"', false)
+            ->assertDontSee('id="masterTabBtn-pretest"', false)
+            ->assertDontSee('id="masterTabBtn-buku"', false)
+            ->assertSee('<div class="leading-tight">Output Desa</div>', false)
             ->assertSee('1. Profil Desa', false)
             ->assertSee('2. Monografi Desa', false)
             ->assertSee('3. Tabel Statistik Sektoral', false)
             ->assertSee('4. Publikasi Statistik Makro', false)
             ->assertSee('5. Leaflet Infografis', false)
-            ->assertSee('7. Pengguna Desa', false);
+            ->assertSee('<div class="leading-tight">Pengguna Desa</div>', false);
     }
 
     public function test_master_admin_can_manage_village_users_and_operator_cannot(): void
@@ -185,5 +195,248 @@ class RoleAccessControlTest extends TestCase
         $this->deleteJson("/api/descan/users/{$createdId}")
             ->assertOk()
             ->assertJsonPath('success', true);
+    }
+
+    public function test_unified_mikrolearning_role_separation_and_sequential_flow(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $contentPath = database_path('data/descan_public_content.json');
+        $hadOriginal = file_exists($contentPath);
+        $origContent = $hadOriginal ? file_get_contents($contentPath) : null;
+        $uploadedPublicUrl = null;
+
+        try {
+            // 1. Master Admin BPS logs in, uploads a material PDF (stored in SQL descan_guidebooks),
+            //    and configures Pretest MCQ, Video, and Material (stored in SQL descan_public_contents)
+            $this->postJson('/login', [
+                'login' => 'admin.bps@descan.bps.go.id',
+                'password' => 'BpsKolut2026!',
+            ])->assertOk();
+
+            $this->get('/descan/admin')->assertOk()
+                ->assertSee('Master Admin BPS Builder', false)
+                ->assertSee('btnSaveUnifiedMikrolearning', false)
+                ->assertSee('btnAddPretestQuestion', false);
+
+            $pdfFile = UploadedFile::fake()->create('modul_statistik_sdi.pdf', 32, 'application/pdf');
+            $uploadMatRes = $this->post('/api/descan/learning/upload-material', [
+                'material_file' => $pdfFile,
+                'title' => 'Modul PDF Tata Kelola Data',
+            ], ['Accept' => 'application/json']);
+
+            $uploadMatRes->assertOk()
+                ->assertJsonPath('success', true)
+                ->assertJsonPath('original_name', 'modul_statistik_sdi.pdf');
+            $uploadedPublicUrl = $uploadMatRes->json('url');
+
+            $this->assertDatabaseHas('descan_guidebooks', [
+                'judul' => 'Modul PDF Tata Kelola Data',
+                'kategori' => 'Materi Mikrolearning',
+                'file_name' => 'modul_statistik_sdi.pdf',
+                'file_path' => $uploadedPublicUrl,
+            ]);
+
+            $saveRes = $this->postJson('/api/descan/content/save', [
+                'desa_key' => 'kamisi',
+                'section' => 'mikrolearning_module',
+                'payload' => [
+                    'pretest_title' => 'Pretest Khusus Agen Statistik Kamisi',
+                    'passing_grade' => 75,
+                    'pretest_desc' => 'Kerjakan pretest pilihan ganda dulu.',
+                    'pretest_questions' => [
+                        [
+                            'id' => 'custom_q1',
+                            'question' => 'Kepanjangan dari SDI dalam Desa Cantik adalah?',
+                            'options' => [
+                                'A' => 'Sistem Data Internal',
+                                'B' => 'Satu Data Indonesia',
+                                'C' => 'Statistik Desa Integrasi',
+                                'D' => 'Survei Data Induk',
+                            ],
+                            'correct' => 'B',
+                            'explanation' => 'SDI adalah Satu Data Indonesia.',
+                        ],
+                        [
+                            'id' => 'custom_q2',
+                            'question' => 'Format file template PODES resmi yang didukung unggahan admin adalah?',
+                            'options' => [
+                                'A' => 'XLSX Excel',
+                                'B' => 'MP3 Audio',
+                                'C' => 'BMP Gambar',
+                                'D' => 'ZIP Kosong',
+                            ],
+                            'correct' => 'A',
+                            'explanation' => 'Format resmi yang dibaca sistem adalah XLSX.',
+                        ],
+                    ],
+                    'videos' => [
+                        [
+                            'title' => 'Video 1: Pengantar SDI Desa',
+                            'url' => 'https://www.youtube.com/embed/RXV4X0cOIA0',
+                            'duration' => '5 Menit',
+                            'summary' => 'Penjelasan konsep SDI.',
+                        ],
+                    ],
+                    'materials' => [
+                        [
+                            'title' => 'Modul PDF Tata Kelola Data',
+                            'category' => 'Buku Pedoman',
+                            'summary' => 'Ringkasan modul bacaan.',
+                            'content' => 'Langkah 1 verifikasi kode wilayah desa.',
+                            'file_url' => '/descan/menu?menu=buku',
+                        ],
+                    ],
+                ],
+            ]);
+
+            $saveRes->assertOk()
+                ->assertJsonPath('success', true)
+                ->assertJsonPath('global.mikrolearning_module.pretest_title', 'Pretest Khusus Agen Statistik Kamisi');
+
+            $this->assertDatabaseHas('descan_public_contents', [
+                'scope_type' => 'global',
+                'scope_key' => 'global',
+                'section' => 'mikrolearning_module',
+            ]);
+
+            $this->post('/logout');
+
+            // 2. Admin Desa Kamisi logs in -> cannot edit module, must follow Pretest -> Video -> Materi order
+            $this->postJson('/login', [
+                'login' => 'admin.kamisi@descan.bps.go.id',
+                'password' => 'Kamisi2026!',
+            ])->assertOk();
+
+            $this->get('/descan/admin?desa=kamisi&tab=mikrolearning')->assertOk()
+                ->assertSee('Modul Pembelajaran Admin Desa', false)
+                ->assertSee('desaStepTab-pretest', false)
+                ->assertSee('desaStepTab-video', false)
+                ->assertSee('desaStepTab-materi', false)
+                ->assertDontSee('Master Admin BPS Builder', false);
+
+            $this->postJson('/api/descan/content/save', [
+                'desa_key' => 'kamisi',
+                'section' => 'mikrolearning_module',
+                'payload' => ['pretest_title' => 'Hack'],
+            ])->assertForbidden();
+
+            $operatorContent = $this->getJson('/api/descan/content/kamisi')->assertOk();
+            $this->assertArrayNotHasKey('correct', $operatorContent->json('global.mikrolearning_module.pretest_questions.0'));
+
+            // Trying to watch video or finish material before pretest must fail with 422
+            $this->postJson('/api/descan/learning/submit', [
+                'action' => 'video_watched',
+                'desa_key' => 'kamisi',
+            ])->assertStatus(422);
+
+            // Step 1: Submit pretest answers
+            $pretestSubmit = $this->postJson('/api/descan/learning/submit', [
+                'action' => 'pretest',
+                'desa_key' => 'kamisi',
+                'answers' => [
+                    'custom_q1' => 'B',
+                    'custom_q2' => 'A',
+                ],
+            ])->assertOk()
+                ->assertJsonPath('success', true)
+                ->assertJsonPath('learning_progress.pretest_score', 100)
+                ->assertJsonPath('learning_progress.pretest_passed', true)
+                ->assertJsonPath('learning_progress.unlocked_video', true);
+
+            // Step 3 cannot be completed before Step 2 (video watched)
+            $this->postJson('/api/descan/learning/submit', [
+                'action' => 'materi_completed',
+                'desa_key' => 'kamisi',
+            ])->assertStatus(422);
+
+            // Step 2: Mark video watched -> unlocks Step 3
+            $this->postJson('/api/descan/learning/submit', [
+                'action' => 'video_watched',
+                'desa_key' => 'kamisi',
+            ])->assertOk()
+                ->assertJsonPath('learning_progress.unlocked_materi', true);
+
+            // Step 3: Mark material completed
+            $this->postJson('/api/descan/learning/submit', [
+                'action' => 'materi_completed',
+                'desa_key' => 'kamisi',
+            ])->assertOk()
+                ->assertJsonPath('success', true);
+
+            $this->post('/logout');
+
+            // 3. Master Admin BPS can inspect Desa Kamisi progress summary
+            $this->postJson('/login', [
+                'login' => 'admin.bps@descan.bps.go.id',
+                'password' => 'BpsKolut2026!',
+            ])->assertOk();
+
+            $bpsCheck = $this->getJson('/api/descan/content/kamisi')->assertOk();
+            $bpsCheck->assertJsonPath('all_learning_progress.kamisi.pretest_score', 100);
+            $this->assertNotEmpty($bpsCheck->json('all_learning_progress.kamisi.video_completed_at'));
+            $this->assertNotEmpty($bpsCheck->json('all_learning_progress.kamisi.materi_completed_at'));
+
+            $this->assertDatabaseHas('descan_mikrolearning_progress', [
+                'desa_key' => 'kamisi',
+                'pretest_score' => 100,
+                'pretest_passed' => true,
+                'unlocked_video' => true,
+                'unlocked_materi' => true,
+            ]);
+        } finally {
+            if ($uploadedPublicUrl) {
+                $fullMatPath = public_path(ltrim($uploadedPublicUrl, '/'));
+                if (file_exists($fullMatPath)) {
+                    @unlink($fullMatPath);
+                }
+            }
+            if ($hadOriginal && $origContent !== null) {
+                file_put_contents($contentPath, $origContent);
+            } elseif (!$hadOriginal && file_exists($contentPath)) {
+                @unlink($contentPath);
+            }
+        }
+    }
+
+    public function test_descan_hero_kpi_strip_is_hidden_on_menu_pages(): void
+    {
+        $bpsAdmin = User::factory()->create([
+            'role' => 'bps_admin',
+            'email' => 'bps-hero@test.local',
+        ]);
+
+        $response = $this->actingAs($bpsAdmin)->get('/descan/admin');
+        $response->assertOk();
+        $response->assertSee('id="descanHeroKpiStrip" class="hidden', false);
+        $response->assertSee("heroStrip.classList.toggle('hidden', tabKey !== 'desa')", false);
+    }
+
+    public function test_descan_dashboard_monitoring_menu_renders_for_bps_and_village_operator(): void
+    {
+        $bpsAdmin = User::factory()->create([
+            'role' => 'bps_admin',
+            'email' => 'bps-mon@test.local',
+        ]);
+
+        $bpsResponse = $this->actingAs($bpsAdmin)->get('/descan/admin');
+        $bpsResponse->assertOk();
+        $bpsResponse->assertSee('id="masterTabBtn-dashboard"', false);
+        $bpsResponse->assertSee('id="masterTabContent-dashboard"', false);
+        $bpsResponse->assertSee('id="monMikroProgressBody"', false);
+        $bpsResponse->assertSee("switchDescanMasterTab('dashboard')", false);
+
+        $villageOperator = User::factory()->create([
+            'role' => 'operator_desa',
+            'desa' => 'KAMISI',
+            'kecamatan' => 'KODEOHA',
+            'email' => 'kamisi-mon@test.local',
+        ]);
+
+        $desaResponse = $this->actingAs($villageOperator)->get('/descan/admin?desa=kamisi');
+        $desaResponse->assertOk();
+        $desaResponse->assertSee('id="masterTabBtn-dashboard"', false);
+        $desaResponse->assertSee('id="masterTabContent-dashboard"', false);
+        $desaResponse->assertSee('id="monDesaLearningStepsList"', false);
     }
 }
