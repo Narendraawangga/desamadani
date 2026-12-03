@@ -5362,19 +5362,27 @@ window.PresisiEngine = (function() {
       scopeVillages = db.desaList.slice(0, 15);
     }
 
-    // Build values and sort descending
-    const rows = scopeVillages.map(v => {
+    const activeKecClean = activeKec.toLowerCase().replace(/[\s_-]+/g, '');
+    const realKecDetailRows = (hasRealData && primaryCol)
+      ? (currentRealTableData.all_rows || currentRealTableData.kecamatan_rows || []).filter(r => {
+          if (r.is_total || !r.desa) return false;
+          const rKecClean = String(r.kecamatan || '').toLowerCase().replace(/[\s_-]+/g, '');
+          return !rKecClean || rKecClean === activeKecClean;
+        })
+      : [];
+
+    // Check if this sheet's rows match villages in scopeVillages or are category rows (e.g. Kelompok Umur 0-4..75+)
+    let matchedVillageCount = 0;
+    const villageRows = scopeVillages.map(v => {
       let metricVal = 0;
       if (hasRealData && primaryCol) {
-        const foundRow = (currentRealTableData.all_rows || currentRealTableData.kecamatan_rows || []).find(r => {
-          if (r.is_total || !r.desa) return false;
+        const foundRow = realKecDetailRows.find(r => {
           const rDesaClean = String(r.desa).toLowerCase().replace(/^(desa|kelurahan)\s+/i, '').trim();
           const vNamaClean = String(v.nama).toLowerCase().replace(/^(desa|kelurahan)\s+/i, '').trim();
-          const rKecClean = String(r.kecamatan || '').toLowerCase().replace(/[\s_-]+/g, '');
-          const vKecClean = String(v.kecamatan || '').toLowerCase().replace(/[\s_-]+/g, '');
-          return rDesaClean === vNamaClean && (!rKecClean || !vKecClean || rKecClean === vKecClean);
+          return rDesaClean === vNamaClean;
         });
         if (foundRow && foundRow.values) {
+          matchedVillageCount++;
           metricVal = parseFloat(foundRow.values[primaryCol.col]) || 0;
         }
       } else {
@@ -5390,14 +5398,44 @@ window.PresisiEngine = (function() {
         village: v
       };
     });
-    rows.sort((a, b) => b.val - a.val);
 
+    const isCategorySheet = Boolean(hasRealData && primaryCol && realKecDetailRows.length > 0 && matchedVillageCount === 0);
+    let rows = [];
+    if (isCategorySheet) {
+      rows = realKecDetailRows.map(r => ({
+        nama: String(r.desa),
+        status: 'Kelompok',
+        kecamatan: activeKec,
+        val: parseFloat(r.values ? r.values[primaryCol.col] : 0) || 0,
+        isCategory: true
+      }));
+      // Render category breakdown directly in right-side directory card
+      const listEl = document.getElementById('presisiQuickVillageList');
+      const badgeEl = document.getElementById('badgeJumlahDesaWilayah');
+      if (badgeEl) badgeEl.textContent = `${rows.length} Kelompok`;
+      if (listEl) {
+        listEl.innerHTML = rows.map(r => `
+          <div class="p-3 rounded-xl bg-white border border-slate-200/80 flex items-center justify-between gap-2 shadow-2xs">
+            <span class="font-bold text-slate-800">${r.nama}</span>
+            <span class="font-extrabold text-[#3B4D3B] tabular-nums">${r.val.toLocaleString('id-ID')}</span>
+          </div>
+        `).join('');
+      }
+    } else {
+      rows = villageRows;
+      rows.sort((a, b) => b.val - a.val);
+      if (typeof renderQuickVillageList === 'function') {
+        renderQuickVillageList(activeKec);
+      }
+    }
+
+    const sortedRows = [...rows].sort((a, b) => b.val - a.val);
     const totalVal = rows.reduce((acc, r) => acc + r.val, 0);
     const avgVal = rows.length ? (totalVal / rows.length) : 0;
-    const topRow = rows[0] || { nama: '-', val: 0, status: 'Desa' };
-    const lowRow = rows[rows.length - 1] || { nama: '-', val: 0, status: 'Desa' };
+    const topRow = sortedRows[0] || { nama: '-', val: 0, status: 'Desa' };
+    const lowRow = sortedRows[sortedRows.length - 1] || { nama: '-', val: 0, status: 'Desa' };
 
-    const isVillageActive = currentDesa && currentDesa !== 'ALL';
+    const isVillageActive = !isCategorySheet && currentDesa && currentDesa !== 'ALL';
     const activeDesaObj = isVillageActive 
       ? rows.find(r => r.nama.toLowerCase() === currentDesa.toLowerCase()) 
       : null;

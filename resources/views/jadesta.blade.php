@@ -416,21 +416,16 @@
     <!-- SECTION 1: FULL SCREEN CINEMATIC WELCOMING VIDEO (PENYAMBUT WEBSITE DENGAN PARALLAX) -->
     <section id="heroVideoSection" class="relative w-full h-screen min-h-[640px] overflow-hidden flex flex-col justify-between select-none bg-slate-950 parallax-container">
         
-        <!-- Native Video Element (Penyambut Website - Berhenti di Akhir Video) -->
+        <!-- Static Hero Photo (Masjid Agung Kolaka Utara) -->
         <div id="videoParallaxLayer" class="absolute inset-0 w-full h-full overflow-hidden parallax-layer">
-            <video 
-                id="kolutVideo" 
-                autoplay 
-                muted 
-                playsinline 
-                preload="auto"
+            <img
+                id="kolutHeroPhoto"
+                src="/images/jadesta/hero-kolaka-utara.jpg"
+                alt="Masjid Agung Kolaka Utara"
                 class="absolute inset-0 w-full h-full object-cover z-0 transition-transform duration-1000 ease-out">
-                <source src="/videos/Kolaka_Utara.mp4" type="video/mp4">
-                <source src="/Kolaka_Utara.mp4" type="video/mp4">
-            </video>
             
-            <!-- Soft Ambient Light & Vignette Overlay (Transisi lebih gelap setelah opening selesai agar teks sangat terbaca) -->
-            <div id="videoBackdropOverlay" class="absolute inset-0 bg-gradient-to-b from-black/55 via-black/20 to-black/75 z-10 opacity-0 transition-opacity duration-1000 pointer-events-none"></div>
+            <!-- Soft Ambient Light & Vignette Overlay (Langsung aktif agar teks sangat terbaca) -->
+            <div id="videoBackdropOverlay" class="absolute inset-0 bg-gradient-to-b from-black/55 via-black/20 to-black/75 z-10 opacity-100 transition-opacity duration-1000 pointer-events-none"></div>
             <div class="absolute inset-0 bg-emerald-950/20 mix-blend-overlay z-10 pointer-events-none"></div>
 
             <!-- Soft Floating Ambient Glow Orbs for Parallax Depth -->
@@ -439,7 +434,7 @@
         </div>
 
         <!-- Top Floating Soft Island Header -->
-        <div id="videoTopHud" class="relative z-30 w-full pt-5 sm:pt-7 px-4 sm:px-8 opacity-0 -translate-y-3 pointer-events-none transition-all duration-1000 ease-out">
+        <div id="videoTopHud" class="relative z-30 w-full pt-5 sm:pt-7 px-4 sm:px-8 opacity-100 translate-y-0 transition-all duration-1000 ease-out">
             <div class="max-w-7xl mx-auto flex items-center justify-between gap-4 pointer-events-auto">
                 
                 <!-- Brand Logo & Title (Tombol Tersembunyi untuk Login Form) -->
@@ -478,7 +473,7 @@
         </div>
 
         <!-- Upper Hero Card (Interactive 3D Mouse Parallax & Welcoming Reveal - Posisi Tengah Vertikal) -->
-        <div id="heroCardWrapper" class="relative z-30 px-4 sm:px-8 my-auto max-w-4xl mx-auto text-center opacity-0 -translate-y-4 pointer-events-none transition-all duration-1000 ease-out parallax-layer">
+        <div id="heroCardWrapper" class="relative z-30 px-4 sm:px-8 my-auto max-w-4xl mx-auto text-center opacity-100 translate-y-0 transition-all duration-1000 ease-out parallax-layer">
             <div id="heroCard" class="inline-flex flex-col items-center space-y-3 sm:space-y-4 pointer-events-auto transition-transform duration-300 ease-out">
                 
                 <div id="welcomeBadge" class="inline-flex items-center text-white transition-all duration-700">
@@ -499,7 +494,7 @@
         </div>
 
         <!-- Bottom Soft Floating Footer Pill with Parallax Layer -->
-        <div id="videoBottomHud" class="relative z-30 w-full pb-6 sm:pb-8 px-4 sm:px-8 opacity-0 translate-y-4 pointer-events-none transition-all duration-1000 ease-out parallax-layer">
+        <div id="videoBottomHud" class="relative z-30 w-full pb-6 sm:pb-8 px-4 sm:px-8 opacity-100 translate-y-0 transition-all duration-1000 ease-out parallax-layer">
             <div class="max-w-7xl mx-auto flex items-center justify-center sm:justify-end pointer-events-auto">
                 <!-- Soft Scroll Invitation with Smooth Parallax Entrance -->
                 <button type="button" onclick="enterWebsiteWithParallax()" class="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 bg-white/80 hover:bg-white backdrop-blur-md px-4 py-2 rounded-full border border-slate-200/60 shadow-sm transition group">
@@ -541,11 +536,7 @@
                     </div>
 
                     <p class="text-[#5A6B65] text-sm sm:text-base leading-relaxed font-normal">
-                        Inovasi pemetaan spasial resolusi tinggi dan integrasi data Potensi Desa (Podes BPS 2024–2025) untuk mewujudkan <b>Desa Mandiri, Maju, dan Sejahtera</b> di Kabupaten Kolaka Utara.
-                    </p>
-
-                    <p class="text-[#5A6B65] text-xs sm:text-sm leading-relaxed font-normal">
-                        Menghadirkan keterpaduan data statistik potensi kakao, perikanan Teluk Bone, destinasi wisata, serta sistem perencanaan pembangunan daerah berbasis bukti (<i>evidence-based policy</i>).
+                        Program <b>DESA MADANI</b> memperkuat pembinaan Desa Cinta Statistik di Kabupaten Kolaka Utara melalui sinergi BPS dan pemangku kepentingan agar desa mandiri mengelola data akurat dan mutakhir untuk perencanaan pembangunan.
                     </p>
 
                     <!-- Quick Indicator Badges (Thin-bordered pills) -->
@@ -752,79 +743,6 @@
       </path>
                             </g>
 
-                            <!-- Concentric Circle Markers & Small Pill Labels (Aturan 4) -->
-                            <g id="illustrativeMarkersGroup">
-
-      <!-- Marker Lasusua (Ibu Kota) -->
-      <g class="cursor-pointer group/pin" onclick="window.location.href='/portal#sectionPeta'">
-        <circle cx="107.3" cy="443.9" r="15" fill="none" stroke="#0D6E5B" stroke-width="0.75" stroke-dasharray="2,3" opacity="0.6"/>
-        <circle cx="107.3" cy="443.9" r="8.5" fill="none" stroke="#0D6E5B" stroke-width="1.3" opacity="0.85"/>
-        <circle cx="107.3" cy="443.9" r="4" fill="#0D6E5B"/>
-        <circle cx="107.3" cy="443.9" r="1.5" fill="#ffffff"/>
-        <foreignObject x="93.3" y="421.9" width="160" height="28" class="overflow-visible pointer-events-none">
-          <div xmlns="http://www.w3.org/1999/xhtml" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/95 backdrop-blur-xs border border-[#0D6E5B]/40 shadow-xs text-[10px] font-bold text-[#0D6E5B] whitespace-nowrap">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#0D6E5B] animate-ping"></span>
-            <span>Lasusua • Ibu Kota</span>
-          </div>
-        </foreignObject>
-      </g>
-
-      <!-- Marker Porehu -->
-      <g class="cursor-pointer group/pin" onclick="window.location.href='/portal#sectionPeta'">
-        <circle cx="294.3" cy="153.1" r="8" fill="none" stroke="#0D6E5B" stroke-width="1.2" opacity="0.75"/>
-        <circle cx="294.3" cy="153.1" r="3.5" fill="#0D6E5B"/>
-        <foreignObject x="310.3" y="147.1" width="150" height="28" class="overflow-visible pointer-events-none">
-          <div xmlns="http://www.w3.org/1999/xhtml" class="inline-flex items-center px-2 py-0.5 rounded-full bg-white/90 backdrop-blur-xs border border-[#5A6B65]/35 shadow-2xs text-[9px] font-semibold text-[#5A6B65] whitespace-nowrap">
-            <span>Porehu • 1.440 IMK</span>
-          </div>
-        </foreignObject>
-      </g>
-
-      <!-- Marker Ngapa -->
-      <g class="cursor-pointer group/pin" onclick="window.location.href='/portal#sectionPeta'">
-        <circle cx="186.3" cy="336.1" r="8" fill="none" stroke="#0D6E5B" stroke-width="1.2" opacity="0.75"/>
-        <circle cx="186.3" cy="336.1" r="3.5" fill="#0D6E5B"/>
-        <foreignObject x="202.3" y="330.1" width="150" height="28" class="overflow-visible pointer-events-none">
-          <div xmlns="http://www.w3.org/1999/xhtml" class="inline-flex items-center px-2 py-0.5 rounded-full bg-white/90 backdrop-blur-xs border border-[#5A6B65]/35 shadow-2xs text-[9px] font-semibold text-[#5A6B65] whitespace-nowrap">
-            <span>Ngapa • 502 IMK</span>
-          </div>
-        </foreignObject>
-      </g>
-
-      <!-- Marker Batu Putih -->
-      <g class="cursor-pointer group/pin" onclick="window.location.href='/portal#sectionPeta'">
-        <circle cx="194.5" cy="161.7" r="8" fill="none" stroke="#0D6E5B" stroke-width="1.2" opacity="0.75"/>
-        <circle cx="194.5" cy="161.7" r="3.5" fill="#0D6E5B"/>
-        <foreignObject x="64.5" y="155.7" width="150" height="28" class="overflow-visible pointer-events-none">
-          <div xmlns="http://www.w3.org/1999/xhtml" class="inline-flex items-center px-2 py-0.5 rounded-full bg-white/90 backdrop-blur-xs border border-[#5A6B65]/35 shadow-2xs text-[9px] font-semibold text-[#5A6B65] whitespace-nowrap">
-            <span>Batu Putih • Pelabuhan</span>
-          </div>
-        </foreignObject>
-      </g>
-
-      <!-- Marker Tolala -->
-      <g class="cursor-pointer group/pin" onclick="window.location.href='/portal#sectionPeta'">
-        <circle cx="177.6" cy="95.6" r="8" fill="none" stroke="#0D6E5B" stroke-width="1.2" opacity="0.75"/>
-        <circle cx="177.6" cy="95.6" r="3.5" fill="#0D6E5B"/>
-        <foreignObject x="193.6" y="89.6" width="150" height="28" class="overflow-visible pointer-events-none">
-          <div xmlns="http://www.w3.org/1999/xhtml" class="inline-flex items-center px-2 py-0.5 rounded-full bg-white/90 backdrop-blur-xs border border-[#5A6B65]/35 shadow-2xs text-[9px] font-semibold text-[#5A6B65] whitespace-nowrap">
-            <span>Tolala • Gerbang Utara</span>
-          </div>
-        </foreignObject>
-      </g>
-
-      <!-- Marker Wawo -->
-      <g class="cursor-pointer group/pin" onclick="window.location.href='/portal#sectionPeta'">
-        <circle cx="212.5" cy="491.7" r="8" fill="none" stroke="#0D6E5B" stroke-width="1.2" opacity="0.75"/>
-        <circle cx="212.5" cy="491.7" r="3.5" fill="#0D6E5B"/>
-        <foreignObject x="228.5" y="499.7" width="150" height="28" class="overflow-visible pointer-events-none">
-          <div xmlns="http://www.w3.org/1999/xhtml" class="inline-flex items-center px-2 py-0.5 rounded-full bg-white/90 backdrop-blur-xs border border-[#5A6B65]/35 shadow-2xs text-[9px] font-semibold text-[#5A6B65] whitespace-nowrap">
-            <span>Wawo • Gerbang Selatan</span>
-          </div>
-        </foreignObject>
-      </g>
-                            </g>
-
                             <!-- Nautical Direction Compass (U) -->
                             <g transform="translate(415, 60)" opacity="0.7">
                                 <circle cx="0" cy="0" r="14" fill="#ffffff" stroke="#5A6B65" stroke-width="0.8"/>
@@ -834,12 +752,8 @@
                             </g>
                         </svg>
 
-                        <!-- Subtle Map Caption & Explore Hint -->
-                        <div class="mt-3 flex items-center justify-between text-[11px] text-[#5A6B65] px-2">
-                            <span class="flex items-center gap-1.5">
-                                <span class="w-1.5 h-1.5 rounded-full bg-[#0D6E5B]"></span>
-                                <span><b>Peta Spasial Kolaka Utara:</b> Klik poligon untuk menjelajah langsung di WebGIS.</span>
-                            </span>
+                        <!-- Subtle Map Caption -->
+                        <div class="mt-3 flex items-center justify-end text-[11px] text-[#5A6B65] px-2">
                             <span class="font-mono text-[10px] text-[#5A6B65]/70">Podes BPS 2025</span>
                         </div>
 
@@ -1804,122 +1718,33 @@
         </div>
     </footer>
 
-    <!-- Welcoming Video Lifecycle, Looping Animations & Parallax Scripts -->
+    <!-- Static Hero Photo, Looping Animations & Parallax Scripts -->
     <script>
-        const video = document.getElementById('kolutVideo');
+        const video = null;
+        const heroPhoto = document.getElementById('kolutHeroPhoto');
         const heroSection = document.getElementById('heroVideoSection');
         const heroCard = document.getElementById('heroCard');
         const videoLayer = document.getElementById('videoParallaxLayer');
         const orb1 = document.getElementById('orb1');
         const orb2 = document.getElementById('orb2');
 
-        // 1. Welcoming Video Lifecycle: Munculkan opening hingga durasi video habis
-        let openingFinished = false;
-        let fallbackTimeout = null;
+        // 1. Hero Langsung Tampil Tanpa Opening Video
+        let openingFinished = true;
+        document.documentElement.classList.remove('overflow-hidden');
+        document.body.classList.remove('overflow-hidden');
 
-        // Reset scroll position ke atas saat pertama kali dibuka
         if ('scrollRestoration' in history) {
             history.scrollRestoration = 'manual';
         }
         window.scrollTo(0, 0);
 
         function finishOpening() {
-            if (openingFinished) return;
             openingFinished = true;
-            if (fallbackTimeout) clearTimeout(fallbackTimeout);
-
-            // Buka kembali scrolling halaman setelah video opening selesai
-            document.documentElement.classList.remove('overflow-hidden');
-            document.body.classList.remove('overflow-hidden');
-
-            if (video) {
-                try {
-                    video.pause(); // Kunci bersih pada frame terakhir video
-                } catch(e) {}
-            }
-
-            // Sembunyikan tombol lewati opening jika ada
-            const skipBtn = document.getElementById('skipOpeningBtn');
-            if (skipBtn) {
-                skipBtn.classList.remove('opacity-100');
-                skipBtn.classList.add('opacity-0', 'pointer-events-none');
-            }
-
-            // Tampilkan Header Navbar
-            const topHud = document.getElementById('videoTopHud');
-            if (topHud) {
-                topHud.classList.remove('opacity-0', '-translate-y-3', 'pointer-events-none');
-                topHud.classList.add('opacity-100', 'translate-y-0');
-            }
-
-            // Tampilkan Judul & Badge Atas
-            const heroWrapper = document.getElementById('heroCardWrapper');
-            if (heroWrapper) {
-                heroWrapper.classList.remove('opacity-0', '-translate-y-4', 'translate-y-4', 'pointer-events-none');
-                heroWrapper.classList.add('opacity-100', 'translate-y-0');
-            }
-
-            // Tampilkan Bottom HUD (15 Kecamatan, 133 Desa, dll.)
-            const bottomHud = document.getElementById('videoBottomHud');
-            if (bottomHud) {
-                bottomHud.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
-                bottomHud.classList.add('opacity-100', 'translate-y-0');
-            }
-
-            // Gelapkan sedikit latar belakang agar teks terbaca sangat jelas
-            const backdropOverlay = document.getElementById('videoBackdropOverlay');
-            if (backdropOverlay) {
-                backdropOverlay.classList.remove('opacity-0', 'opacity-30');
-                backdropOverlay.classList.add('opacity-100');
-            }
-
-            if (heroCard) {
-                heroCard.classList.add('scale-[1.02]');
-                setTimeout(() => heroCard.classList.remove('scale-[1.02]'), 600);
-            }
         }
 
-        if (video) {
-            // Kunci scroll selama video opening berlangsung
-            document.documentElement.classList.add('overflow-hidden');
-            document.body.classList.add('overflow-hidden');
-
-            // Video diputar penuh sampai durasi videonya benar-benar habis (ended)
-            video.addEventListener('ended', finishOpening);
-            
-            // Backup presisi: jika currentTime sudah menyentuh durasi akhir
-            video.addEventListener('timeupdate', () => {
-                if (video.duration && video.currentTime >= (video.duration - 0.05)) {
-                    finishOpening();
-                }
-            });
-
-            // Mulai putar video opening (muted memastikan autoplay berhasil di semua browser)
-            video.muted = true;
-            const playPromise = video.play();
-            if (playPromise !== undefined) {
-                playPromise.catch((err) => {
-                    console.warn('Autoplay video opening:', err);
-                });
-            }
-
-            // Fallback cadangan hanya jika video gagal dimuat sama sekali
-            video.addEventListener('error', finishOpening);
-            fallbackTimeout = setTimeout(() => {
-                if (!openingFinished) {
-                    finishOpening();
-                }
-            }, 10000); // 10 detik batas aman jika terjadi kendala jaringan ekstrim
-        } else {
-            finishOpening();
-        }
-
-        // 2. Replay Welcoming Video
+        // 2. Replay Welcoming Video (No-op pada mode foto statis)
         function replayWelcomingVideo() {
-            if (!video) return;
-            hasWelcomed = false;
-            video.currentTime = 0;
-            video.play();
+            return;
 
             const badgeText = document.getElementById('badgeText');
             const badgePulseDot = document.getElementById('badgePulseDot');
@@ -1963,11 +1788,11 @@
         function enterWebsiteWithParallax() {
             const target = document.getElementById('tentang');
             if (target) {
-                // Gentle camera zoom on video layer
-                if (video) {
-                    video.style.transform = 'scale(1.06)';
+                // Gentle camera zoom on hero photo layer
+                if (heroPhoto) {
+                    heroPhoto.style.transform = 'scale(1.06)';
                     setTimeout(() => {
-                        video.style.transform = 'scale(1)';
+                        heroPhoto.style.transform = 'scale(1)';
                     }, 1200);
                 }
                 target.scrollIntoView({ behavior: 'smooth', block: 'start' });
