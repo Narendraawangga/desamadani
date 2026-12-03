@@ -1,6 +1,8 @@
 import zipfile, xml.etree.ElementTree as ET, glob, os, json, re
 
-podes_dir = r'd:\laragon\www\desamadani\storage\app\podes_raw'
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+ROOT_DIR = os.path.abspath(os.path.join(BASE_DIR, '..', '..'))
+podes_dir = os.path.join(ROOT_DIR, 'storage', 'app', 'podes_raw')
 files = glob.glob(os.path.join(podes_dir, '*.xlsx'))
 
 def parse_workbook(fpath):
@@ -90,7 +92,7 @@ for f in sorted(files):
     catalog.append(info)
     print(f"{info['file']}: {len(info['tables'])} tabel, {len(info['monitoring'])} monitoring")
 
-out_path = r'd:\laragon\www\desamadani\database\data\podes_catalog.json'
+out_path = os.path.join(BASE_DIR, 'podes_catalog.json')
 with open(out_path, 'w', encoding='utf-8') as out:
     json.dump(catalog, out, indent=2, ensure_ascii=False)
 print('Catalog written successfully to', out_path)
