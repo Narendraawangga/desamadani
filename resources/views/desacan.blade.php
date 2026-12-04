@@ -706,16 +706,16 @@
 
             <!-- Nav Links: Beranda, 6 Desa Binaan, Galeri, Tentang -->
             <nav id="descanNavLinks" class="hidden md:flex items-center gap-1 shrink-0">
-                <a href="#beranda" class="nav-link active">
+                <a href="#beranda" onclick="handleDescanSectionNav(event, 'beranda')" class="nav-link active">
                     <span>Beranda</span>
                 </a>
-                <a href="#desa" class="nav-link">
+                <a href="#desa" onclick="handleDescanSectionNav(event, 'desa')" class="nav-link">
                     <span>Desa Binaan</span>
                 </a>
                 <a href="#galeri" onclick="openDescanGaleriModal(event)" class="nav-link cursor-pointer">
                     <span>Galeri</span>
                 </a>
-                <a href="#data" class="nav-link">
+                <a href="#data" onclick="handleDescanSectionNav(event, 'data')" class="nav-link">
                     <span>Tentang</span>
                 </a>
             </nav>
@@ -738,16 +738,16 @@
 
         <!-- Mobile Floating Menu Dropdown -->
         <div id="mobileDescanDropdown" class="hidden md:hidden mt-2 p-3 bg-white/95 backdrop-blur-xl border border-slate-200 rounded-2xl shadow-xl space-y-1 animate-in fade-in slide-in-from-top-2 duration-200">
-            <a href="#beranda" onclick="toggleMobileDescanPillNav()" class="block px-4 py-2.5 rounded-xl text-slate-800 hover:text-[#1A75BB] hover:bg-[#EFF6FF] font-semibold text-xs transition">
+            <a href="#beranda" onclick="handleDescanSectionNav(event, 'beranda'); toggleMobileDescanPillNav();" class="block px-4 py-2.5 rounded-xl text-slate-800 hover:text-[#1A75BB] hover:bg-[#EFF6FF] font-semibold text-xs transition">
                 Beranda
             </a>
-            <a href="#desa" onclick="toggleMobileDescanPillNav()" class="block px-4 py-2.5 rounded-xl text-slate-800 hover:text-[#1A75BB] hover:bg-[#EFF6FF] font-semibold text-xs transition">
+            <a href="#desa" onclick="handleDescanSectionNav(event, 'desa'); toggleMobileDescanPillNav();" class="block px-4 py-2.5 rounded-xl text-slate-800 hover:text-[#1A75BB] hover:bg-[#EFF6FF] font-semibold text-xs transition">
                 Desa Binaan
             </a>
             <a href="#galeri" onclick="openDescanGaleriModal(event); toggleMobileDescanPillNav();" class="block px-4 py-2.5 rounded-xl text-slate-800 hover:text-[#1A75BB] hover:bg-[#EFF6FF] font-semibold text-xs transition">
                 Galeri
             </a>
-            <a href="#data" onclick="toggleMobileDescanPillNav()" class="block px-4 py-2.5 rounded-xl text-slate-800 hover:text-[#1A75BB] hover:bg-[#EFF6FF] font-semibold text-xs transition">
+            <a href="#data" onclick="handleDescanSectionNav(event, 'data'); toggleMobileDescanPillNav();" class="block px-4 py-2.5 rounded-xl text-slate-800 hover:text-[#1A75BB] hover:bg-[#EFF6FF] font-semibold text-xs transition">
                 Tentang
             </a>
             <div class="border-t border-slate-100 pt-1.5 mt-1 space-y-1.5">
@@ -2692,15 +2692,55 @@
         window.closeDescanGaleriModal = closeDescanGaleriModal;
         window.closeGaleriDesaModal = closeDescanGaleriModal;
 
+        function setDescanActiveNav(activeHref) {
+            const navLinks = document.querySelectorAll('#descanNavLinks .nav-link');
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === activeHref) {
+                    link.classList.add('active');
+                }
+            });
+        }
+
+        function handleDescanSectionNav(e, targetId) {
+            if (e) e.preventDefault();
+            const modal = document.getElementById('descanGaleriModal');
+            if (modal && !modal.classList.contains('hidden')) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                document.body.style.overflow = '';
+            }
+            setDescanActiveNav('#' + targetId);
+            if (targetId === 'beranda') {
+                window.__descanReturningToBeranda = true;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                setTimeout(() => {
+                    window.__descanReturningToBeranda = false;
+                    setDescanActiveNav('#beranda');
+                }, 650);
+            } else {
+                window.__descanReturningToBeranda = false;
+                const el = document.getElementById(targetId);
+                if (el) {
+                    el.scrollIntoView({ behavior: 'smooth' });
+                }
+            }
+        }
+        window.handleDescanSectionNav = handleDescanSectionNav;
+
         function openDescanGaleriModal(e) {
             if (e) e.preventDefault();
             const modal = document.getElementById('descanGaleriModal');
             if (modal) {
+                window.__descanReturningToBeranda = false;
                 const firstBtn = document.querySelector('#descanGaleriFilterTabs .descan-galeri-btn');
                 filterDescanGaleri('all', firstBtn);
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
                 document.body.style.overflow = 'hidden';
+                const grid = document.getElementById('descanGaleriGrid');
+                if (grid) grid.scrollTop = 0;
+                setDescanActiveNav('#galeri');
                 refreshDescanGaleriFromBackend();
             }
         }
@@ -2722,6 +2762,13 @@
                 modal.classList.remove('flex');
                 document.body.style.overflow = '';
             }
+            window.__descanReturningToBeranda = true;
+            setDescanActiveNav('#beranda');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            setTimeout(() => {
+                window.__descanReturningToBeranda = false;
+                setDescanActiveNav('#beranda');
+            }, 650);
         }
 
         // ==============================================================
@@ -2824,6 +2871,18 @@
 
             const sections = ['data', 'desa', 'beranda'];
             function updateActiveNav() {
+                const gm = document.getElementById('descanGaleriModal');
+                if (gm && !gm.classList.contains('hidden')) {
+                    setDescanActiveNav('#galeri');
+                    return;
+                }
+                if (window.__descanReturningToBeranda) {
+                    if (window.pageYOffset <= 40) {
+                        window.__descanReturningToBeranda = false;
+                    }
+                    setDescanActiveNav('#beranda');
+                    return;
+                }
                 let current = 'beranda';
                 const scrollPos = window.pageYOffset + 220;
                 for (const id of sections) {
@@ -2833,12 +2892,7 @@
                         break;
                     }
                 }
-                navLinks.forEach(link => {
-                    link.classList.remove('active');
-                    if (link.getAttribute('href') === '#' + current) {
-                        link.classList.add('active');
-                    }
-                });
+                setDescanActiveNav('#' + current);
             }
             window.addEventListener('scroll', updateActiveNav, { passive: true });
             updateActiveNav();
@@ -2899,9 +2953,9 @@
 
     <!-- ============================================================== -->
     <!-- MODAL GALERI FOTO & DOKUMENTASI DESA CANTIK KOLAKA UTARA       -->
-    <!-- Bebas dari navbar duplikat, z-index aman, dan filter bersih    -->
+    <!-- Tampil tepat di bawah navbar utama (top-20/top-24, z-40)        -->
     <!-- ============================================================== -->
-    <div id="descanGaleriModal" class="fixed inset-0 z-[9999] hidden flex-col w-full h-full min-h-screen bg-white overflow-hidden" style="z-index: 9999;">
+    <div id="descanGaleriModal" class="fixed inset-x-0 top-20 sm:top-24 bottom-0 z-40 hidden flex-col bg-white border-t border-slate-200/80 shadow-[0_-12px_36px_rgba(15,23,42,0.08)] overflow-hidden">
         <div class="relative w-full h-full bg-white overflow-hidden flex flex-col">
             <!-- Modal Header (Ringkas, Elegan, Bebas Navbar Duplikat) -->
             <div class="bg-gradient-to-r from-[#1A75BB] via-[#1E80CC] to-[#1A75BB] text-white p-5 sm:p-6 flex items-center justify-between shrink-0 shadow-md">
