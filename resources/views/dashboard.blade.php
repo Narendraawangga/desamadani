@@ -1856,7 +1856,7 @@
 
                         <div>
                             <label for="portalPodesSheetSelect" class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider block mb-1">
-                                2. Sub-Tabel (<span id="portalSheetCountBadge" class="text-emerald-700">0</span>)
+                                2. Tabel Data (<span id="portalSheetCountBadge" class="text-emerald-700">0</span>)
                             </label>
                             <select id="portalPodesSheetSelect" 
                                     onchange="window.PresisiEngine.selectAnalysisSheet(document.getElementById('portalPodesModuleSelect').value, this.value)" 
@@ -1952,8 +1952,9 @@
                         </div>
 
                         <!-- Right (4 Cols): Daftar Desa & Ringkasan Insight -->
-                        <div class="lg:col-span-4 flex flex-col gap-4">
-                            <div class="bg-slate-50/70 rounded-2xl p-4 border border-slate-200/90 flex-1 flex flex-col space-y-3">
+                        <!-- Right (4 Cols): Daftar Desa (Sejajar Penuh dengan Grafik) -->
+                        <div class="lg:col-span-4 flex flex-col">
+                            <div class="bg-slate-50/70 rounded-2xl p-4 sm:p-5 border border-slate-200/90 flex-1 h-full flex flex-col space-y-3">
                                 <div class="flex items-center justify-between gap-2">
                                     <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Daftar Desa</h4>
                                     <span id="badgeJumlahDesaWilayah" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/80">133 Wilayah</span>
@@ -1967,19 +1968,7 @@
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                                     </button>
                                 </div>
-                                <div id="presisiQuickVillageList" class="space-y-2 max-h-[260px] overflow-y-auto pr-1 text-xs scrollbar-thin scrollbar-thumb-slate-200 flex-1"></div>
-                            </div>
-
-                            <div class="bg-emerald-50/70 rounded-2xl p-4 border border-emerald-200/90">
-                                <div class="flex items-center gap-2 mb-1.5">
-                                    <div class="w-5 h-5 rounded-md bg-emerald-600 text-white flex items-center justify-center text-[10px]">
-                                        <i class="bi bi-lightbulb-fill"></i>
-                                    </div>
-                                    <h5 class="text-[11px] font-black text-emerald-950 uppercase tracking-wider">Ringkasan Insight</h5>
-                                </div>
-                                <div id="autoAnalysisNarrativeText" class="text-xs text-emerald-900 leading-relaxed font-normal">
-                                    Memuat analisis untuk wilayah terpilih...
-                                </div>
+                                <div id="presisiQuickVillageList" class="space-y-2 max-h-[380px] overflow-y-auto pr-1 text-xs scrollbar-thin scrollbar-thumb-slate-200 flex-1"></div>
                             </div>
                         </div>
                     </div>
@@ -2009,16 +1998,60 @@
                                 <i class="bi bi-crosshair"></i>
                                 <span>Fokus di Peta</span>
                             </button>
-                            <a href="/portal/peta" onclick="window.onNavClick(event, 3, '/portal/peta')" class="px-3.5 py-1.5 rounded-xl bg-[#3B4D3B] hover:bg-[#566B53] text-white font-bold transition shadow-2xs flex items-center gap-1.5 cursor-pointer">
+                            <a href="#presisiSection3DetailTable" class="px-3.5 py-1.5 rounded-xl bg-[#3B4D3B] hover:bg-[#566B53] text-white font-bold transition shadow-2xs flex items-center gap-1.5 cursor-pointer">
                                 <span>Lihat Seluruh Tabel</span>
-                                <i class="bi bi-arrow-right"></i>
+                                <i class="bi bi-arrow-down"></i>
                             </a>
                         </div>
                     </div>
+
                 </div>
 
+                <!-- SECTION 3: TABEL RINCIAN DATA LENGKAP SESUAI SHEET AKTIF -->
+                <div id="presisiSection3DetailTable" class="hidden bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/90 shadow-sm space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="w-7 h-7 rounded-lg bg-[#3B4D3B] text-white flex items-center justify-center text-xs shrink-0">
+                                    <i class="bi bi-table"></i>
+                                </span>
+                                <h4 id="presisiDetailTableTitle" class="text-sm font-extrabold text-slate-900">
+                                    Tabel Rincian Data Lengkap
+                                </h4>
+                                <span id="presisiDetailTableCount" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/80">
+                                    0 Baris
+                                </span>
+                            </div>
+
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <div class="relative w-full sm:w-60">
+                                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                                    </span>
+                                    <input type="text" id="presisiDetailTableSearch" oninput="window.PresisiEngine.renderDetailSheetTable()" placeholder="Filter baris tabel..." class="w-full pl-9 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#3B4D3B]/20 focus:border-[#3B4D3B]">
+                                </div>
+                                <button type="button" onclick="window.PresisiEngine.exportDetailTableCsv()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-[#3B4D3B] border border-slate-300 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shrink-0">
+                                    <i class="bi bi-download"></i>
+                                    <span>CSV</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto overflow-y-auto max-h-[420px] rounded-2xl border border-slate-200 bg-white shadow-2xs">
+                            <table class="w-full text-left border-collapse">
+                                <thead id="presisiDetailThead" class="sticky top-0 z-10 bg-slate-100 text-slate-700 text-[11px] font-extrabold uppercase tracking-wider">
+                                    <tr>
+                                        <th class="px-3 py-2.5 border-b border-slate-200">No</th>
+                                        <th class="px-3 py-2.5 border-b border-slate-200">Wilayah / Kategori</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="presisiDetailTbody" class="divide-y divide-slate-100 text-xs text-slate-700">
+                                    <tr><td colspan="2" class="px-4 py-6 text-center text-slate-400">Memuat rincian tabel...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 <!-- Bottom Navigation Buttons for Page 3 -->
-                <div class="flex items-center justify-end pt-6 border-t border-slate-200">
+                <div class="flex items-center justify-end pr-36 sm:pr-44 pt-4 border-t border-slate-200">
                     <a href="/descan" class="px-6 py-2.5 rounded-xl bg-[#3B4D3B] hover:bg-[#566B53] text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center gap-2 cursor-pointer">
                         <span>Menuju Desa Cantik (DESCAN)</span>
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
@@ -4500,6 +4533,7 @@
             window._presisiViewMode = mode;
             const mapGrid = document.getElementById('presisiMainWorkspaceGrid');
             const analisisSec = document.getElementById('presisiAutomatedAnalysisSection');
+            const detailSec = document.getElementById('presisiSection3DetailTable');
             const btnPeta = document.getElementById('presisiModeBtn-peta');
             const btnAnalisis = document.getElementById('presisiModeBtn-analisis');
             const splitToggle = document.getElementById('presisiSplitToggle');
@@ -4511,12 +4545,15 @@
             if (mode === 'peta') {
                 if (mapGrid) mapGrid.classList.remove('hidden');
                 if (analisisSec) analisisSec.classList.add('hidden');
+                if (detailSec) detailSec.classList.add('hidden');
             } else if (mode === 'analisis') {
                 if (mapGrid) mapGrid.classList.add('hidden');
                 if (analisisSec) analisisSec.classList.remove('hidden');
+                if (detailSec) detailSec.classList.remove('hidden');
             } else if (mode === 'split') {
                 if (mapGrid) mapGrid.classList.remove('hidden');
                 if (analisisSec) analisisSec.classList.remove('hidden');
+                if (detailSec) detailSec.classList.remove('hidden');
             }
 
             const activeCls = 'py-2.5 px-4 rounded-xl bg-[#3B4D3B] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-xs';
@@ -4554,5 +4591,6 @@
             }
         };
     </script>
+    @include('partials.descan_brush_transition')
 </body>
 </html>

@@ -2,7 +2,7 @@
     "ANGKUTAN, KOMUNIKASI, DAN INFORMASI.xlsx": {
         "4.1": {
             "sheet": "4.1",
-            "title": "BANYAKNYA DESA\/KELURAHAN MENURUT JENIS PRASARANA  TRANSPORTASI  DI KABUPATEN KOLAKA UTARA, 2025",
+            "title": "BANYAKNYA DESA\/KELURAHAN MENURUT JENIS PRASARANA TRANSPORTASI DI KABUPATEN KOLAKA UTARA, 2025",
             "columns": [
                 {
                     "col": "B",
@@ -1810,7 +1810,7 @@
             "columns": [
                 {
                     "col": "B",
-                    "label": "Ketersediaan Angkutan Umum - Ada, Dengan Trayek Tetap dan Tanpa  Trayek Tetap"
+                    "label": "Ketersediaan Angkutan Umum - Ada, Dengan Trayek Tetap dan Tanpa Trayek Tetap"
                 },
                 {
                     "col": "C",
@@ -5110,7 +5110,7 @@
         },
         "4.4": {
             "sheet": "4.4",
-            "title": "BANYAKNYA DESA\/KELURAHAN YANG MENGGUNAKAN PRASARANA  TRANSPORTASI DARAT ATAU DARAT DAN AIR MENURUT JENIS  PERMUKAAN JALAN DARAT TERLUAS DI KABUPATEN KOLAKA UTARA, 2025",
+            "title": "BANYAKNYA DESA\/KELURAHAN YANG MENGGUNAKAN PRASARANA TRANSPORTASI DARAT ATAU DARAT DAN AIR MENURUT JENIS PERMUKAAN JALAN DARAT TERLUAS DI KABUPATEN KOLAKA UTARA, 2025",
             "columns": [
                 {
                     "col": "B",
@@ -6914,7 +6914,7 @@
         },
         "4.5": {
             "sheet": "4.5",
-            "title": "BANYAKNYA DESA\/KELURAHAN MENURUT KEBERADAAN BASE  TRANSCEIVER STATION (BTS) DAN KEKUATAN SINYAL TELEPON SELULER DI KABUPATEN KOLAKA UTARA, 2025",
+            "title": "BANYAKNYA DESA\/KELURAHAN MENURUT KEBERADAAN BASE TRANSCEIVER STATION (BTS) DAN KEKUATAN SINYAL TELEPON SELULER DI KABUPATEN KOLAKA UTARA, 2025",
             "columns": [
                 {
                     "col": "B",
@@ -9022,7 +9022,7 @@
         },
         "4.6": {
             "sheet": "4.6",
-            "title": "BANYAKNYA DESA\/KELURAHAN MENURUT KEKUATAN SINYAL  INTERNET DI KABUPATEN KOLAKA UTARA, 2025",
+            "title": "BANYAKNYA DESA\/KELURAHAN MENURUT KEKUATAN SINYAL INTERNET DI KABUPATEN KOLAKA UTARA, 2025",
             "columns": [
                 {
                     "col": "B",
@@ -9038,7 +9038,7 @@
                 },
                 {
                     "col": "E",
-                    "label": "Sinyal Internet Telepon Seluler\/Handphone - Tidak Ada Sinyal  Internet"
+                    "label": "Sinyal Internet Telepon Seluler\/Handphone - Tidak Ada Sinyal Internet"
                 }
             ],
             "rows": [
@@ -10674,7 +10674,7 @@
         },
         "4.7": {
             "sheet": "4.7",
-            "title": "BANYAKNYA DESA\/KELURAHAN MENURUT KEBERADAAN SARANA  KOMUNIKASI DI KABUPATEN KOLAKA UTARA, 2025",
+            "title": "BANYAKNYA DESA\/KELURAHAN MENURUT KEBERADAAN SARANA KOMUNIKASI DI KABUPATEN KOLAKA UTARA, 2025",
             "columns": [
                 {
                     "col": "B",
@@ -12328,7 +12328,7 @@
     "BENCANA ALAM DAN GANGGUAN KEAMANAN.xlsx": {
         "8.1": {
             "sheet": "8.1",
-            "title": "BANYAKNYA DESA\/KELURAHAN MENURUT JENIS UPAYA ANTISIPASI\/MITIGASI BENCANA ALAM  DI KABUPATEN KOLAKA UTARA, 2025",
+            "title": "BANYAKNYA DESA\/KELURAHAN MENURUT JENIS UPAYA ANTISIPASI\/MITIGASI BENCANA ALAM DI KABUPATEN KOLAKA UTARA, 2025",
             "columns": [
                 {
                     "col": "B",
@@ -14132,11 +14132,11 @@
         },
         "8.2": {
             "sheet": "8.2",
-            "title": "BANYAKNYA DESA\/KELURAHAN MENURUT JENIS BENCANA ALAM  DI KABUPATEN KOLAKA UTARA",
+            "title": "BANYAKNYA DESA\/KELURAHAN MENURUT JENIS BENCANA ALAM DI KABUPATEN KOLAKA UTARA",
             "columns": [
                 {
                     "col": "B",
-                    "label": "Tanah  Longsor"
+                    "label": "Tanah Longsor"
                 },
                 {
                     "col": "C",
@@ -14156,7 +14156,7 @@
                 },
                 {
                     "col": "G",
-                    "label": "Gelombang  Pasang Laut"
+                    "label": "Gelombang Pasang Laut"
                 },
                 {
                     "col": "H",
@@ -14168,7 +14168,7 @@
                 },
                 {
                     "col": "J",
-                    "label": "Kebakaran  Hutan dan Lahan"
+                    "label": "Kebakaran Hutan dan Lahan"
                 },
                 {
                     "col": "K",
@@ -14180,7 +14180,7 @@
                 },
                 {
                     "col": "M",
-                    "label": "Tidak Ada  Bencana Alam"
+                    "label": "Tidak Ada Bencana Alam"
                 }
             ],
             "rows": [
@@ -17004,15 +17004,15 @@
             "columns": [
                 {
                     "col": "B",
-                    "label": "Penggundulan Hutan  untuk Permukiman, Kebun,  Tambang, dll"
+                    "label": "Penggundulan Hutan untuk Permukiman, Kebun, Tambang, dll"
                 },
                 {
                     "col": "C",
-                    "label": "Peningkatan Penggunaan  Pupuk Kimia dan Pestisida"
+                    "label": "Peningkatan Penggunaan Pupuk Kimia dan Pestisida"
                 },
                 {
                     "col": "D",
-                    "label": "Peningkatan Pembakaran  dan Pembuangan Sampah di  Tempat Ilegal"
+                    "label": "Peningkatan Pembakaran dan Pembuangan Sampah di Tempat Ilegal"
                 },
                 {
                     "col": "E",
@@ -17020,7 +17020,7 @@
                 },
                 {
                     "col": "F",
-                    "label": "Peningkatan Kepemilikan Kendaraan  Bermotor Roda Empat atau Lebih"
+                    "label": "Peningkatan Kepemilikan Kendaraan Bermotor Roda Empat atau Lebih"
                 }
             ],
             "rows": [
@@ -18808,11 +18808,11 @@
             "columns": [
                 {
                     "col": "B",
-                    "label": "Kelangkaan Air Akibat  Kemarau Panjang"
+                    "label": "Kelangkaan Air Akibat Kemarau Panjang"
                 },
                 {
                     "col": "C",
-                    "label": "Kesulitan Bertani\/Melaut  (Hama, Kemarau, Cuaca  Ekstrem)"
+                    "label": "Kesulitan Bertani\/Melaut (Hama, Kemarau, Cuaca Ekstrem)"
                 },
                 {
                     "col": "D",
@@ -18820,15 +18820,15 @@
                 },
                 {
                     "col": "E",
-                    "label": "Gangguan Kesehatan  (Pneumonia, Malaria, DBD)"
+                    "label": "Gangguan Kesehatan (Pneumonia, Malaria, DBD)"
                 },
                 {
                     "col": "F",
-                    "label": "Kerusakan Rumah\/Harta  Benda Akibat Bencana Terkait  Iklim"
+                    "label": "Kerusakan Rumah\/Harta Benda Akibat Bencana Terkait Iklim"
                 },
                 {
                     "col": "G",
-                    "label": "Gagal Panen, Rusaknya Tanaman, atau Kematian Ternak Akibat Bencana  Terkait Iklim"
+                    "label": "Gagal Panen, Rusaknya Tanaman, atau Kematian Ternak Akibat Bencana Terkait Iklim"
                 }
             ],
             "rows": [
@@ -24220,15 +24220,15 @@
             "columns": [
                 {
                     "col": "B",
-                    "label": "Aparat  Keamanan"
+                    "label": "Aparat Keamanan"
                 },
                 {
                     "col": "C",
-                    "label": "Aparat  Pemerintah"
+                    "label": "Aparat Pemerintah"
                 },
                 {
                     "col": "D",
-                    "label": "Tokoh  Masyarakat"
+                    "label": "Tokoh Masyarakat"
                 },
                 {
                     "col": "E",
@@ -24240,7 +24240,7 @@
                 },
                 {
                     "col": "G",
-                    "label": "Tidak Ada  Inisiator"
+                    "label": "Tidak Ada Inisiator"
                 }
             ],
             "rows": [
@@ -27982,19 +27982,19 @@
             "columns": [
                 {
                     "col": "B",
-                    "label": "Kelompok  Pertokoan"
+                    "label": "Kelompok Pertokoan"
                 },
                 {
                     "col": "C",
-                    "label": "Pasar dengan  Bangunan  Permanen"
+                    "label": "Pasar dengan Bangunan Permanen"
                 },
                 {
                     "col": "D",
-                    "label": "Pasar dengan  Bangunan Semi  Permanen"
+                    "label": "Pasar dengan Bangunan Semi Permanen"
                 },
                 {
                     "col": "E",
-                    "label": "Pasar tanpa  Bangunan"
+                    "label": "Pasar tanpa Bangunan"
                 },
                 {
                     "col": "F",
@@ -29782,11 +29782,11 @@
         },
         "11.2": {
             "sheet": "11.2",
-            "title": "BANYAKNYA SARANA PERDAGANGAN  MENURUT DESA\/KELURAHAN",
+            "title": "BANYAKNYA SARANA PERDAGANGAN MENURUT DESA\/KELURAHAN",
             "columns": [
                 {
                     "col": "B",
-                    "label": "Sarana Perdagangan - Mini Market\/Swalayan\/  Supermarket"
+                    "label": "Sarana Perdagangan - Mini Market\/Swalayan\/ Supermarket"
                 },
                 {
                     "col": "C",
@@ -31590,11 +31590,11 @@
             "columns": [
                 {
                     "col": "B",
-                    "label": "Sarana Akomodasi - Hotel                                          Hotel"
+                    "label": "Sarana Akomodasi - Hotel"
                 },
                 {
                     "col": "C",
-                    "label": "Sarana Akomodasi - Penginapan                                                        Inn"
+                    "label": "Sarana Akomodasi - Penginapan"
                 },
                 {
                     "col": "D",
@@ -33090,15 +33090,15 @@
             "columns": [
                 {
                     "col": "B",
-                    "label": "Jenis Bank - Bank Umum Pemerintah             Government Bank"
+                    "label": "Jenis Bank - Bank Umum Pemerintah"
                 },
                 {
                     "col": "C",
-                    "label": "Jenis Bank - Bank Umum Swasta                                       Private Bank"
+                    "label": "Jenis Bank - Bank Umum Swasta"
                 },
                 {
                     "col": "D",
-                    "label": "Jenis Bank - Bank Perkreditan Rakyat (BPR)                                                     Rural Bank"
+                    "label": "Jenis Bank - Bank Perkreditan Rakyat (BPR)"
                 },
                 {
                     "col": "E",
@@ -51588,7 +51588,7 @@
         },
         "2.2": {
             "sheet": "2.2",
-            "title": "2.2   Jumlah Penduduk Menurut Kelompok Umur dan Jenis Kelamin, 2025",
+            "title": "2.2 Jumlah Penduduk Menurut Kelompok Umur dan Jenis Kelamin, 2025",
             "columns": [
                 {
                     "col": "B",
@@ -54160,7 +54160,7 @@
     "KETERANGAN PEMERINTAH DESA_KELURAHAN 2025.xlsx": {
         "7.1": {
             "sheet": "7.1",
-            "title": "BANYAKNYA DESA\/KELURAHAN DENGAN APARAT PEMERINTAH DESA\/KELURAHAN  DI KABUPATEN KOLAKA UTARA, 2025",
+            "title": "BANYAKNYA DESA\/KELURAHAN DENGAN APARAT PEMERINTAH DESA\/KELURAHAN DI KABUPATEN KOLAKA UTARA, 2025",
             "columns": [
                 {
                     "col": "B",
@@ -61832,7 +61832,7 @@
         },
         "7.5": {
             "sheet": "7.5",
-            "title": "BANYAKNYA DESA\/KELURAHAN DENGAN KEPALA DESA\/LURAH  MENURUT TINGKAT  PENDIDIKAN TERTINGGI YANG DITAMATKAN DI KABUPATEN KOLAKA UTARA, 2025",
+            "title": "BANYAKNYA DESA\/KELURAHAN DENGAN KEPALA DESA\/LURAH MENURUT TINGKAT PENDIDIKAN TERTINGGI YANG DITAMATKAN DI KABUPATEN KOLAKA UTARA, 2025",
             "columns": [
                 {
                     "col": "B",
@@ -64396,7 +64396,7 @@
         },
         "7.6": {
             "sheet": "7.6",
-            "title": "BANYAKNYA DESA\/KELURAHAN DENGAN SEKRETARIS DESA\/KELURAHAN  MENURUT TINGKAT  PENDIDIKAN TERTINGGI YANG DITAMATKAN DI KABUPATEN KOLAKA UTARA, 2025",
+            "title": "BANYAKNYA DESA\/KELURAHAN DENGAN SEKRETARIS DESA\/KELURAHAN MENURUT TINGKAT PENDIDIKAN TERTINGGI YANG DITAMATKAN DI KABUPATEN KOLAKA UTARA, 2025",
             "columns": [
                 {
                     "col": "B",
@@ -73856,7 +73856,7 @@
     "KEUANGAN DAN ASET DESA 2025.xlsx": {
         "6.1": {
             "sheet": "6.1",
-            "title": "BANYAKNYA DESA MENURUT KEBERADAAN SISTEM INFORMASI DESA  DAN SISTEM KEUANGAN DESA DI KABUPATEN KOLAKA UTARA",
+            "title": "BANYAKNYA DESA MENURUT KEBERADAAN SISTEM INFORMASI DESA DAN SISTEM KEUANGAN DESA DI KABUPATEN KOLAKA UTARA",
             "columns": [
                 {
                     "col": "B",
@@ -75356,7 +75356,7 @@
         },
         "6.2": {
             "sheet": "6.2",
-            "title": "BANYAKNYA DESA MENURUT KEBERADAAN SISTEM INFORMASI DESA  DAN SISTEM KEUANGAN DESA DI KABUPATEN KOLAKA UTARA",
+            "title": "BANYAKNYA DESA MENURUT KEBERADAAN SISTEM INFORMASI DESA DAN SISTEM KEUANGAN DESA DI KABUPATEN KOLAKA UTARA",
             "columns": [
                 {
                     "col": "B",
@@ -76856,15 +76856,15 @@
         },
         "6.3": {
             "sheet": "6.3",
-            "title": "BANYAKNYA DESA MENURUT KEPEMILIKAN BADAN USAHA DAN ASET  DESA DI KABUPATEN KOLAKA UTARA",
+            "title": "BANYAKNYA DESA MENURUT KEPEMILIKAN BADAN USAHA DAN ASET DESA DI KABUPATEN KOLAKA UTARA",
             "columns": [
                 {
                     "col": "B",
-                    "label": "Badan Usaha Milik  Desa (BUMDes)"
+                    "label": "Badan Usaha Milik Desa (BUMDes)"
                 },
                 {
                     "col": "C",
-                    "label": "Tanah Kas  Desa\/Ulayat"
+                    "label": "Tanah Kas Desa\/Ulayat"
                 },
                 {
                     "col": "D",
@@ -76876,7 +76876,7 @@
                 },
                 {
                     "col": "F",
-                    "label": "Bangunan Milik  Desa"
+                    "label": "Bangunan Milik Desa"
                 },
                 {
                     "col": "G",
@@ -78812,7 +78812,7 @@
         },
         "Sambungan 6.3": {
             "sheet": "Sambungan 6.3",
-            "title": "BANYAKNYA DESA MENURUT KEPEMILIKAN BADAN USAHA DAN ASET  DESA DI KABUPATEN KOLAKA UTARA",
+            "title": "BANYAKNYA DESA MENURUT KEPEMILIKAN BADAN USAHA DAN ASET DESA DI KABUPATEN KOLAKA UTARA",
             "columns": [
                 {
                     "col": "B",
@@ -78820,11 +78820,11 @@
                 },
                 {
                     "col": "C",
-                    "label": "Mata Air Milik  Desa"
+                    "label": "Mata Air Milik Desa"
                 },
                 {
                     "col": "D",
-                    "label": "Tempat Wisata\/ Pemandian  Umum"
+                    "label": "Tempat Wisata\/ Pemandian Umum"
                 },
                 {
                     "col": "E",

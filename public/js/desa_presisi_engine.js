@@ -2147,8 +2147,28 @@ window.PresisiEngine = (function() {
         ? v.umum.komoditas 
         : (v.keuangan && v.keuangan.bumdes > 0 ? 'BUMDes Aktif' : 'Pedesaan Mandiri');
 
+      const quickMetric = window.__presisiActiveQuickMetric;
+      const normVillageName = String(v.nama || '').trim().toUpperCase();
+      const hasQuickVal = quickMetric && quickMetric.values && Object.prototype.hasOwnProperty.call(quickMetric.values, normVillageName);
+      const quickVal = hasQuickVal ? quickMetric.values[normVillageName] : null;
+      const quickText = (hasQuickVal && quickMetric.textValues) ? quickMetric.textValues[normVillageName] : null;
+      const displayPop = (hasQuickVal && quickMetric.unit === 'Jiwa' && quickVal !== null)
+        ? quickVal
+        : (v.penduduk || 0);
+
       // Metric badge based on active indicator
-      const metricBadgeHtml = getVillageMetricBadge(v, currentCategory, isSelected);
+      let metricBadgeHtml;
+      if (hasQuickVal && quickText) {
+        const shortText = quickText.length > 18 ? quickText.slice(0, 16) + '…' : quickText;
+        const badgeCls = isSelected
+          ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs'
+          : (quickVal > 0 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200');
+        metricBadgeHtml = `<span title="${quickText}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold tracking-tight border ${badgeCls}">${shortText}</span>`;
+      } else if (hasQuickVal) {
+        metricBadgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold tracking-tight border ${isSelected ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}"><i class="bi bi-bar-chart-fill text-[9px]"></i> ${fmt(quickVal)} ${quickMetric.unit}</span>`;
+      } else {
+        metricBadgeHtml = getVillageMetricBadge(v, currentCategory, isSelected);
+      }
 
       // Outer Card styling - Light, clean, seamless card without dark green bar!
       const cardClasses = isSelected
@@ -2170,7 +2190,7 @@ window.PresisiEngine = (function() {
                 ${statusBadge}
               </div>
               <div class="flex items-center gap-1.5 text-[10px] ${isSelected ? 'text-emerald-900/80 font-medium' : 'text-slate-500 font-normal'} mt-0.5 truncate">
-                <span>${fmt(v.penduduk || 0)} Jiwa</span>
+                <span>${fmt(displayPop)} Jiwa</span>
                 <span class="opacity-50">•</span>
                 <span class="truncate">${subInfo}</span>
               </div>
@@ -5346,8 +5366,50 @@ window.PresisiEngine = (function() {
       currentRealTableData.table === currentAnalysisSheet;
 
     let primaryCol = hasRealData ? getActiveTablePrimaryColumn() : null;
+    const isTextCol = Boolean(hasRealData && primaryCol && realKecDetailRowsPreview());
+    function realKecDetailRowsPreview() {
+      const kClean = activeKec.toLowerCase().replace(/[\s_-]+/g, '');
+      const list = (currentRealTableData.all_rows || currentRealTableData.kecamatan_rows || []).filter(r => {
+        if (r.is_total || !r.desa) return false;
+        const rc = String(r.kecamatan || '').toLowerCase().replace(/[\s_-]+/g, '');
+        return !rc || rc === kClean;
+      });
+      return list.some(r => {
+        const raw = r.values ? r.values[primaryCol.col] : '';
+        const s = String(raw ?? '').trim();
+        return s !== '' && s !== '-' && s !== '−' && !/^-?\d+(\.\d+)?$/.test(s);
+      });
+    }
+
     if (primaryCol && primaryCol.label) {
-      indicatorUnit = primaryCol.label.length > 22 ? primaryCol.label.slice(0, 22) + '...' : primaryCol.label;
+      const colLower = primaryCol.label.trim().toLowerCase();
+      const unitModules = [
+        'INFRASTRUKTUR EKONOMI.xlsx',
+        'INFRASTRUKTUR KESEHATAN.xlsx',
+        'INFRASTRUKTUR PENDIDIKAN.xlsx',
+        'PENDIDIKAN DAN KESEHATAN.xlsx'
+      ];
+      if (isTextCol) {
+        indicatorUnit = 'Desa';
+      } else if (colLower.includes('%') || colLower.includes('persen')) {
+        indicatorUnit = '%';
+      } else if (colLower.includes('rasio')) {
+        indicatorUnit = 'Rasio';
+      } else if (colLower.includes('kepadatan')) {
+        indicatorUnit = 'Jiwa/km²';
+      } else if (colLower.includes('jiwa') || colLower.includes('penduduk')) {
+        indicatorUnit = 'Jiwa';
+      } else if (colLower.includes('keluarga')) {
+        indicatorUnit = 'KK';
+      } else if (currentAnalysisModule === 'KETERANGAN PEMERINTAH DESA_KELURAHAN 2025.xlsx' && currentAnalysisSheet === '7.1') {
+        indicatorUnit = 'Orang';
+      } else if (unitModules.includes(currentAnalysisModule) || (currentAnalysisModule === 'SARANA EKONOMI DAN INDUSTRI.xlsx' && !['5.5', '5.7'].includes(currentAnalysisSheet))) {
+        indicatorUnit = 'Unit';
+      } else if (colLower === 'jumlah' || colLower === 'jumlah total' || colLower.endsWith('- jumlah')) {
+        indicatorUnit = 'Desa';
+      } else {
+        indicatorUnit = 'Desa';
+      }
       const activeBadge = document.getElementById('autoAnalysisCurrentTopicName');
       if (activeBadge) {
         activeBadge.textContent = `${cleanIndicatorTitle} • ${primaryCol.label}`;
@@ -5375,6 +5437,7 @@ window.PresisiEngine = (function() {
     let matchedVillageCount = 0;
     const villageRows = scopeVillages.map(v => {
       let metricVal = 0;
+      let rawTextVal = null;
       if (hasRealData && primaryCol) {
         const foundRow = realKecDetailRows.find(r => {
           const rDesaClean = String(r.desa).toLowerCase().replace(/^(desa|kelurahan)\s+/i, '').trim();
@@ -5383,7 +5446,21 @@ window.PresisiEngine = (function() {
         });
         if (foundRow && foundRow.values) {
           matchedVillageCount++;
-          metricVal = parseFloat(foundRow.values[primaryCol.col]) || 0;
+          const rawCell = String(foundRow.values[primaryCol.col] ?? '').trim();
+          if (rawCell === '' || rawCell === '-' || rawCell === '−') {
+            metricVal = 0;
+            if (isTextCol) rawTextVal = 'Tidak Ada';
+          } else if (/^-?\d+(\.\d+)?$/.test(rawCell)) {
+            metricVal = parseFloat(rawCell) || 0;
+          } else {
+            rawTextVal = rawCell;
+            const low = rawCell.toLowerCase();
+            if (low === 'tidak ada' || low === 'tidak ada kegiatan' || low === 'di luar kawasan hutan' || low === 'tidak') {
+              metricVal = 0;
+            } else {
+              metricVal = 1;
+            }
+          }
         }
       } else {
         const fallbackTopic = AUTO_ANALYSIS_TOPICS[autoAnalysisTopic] || AUTO_ANALYSIS_TOPICS['imk'];
@@ -5395,6 +5472,7 @@ window.PresisiEngine = (function() {
         status: v.status || 'Desa',
         kecamatan: v.kecamatan,
         val: metricVal,
+        rawText: rawTextVal,
         village: v
       };
     });
@@ -5410,6 +5488,7 @@ window.PresisiEngine = (function() {
         isCategory: true
       }));
       // Render category breakdown directly in right-side directory card
+      window.__presisiActiveQuickMetric = null;
       const listEl = document.getElementById('presisiQuickVillageList');
       const badgeEl = document.getElementById('badgeJumlahDesaWilayah');
       if (badgeEl) badgeEl.textContent = `${rows.length} Kelompok`;
@@ -5424,6 +5503,22 @@ window.PresisiEngine = (function() {
     } else {
       rows = villageRows;
       rows.sort((a, b) => b.val - a.val);
+      if (hasRealData && primaryCol) {
+        const values = {};
+        const textValues = {};
+        rows.forEach((r) => {
+          const key = String(r.nama || '').trim().toUpperCase();
+          if (key) {
+            values[key] = r.val;
+            if (isTextCol && r.rawText) {
+              textValues[key] = r.rawText;
+            }
+          }
+        });
+        window.__presisiActiveQuickMetric = { unit: indicatorUnit, values, textValues: isTextCol ? textValues : null };
+      } else {
+        window.__presisiActiveQuickMetric = null;
+      }
       if (typeof renderQuickVillageList === 'function') {
         renderQuickVillageList(activeKec);
       }
@@ -5472,31 +5567,279 @@ window.PresisiEngine = (function() {
         : `Distribusi dan disparitas indikator ${cleanIndicatorTitle} pada ${rows.length} desa/kelurahan di Kecamatan ${activeKec}.`;
     }
 
-    // 4 KPI Cards
+    // 4 KPI Cards (Tailored per sector & dataset characteristics)
+    const isContinuousModule = (
+      (currentAnalysisModule === 'KEPENDUDUKAN.xlsx') ||
+      (currentAnalysisModule === 'PERUMAHAN DAN LINGKUNGAN_.xlsx' && currentAnalysisSheet === '2.1') ||
+      (currentAnalysisModule === 'KETERANGAN PEMERINTAH DESA_KELURAHAN 2025.xlsx' && currentAnalysisSheet === '7.1')
+    );
+    const activeFacilityCount = rows.filter(r => r.val > 0).length;
+    const zeroFacilityCount = rows.length - activeFacilityCount;
+    const coveragePct = rows.length ? ((activeFacilityCount / rows.length) * 100).toFixed(1) : '0.0';
+    const topSharePct = totalVal > 0 ? ((topRow.val / totalVal) * 100).toFixed(1) : '0.0';
+
+    const SECTOR_MAP = {
+      'INFRASTRUKTUR EKONOMI.xlsx': 'ekonomi',
+      'SARANA EKONOMI DAN INDUSTRI.xlsx': 'ekonomi',
+      'INFRASTRUKTUR KESEHATAN.xlsx': 'kesehatan',
+      'INFRASTRUKTUR PENDIDIKAN.xlsx': 'pendidikan',
+      'PENDIDIKAN DAN KESEHATAN.xlsx': currentAnalysisSheet === '3.1' ? 'pendidikan' : 'kesehatan',
+      'ANGKUTAN, KOMUNIKASI, DAN INFORMASI.xlsx': 'konektivitas',
+      'BENCANA ALAM DAN GANGGUAN KEAMANAN.xlsx': 'bencana',
+      'KETERANGAN PEMERINTAH DESA_KELURAHAN 2025.xlsx': 'pemerintahan',
+      'KEUANGAN DAN ASET DESA 2025.xlsx': 'keuangan',
+      'PERUMAHAN DAN LINGKUNGAN_.xlsx': 'lingkungan',
+      'KETERANGAN UMUM DESA.xlsx': 'umum'
+    };
+    const activeSector = SECTOR_MAP[currentAnalysisModule] || 'umum';
+    const isHazardSheet = activeSector === 'bencana' && ['8.2', '8.4', '8.5', '8.6'].includes(currentAnalysisSheet);
+
+    const SECTOR_PROFILES = {
+      ekonomi: {
+        kecTotal: { '11.1': 'Total Pertokoan & Pasar', '11.2': 'Total Sarana Perdagangan', '11.3': 'Total Sarana Akomodasi', '11.4': 'Total Lembaga Bank' }[currentAnalysisSheet] || `Total ${cleanIndicatorTitle}`,
+        kecCov: 'Desa Berfasilitas',
+        kecTop: 'Sentra Ekonomi Utama',
+        kecZero: 'Peluang Pemerataan',
+        kecZeroSub: '0 Unit • Potensi Pengembangan',
+        desaOwn: 'Kapasitas Ekonomi Desa',
+        desaShare: 'Pangsa Ekonomi Kec.',
+        desaTopSub: 'Sentra Ekonomi Utama',
+        desaHasSub: 'Desa Berfasilitas Ekonomi',
+        desaZeroRef: 'Sentra Rujukan Kec.',
+        desaZeroRec: 'Peluang Sektor',
+        desaZeroRecSub: 'Potensi Pemerataan Sarana'
+      },
+      kesehatan: {
+        kecTotal: { '10.1': 'Total RS & Klinik Utama', '10.2': 'Total Puskesmas', '10.3': 'Total Faskes & Apotek' }[currentAnalysisSheet] || `Total ${cleanIndicatorTitle}`,
+        kecCov: 'Cakupan Desa Faskes',
+        kecTop: 'Pusat Layanan Utama',
+        kecZero: 'Desa Akses Terdekat',
+        kecZeroSub: '0 Unit • Rujuk Desa Terdekat',
+        desaOwn: 'Faskes di Desa',
+        desaShare: 'Pangsa Layanan Kec.',
+        desaTopSub: 'Pusat Layanan Kesehatan',
+        desaHasSub: 'Desa Memiliki Faskes',
+        desaZeroRef: 'Faskes Rujukan Kec.',
+        desaZeroRec: 'Akses Layanan',
+        desaZeroRecSub: topRow.val > 0 ? `Rujuk ke ${topRow.nama}` : 'Rujuk ke Kecamatan Lain'
+      },
+      pendidikan: {
+        kecTotal: `Total ${cleanIndicatorTitle}`,
+        kecCov: 'Pemerataan Sekolah',
+        kecTop: 'Sentra Pendidikan',
+        kecZero: 'Desa Akses Terdekat',
+        kecZeroSub: '0 Unit • Akses Desa Terdekat',
+        desaOwn: 'Sekolah di Desa',
+        desaShare: 'Pangsa Pendidikan Kec.',
+        desaTopSub: 'Sentra Pendidikan Utama',
+        desaHasSub: 'Desa Memiliki Sekolah',
+        desaZeroRef: 'Sekolah Rujukan Kec.',
+        desaZeroRec: 'Akses Pendidikan',
+        desaZeroRecSub: topRow.val > 0 ? `Rujuk ke ${topRow.nama}` : 'Rujuk ke Kecamatan Lain'
+      },
+      konektivitas: {
+        kecTotal: `Total ${cleanIndicatorTitle}`,
+        kecCov: 'Indeks Jangkauan Desa',
+        kecTop: 'Desa Paling Terhubung',
+        kecZero: 'Blank Spot / Belum Ada',
+        kecZeroSub: 'Perlu Penguatan Akses',
+        desaOwn: 'Konektivitas Desa',
+        desaShare: 'Kontribusi Jangkauan',
+        desaTopSub: 'Desa Paling Terhubung',
+        desaHasSub: 'Terhubung / Tersedia',
+        desaZeroRef: 'Desa Acuan Terhubung',
+        desaZeroRec: 'Prioritas Akses',
+        desaZeroRecSub: 'Potensi Penguatan Sinyal/Akses'
+      },
+      bencana: isHazardSheet ? {
+        kecTotal: `Total ${cleanIndicatorTitle}`,
+        kecCov: 'Desa Terdampak',
+        kecTop: 'Fokus Kewaspadaan',
+        kecZero: 'Desa Aman / Nihil',
+        kecZeroSub: 'Tidak Ada Kejadian Tercatat',
+        desaOwn: 'Kejadian di Desa',
+        desaShare: 'Proporsi Kec.',
+        desaTopSub: 'Prioritas Mitigasi Utama',
+        desaHasSub: 'Perlu Kewaspadaan',
+        desaZeroRef: 'Wilayah Terdampak Kec.',
+        desaZeroRec: 'Kondisi Wilayah',
+        desaZeroRecSub: 'Aman • Tidak Ada Kejadian'
+      } : {
+        kecTotal: `Total ${cleanIndicatorTitle}`,
+        kecCov: 'Cakupan Desa Siaga',
+        kecTop: 'Desa Paling Siaga',
+        kecZero: 'Perlu Penguatan Siaga',
+        kecZeroSub: 'Potensi Pembentukan Mitigasi',
+        desaOwn: 'Kesiapsiagaan Desa',
+        desaShare: 'Kontribusi Siaga Kec.',
+        desaTopSub: 'Desa Paling Siaga',
+        desaHasSub: 'Siaga / Mitigasi Aktif',
+        desaZeroRef: 'Desa Acuan Siaga',
+        desaZeroRec: 'Rekomendasi Siaga',
+        desaZeroRecSub: 'Potensi Penguatan Warga'
+      },
+      pemerintahan: {
+        kecTotal: `Total ${cleanIndicatorTitle}`,
+        kecCov: 'Kelengkapan Wilayah',
+        kecTop: 'Kapasitas Terbesar',
+        kecZero: 'Belum Tercatat',
+        kecZeroSub: `0 ${indicatorUnit} di Kec. ${activeKec}`,
+        desaOwn: 'Kapasitas Aparatur/Desa',
+        desaShare: 'Pangsa SDM Kec.',
+        desaTopSub: 'Kapasitas Terbesar',
+        desaHasSub: 'Tata Kelola Aktif',
+        desaZeroRef: 'Desa Acuan Kec.',
+        desaZeroRec: 'Catatan Tata Kelola',
+        desaZeroRecSub: 'Belum Tercatat di Kolom Ini'
+      },
+      keuangan: {
+        kecTotal: `Total ${cleanIndicatorTitle}`,
+        kecCov: 'Tingkat Kemandirian',
+        kecTop: 'Desa Paling Mandiri',
+        kecZero: 'Potensi Pengembangan',
+        kecZeroSub: 'Peluang Aset / Digitalisasi',
+        desaOwn: 'Aset / Sistem Desa',
+        desaShare: 'Pangsa Wilayah Kec.',
+        desaTopSub: 'Desa Paling Mandiri',
+        desaHasSub: 'Aset / Sistem Aktif',
+        desaZeroRef: 'Desa Acuan Kec.',
+        desaZeroRec: 'Peluang Kemandirian',
+        desaZeroRecSub: 'Potensi Penguatan Aset/SID'
+      },
+      lingkungan: {
+        kecTotal: `Total ${cleanIndicatorTitle}`,
+        kecCov: 'Adopsi Ekologi Wilayah',
+        kecTop: 'Desa Pelopor',
+        kecZero: 'Belum Adopsi',
+        kecZeroSub: 'Potensi Gerakan Lingkungan',
+        desaOwn: 'Capaian Ekologi Desa',
+        desaShare: 'Pangsa Adopsi Kec.',
+        desaTopSub: 'Desa Pelopor Lingkungan',
+        desaHasSub: 'Program Ekologi Aktif',
+        desaZeroRef: 'Desa Pelopor Kec.',
+        desaZeroRec: 'Peluang Ekologi',
+        desaZeroRecSub: 'Potensi Adopsi Berkelanjutan'
+      },
+      umum: {
+        kecTotal: `Total ${cleanIndicatorTitle}`,
+        kecCov: 'Cakupan Wilayah',
+        kecTop: 'Capaian Tertinggi',
+        kecZero: 'Non-Kategori',
+        kecZeroSub: `dari ${rows.length} Desa Kec. ${activeKec}`,
+        desaOwn: 'Profil Wilayah Desa',
+        desaShare: 'Pangsa Wilayah Kec.',
+        desaTopSub: 'Profil Utama',
+        desaHasSub: 'Tercatat di Wilayah',
+        desaZeroRef: 'Desa Acuan Kec.',
+        desaZeroRec: 'Catatan Profil',
+        desaZeroRecSub: 'Tidak Termasuk Kategori Ini'
+      }
+    };
+    const sp = SECTOR_PROFILES[activeSector] || SECTOR_PROFILES.umum;
+    const isInfraModule = !isContinuousModule && !isCategorySheet && hasRealData;
+
+    // Text/categorical breakdown stats when isTextCol
+    const catCounts = {};
+    if (isTextCol) {
+      rows.forEach(r => {
+        const cName = r.rawText || 'Tidak Ada';
+        catCounts[cName] = (catCounts[cName] || 0) + 1;
+      });
+    }
+    const sortedCats = Object.entries(catCounts).sort((a, b) => b[1] - a[1]);
+    const topCat = sortedCats[0] || ['-', 0];
+
     if (isVillageActive && activeDesaObj) {
-      const rank = rows.findIndex(r => r.nama.toLowerCase() === currentDesa.toLowerCase()) + 1;
+      // True competition ranking (ties share the same rank!)
+      const trueRank = rows.filter(r => r.val > activeDesaObj.val).length + 1;
       const diffFromAvg = avgVal > 0 ? (((activeDesaObj.val - avgVal) / avgVal) * 100).toFixed(1) : 0;
       const isAbove = activeDesaObj.val >= avgVal;
+      const villageSharePct = totalVal > 0 ? ((activeDesaObj.val / totalVal) * 100).toFixed(1) : '0.0';
 
-      setElText('autoKpiLabel1', 'Capaian Desa Terpilih');
-      setElText('autoKpiVal1', activeDesaObj.val.toLocaleString('id-ID'));
-      setElText('autoKpiUnit1', indicatorUnit);
-      setElText('autoKpiSub1', `${activeDesaObj.nama} (${activeDesaObj.status})`);
+      if (isTextCol) {
+        const sameCatCount = catCounts[activeDesaObj.rawText || 'Tidak Ada'] || 0;
+        const samePct = rows.length ? ((sameCatCount / rows.length) * 100).toFixed(1) : '0.0';
+        setElText('autoKpiLabel1', sp.desaOwn);
+        setElText('autoKpiVal1', activeDesaObj.val.toLocaleString('id-ID'));
+        setElText('autoKpiUnit1', activeDesaObj.val > 0 ? 'Tercatat' : 'Nihil');
+        setElText('autoKpiSub1', activeDesaObj.rawText || '-');
 
-      setElText('autoKpiLabel2', 'Rata-Rata Kecamatan');
-      setElText('autoKpiVal2', avgVal.toFixed(1));
-      setElText('autoKpiUnit2', `${indicatorUnit}/Desa`);
-      setElText('autoKpiSub2', `Rujukan Kec. ${activeKec}`);
+        setElText('autoKpiLabel2', 'Kesamaan di Kecamatan');
+        setElText('autoKpiVal2', `${sameCatCount}/${rows.length}`);
+        setElText('autoKpiUnit2', `Desa (${samePct}%)`);
+        setElText('autoKpiSub2', `Status: ${activeDesaObj.rawText || '-'}`);
 
-      setElText('autoKpiLabel3', 'Peringkat di Wilayah');
-      setElText('autoKpiVal3', `#${rank}`);
-      setElText('autoKpiUnit3', `dari ${rows.length} Desa`);
-      setElText('autoKpiSub3', rank === 1 ? 'Kontributor Tertinggi' : (rank <= Math.ceil(rows.length / 2) ? 'Kuadran Atas' : 'Kuadran Rendah'));
+        setElText('autoKpiLabel3', sp.kecCov);
+        setElText('autoKpiVal3', `${activeFacilityCount}/${rows.length}`);
+        setElText('autoKpiUnit3', 'Desa');
+        setElText('autoKpiSub3', `${coveragePct}% Wilayah Kec. ${activeKec}`);
 
-      setElText('autoKpiLabel4', 'Evaluasi Relatif');
-      setElText('autoKpiVal4', `${isAbove ? '+' : ''}${diffFromAvg}%`);
-      setElText('autoKpiUnit4', 'vs Rerata');
-      setElText('autoKpiSub4', isAbove ? 'Di Atas Rata-rata' : 'Di Bawah Rata-rata');
+        setElText('autoKpiLabel4', 'Kategori Dominan Kec.');
+        setElText('autoKpiVal4', `${topCat[1]}/${rows.length}`);
+        setElText('autoKpiUnit4', 'Desa');
+        setElText('autoKpiSub4', topCat[0]);
+      } else if (isInfraModule && activeDesaObj.val === 0) {
+        // Constructive cards when village has 0 (no fake -100.0% or tie rank!)
+        setElText('autoKpiLabel1', sp.desaOwn);
+        setElText('autoKpiVal1', '0');
+        setElText('autoKpiUnit1', indicatorUnit);
+        setElText('autoKpiSub1', `${activeDesaObj.nama} (${activeDesaObj.status})`);
+
+        setElText('autoKpiLabel2', sp.desaZeroRef);
+        setElText('autoKpiVal2', topRow.val.toLocaleString('id-ID'));
+        setElText('autoKpiUnit2', indicatorUnit);
+        setElText('autoKpiSub2', totalVal > 0 ? `Pusat di ${topRow.nama}` : `Belum Ada di Kec. ${activeKec}`);
+
+        setElText('autoKpiLabel3', sp.kecCov);
+        setElText('autoKpiVal3', `${activeFacilityCount}/${rows.length}`);
+        setElText('autoKpiUnit3', 'Desa');
+        setElText('autoKpiSub3', `${coveragePct}% Wilayah Kec. ${activeKec}`);
+
+        setElText('autoKpiLabel4', sp.desaZeroRec);
+        setElText('autoKpiVal4', isHazardSheet ? '100%' : `${zeroFacilityCount}`);
+        setElText('autoKpiUnit4', isHazardSheet ? 'Aman' : 'Desa Lainnya');
+        setElText('autoKpiSub4', sp.desaZeroRecSub);
+      } else if (isInfraModule) {
+        setElText('autoKpiLabel1', sp.desaOwn);
+        setElText('autoKpiVal1', activeDesaObj.val.toLocaleString('id-ID'));
+        setElText('autoKpiUnit1', indicatorUnit);
+        setElText('autoKpiSub1', `${activeDesaObj.nama} (${activeDesaObj.status})`);
+
+        setElText('autoKpiLabel2', sp.desaShare);
+        setElText('autoKpiVal2', `${villageSharePct}%`);
+        setElText('autoKpiUnit2', `dari ${totalVal.toLocaleString('id-ID')} ${indicatorUnit}`);
+        setElText('autoKpiSub2', `Kontribusi di Kec. ${activeKec}`);
+
+        setElText('autoKpiLabel3', 'Peringkat di Wilayah');
+        setElText('autoKpiVal3', `#${trueRank}`);
+        setElText('autoKpiUnit3', `dari ${rows.length} Desa`);
+        setElText('autoKpiSub3', trueRank === 1 ? sp.desaTopSub : sp.desaHasSub);
+
+        setElText('autoKpiLabel4', 'Komparasi Rerata Kec.');
+        setElText('autoKpiVal4', `${isAbove ? '+' : ''}${diffFromAvg}%`);
+        setElText('autoKpiUnit4', 'vs Rerata');
+        setElText('autoKpiSub4', `Rerata Kec: ${avgVal.toFixed(1)} ${indicatorUnit}/Desa`);
+      } else {
+        setElText('autoKpiLabel1', 'Capaian Desa Terpilih');
+        setElText('autoKpiVal1', activeDesaObj.val.toLocaleString('id-ID'));
+        setElText('autoKpiUnit1', indicatorUnit);
+        setElText('autoKpiSub1', `${activeDesaObj.nama} (${activeDesaObj.status})`);
+
+        setElText('autoKpiLabel2', 'Rata-Rata Kecamatan');
+        setElText('autoKpiVal2', avgVal.toFixed(1));
+        setElText('autoKpiUnit2', `${indicatorUnit}/Desa`);
+        setElText('autoKpiSub2', `Rujukan Kec. ${activeKec}`);
+
+        setElText('autoKpiLabel3', 'Peringkat di Wilayah');
+        setElText('autoKpiVal3', `#${trueRank}`);
+        setElText('autoKpiUnit3', `dari ${rows.length} Desa`);
+        setElText('autoKpiSub3', trueRank === 1 ? 'Kontributor Tertinggi' : (trueRank <= Math.ceil(rows.length / 2) ? 'Kuadran Atas' : 'Kuadran Rendah'));
+
+        setElText('autoKpiLabel4', 'Evaluasi Relatif');
+        setElText('autoKpiVal4', `${isAbove ? '+' : ''}${diffFromAvg}%`);
+        setElText('autoKpiUnit4', 'vs Rerata');
+        setElText('autoKpiSub4', isAbove ? 'Di Atas Rata-rata' : 'Di Bawah Rata-rata');
+      }
 
       // Update Selected Village Mini Detail Bar
       const vData = activeDesaObj.village;
@@ -5505,6 +5848,58 @@ window.PresisiEngine = (function() {
       setElText('autoDesaBarPop', `${(vData.penduduk || 0).toLocaleString('id-ID')} Jiwa`);
       setElText('autoDesaBarKomoditas', (vData.umum && vData.umum.komoditas) || 'Pertanian & Perkebunan');
       setElText('autoDesaBarKades', (vData.keuangan && vData.keuangan.bumdes > 0) ? 'BUMDes Aktif' : 'Pemerintahan Desa');
+    } else if (isTextCol) {
+      setElText('autoKpiLabel1', sp.kecCov);
+      setElText('autoKpiVal1', `${activeFacilityCount}/${rows.length}`);
+      setElText('autoKpiUnit1', 'Desa');
+      setElText('autoKpiSub1', `${coveragePct}% di Kec. ${activeKec}`);
+
+      setElText('autoKpiLabel2', 'Kategori Dominan');
+      setElText('autoKpiVal2', `${topCat[1]}/${rows.length}`);
+      setElText('autoKpiUnit2', 'Desa');
+      setElText('autoKpiSub2', topCat[0]);
+
+      setElText('autoKpiLabel3', 'Keragaman Profil');
+      setElText('autoKpiVal3', sortedCats.length.toLocaleString('id-ID'));
+      setElText('autoKpiUnit3', 'Kategori');
+      setElText('autoKpiSub3', sortedCats.slice(0, 2).map(x => x[0]).join(', ') || '-');
+
+      setElText('autoKpiLabel4', sp.kecZero);
+      setElText('autoKpiVal4', zeroFacilityCount.toLocaleString('id-ID'));
+      setElText('autoKpiUnit4', 'Desa');
+      setElText('autoKpiSub4', sp.kecZeroSub);
+    } else if (isInfraModule) {
+      setElText('autoKpiLabel1', sp.kecTotal);
+      setElText('autoKpiVal1', totalVal.toLocaleString('id-ID'));
+      setElText('autoKpiUnit1', indicatorUnit);
+      setElText('autoKpiSub1', `Total se-Kec. ${activeKec}`);
+
+      setElText('autoKpiLabel2', sp.kecCov);
+      setElText('autoKpiVal2', `${activeFacilityCount}/${rows.length}`);
+      setElText('autoKpiUnit2', 'Desa');
+      setElText('autoKpiSub2', `${coveragePct}% Cakupan Wilayah`);
+
+      setElText('autoKpiLabel3', sp.kecTop);
+      setElText('autoKpiVal3', topRow.val.toLocaleString('id-ID'));
+      setElText('autoKpiUnit3', indicatorUnit);
+      setElText('autoKpiSub3', totalVal > 0 ? `${topRow.nama} (${topSharePct}% Kec.)` : 'Belum Ada di Kecamatan Ini');
+
+      if (totalVal === 0) {
+        setElText('autoKpiLabel4', 'Status Kecamatan');
+        setElText('autoKpiVal4', '0');
+        setElText('autoKpiUnit4', indicatorUnit);
+        setElText('autoKpiSub4', activeSector === 'kesehatan' ? 'Akses Rujukan Kecamatan Lain' : `Nihil di Kec. ${activeKec}`);
+      } else if (zeroFacilityCount > 0) {
+        setElText('autoKpiLabel4', sp.kecZero);
+        setElText('autoKpiVal4', zeroFacilityCount.toLocaleString('id-ID'));
+        setElText('autoKpiUnit4', 'Desa');
+        setElText('autoKpiSub4', sp.kecZeroSub);
+      } else {
+        setElText('autoKpiLabel4', 'Rata-Rata per Desa');
+        setElText('autoKpiVal4', avgVal.toFixed(1));
+        setElText('autoKpiUnit4', `${indicatorUnit}/Desa`);
+        setElText('autoKpiSub4', `Terendah: ${lowRow.nama} (${lowRow.val})`);
+      }
     } else {
       setElText('autoKpiLabel1', 'Total Akumulasi');
       setElText('autoKpiVal1', totalVal.toLocaleString('id-ID'));
@@ -5541,6 +5936,122 @@ window.PresisiEngine = (function() {
 
     // Render Automated Narrative
     renderAutoNarrative(rows, activeKec, topicMeta, isVillageActive, activeDesaObj, totalVal, avgVal, topRow);
+
+    // Render Section 3 Detailed Table
+    renderDetailSheetTable();
+  }
+
+  function formatDetailCellValue(val) {
+    if (val === null || val === undefined || val === '') return '-';
+    const str = String(val).trim();
+    if (!str || str === '-' || str === '−') return '0';
+    if (/^-?\d+(\.\d+)?$/.test(str)) {
+      const num = parseFloat(str);
+      if (Number.isInteger(num)) return num.toLocaleString('id-ID');
+      return num.toLocaleString('id-ID', { maximumFractionDigits: 2 });
+    }
+    return str;
+  }
+
+  function renderDetailSheetTable() {
+    const thead = document.getElementById('presisiDetailThead');
+    const tbody = document.getElementById('presisiDetailTbody');
+    const titleEl = document.getElementById('presisiDetailTableTitle');
+    const countEl = document.getElementById('presisiDetailTableCount');
+    if (!thead || !tbody) return;
+
+    if (!currentRealTableData || !Array.isArray(currentRealTableData.columns)) {
+      tbody.innerHTML = '<tr><td colspan="2" class="px-4 py-6 text-center text-slate-400">Pilih salah satu sub-tabel untuk melihat rincian data.</td></tr>';
+      return;
+    }
+
+    const cols = currentRealTableData.columns;
+    const allRows = currentRealTableData.all_rows || currentRealTableData.kecamatan_rows || [];
+    const searchQ = (document.getElementById('presisiDetailTableSearch')?.value || '').trim().toLowerCase();
+    const isAllKec = !currentKecamatan || currentKecamatan === 'ALL';
+    const cleanTargetKec = (currentKecamatan || '').toLowerCase().replace(/[\s_-]+/g, '');
+
+    let filtered = allRows.filter(r => {
+      if (!r || !r.desa || r.is_total) return false;
+      if (!isAllKec) {
+        const rKec = String(r.kecamatan || '').toLowerCase().replace(/[\s_-]+/g, '');
+        if (rKec && rKec !== cleanTargetKec) return false;
+      }
+      if (searchQ) {
+        const dStr = String(r.desa || '').toLowerCase();
+        const kStr = String(r.kecamatan || '').toLowerCase();
+        if (!dStr.includes(searchQ) && !kStr.includes(searchQ)) return false;
+      }
+      return true;
+    });
+
+    if (titleEl) {
+      const cleanTitle = cleanSubTableTitle(currentRealTableData.title) || currentRealTableData.title || 'Tabel Rincian Data';
+      titleEl.textContent = isAllKec ? `${cleanTitle} (Seluruh Kecamatan)` : `${cleanTitle} — Kec. ${currentKecamatan}`;
+    }
+    if (countEl) {
+      countEl.textContent = `${filtered.length} Baris`;
+    }
+
+    const isCategoryRows = filtered.length > 0 && !db.desaList.some(v =>
+      filtered.some(r => String(r.desa || '').toLowerCase().replace(/^(desa|kelurahan)\s+/i, '').trim() === String(v.nama || '').toLowerCase().replace(/^(desa|kelurahan)\s+/i, '').trim())
+    );
+    const firstColLabel = isCategoryRows ? 'Kelompok / Kategori' : 'Desa / Kelurahan';
+
+    thead.innerHTML = `
+      <tr>
+        <th class="px-3 py-2.5 border-b border-slate-200 whitespace-nowrap">${firstColLabel}</th>
+        ${cols.map(c => `<th class="px-3 py-2.5 border-b border-slate-200 text-right leading-snug min-w-[100px]">${c.label}</th>`).join('')}
+      </tr>
+    `;
+
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="${cols.length + 1}" class="px-4 py-6 text-center text-slate-400">Tidak ada baris data yang sesuai.</td></tr>`;
+      return;
+    }
+
+    const activeDesaClean = (currentDesa && currentDesa !== 'ALL')
+      ? String(currentDesa).toLowerCase().replace(/^(desa|kelurahan)\s+/i, '').trim()
+      : '';
+
+    tbody.innerHTML = filtered.map((r) => {
+      const rowDesaClean = String(r.desa || '').toLowerCase().replace(/^(desa|kelurahan)\s+/i, '').trim();
+      const isSelected = activeDesaClean && rowDesaClean === activeDesaClean;
+      return `
+        <tr class="${isSelected ? 'bg-emerald-50/90 font-bold text-emerald-950' : 'hover:bg-slate-50'} transition">
+          <td class="px-3 py-2 font-semibold text-slate-900 whitespace-nowrap">${r.desa}</td>
+          ${cols.map(c => `<td class="px-3 py-2 text-right tabular-nums whitespace-nowrap">${formatDetailCellValue(r.values ? r.values[c.col] : '')}</td>`).join('')}
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function exportDetailTableCsv() {
+    if (!currentRealTableData || !Array.isArray(currentRealTableData.columns)) return;
+    const cols = currentRealTableData.columns;
+    const allRows = currentRealTableData.all_rows || currentRealTableData.kecamatan_rows || [];
+    const isAllKec = !currentKecamatan || currentKecamatan === 'ALL';
+    const cleanTargetKec = (currentKecamatan || '').toLowerCase().replace(/[\s_-]+/g, '');
+    const filtered = allRows.filter(r => {
+      if (!r || !r.desa || r.is_total) return false;
+      if (!isAllKec) {
+        const rKec = String(r.kecamatan || '').toLowerCase().replace(/[\s_-]+/g, '');
+        if (rKec && rKec !== cleanTargetKec) return false;
+      }
+      return true;
+    });
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const header = ['Desa / Kelompok', ...cols.map(c => c.label)].map(esc).join(',');
+    const lines = filtered.map((r) => [
+      r.desa,
+      ...cols.map(c => (r.values && r.values[c.col] !== undefined) ? r.values[c.col] : '0')
+    ].map(esc).join(','));
+    const csv = [header, ...lines].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `PODES_${(currentRealTableData.table || 'data').replace(/[^a-zA-Z0-9._-]/g, '_')}.csv`;
+    a.click();
   }
 
   function renderAutoBarChart(rows, activeKec, topic, isVillageActive) {
@@ -5865,6 +6376,8 @@ window.PresisiEngine = (function() {
     selectAnalysisSheet: selectAnalysisSheet,
     selectAnalysisSubColumn: selectAnalysisSubColumn,
     renderSubColumnPills: renderSubColumnPills,
+    renderDetailSheetTable: renderDetailSheetTable,
+    exportDetailTableCsv: exportDetailTableCsv,
     renderSheetPills: renderSheetPills,
     initPodesPortalSelector: initPodesPortalSelector,
     setAnalysisTopic: setAnalysisTopic,

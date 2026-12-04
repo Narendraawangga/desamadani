@@ -2516,5 +2516,6 @@
         <button type="button" id="btnFloatLangID" onclick="window.setPortalLanguage('id')" class="px-2.5 py-1 rounded-full bg-[#3B4D3B] text-white shadow-2xs transition-all cursor-pointer font-bold text-[11px]">ID</button>
         <button type="button" id="btnFloatLangEN" onclick="window.setPortalLanguage('en')" class="px-2.5 py-1 rounded-full text-slate-700 hover:text-[#0b2545] transition-all cursor-pointer font-bold text-[11px]">EN</button>
     </div>
+    @include('partials.descan_brush_transition')
 </body>
 </html>

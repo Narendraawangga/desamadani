@@ -114,7 +114,7 @@ def parse_full_table(z, shared_strings, sname, r_id, rel_map):
     if not title and len(sorted_rows) > 1:
         title_row = sorted_rows[1]
         title = cell_map.get((title_row, 'A'), '')
-    title = str(title).replace('\n', ' ').strip()
+    title = re.sub(r'\s+', ' ', str(title)).strip()
 
     # Find data start row: where Column A has RANTEANGIN
     data_start_row = None
@@ -155,7 +155,8 @@ def parse_full_table(z, shared_strings, sname, r_id, rel_map):
             hv = merged_cell_map.get((r_num, c))
             if hv is None:
                 continue
-            hv_str = str(hv).replace('\n', ' ').strip()
+            hv_str = re.sub(r'\s{4,}.*$', '', str(hv).replace('\n', ' ').strip())
+            hv_str = re.sub(r'\s+', ' ', hv_str).strip()
             if not hv_str or (hv_str.startswith('(') and hv_str.endswith(')')) or hv_str.startswith('['):
                 continue
             if hv_str not in h_parts:
