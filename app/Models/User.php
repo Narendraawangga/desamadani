@@ -64,7 +64,7 @@ class User extends Authenticatable
      */
     public function isAdminBps(): bool
     {
-        return $this->role === 'admin_bps';
+        return in_array($this->role, ['admin_bps', 'bps_admin'], true);
     }
 
     /**

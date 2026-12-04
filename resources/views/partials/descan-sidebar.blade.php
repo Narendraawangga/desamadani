@@ -23,10 +23,10 @@
             <span class="text-[10px] font-semibold opacity-70">Fokus</span>
         </button>
 
-        <button type="button" onclick="switchNavMenu('galeri'); toggleDcSidebar();" id="nav-galeri"
+        <button type="button" onclick="switchNavMenu('berita'); toggleDcSidebar();" id="nav-galeri"
             class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-left">
             <i class="bi bi-newspaper text-sm"></i>
-            <span class="flex-1">Galeri Kegiatan</span>
+            <span class="flex-1">Berita</span>
         </button>
 
         <button type="button" onclick="switchNavMenu('podes'); toggleDcSidebar();" id="nav-podes"
@@ -35,11 +35,22 @@
             <span class="flex-1">Data &amp; PODES</span>
         </button>
 
-        <button type="button" onclick="switchNavMenu('output'); toggleDcSidebar();" id="nav-output"
+        <button type="button" onclick="switchNavMenu('produk', 'publikasi'); toggleDcSidebar();" id="nav-output"
             class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-left">
             <i class="bi bi-file-earmark-text text-sm"></i>
-            <span class="flex-1">Output Desa</span>
+            <span class="flex-1">Produk</span>
         </button>
+        <div class="pl-8 pr-2 space-y-1">
+            <button type="button" onclick="switchNavMenu('produk', 'publikasi'); toggleDcSidebar();" class="w-full text-left px-3 py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-slate-100 hover:text-emerald-800 transition cursor-pointer flex items-center gap-2">
+                <i class="bi bi-journal-bookmark text-xs"></i><span>Publikasi</span>
+            </button>
+            <button type="button" onclick="switchNavMenu('produk', 'tabel'); toggleDcSidebar();" class="w-full text-left px-3 py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-slate-100 hover:text-emerald-800 transition cursor-pointer flex items-center gap-2">
+                <i class="bi bi-table text-xs"></i><span>Tabel (Data Per Dusun)</span>
+            </button>
+            <button type="button" onclick="switchNavMenu('produk', 'infografis'); toggleDcSidebar();" class="w-full text-left px-3 py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-slate-100 hover:text-emerald-800 transition cursor-pointer flex items-center gap-2">
+                <i class="bi bi-file-earmark-richtext text-xs"></i><span>Infografis</span>
+            </button>
+        </div>
 
         <button type="button" onclick="switchNavMenu('lke'); toggleDcSidebar();" id="nav-lke"
             class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-left">

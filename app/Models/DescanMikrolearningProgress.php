@@ -26,6 +26,7 @@ class DescanMikrolearningProgress extends Model
         'unlocked_materi',
         'completed_materials',
         'materi_completed_at',
+        'test_results',
         'updated_by',
     ];
 
@@ -45,6 +46,7 @@ class DescanMikrolearningProgress extends Model
             'unlocked_materi' => 'boolean',
             'completed_materials' => 'array',
             'materi_completed_at' => 'datetime',
+            'test_results' => 'array',
         ];
     }
 
@@ -69,6 +71,7 @@ class DescanMikrolearningProgress extends Model
             'unlocked_materi' => $this->unlocked_materi,
             'completed_materials' => $this->completed_materials ?? [],
             'materi_completed_at' => $this->materi_completed_at?->toIso8601String(),
+            'test_results' => $this->test_results ?? [],
             'updated_by' => $this->updated_by,
         ];
     }

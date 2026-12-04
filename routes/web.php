@@ -61,9 +61,13 @@ Route::get('/api/descan/profil/{desaKey?}', [AdminController::class, 'getDescanP
 Route::get('/api/descan/content/{desaKey?}', [AdminController::class, 'getDescanPublicContent'])->name('descan.api.content');
 Route::post('/api/descan/content/save', [AdminController::class, 'saveDescanPublicContent'])->middleware('auth')->name('descan.api.content.save');
 Route::post('/api/descan/upload-image', [AdminController::class, 'uploadDescanImage'])->middleware('auth')->name('descan.api.upload_image');
+Route::post('/api/descan/produk/upload-file', [AdminController::class, 'uploadDescanProdukFile'])->middleware('auth')->name('descan.api.produk.upload_file');
+Route::post('/api/descan/dusun-table/export-excel', [AdminController::class, 'exportDescanDusunTableExcel'])->name('descan.api.dusun_table.export_excel');
 Route::post('/api/descan/learning/submit', [AdminController::class, 'submitDescanLearningProgress'])->middleware('auth')->name('descan.api.learning.submit');
 Route::post('/api/descan/learning/upload-material', [AdminController::class, 'uploadDescanMaterialFile'])->middleware('auth')->name('descan.api.learning.upload_material');
 Route::get('/api/descan/galeri', [AdminController::class, 'getDescanGaleriApi'])->name('descan.api.galeri');
+Route::post('/api/descan/galeri/save', [AdminController::class, 'saveDescanPortalGaleri'])->middleware('auth')->name('descan.api.galeri.save');
+Route::delete('/api/descan/galeri/{id}', [AdminController::class, 'deleteDescanPortalGaleri'])->middleware('auth')->name('descan.api.galeri.delete');
 
 // Web Utama: Portal Satu Data, WebGIS & Analitik Kemandirian Desa Madani Kolaka Utara (5 Halaman Modular)
 Route::get('/portal', function () {

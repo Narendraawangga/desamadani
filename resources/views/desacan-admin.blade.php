@@ -131,6 +131,7 @@
 
     $authAdminUser = \Illuminate\Support\Facades\Auth::user();
     $isVillageOperator = !empty($lockedDesaSlug ?? null) && isset($desaList[$lockedDesaSlug]);
+    $isMasterBpsAdmin = $authAdminUser instanceof \App\Models\User && $authAdminUser->isAdminBps();
     $activeDesaInfo = $isVillageOperator ? $desaList[$lockedDesaSlug] : null;
     $displayUserName = $authAdminUser?->name ?? ($isVillageOperator ? ('Operator ' . $activeDesaInfo['nama']) : 'Administrator BPS');
     $displayUserEmail = $authAdminUser?->email ?? ($isVillageOperator ? ("admin.{$lockedDesaSlug}@descan.bps.go.id") : 'admin.bps@descan.bps.go.id');
@@ -366,7 +367,7 @@
                 <div class="flex items-center gap-2.5 min-w-0">
                     <span class="nav-ico"><i class="bi bi-newspaper"></i></span>
                     <div class="truncate">
-                        <div class="leading-tight">Galeri Kegiatan</div>
+                        <div class="leading-tight">Berita</div>
                         <div class="text-[10px] opacity-75 font-normal truncate">Berita &amp; dokumentasi desa</div>
                     </div>
                 </div>
@@ -388,8 +389,8 @@
                 <div class="flex items-center gap-2.5 min-w-0">
                     <span class="nav-ico"><i class="bi bi-folder-check"></i></span>
                     <div class="truncate">
-                        <div class="leading-tight">Output Desa</div>
-                        <div class="text-[10px] opacity-75 font-normal truncate">Profil, Monografi, Tabel &amp; Leaflet</div>
+                        <div class="leading-tight">Produk</div>
+                        <div class="text-[10px] opacity-75 font-normal truncate">Publikasi, Tabel PODES &amp; Infografis</div>
                     </div>
                 </div>
             </button>
@@ -1125,6 +1126,7 @@
                                     class="w-full h-full" 
                                     src="https://www.youtube.com/embed/RXV4X0cOIA0?enablejsapi=1&rel=0" 
                                     title="Video Microlearning Desa Cantik BPS Kolaka Utara" 
+                                    referrerpolicy="strict-origin-when-cross-origin"
                                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
                                     allowfullscreen>
                             </iframe>
@@ -1160,7 +1162,7 @@
                             <div onclick="selectMasterVideo(0)" id="masterPlayItem-0" class="p-3 rounded-xl bg-[#EFF6FF] border-2 border-[#1A75BB] text-slate-900 cursor-pointer transition shadow-2xs">
                                 <div class="flex items-center justify-between text-[10px] font-bold text-[#1A75BB]">
                                     <span>SERI 1 (SEDANG DIPUTAR)</span>
-                                    <span>4 Menit</span>
+                                    <span>Tonton Penuh</span>
                                 </div>
                                 <div class="font-bold text-xs mt-0.5">1. Profil &amp; Pengenalan Desa Cantik</div>
                                 <div class="text-[11px] text-slate-500 mt-0.5">BPS Kabupaten Kolaka Utara</div>
@@ -1170,7 +1172,7 @@
                             <div onclick="selectMasterVideo(1)" id="masterPlayItem-1" class="p-3 rounded-xl bg-white border border-[#BFDBFE] hover:border-[#2563EB] text-slate-900 cursor-pointer transition shadow-2xs">
                                 <div class="flex items-center justify-between text-[10px] font-bold text-slate-500">
                                     <span>SERI 2</span>
-                                    <span>6 Menit</span>
+                                    <span>Tonton Penuh</span>
                                 </div>
                                 <div class="font-bold text-xs mt-0.5">2. Konsep Dasar Statistik Sektoral</div>
                                 <div class="text-[11px] text-slate-500 mt-0.5">Standarisasi Metadata &amp; Variabel</div>
@@ -1180,7 +1182,7 @@
                             <div onclick="selectMasterVideo(2)" id="masterPlayItem-2" class="p-3 rounded-xl bg-white border border-[#BFDBFE] hover:border-[#2563EB] text-slate-900 cursor-pointer transition shadow-2xs">
                                 <div class="flex items-center justify-between text-[10px] font-bold text-slate-500">
                                     <span>SERI 3</span>
-                                    <span>8 Menit</span>
+                                    <span>Tonton Penuh</span>
                                 </div>
                                 <div class="font-bold text-xs mt-0.5">3. Tata Cara Pengisian Data PODES 2025</div>
                                 <div class="text-[11px] text-slate-500 mt-0.5">9 Instrumen Verifikasi Lapangan</div>
@@ -1190,7 +1192,7 @@
                             <div onclick="selectMasterVideo(3)" id="masterPlayItem-3" class="p-3 rounded-xl bg-white border border-[#BFDBFE] hover:border-[#2563EB] text-slate-900 cursor-pointer transition shadow-2xs">
                                 <div class="flex items-center justify-between text-[10px] font-bold text-slate-500">
                                     <span>SERI 4</span>
-                                    <span>7 Menit</span>
+                                    <span>Tonton Penuh</span>
                                 </div>
                                 <div class="font-bold text-xs mt-0.5">4. Praktik Pengolahan Excel &amp; Grafik</div>
                                 <div class="text-[11px] text-slate-500 mt-0.5">Rumus Analitik &amp; Visualisasi</div>
@@ -1356,13 +1358,53 @@
                                             </label>
                                         </div>
                                     </div>
-                                    <div class="h-24 rounded-xl overflow-hidden border border-slate-300 bg-slate-200">
-                                        <img id="admProfHeroImgPreview" src="/images/desa/kamisi.jpg" alt="Preview Hero" class="w-full h-full object-cover">
+                                    <div class="h-32 sm:h-36 rounded-xl overflow-hidden border border-[#BFDBFE] bg-white flex items-center justify-center p-1.5">
+                                        <img id="admProfHeroImgPreview" src="/images/desa/kamisi.jpg" alt="Preview Hero" class="max-w-full max-h-full w-auto h-auto object-contain rounded-lg">
                                     </div>
                                 </div>
                                 <div class="md:col-span-2">
                                     <label class="block font-bold text-slate-700 mb-1">Deskripsi Singkat Hero Desa</label>
                                     <textarea id="admProfIntro" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-medium"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BLOK A2: TENTANG DESA BINAAN -->
+                        <div class="p-4 sm:p-5 rounded-2xl bg-[#F1F6FA] border border-[#BFDBFE] space-y-4">
+                            <div class="font-extrabold text-sm text-[#1A75BB] flex items-center gap-2">
+                                <i class="bi bi-card-heading"></i>
+                                <span>Section 1B: Tentang Desa Binaan (Foto &amp; Teks Terpisah dari Hero)</span>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block font-bold text-slate-700 mb-1">Subjudul Bagian Tentang</label>
+                                    <input type="text" id="admProfAboutTagline" placeholder="Tentang Desa Binaan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
+                                </div>
+                                <div>
+                                    <label class="block font-bold text-slate-700 mb-1">Judul Bagian Tentang</label>
+                                    <input type="text" id="admProfAboutHeading" placeholder="Mengenal Lebih Dekat Desa ..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
+                                </div>
+                                <div>
+                                    <label class="block font-bold text-slate-700 mb-1">Badge Status DESCAN (di Foto)</label>
+                                    <input type="text" id="admProfAboutStatus" placeholder="Mandiri" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
+                                </div>
+                                <div class="md:col-span-2 space-y-2">
+                                    <label class="block font-bold text-slate-700">Foto Khusus Bagian Tentang Desa Binaan</label>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <input type="text" id="admProfAboutImg" oninput="document.getElementById('admProfAboutImgPreview').src = this.value || document.getElementById('admProfHeroImg')?.value || '/images/desa/kamisi.jpg'" placeholder="URL Foto Tentang Desa (terpisah dari Hero)" class="flex-1 min-w-[200px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-mono">
+                                        <label class="px-3.5 py-2.5 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold cursor-pointer inline-flex items-center gap-1.5 shrink-0 transition">
+                                            <i class="bi bi-images"></i>
+                                            <span>Unggah Foto</span>
+                                            <input type="file" accept="image/*" class="hidden" onchange="uploadDescanAdminImage(this, 'admProfAboutImg', 'admProfAboutImgPreview')">
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="h-32 sm:h-36 rounded-xl overflow-hidden border border-[#BFDBFE] bg-white flex items-center justify-center p-1.5">
+                                    <img id="admProfAboutImgPreview" src="/images/desa/kamisi.jpg" alt="Preview Tentang Desa" class="max-w-full max-h-full w-auto h-auto object-contain rounded-lg">
+                                </div>
+                                <div class="md:col-span-3">
+                                    <label class="block font-bold text-slate-700 mb-1">Deskripsi Tentang Desa Binaan (Terpisah dari Hero)</label>
+                                    <textarea id="admProfAboutDesc" rows="2" placeholder="Tuliskan profil lengkap atau gambaran khusus desa binaan..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-medium"></textarea>
                                 </div>
                             </div>
                         </div>
@@ -1395,13 +1437,64 @@
                             <div id="admProfPlacesContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
                         </div>
 
-                        <!-- BLOK C: 4 KEUNGGULAN UTAMA DESA -->
+                        <!-- BLOK C: KEUNGGULAN UTAMA DESA (MINIMAL 2, MAKSIMAL 4) -->
                         <div class="p-4 sm:p-5 rounded-2xl bg-[#F1F6FA] border border-[#BFDBFE] space-y-4">
-                            <div class="font-extrabold text-sm text-[#1A75BB] flex items-center gap-2">
-                                <i class="bi bi-stars"></i>
-                                <span>Section 2B: 4 Keunggulan Utama Desa</span>
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="font-extrabold text-sm text-[#1A75BB] flex items-center gap-2">
+                                    <i class="bi bi-stars"></i>
+                                    <span id="admProfKeunggulanHeading">Section 2B: Keunggulan Utama Desa (4/4)</span>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="text-[11px] font-semibold text-slate-500">Minimal 2, maksimal 4 keunggulan</span>
+                                    <button type="button" id="btnAddAdminKeunggulan" onclick="addAdminKeunggulanItem()" class="px-3 py-1.5 rounded-xl bg-[#1A75BB] hover:bg-[#125488] disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition">
+                                        <i class="bi bi-plus-circle"></i>
+                                        <span>Tambah Keunggulan</span>
+                                    </button>
+                                </div>
                             </div>
                             <div id="admProfKeunggulanContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                        </div>
+
+                        <!-- BLOK C2: DESKRIPSI KARTU UMKM & ALUR PEMBINAAN DESA CANTIK (01-04) -->
+                        <div class="p-4 sm:p-5 rounded-2xl bg-[#F1F6FA] border border-[#BFDBFE] space-y-4">
+                            <div class="font-extrabold text-sm text-[#1A75BB] flex items-center gap-2">
+                                <i class="bi bi-diagram-3-fill"></i>
+                                <span>Section 2C: Deskripsi Kartu UMKM &amp; Alur Pembinaan (01–04)</span>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="block font-bold text-slate-700">Deskripsi 3 Kartu Potensi Ekonomi &amp; UMKM</label>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                    <div>
+                                        <span class="text-[10px] font-bold text-slate-500 block mb-1">Kartu 1: Komoditas Unggulan</span>
+                                        <textarea id="admProfUmkmDesc0" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-[11px]"></textarea>
+                                    </div>
+                                    <div>
+                                        <span class="text-[10px] font-bold text-slate-500 block mb-1">Kartu 2: Industri Mikro &amp; Kecil</span>
+                                        <textarea id="admProfUmkmDesc1" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-[11px]"></textarea>
+                                    </div>
+                                    <div>
+                                        <span class="text-[10px] font-bold text-slate-500 block mb-1">Kartu 3: Kelembagaan &amp; BUMDes</span>
+                                        <textarea id="admProfUmkmDesc2" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-[11px]"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="pt-3 border-t border-[#BFDBFE] space-y-3">
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                    <div>
+                                        <label class="block font-bold text-slate-700 mb-1">Subjudul Alur Pembinaan</label>
+                                        <input type="text" id="admProfPembinaanTagline" placeholder="Tahapan Program" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                                    </div>
+                                    <div>
+                                        <label class="block font-bold text-slate-700 mb-1">Judul Alur Pembinaan</label>
+                                        <input type="text" id="admProfPembinaanHeading" placeholder="Alur Pembinaan &amp; Satu Data Desa" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                                    </div>
+                                    <div>
+                                        <label class="block font-bold text-slate-700 mb-1">Keterangan Alur</label>
+                                        <input type="text" id="admProfPembinaanSubtext" placeholder="Klik salah satu tahapan..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                                    </div>
+                                </div>
+                                <div id="admProfPembinaanStepsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                            </div>
                         </div>
 
                         <!-- BLOK D: DATA UTAMA, UMKM & GRAFIK USIA -->
@@ -1451,24 +1544,48 @@
                                     <input type="number" id="admProfBumdes" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
                                 </div>
                             </div>
-                            <div class="pt-2 border-t border-[#BFDBFE]">
-                                <label class="block font-bold text-slate-700 mb-2">Komposisi Kelompok Usia Grafik Donut (%)</label>
-                                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                            <div class="pt-2 border-t border-[#BFDBFE] space-y-4">
+                                <div>
+                                    <label class="block font-bold text-slate-700 mb-2">Komposisi Kelompok Usia Grafik Donut (%)</label>
+                                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                                        <div>
+                                            <span class="text-[10px] font-bold text-slate-500 block mb-1">Anak (0–14) %</span>
+                                            <input type="number" id="admProfUsia0" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                                        </div>
+                                        <div>
+                                            <span class="text-[10px] font-bold text-slate-500 block mb-1">Produktif (15–49) %</span>
+                                            <input type="number" id="admProfUsia1" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                                        </div>
+                                        <div>
+                                            <span class="text-[10px] font-bold text-slate-500 block mb-1">Pra-Lansia (50–64) %</span>
+                                            <input type="number" id="admProfUsia2" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                                        </div>
+                                        <div>
+                                            <span class="text-[10px] font-bold text-slate-500 block mb-1">Lansia (65+) %</span>
+                                            <input type="number" id="admProfUsia3" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-[#BFDBFE]">
                                     <div>
-                                        <span class="text-[10px] font-bold text-slate-500 block mb-1">Anak (0–14) %</span>
-                                        <input type="number" id="admProfUsia0" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                                        <span class="text-[10px] font-bold text-slate-500 block mb-1">Jumlah Penduduk Laki-laki (Grafik Jenis Kelamin)</span>
+                                        <input type="number" id="admProfGenderMale" placeholder="Kosongkan untuk hitung otomatis" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
                                     </div>
                                     <div>
-                                        <span class="text-[10px] font-bold text-slate-500 block mb-1">Produktif (15–49) %</span>
-                                        <input type="number" id="admProfUsia1" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                                        <span class="text-[10px] font-bold text-slate-500 block mb-1">Jumlah Penduduk Perempuan (Grafik Jenis Kelamin)</span>
+                                        <input type="number" id="admProfGenderFemale" placeholder="Kosongkan untuk hitung otomatis" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
                                     </div>
-                                    <div>
-                                        <span class="text-[10px] font-bold text-slate-500 block mb-1">Pra-Lansia (50–64) %</span>
-                                        <input type="number" id="admProfUsia2" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                                </div>
+
+                                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2 border-t border-[#BFDBFE]">
+                                    <div class="space-y-2">
+                                        <label class="block font-bold text-slate-700">Grafik Batang: Mata Pencaharian (%)</label>
+                                        <div id="admProfJobsChartContainer" class="space-y-2"></div>
                                     </div>
-                                    <div>
-                                        <span class="text-[10px] font-bold text-slate-500 block mb-1">Lansia (65+) %</span>
-                                        <input type="number" id="admProfUsia3" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                                    <div class="space-y-2">
+                                        <label class="block font-bold text-slate-700">Grafik Batang: Tingkat Pendidikan (Jumlah Warga)</label>
+                                        <div id="admProfEduChartContainer" class="space-y-2"></div>
                                     </div>
                                 </div>
                             </div>
@@ -1503,10 +1620,49 @@
                                     </div>
                                 </div>
                             </div>
-                            <div id="admProfVideoPlayerBox" class="w-full max-w-3xl aspect-video rounded-2xl overflow-hidden border border-[#BFDBFE] bg-slate-900 flex items-center justify-center text-slate-400 text-xs font-semibold">
+                            <div id="admProfVideoPlayerBox" class="w-full max-w-5xl mx-auto aspect-video rounded-2xl overflow-hidden border border-[#BFDBFE] bg-slate-900 flex items-center justify-center text-slate-400 text-xs font-semibold">
                                 <div class="text-center px-4 space-y-1.5">
                                     <i class="bi bi-play-circle text-3xl text-white/50 block"></i>
                                     <p>Tempel link video di atas lalu klik <strong class="text-white">Putar Video</strong> untuk memutar langsung di halaman ini.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BLOK F: BANNER CTA BAWAH & KONTAK FOOTER DESA -->
+                        <div class="p-4 sm:p-5 rounded-2xl bg-[#F1F6FA] border border-[#BFDBFE] space-y-4">
+                            <div class="font-extrabold text-sm text-[#1A75BB] flex items-center gap-2">
+                                <i class="bi bi-telephone-inbound-fill"></i>
+                                <span>Section 5: Banner CTA Bawah &amp; Detail Kontak Footer Desa</span>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block font-bold text-slate-700 mb-1">Tagline Banner CTA Bawah</label>
+                                    <input type="text" id="admProfCtaTagline" placeholder="Satu Data Desa Cantik" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block font-bold text-slate-700 mb-1">Judul Banner CTA Bawah</label>
+                                    <input type="text" id="admProfCtaTitle" placeholder="Siap Mengakses Monografi &amp; Output Statistik Desa?" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
+                                </div>
+                                <div class="md:col-span-2 space-y-2">
+                                    <label class="block font-bold text-slate-700">Foto Latar Banner CTA Bawah (Terpisah dari Hero)</label>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <input type="text" id="admProfCtaImg" oninput="document.getElementById('admProfCtaImgPreview').src = this.value || document.getElementById('admProfHeroImg')?.value || '/images/desa/kamisi.jpg'" placeholder="URL Foto Banner CTA Bawah" class="flex-1 min-w-[200px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-mono">
+                                        <label class="px-3.5 py-2.5 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold cursor-pointer inline-flex items-center gap-1.5 shrink-0 transition">
+                                            <i class="bi bi-images"></i>
+                                            <span>Unggah Foto</span>
+                                            <input type="file" accept="image/*" class="hidden" onchange="uploadDescanAdminImage(this, 'admProfCtaImg', 'admProfCtaImgPreview')">
+                                        </label>
+                                    </div>
+                                    <textarea id="admProfCtaDesc" rows="2" placeholder="Deskripsi banner ajakan bawah..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-medium"></textarea>
+                                </div>
+                                <div class="h-32 sm:h-36 rounded-xl overflow-hidden border border-[#BFDBFE] bg-white flex items-center justify-center p-1.5">
+                                    <img id="admProfCtaImgPreview" src="/images/desa/kamisi.jpg" alt="Preview Banner CTA" class="max-w-full max-h-full w-auto h-auto object-contain rounded-lg">
+                                </div>
+                            </div>
+                            <div class="pt-3 border-t border-[#BFDBFE] grid grid-cols-1 gap-3">
+                                <div>
+                                    <label class="block font-bold text-slate-700 mb-1">Alamat Lengkap Kantor Desa (Footer)</label>
+                                    <input type="text" id="admProfFooterAddress" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-medium">
                                 </div>
                             </div>
                         </div>
@@ -1524,28 +1680,152 @@
             <!-- EDITOR KONTEN HALAMAN PUBLIK: 2. GALERI KEGIATAN                    -->
             <!-- =================================================================== -->
             <div id="masterTabContent-galeri" class="hidden space-y-6">
+                <!-- BLOK A: GALERI DOKUMENTASI & POTENSI DESA CANTIK (/descan - PER SUB JUDUL & DATABASE) -->
                 <div class="bg-white rounded-3xl p-6 border border-[#BFDBFE] shadow-2xs space-y-5">
                     <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
                         <div>
-                            <h3 class="text-lg font-black text-slate-900">2. Editor Galeri &amp; Berita Kegiatan Desa</h3>
-                            <p class="text-xs text-slate-500">Tambah atau hapus laporan/berita kegiatan yang tampil di halaman publik <strong>Galeri</strong>.</p>
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#156EB6] font-extrabold text-[10px] uppercase tracking-wider mb-1">
+                                <i class="bi bi-database-check"></i> Terintegrasi Database &amp; Halaman Berita Publik
+                            </div>
+                            <h3 class="text-lg font-black text-slate-900">Upload Foto Berita Sesuai Sub Judul</h3>
+                            <p class="text-xs text-slate-500">Pilih sub judul kategori (<strong>Pembinaan BPS</strong>, <strong>Potensi &amp; Kakao</strong>, <strong>Pesona Bahari &amp; Alam</strong>, <strong>Pelayanan Desa</strong>) lalu unggah gambar langsung ke database.</p>
+                        </div>
+                        <a href="/descan" target="_blank" class="px-3.5 py-2 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0 transition">
+                            <i class="bi bi-box-arrow-up-right"></i>
+                            <span>Lihat Portal Berita</span>
+                        </a>
+                    </div>
+
+                    <!-- Filter Sub Judul -->
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <button type="button" onclick="selectPortalGaleriSubjudul('all')" id="portalGalTabBtn-all" class="portal-gal-sub-btn px-3.5 py-2 rounded-xl font-bold bg-[#1A75BB] text-white cursor-pointer">
+                            Semua Foto (<span id="portalGalCountAll">0</span>)
+                        </button>
+                        <button type="button" onclick="selectPortalGaleriSubjudul('pembinaan')" id="portalGalTabBtn-pembinaan" class="portal-gal-sub-btn px-3.5 py-2 rounded-xl font-bold bg-[#F1F6FA] text-slate-700 border border-[#BFDBFE] cursor-pointer">
+                            Pembinaan BPS (<span id="portalGalCount-pembinaan">0</span>)
+                        </button>
+                        <button type="button" onclick="selectPortalGaleriSubjudul('potensi')" id="portalGalTabBtn-potensi" class="portal-gal-sub-btn px-3.5 py-2 rounded-xl font-bold bg-[#F1F6FA] text-slate-700 border border-[#BFDBFE] cursor-pointer">
+                            Potensi &amp; Kakao (<span id="portalGalCount-potensi">0</span>)
+                        </button>
+                        <button type="button" onclick="selectPortalGaleriSubjudul('bahari')" id="portalGalTabBtn-bahari" class="portal-gal-sub-btn px-3.5 py-2 rounded-xl font-bold bg-[#F1F6FA] text-slate-700 border border-[#BFDBFE] cursor-pointer">
+                            Pesona Bahari &amp; Alam (<span id="portalGalCount-bahari">0</span>)
+                        </button>
+                        <button type="button" onclick="selectPortalGaleriSubjudul('pelayanan')" id="portalGalTabBtn-pelayanan" class="portal-gal-sub-btn px-3.5 py-2 rounded-xl font-bold bg-[#F1F6FA] text-slate-700 border border-[#BFDBFE] cursor-pointer">
+                            Pelayanan Desa (<span id="portalGalCount-pelayanan">0</span>)
+                        </button>
+                    </div>
+
+                    <!-- Form Upload Gambar Sesuai Sub Judul -->
+                    <form id="portalGaleriUploadForm" onsubmit="savePortalDescanGaleriForm(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs bg-[#F1F6FA] p-4 sm:p-5 rounded-2xl border border-[#BFDBFE]">
+                        <input type="hidden" id="portalGalEditId" value="">
+                        <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-2">
+                            <span id="portalGalFormModeLabel" class="font-extrabold text-[#156EB6]">Upload Foto Baru ke Sub Judul: Pembinaan BPS</span>
+                            <button type="button" id="portalGalCancelEditBtn" onclick="resetPortalDescanGaleriForm()" class="hidden px-3 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold cursor-pointer">
+                                Batal Edit
+                            </button>
+                        </div>
+
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Sub Judul / Kategori</label>
+                            <select id="portalGalCat" onchange="onPortalGalCatSelectChanged(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold" required>
+                                <option value="pembinaan">Pembinaan BPS</option>
+                                <option value="potensi">Potensi &amp; Kakao</option>
+                                <option value="bahari">Pesona Bahari &amp; Alam</option>
+                                <option value="pelayanan">Pelayanan Desa</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Desa / Wilayah</label>
+                            @if($isVillageOperator)
+                                <input type="text" id="portalGalDesa" value="{{ $activeDesaInfo['nama'] }}" readonly class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-100 font-semibold text-slate-700">
+                                <input type="hidden" id="portalGalDesaKey" value="{{ $lockedDesaSlug }}">
+                            @else
+                                <select id="portalGalDesa" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold" required>
+                                    <option value="Desa Kamisi">Desa Kamisi (Kodeoha)</option>
+                                    <option value="Desa Koroha">Desa Koroha (Kodeoha)</option>
+                                    <option value="Kel. Mala-Mala">Kel. Mala-Mala (Kodeoha)</option>
+                                    <option value="Desa Lapolu">Desa Lapolu (Tiwu)</option>
+                                    <option value="Desa Tanggeawo">Desa Tanggeawo (Tiwu)</option>
+                                    <option value="Desa Mattiro Bulu">Desa Mattiro Bulu (Tiwu)</option>
+                                    <option value="Kec. Kodeoha">Kec. Kodeoha</option>
+                                    <option value="Kec. Tiwu">Kec. Tiwu</option>
+                                    <option value="Kolaka Utara">Kab. Kolaka Utara</option>
+                                </select>
+                                <input type="hidden" id="portalGalDesaKey" value="">
+                            @endif
+                        </div>
+
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Judul Foto / Dokumentasi</label>
+                            <input type="text" id="portalGalTitle" required placeholder="Contoh: Pelatihan Literasi Statistik Desa" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                        </div>
+
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Label Badge (Opsional)</label>
+                            <input type="text" id="portalGalBadge" placeholder="Otomatis mengikuti nama sub judul jika dikosongkan" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                        </div>
+
+                        <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-3 items-center">
+                            <div class="md:col-span-2 space-y-2">
+                                <label class="block font-bold text-slate-700">Upload File Gambar atau Isi URL Foto</label>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <label class="px-3.5 py-2 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold cursor-pointer inline-flex items-center gap-1.5 shrink-0 transition">
+                                        <i class="bi bi-cloud-arrow-up-fill"></i>
+                                        <span>Upload Gambar dari Perangkat</span>
+                                        <input type="file" id="portalGalImgFile" accept="image/*" class="hidden" onchange="previewPortalGaleriUploadFile(this)">
+                                    </label>
+                                    <span id="portalGalFileNameLabel" class="text-[11px] font-semibold text-slate-600">Belum ada file dipilih</span>
+                                </div>
+                                <input type="text" id="portalGalImgUrl" oninput="if(this.value.trim()) document.getElementById('portalGalImgPreview').src = this.value.trim()" placeholder="Atau tempel URL / path gambar (/images/desa/...)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono">
+                            </div>
+                            <div class="h-36 sm:h-40 rounded-xl overflow-hidden border border-[#BFDBFE] bg-white flex items-center justify-center p-1.5">
+                                <img id="portalGalImgPreview" src="/images/desa/{{ $isVillageOperator ? $lockedDesaSlug : 'kamisi' }}.jpg" alt="Preview Upload" class="max-w-full max-h-full w-auto h-auto object-contain rounded-lg">
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label class="block font-bold text-slate-700 mb-1">Deskripsi Singkat Foto</label>
+                            <textarea id="portalGalDesc" rows="2" required placeholder="Jelaskan kegiatan atau potensi desa pada foto ini..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-medium"></textarea>
+                        </div>
+
+                        <div class="md:col-span-2 flex justify-end">
+                            <button type="submit" id="portalGalSubmitBtn" class="px-5 py-2.5 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-xs">
+                                <i class="bi bi-database-add"></i>
+                                <span>Upload &amp; Simpan ke Database</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Grid Daftar Foto Tersimpan Sesuai Sub Judul -->
+                    <div id="portalGaleriGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+                        <div class="col-span-full p-5 rounded-2xl bg-[#F1F6FA] border border-[#BFDBFE] text-center text-slate-500">Memuat foto galeri dari database...</div>
+                    </div>
+                </div>
+
+                <!-- BLOK B: BERITA & KEGIATAN HALAMAN DESA -->
+                <div class="bg-white rounded-3xl p-6 border border-[#BFDBFE] shadow-2xs space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                        <div>
+                            <h3 class="text-lg font-black text-slate-900">2. Editor Berita &amp; Kegiatan Desa</h3>
+                            <p class="text-xs text-slate-500">Tambah atau hapus laporan/berita kegiatan yang tampil di halaman publik <strong>Berita</strong>.</p>
                         </div>
                         <span id="admGaleriDesaBadge" class="px-3 py-1 rounded-full bg-[#EFF6FF] text-[#1A75BB] font-bold text-xs">Desa Kamisi</span>
                     </div>
 
-                    <!-- Pengaturan Tajuk Halaman Galeri Publik -->
+                    <!-- Pengaturan Tajuk Halaman Berita Publik -->
                     <form onsubmit="saveAdminGaleriHeader(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs bg-[#F1F6FA] p-4 rounded-2xl border border-[#BFDBFE]">
                         <div>
-                            <label class="block font-bold text-slate-700 mb-1">Judul Halaman Galeri Publik</label>
+                            <label class="block font-bold text-slate-700 mb-1">Judul Halaman Berita Publik</label>
                             <input type="text" id="admGalHeaderTitle" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
                         </div>
                         <div class="md:col-span-2 flex flex-col sm:flex-row gap-2 sm:items-end">
                             <div class="flex-1">
-                                <label class="block font-bold text-slate-700 mb-1">Subjudul / Keterangan Halaman Galeri</label>
+                                <label class="block font-bold text-slate-700 mb-1">Subjudul / Keterangan Halaman Berita</label>
                                 <input type="text" id="admGalHeaderSub" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-medium">
                             </div>
                             <button type="submit" class="px-4 py-2 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold shrink-0 cursor-pointer">
-                                Simpan Tajuk Galeri
+                                Simpan Tajuk Berita
                             </button>
                         </div>
                     </form>
@@ -1588,8 +1868,8 @@
                                     </label>
                                 </div>
                             </div>
-                            <div class="h-20 rounded-xl overflow-hidden border border-slate-300 bg-slate-200">
-                                <img id="admGalImgPreview" src="/images/desa/kamisi.jpg" alt="Preview Kegiatan" class="w-full h-full object-cover">
+                            <div class="h-36 sm:h-40 rounded-xl overflow-hidden border border-[#BFDBFE] bg-white flex items-center justify-center p-1.5">
+                                <img id="admGalImgPreview" src="/images/desa/kamisi.jpg" alt="Preview Kegiatan" class="max-w-full max-h-full w-auto h-auto object-contain rounded-lg">
                             </div>
                         </div>
                         <div>
@@ -1621,7 +1901,7 @@
             <!-- 3. MIKROLEARNING TERPADU (PRETEST -> VIDEO -> MATERI)               -->
             <!-- =================================================================== -->
             <div id="masterTabContent-mikrolearning" class="hidden space-y-6">
-                @if(!$isVillageOperator)
+                @if($isMasterBpsAdmin)
                 <!-- ROLE A: MASTER ADMIN BPS (PEMBUAT SOAL PRETEST, VIDEO, & MATERI) -->
                 <div class="bg-white rounded-3xl p-6 border border-[#BFDBFE] shadow-2xs space-y-5">
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
@@ -1641,7 +1921,7 @@
                     <!-- 4 Sub-Tab Kelola Modul BPS -->
                     <div class="flex flex-wrap gap-2">
                         <button type="button" onclick="switchBpsMikroSubTab('pretest')" id="bpsMikroTabBtn-pretest" class="bps-mikro-sub-btn px-4 py-2 rounded-xl text-xs font-bold bg-[#1A75BB] text-white cursor-pointer">
-                            1. Soal Pretest (Pilihan Ganda)
+                            1. Daftar Test &amp; Soal (Pilihan Ganda)
                         </button>
                         <button type="button" onclick="switchBpsMikroSubTab('video')" id="bpsMikroTabBtn-video" class="bps-mikro-sub-btn px-4 py-2 rounded-xl text-xs font-bold bg-[#F1F6FA] text-slate-700 border border-[#BFDBFE] cursor-pointer">
                             2. Video Materi
@@ -1654,27 +1934,45 @@
                         </button>
                     </div>
 
-                    <!-- SUB-TAB 1: BUILDER SOAL PRETEST PILIHAN GANDA -->
+                    <!-- SUB-TAB 1: BUILDER MULTI-TEST & SOAL PILIHAN GANDA -->
                     <div id="bpsMikroSubPanel-pretest" class="space-y-4 text-xs">
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 rounded-2xl bg-[#F1F6FA] border border-[#BFDBFE]">
+                        <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-2xl bg-[#F1F6FA] border border-[#BFDBFE]">
+                            <div id="bpsTestsSelectorBar" class="flex flex-wrap items-center gap-2"></div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" id="btnRemoveActiveMikroTest" onclick="removeBpsMikroTest()" class="hidden px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold cursor-pointer inline-flex items-center gap-1">
+                                    <i class="bi bi-trash"></i>
+                                    <span>Hapus Test Ini</span>
+                                </button>
+                                <button type="button" id="btnAddMikroTest" onclick="addBpsMikroTest()" class="px-3.5 py-2 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold cursor-pointer inline-flex items-center gap-1.5">
+                                    <i class="bi bi-plus-circle"></i>
+                                    <span>Tambah Test Baru</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 rounded-2xl bg-[#F1F6FA] border border-[#BFDBFE]">
                             <div class="md:col-span-2">
-                                <label class="block font-bold text-slate-700 mb-1">Judul Evaluasi Pretest</label>
-                                <input type="text" id="admPreTitle" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white font-semibold" value="Evaluasi Pretest Kompetensi Agen Statistik Desa Cantik 2026">
+                                <label class="block font-bold text-slate-700 mb-1">Judul Test / Evaluasi</label>
+                                <input type="text" id="admPreTitle" oninput="syncActiveBpsTestMeta()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white font-semibold" value="Evaluasi Pretest Kompetensi Agen Statistik Desa Cantik 2026">
                             </div>
                             <div>
-                                <label class="block font-bold text-slate-700 mb-1">Nilai Minimal Lulus (Passing Grade)</label>
-                                <input type="number" id="admPrePassing" min="0" max="100" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white font-semibold" value="70">
+                                <label class="block font-bold text-slate-700 mb-1">Jenis / Label Test</label>
+                                <input type="text" id="admPreCategory" oninput="syncActiveBpsTestMeta()" placeholder="Pretest / Post-test / Kuis" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white font-semibold" value="Pretest">
                             </div>
-                            <div class="md:col-span-3">
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Nilai Minimal Lulus (KKM)</label>
+                                <input type="number" id="admPrePassing" min="0" max="100" oninput="syncActiveBpsTestMeta()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white font-semibold" value="70">
+                            </div>
+                            <div class="md:col-span-4">
                                 <label class="block font-bold text-slate-700 mb-1">Instruksi Pengerjaan untuk Admin Desa</label>
-                                <textarea id="admPreDesc" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white font-medium">Kerjakan soal Pretest pilihan ganda terlebih dahulu untuk membuka akses ke Video Materi dan Materi Pembelajaran.</textarea>
+                                <textarea id="admPreDesc" rows="2" oninput="syncActiveBpsTestMeta()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white font-medium">Kerjakan soal Pretest pilihan ganda terlebih dahulu untuk membuka akses ke Video Materi dan Materi Pembelajaran.</textarea>
                             </div>
                         </div>
 
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
                                 <h4 class="text-sm font-extrabold text-slate-900">Daftar Soal Pilihan Ganda (A, B, C, D)</h4>
-                                <p class="text-[11px] text-slate-500">Tambahkan atau ubah soal pilihan ganda beserta kunci jawabannya.</p>
+                                <p class="text-[11px] text-slate-500">Tambahkan atau ubah soal pilihan ganda beserta kunci jawabannya untuk test yang sedang dipilih.</p>
                             </div>
                             <button type="button" id="btnAddPretestQuestion" onclick="addBpsPretestQuestion()" class="px-3.5 py-2 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold cursor-pointer inline-flex items-center gap-1.5">
                                 <i class="bi bi-plus-circle"></i>
@@ -1690,7 +1988,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
                                 <h4 class="text-sm font-extrabold text-slate-900">Daftar Video Materi Pembelajaran</h4>
-                                <p class="text-[11px] text-slate-500">Masukkan judul, tautan video YouTube/MP4, durasi, dan ringkasan materi video.</p>
+                                <p class="text-[11px] text-slate-500">Masukkan judul, tautan video YouTube/MP4, dan ringkasan materi video (video diputar penuh tanpa batas waktu).</p>
                             </div>
                             <button type="button" id="btnAddMikroVideo" onclick="addBpsMikroVideo()" class="px-3.5 py-2 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold cursor-pointer inline-flex items-center gap-1.5">
                                 <i class="bi bi-plus-circle"></i>
@@ -1705,7 +2003,7 @@
                                 <span class="font-bold text-slate-700">Pemutar Preview Video Microlearning</span>
                                 <button type="button" onclick="stopDescanVideoPlayer('admMikroVideoPlayerBox')" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold cursor-pointer">Stop</button>
                             </div>
-                            <div id="admMikroVideoPlayerBox" class="w-full max-w-3xl aspect-video rounded-2xl overflow-hidden border border-[#BFDBFE] bg-slate-900 flex items-center justify-center text-slate-400 text-xs font-semibold">
+                            <div id="admMikroVideoPlayerBox" class="w-full max-w-5xl mx-auto aspect-video rounded-2xl overflow-hidden border border-[#BFDBFE] bg-slate-900 flex items-center justify-center text-slate-400 text-xs font-semibold">
                                 <p>Klik tombol <strong class="text-white">Putar</strong> pada salah satu video di atas untuk melihat preview.</p>
                             </div>
                         </div>
@@ -1754,7 +2052,7 @@
                         </div>
                     </div>
                 </div>
-                @else
+                @elseif($isVillageOperator)
                 <!-- ROLE B: ADMIN DESA (MENGERJAKAN PRETEST -> MENONTON VIDEO -> MEMPELAJARI MATERI) -->
                 <div class="bg-white rounded-3xl p-6 border border-[#BFDBFE] shadow-2xs space-y-5">
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
@@ -1797,10 +2095,12 @@
                         </button>
                     </div>
 
-                    <!-- STEP 1 PANEL: ADMIN DESA PRETEST -->
+                    <!-- STEP 1 PANEL: ADMIN DESA TEST & EVALUASI (MENDUKUNG BANYAK TEST) -->
                     <div id="desaStepPanel-pretest" class="space-y-4 text-xs">
+                        <div id="desaTestsSelectorBar" class="hidden flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-[#F1F6FA] border border-[#BFDBFE]"></div>
                         <div class="p-4 rounded-2xl bg-[#F1F6FA] border border-[#BFDBFE] flex flex-wrap items-center justify-between gap-2">
                             <div>
+                                <div id="desaPretestCategoryBadge" class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-[#1A75BB] mb-0.5">Pretest</div>
                                 <h4 id="desaPretestHeaderTitle" class="font-black text-sm text-slate-900">Evaluasi Pretest Kompetensi Agen Statistik</h4>
                                 <p id="desaPretestHeaderDesc" class="text-slate-600 mt-0.5"></p>
                             </div>
@@ -1838,6 +2138,17 @@
                         </div>
 
                         <div id="desaVideoUnlockedArea" class="hidden space-y-4">
+                            <div class="p-3.5 rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] flex flex-wrap items-center justify-between gap-3">
+                                <div class="space-y-0.5">
+                                    <div id="desaVideoProgressBadge" class="font-extrabold text-slate-900">Progres Menonton Video: 0 / 0 video selesai</div>
+                                    <p id="desaVideoProgressHint" class="text-[11px] text-slate-600">Tonton seluruh video sampai selesai untuk membuka otomatis Langkah 3, atau klik tombol konfirmasi di samping.</p>
+                                </div>
+                                <button type="button" id="btnCompleteDesaVideo" onclick="submitDesaVideoWatched()" class="px-4 py-2.5 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold cursor-pointer inline-flex items-center gap-1.5 shrink-0">
+                                    <i class="bi bi-check2-circle"></i>
+                                    <span>Tandai Sudah Menonton &amp; Lanjut ke Materi &rarr;</span>
+                                </button>
+                            </div>
+
                             <div id="desaVideoListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
 
                             <div class="p-3.5 rounded-2xl bg-[#F1F6FA] border border-[#BFDBFE] space-y-2">
@@ -1845,16 +2156,9 @@
                                     <span id="desaActiveVideoTitle" class="font-bold text-slate-800">Pemutar Video Materi BPS</span>
                                     <button type="button" onclick="stopDescanVideoPlayer('desaVideoPlayerBox')" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold cursor-pointer">Stop</button>
                                 </div>
-                                <div id="desaVideoPlayerBox" class="w-full max-w-4xl aspect-video rounded-2xl overflow-hidden border border-[#BFDBFE] bg-slate-900 flex items-center justify-center text-slate-400 text-xs font-semibold">
+                                <div id="desaVideoPlayerBox" class="w-full max-w-5xl mx-auto aspect-video rounded-2xl overflow-hidden border border-[#BFDBFE] bg-slate-900 flex items-center justify-center text-slate-400 text-xs font-semibold">
                                     <p>Klik <strong class="text-white">Tonton Video</strong> pada kartu materi video di atas.</p>
                                 </div>
-                            </div>
-
-                            <div class="flex justify-end">
-                                <button type="button" id="btnCompleteDesaVideo" onclick="submitDesaVideoWatched()" class="px-5 py-2.5 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold cursor-pointer inline-flex items-center gap-1.5">
-                                    <i class="bi bi-check2-circle"></i>
-                                    <span>Tandai Sudah Menonton Video &amp; Lanjut ke Materi &rarr;</span>
-                                </button>
                             </div>
                         </div>
                     </div>
@@ -1881,53 +2185,269 @@
                         </div>
                     </div>
                 </div>
+                @else
+                <!-- NON-MASTER-ADMIN / GUEST: HANYA MASTER ADMIN BPS YANG DAPAT MEMBUAT & MENGEDIT MICROLEARNING -->
+                <div class="bg-white rounded-3xl p-8 border border-[#BFDBFE] shadow-2xs text-center space-y-3">
+                    <div class="w-12 h-12 rounded-2xl bg-[#EFF6FF] text-[#156EB6] mx-auto flex items-center justify-center text-xl border border-[#BFDBFE]">
+                        <i class="bi bi-shield-lock-fill"></i>
+                    </div>
+                    <h3 class="text-base font-black text-slate-900">Akses Pembuatan &amp; Pengeditan Microlearning Terkunci</h3>
+                    <p class="text-xs text-slate-500 max-w-lg mx-auto">
+                        Menu pembuatan maupun pengeditan soal Pretest, Video Materi, dan Materi Pembelajaran hanya dapat diakses oleh role <strong>Master Admin BPS</strong>.
+                    </p>
+                    <div>
+                        <a href="/descan/login" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold text-xs text-decoration-none">
+                            <i class="bi bi-box-arrow-in-right"></i>
+                            <span>Masuk sebagai Master Admin BPS</span>
+                        </a>
+                    </div>
+                </div>
                 @endif
             </div>
 
             <!-- =================================================================== -->
-            <!-- EDITOR KONTEN HALAMAN PUBLIK: 4. OUTPUT (5 SUB-MENU LENGKAP)        -->
+            <!-- EDITOR KONTEN HALAMAN PUBLIK: 4. PRODUK (PUBLIKASI, TABEL, INFOGRAFIS) -->
             <!-- =================================================================== -->
             <div id="masterTabContent-output" class="hidden space-y-6">
                 <div class="bg-white rounded-3xl p-6 border border-[#BFDBFE] shadow-2xs space-y-6">
                     <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
                         <div>
-                            <h3 class="text-lg font-black text-slate-900">4. Editor Output Desa (5 Sub-Menu Publik)</h3>
-                            <p class="text-xs text-slate-500">Di dalam menu <strong>Output</strong> terdapat 5 dokumen luaran: <strong>Profil Desa, Monografi Desa, Tabel Statistik Sektoral, Publikasi Statistik &amp; Indikator Makro, dan Leaflet Infografis</strong>.</p>
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#156EB6] font-extrabold text-[10px] uppercase tracking-wider mb-1">
+                                <i class="bi bi-database-check"></i> Dapat Diinput oleh Master Admin BPS &amp; Admin Desa
+                            </div>
+                            <h3 class="text-lg font-black text-slate-900">4. Produk Desa (Publikasi, Tabel PODES &amp; Infografis)</h3>
+                            <p class="text-xs text-slate-500">Kelola <strong>Publikasi</strong>, input langsung <strong>Data Tabel PODES</strong> per desa, dan unggah <strong>Infografis</strong> agar tampil di dropdown menu <strong>Produk</strong>.</p>
                         </div>
-                        <span id="admOutputDesaBadge" class="px-3 py-1 rounded-full bg-[#EFF6FF] text-[#1A75BB] font-bold text-xs">Desa Kamisi</span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            @if(!$isVillageOperator)
+                            <select id="admOutputDesaSwitch" onchange="onAdminOutputScopeChanged(this.value)" class="px-3 py-1.5 rounded-xl border border-[#BFDBFE] bg-[#F1F6FA] text-xs font-bold text-[#125488]">
+                                <option value="__global__">Semua 6 Desa (Terbitan Master Admin BPS)</option>
+                                <option value="kamisi">Desa Kamisi (Kodeoha)</option>
+                                <option value="koroha">Desa Koroha (Kodeoha)</option>
+                                <option value="malamala">Kelurahan Mala-Mala (Kodeoha)</option>
+                                <option value="lapolu">Desa Lapolu (Tiwu)</option>
+                                <option value="tanggeawo">Desa Tanggeawo (Tiwu)</option>
+                                <option value="mattirobulu">Desa Mattiro Bulu (Tiwu)</option>
+                            </select>
+                            @endif
+                            <span id="admOutputDesaBadge" class="px-3 py-1 rounded-full bg-[#EFF6FF] text-[#1A75BB] font-bold text-xs">Desa Kamisi</span>
+                        </div>
                     </div>
 
-                    <!-- 5 Sub-Menu Pills inside Output -->
+                    <!-- 3 Sub-Menu Pills inside Produk -->
                     <div class="flex flex-wrap gap-2">
-                        <button type="button" onclick="selectAdminOutputSub('profil')" id="outSubBtn-profil" class="out-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1A75BB] text-white cursor-pointer">1. Profil Desa</button>
-                        <button type="button" onclick="selectAdminOutputSub('monografi')" id="outSubBtn-monografi" class="out-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#F1F6FA] text-slate-700 border border-[#BFDBFE] cursor-pointer">2. Monografi Desa</button>
-                        <button type="button" onclick="selectAdminOutputSub('tabel')" id="outSubBtn-tabel" class="out-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#F1F6FA] text-slate-700 border border-[#BFDBFE] cursor-pointer">3. Tabel Statistik Sektoral</button>
-                        <button type="button" onclick="selectAdminOutputSub('statistik')" id="outSubBtn-statistik" class="out-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#F1F6FA] text-slate-700 border border-[#BFDBFE] cursor-pointer">4. Publikasi Statistik Makro</button>
-                        <button type="button" onclick="selectAdminOutputSub('leaflet')" id="outSubBtn-leaflet" class="out-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#F1F6FA] text-slate-700 border border-[#BFDBFE] cursor-pointer">5. Leaflet Infografis</button>
+                        <button type="button" onclick="selectAdminOutputSub('publikasi')" id="outSubBtn-publikasi" class="out-sub-btn px-4 py-2 rounded-xl text-xs font-bold bg-[#1A75BB] text-white cursor-pointer inline-flex items-center gap-1.5">
+                            <i class="bi bi-journal-bookmark-fill"></i>
+                            <span>1. Publikasi</span>
+                        </button>
+                        <button type="button" onclick="selectAdminOutputSub('tabel')" id="outSubBtn-tabel" class="out-sub-btn px-4 py-2 rounded-xl text-xs font-bold bg-[#F1F6FA] text-slate-700 border border-[#BFDBFE] cursor-pointer inline-flex items-center gap-1.5">
+                            <i class="bi bi-table"></i>
+                            <span>2. Tabel (Data Per Dusun)</span>
+                        </button>
+                        <button type="button" onclick="selectAdminOutputSub('infografis')" id="outSubBtn-infografis" class="out-sub-btn px-4 py-2 rounded-xl text-xs font-bold bg-[#F1F6FA] text-slate-700 border border-[#BFDBFE] cursor-pointer inline-flex items-center gap-1.5">
+                            <i class="bi bi-file-earmark-richtext-fill"></i>
+                            <span>3. Infografis</span>
+                        </button>
                     </div>
 
-                    <form onsubmit="saveAdminOutputSubForm(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs bg-[#F1F6FA] p-5 rounded-2xl border border-[#BFDBFE]">
-                        <div>
-                            <label class="block font-bold text-slate-700 mb-1">Judul Dokumen Output</label>
-                            <input type="text" id="admOutTitle" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold" placeholder="Monografi Desa Kamisi 2026">
+                    <!-- SUB-PANEL 1: PUBLIKASI -->
+                    <div id="admProdukSubPanel-publikasi" class="space-y-4 text-xs">
+                        <form onsubmit="saveAdminProdukPublikasiForm(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-[#F1F6FA] p-5 rounded-2xl border border-[#BFDBFE]">
+                            <input type="hidden" id="admPubEditIdx" value="">
+                            <div class="md:col-span-2 flex items-center justify-between">
+                                <span id="admPubFormModeLabel" class="font-extrabold text-[#156EB6]">Tambah Dokumen Publikasi Baru</span>
+                                <button type="button" id="admPubCancelEditBtn" onclick="resetAdminProdukPublikasiForm()" class="hidden px-3 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold cursor-pointer">Batal Edit</button>
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Judul Publikasi</label>
+                                <input type="text" id="admPubTitle" required placeholder="Contoh: Monografi Desa Kamisi 2026" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block font-bold text-slate-700 mb-1">Kategori</label>
+                                    <select id="admPubCategory" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
+                                        <option value="Monografi Desa">Monografi Desa</option>
+                                        <option value="Statistik Makro">Statistik Makro</option>
+                                        <option value="Buku Pedoman">Buku Pedoman</option>
+                                        <option value="Berita Resmi Statistik">Berita Resmi Statistik</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block font-bold text-slate-700 mb-1">Tahun / Edisi</label>
+                                    <input type="text" id="admPubYear" value="2026" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
+                                </div>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block font-bold text-slate-700 mb-1">File Dokumen Publikasi (PDF / Word / Link)</label>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <input type="text" id="admPubFileUrl" placeholder="/uploads/descan_produk/... atau URL dokumen" class="flex-1 min-w-[220px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-mono">
+                                    <label class="px-3.5 py-2.5 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold cursor-pointer inline-flex items-center gap-1.5 shrink-0 transition">
+                                        <i class="bi bi-cloud-upload-fill"></i>
+                                        <span>Unggah File PDF/Dokumen</span>
+                                        <input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx" class="hidden" onchange="uploadDescanProdukAsset(this, 'admPubFileUrl')">
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block font-bold text-slate-700 mb-1">Ringkasan Publikasi</label>
+                                <textarea id="admPubSummary" rows="2" placeholder="Ringkasan isi publikasi atau indikator utama..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-medium"></textarea>
+                            </div>
+                            <div class="md:col-span-2 flex justify-end">
+                                <button type="submit" id="admPubSubmitBtn" class="px-6 py-2.5 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold shadow cursor-pointer">
+                                    + Simpan Publikasi ke Database
+                                </button>
+                            </div>
+                        </form>
+                        <div id="admProdukPublikasiList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                    </div>
+
+                    <!-- SUB-PANEL 2: TABEL (DATA PER DUSUN DINAMIS + LAMPIRAN FILE) -->
+                    <div id="admProdukSubPanel-tabel" class="hidden space-y-5 text-xs">
+                        <form onsubmit="saveAdminDusunTableForm(event)" class="bg-[#F1F6FA] p-5 rounded-2xl border border-[#BFDBFE] space-y-4">
+                            <input type="hidden" id="admDusunEditIdx" value="">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <span id="admDusunFormModeLabel" class="text-sm font-black text-[#156EB6]">Tambah Tabel Data Per Dusun Baru</span>
+                                    <p class="text-[11px] text-slate-600 mt-0.5">Buat judul tabel, atur nama/jumlah kolom Dusun, isi data tiap kategori baris, dan total dihitung otomatis untuk tampilan publik <strong>Produk &rarr; Tabel</strong>.</p>
+                                </div>
+                                <button type="button" id="admDusunCancelEditBtn" onclick="resetAdminDusunTableForm()" class="hidden px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold cursor-pointer">Batal Edit</button>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                                <div class="lg:col-span-2">
+                                    <label class="block font-bold text-slate-700 mb-1">Judul Lengkap Tabel (Header)</label>
+                                    <input type="text" id="admDusunTitle" required placeholder="Contoh: Jumlah Penduduk yang Bekerja Berdasarkan Jenis Pekerjaan di Desa Kamisi, 2026" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
+                                </div>
+                                <div>
+                                    <label class="block font-bold text-slate-700 mb-1">Judul Singkat (Dropdown)</label>
+                                    <input type="text" id="admDusunShortTitle" placeholder="Contoh: Penduduk Menurut Pekerjaan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="block font-bold text-slate-700 mb-1">Kolom Kategori</label>
+                                        <input type="text" id="admDusunRowHeader" oninput="renderAdminDusunBuilderMatrix()" value="Jenis Pekerjaan" placeholder="Jenis Pekerjaan" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
+                                    </div>
+                                    <div>
+                                        <label class="block font-bold text-slate-700 mb-1">Tahun</label>
+                                        <input type="text" id="admDusunYear" value="2026" placeholder="2026" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Pengaturan Kolom Dusun -->
+                            <div class="bg-white p-3.5 rounded-xl border border-[#BFDBFE] space-y-2.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="font-extrabold text-slate-800">Daftar Kolom Dusun</span>
+                                    <button type="button" onclick="addAdminDusunColumn()" class="px-3 py-1.5 rounded-lg bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1A75BB] border border-[#BFDBFE] font-bold cursor-pointer inline-flex items-center gap-1">
+                                        <i class="bi bi-plus-circle"></i><span>+ Tambah Dusun</span>
+                                    </button>
+                                </div>
+                                <div id="admDusunColumnsContainer" class="flex flex-wrap gap-2"></div>
+                            </div>
+
+                            <!-- Tabel Matriks Input Per Dusun -->
+                            <div class="space-y-2.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="font-extrabold text-slate-800">Isian Data Per Dusun &amp; Kalkulasi Total Otomatis</span>
+                                    <button type="button" onclick="addAdminDusunRow()" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold cursor-pointer inline-flex items-center gap-1">
+                                        <i class="bi bi-plus-lg"></i><span>+ Tambah Baris Kategori</span>
+                                    </button>
+                                </div>
+                                <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                                    <table class="w-full text-left text-xs border-collapse">
+                                        <thead id="admDusunMatrixHead" class="bg-[#156EB6] text-white text-[11px] font-bold"></thead>
+                                        <tbody id="admDusunMatrixBody" class="divide-y divide-slate-100"></tbody>
+                                        <tfoot id="admDusunMatrixFoot" class="bg-[#EFF6FF] font-extrabold text-slate-900 border-t-2 border-[#BFDBFE]"></tfoot>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+                                <button type="button" onclick="downloadAdminDusunDraftExcel()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-emerald-800 border border-emerald-300 font-bold cursor-pointer inline-flex items-center gap-1.5">
+                                    <i class="bi bi-file-earmark-excel"></i><span>Download Excel (.xlsx)</span>
+                                </button>
+                                <button type="submit" id="admDusunSubmitBtn" class="px-6 py-2.5 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold shadow cursor-pointer inline-flex items-center gap-1.5">
+                                    <i class="bi bi-save"></i><span>+ Simpan Tabel Data Per Dusun</span>
+                                </button>
+                            </div>
+                        </form>
+
+                        <div class="space-y-2">
+                            <h5 class="font-extrabold text-slate-800">Daftar Tabel Data Per Dusun Tersimpan</h5>
+                            <div id="admProdukDusunTablesList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
                         </div>
-                        <div>
-                            <label class="block font-bold text-slate-700 mb-1">Tautan Unduhan / File URL</label>
-                            <input type="text" id="admOutUrl" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-mono" placeholder="/data/output/monografi_kamisi_2026.pdf">
+
+                        <div class="bg-[#FAFCFF] p-4 rounded-2xl border border-[#BFDBFE] space-y-3">
+                            <h5 class="font-extrabold text-slate-800">Lampiran File Tabel Tambahan (Excel / CSV / PDF - Opsional)</h5>
+                            <form onsubmit="saveAdminProdukTabelFileForm(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <input type="text" id="admTabTitle" required placeholder="Judul File Tabel (cth: Rekap Data Per Dusun 2026)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                                <div class="md:col-span-2 flex flex-wrap items-center gap-2">
+                                    <input type="text" id="admTabFileUrl" required placeholder="/uploads/descan_produk/... atau URL Excel/CSV" class="flex-1 min-w-[180px] px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono">
+                                    <label class="px-3 py-2 rounded-xl bg-white border border-[#BFDBFE] text-[#1A75BB] font-bold cursor-pointer inline-flex items-center gap-1 shrink-0">
+                                        <i class="bi bi-upload"></i><span>Unggah Excel/CSV</span>
+                                        <input type="file" accept=".xls,.xlsx,.csv,.pdf" class="hidden" onchange="uploadDescanProdukAsset(this, 'admTabFileUrl')">
+                                    </label>
+                                    <button type="submit" class="px-4 py-2 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold cursor-pointer shrink-0">+ Tambah Lampiran Tabel</button>
+                                </div>
+                            </form>
+                            <div id="admProdukTabelFilesList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
                         </div>
-                        <div class="md:col-span-2">
-                            <label class="block font-bold text-slate-700 mb-1">Deskripsi Dokumen</label>
-                            <textarea id="admOutDesc" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-medium"></textarea>
-                        </div>
-                        <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-2 pt-1">
-                            <button type="button" onclick="switchDescanMasterTab('podes')" class="px-4 py-2 rounded-xl bg-white border border-[#BFDBFE] text-slate-700 font-bold hover:bg-slate-50 cursor-pointer">
-                                Kelola Data Tabel Monografi PODES &rarr;
-                            </button>
-                            <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold shadow cursor-pointer">
-                                Simpan Output Ini ke Halaman Publik
-                            </button>
-                        </div>
-                    </form>
+                    </div>
+
+                    <!-- SUB-PANEL 3: INFOGRAFIS -->
+                    <div id="admProdukSubPanel-infografis" class="hidden space-y-4 text-xs">
+                        <form onsubmit="saveAdminProdukInfografisForm(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-[#F1F6FA] p-5 rounded-2xl border border-[#BFDBFE]">
+                            <input type="hidden" id="admInfoEditIdx" value="">
+                            <div class="md:col-span-2 flex items-center justify-between">
+                                <span id="admInfoFormModeLabel" class="font-extrabold text-[#156EB6]">Tambah Infografis Baru</span>
+                                <button type="button" id="admInfoCancelEditBtn" onclick="resetAdminProdukInfografisForm()" class="hidden px-3 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold cursor-pointer">Batal Edit</button>
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Judul Infografis</label>
+                                <input type="text" id="admInfoTitle" required placeholder="Contoh: Leaflet Infografis Profil Desa Kamisi 2026" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Kategori Infografis</label>
+                                <select id="admInfoCategory" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
+                                    <option value="Leaflet Lipat Tiga">Leaflet Lipat Tiga</option>
+                                    <option value="Infografis Demografi">Infografis Demografi</option>
+                                    <option value="Infografis Potensi Desa">Infografis Potensi Desa</option>
+                                    <option value="Infografis PODES">Infografis PODES</option>
+                                </select>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="block font-bold text-slate-700">Gambar Pratinjau Infografis (PNG/JPG)</label>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <input type="text" id="admInfoImgUrl" oninput="document.getElementById('admInfoImgPreview').src = this.value || '/images/desa/kamisi.jpg'" placeholder="/uploads/descan/... atau URL gambar" class="flex-1 min-w-[180px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-mono">
+                                    <label class="px-3.5 py-2.5 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold cursor-pointer inline-flex items-center gap-1.5 shrink-0">
+                                        <i class="bi bi-images"></i><span>Unggah Gambar</span>
+                                        <input type="file" accept="image/*" class="hidden" onchange="uploadDescanAdminImage(this, 'admInfoImgUrl', 'admInfoImgPreview')">
+                                    </label>
+                                </div>
+                                <label class="block font-bold text-slate-700 pt-1">File Unduhan Resolusi Tinggi (PDF/PNG - Opsional)</label>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <input type="text" id="admInfoFileUrl" placeholder="/uploads/descan_produk/... (opsional)" class="flex-1 min-w-[180px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-mono">
+                                    <label class="px-3 py-2 rounded-xl bg-white border border-[#BFDBFE] text-[#1A75BB] font-bold cursor-pointer inline-flex items-center gap-1 shrink-0">
+                                        <i class="bi bi-file-earmark-arrow-up"></i><span>Unggah PDF/HD</span>
+                                        <input type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" class="hidden" onchange="uploadDescanProdukAsset(this, 'admInfoFileUrl')">
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="h-44 rounded-xl overflow-hidden border border-[#BFDBFE] bg-white flex items-center justify-center p-2">
+                                <img id="admInfoImgPreview" src="/images/desa/kamisi.jpg" alt="Preview Infografis" class="max-w-full max-h-full w-auto h-auto object-contain rounded-lg">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block font-bold text-slate-700 mb-1">Deskripsi Infografis</label>
+                                <textarea id="admInfoSummary" rows="2" placeholder="Penjelasan singkat isi infografis..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-medium"></textarea>
+                            </div>
+                            <div class="md:col-span-2 flex justify-end">
+                                <button type="submit" id="admInfoSubmitBtn" class="px-6 py-2.5 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold shadow cursor-pointer">
+                                    + Simpan Infografis ke Database
+                                </button>
+                            </div>
+                        </form>
+                        <div id="admProdukInfografisList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                    </div>
                 </div>
             </div>
 
@@ -2096,9 +2616,11 @@
         const TAB_NAMES = {
             'dashboard': 'Dashboard Monitoring',
             'profile': '1. Profile Desa (Halaman Publik)',
-            'galeri': '2. Galeri Kegiatan Desa',
+            'galeri': '2. Berita & Dokumentasi Desa',
+            'berita': '2. Berita & Dokumentasi Desa',
             'mikrolearning': '3. Microlearning (Pretest, Video & Materi)',
-            'output': '4. Output Desa (Profil, Monografi, Tabel, Statistik, Leaflet)',
+            'output': '4. Produk Desa (Publikasi, Tabel PODES & Infografis)',
+            'produk': '4. Produk Desa (Publikasi, Tabel PODES & Infografis)',
             'users': '5. Manajemen Pengguna Desa',
             'desa': 'Supervisi 6 Desa Binaan',
             'podes': 'Verifikasi Data Monografi & PODES',
@@ -2108,6 +2630,16 @@
         };
 
         function switchDescanMasterTab(tabKey) {
+            if (tabKey === 'berita') {
+                tabKey = 'galeri';
+            }
+            if (tabKey === 'produk' || tabKey === 'publikasi' || tabKey === 'tabel' || tabKey === 'infografis') {
+                const sub = ['publikasi', 'tabel', 'infografis'].includes(tabKey) ? tabKey : null;
+                tabKey = 'output';
+                if (sub && typeof selectAdminOutputSub === 'function') {
+                    setTimeout(() => selectAdminOutputSub(sub), 0);
+                }
+            }
             if (tabKey === 'pretest' || tabKey === 'buku') {
                 const sub = tabKey === 'pretest' ? 'pretest' : 'materi';
                 tabKey = 'mikrolearning';
@@ -2240,21 +2772,21 @@
                 tag: "Materi Seri 2",
                 title: "Konsep Dasar Statistik Sektoral",
                 desc: "Prinsip Satu Data Indonesia (SDI), metadata statistik sektoral, dan kodefikasi data baku BPS.",
-                embedId: "tVzS4sM0uG4",
+                embedId: "RXV4X0cOIA0",
                 duration: "6 Menit"
             },
             {
                 tag: "Materi Seri 3",
                 title: "Tata Cara Pengisian Data PODES 2025",
                 desc: "Panduan teknis pengisian 9 instrumen potensi desa, validasi silang data kependudukan dan ekonomi mikro.",
-                embedId: "2nF2Q3g8bNo",
+                embedId: "RXV4X0cOIA0",
                 duration: "8 Menit"
             },
             {
                 tag: "Materi Seri 4",
                 title: "Praktik Pengolahan Data Excel & Visualisasi",
                 desc: "Penggunaan rumus agregasi statistik, pembuatan pivot table, dan perancangan grafik infografis desa.",
-                embedId: "dQw4w9WgXcQ",
+                embedId: "RXV4X0cOIA0",
                 duration: "7 Menit"
             }
         ];
@@ -2342,16 +2874,24 @@
         }
 
         window.LOCKED_ADMIN_DESA = @json($lockedDesaSlug ?? null);
+        window.IS_MASTER_BPS_ADMIN = @json($isMasterBpsAdmin ?? false);
         let activeAdminEditorDesa = window.LOCKED_ADMIN_DESA || 'kamisi';
-        let activeAdminOutputSub = 'profil';
+        let activeAdminOutputSub = 'publikasi';
         let adminPublicContentCache = { global: {}, village: {} };
 
+        const DESCAN_VILLAGE_META = {
+            kamisi: { desa: 'KAMISI', kecamatan: 'KODEOHA', label: 'Desa Kamisi' },
+            koroha: { desa: 'KOROHA', kecamatan: 'KODEOHA', label: 'Desa Koroha' },
+            malamala: { desa: 'MALA-MALA', kecamatan: 'KODEOHA', label: 'Kelurahan Mala-Mala' },
+            lapolu: { desa: 'LAPOLU', kecamatan: 'TIWU', label: 'Desa Lapolu' },
+            tanggeawo: { desa: 'TANGGEAWO', kecamatan: 'TIWU', label: 'Desa Tanggeawo' },
+            mattirobulu: { desa: 'MATTIRO BULU', kecamatan: 'TIWU', label: 'Desa Mattiro Bulu' }
+        };
+
         const DEFAULT_OUTPUT_TEMPLATES = {
-            profil: { title: 'Ringkasan Profil Desa', url: '/descan/menu?desa=__DESA__&menu=dashboard', desc: 'Dokumen ringkasan identitas wilayah, destinasi andalan, keunggulan, dan statistik inti desa.' },
-            monografi: { title: 'Monografi Desa', url: '/data/output/monografi___DESA___2026.pdf', desc: 'Buku komprehensif monografi statistik sektoral desa mencakup demografi, komoditas, dan infrastruktur.' },
-            tabel: { title: 'Tabel Statistik Sektoral', url: '/data/output/tabel___DESA___2026.xlsx', desc: 'Kompilasi 32 matriks tabulasi data sektoral per dusun dengan kode referensi baku.' },
-            statistik: { title: 'Publikasi Statistik & Indikator Makro', url: '/data/output/statistik___DESA___2026.pdf', desc: 'Publikasi analisis indikator makro pembangunan desa, kemiskinan, stunting, dan ketenagakerjaan.' },
-            leaflet: { title: 'Leaflet Infografis Tematik', url: '/data/output/leaflet___DESA___2026.pdf', desc: 'Brosur infografis visual lipat tiga format cetak HD untuk sosialisasi potensi desa.' }
+            monografi: { title: 'Monografi Desa', url: '/data/output/monografi___DESA___2026.pdf', desc: 'Buku komprehensif monografi statistik sektoral desa.' },
+            statistik: { title: 'Publikasi Statistik & Indikator Makro', url: '/data/output/statistik___DESA___2026.pdf', desc: 'Publikasi analisis indikator makro pembangunan desa.' },
+            leaflet: { title: 'Leaflet Infografis Tematik', url: '/data/output/leaflet___DESA___2026.pdf', desc: 'Brosur infografis visual lipat tiga format cetak HD.' }
         };
 
         async function loadAdminPublicContent(desaKey) {
@@ -2402,6 +2942,48 @@
                     setVal('admProfIkm', st.ikm ?? 0);
                     setVal('admProfBumdes', st.bumdes ?? 1);
 
+                    setVal('admProfHeroPortalLabel', v.hero_portal_label || 'Portal Resmi Profil & Satu Data Desa Cantik 2026');
+                    setVal('admProfHeroBadgeLabel', v.hero_badge_label || 'Pembinaan BPS');
+                    setVal('admProfHeroBadgeValue', v.hero_badge_value || '4 Agen Statistik • Modul Lengkap');
+
+                    setVal('admProfAboutTagline', v.about_tagline || 'Tentang Desa Binaan');
+                    setVal('admProfAboutHeading', v.about_heading || ('Mengenal Lebih Dekat ' + (v.title || 'Desa Binaan')));
+                    setVal('admProfAboutStatus', v.about_status || st.status || 'Mandiri');
+                    setVal('admProfAboutImg', v.about_image || v.hero_image || `/images/desa/${activeAdminEditorDesa}.jpg`);
+                    const aboutPrev = document.getElementById('admProfAboutImgPreview');
+                    if (aboutPrev) aboutPrev.src = v.about_image || v.hero_image || `/images/desa/${activeAdminEditorDesa}.jpg`;
+                    setVal('admProfAboutDesc', v.about_desc || v.intro || '');
+
+                    setVal('admProfPembinaanTagline', v.pembinaan_tagline || 'Tahapan Program');
+                    setVal('admProfPembinaanHeading', v.pembinaan_heading || 'Alur Pembinaan & Satu Data Desa');
+                    setVal('admProfPembinaanSubtext', v.pembinaan_subtext || 'Klik salah satu tahapan untuk membuka modul pembinaan melalui portal atau sidebar menu.');
+
+                    const umkmDescs = Array.isArray(v.umkm_descs) ? v.umkm_descs : [];
+                    setVal('admProfUmkmDesc0', umkmDescs[0] || 'Produk perkebunan, pertanian, dan hasil kelautan bernilai ekonomi tinggi yang dikelola masyarakat.');
+                    setVal('admProfUmkmDesc1', umkmDescs[1] || 'Usaha pengolahan pangan, hasil perkebunan, serta kerajinan kreatif rumah tangga warga desa.');
+                    setVal('admProfUmkmDesc2', umkmDescs[2] || 'Penguatan pemasaran produk lokal serta kemudahan layanan usaha desa yang terintegrasi.');
+
+                    setVal('admProfGenderMale', v.gender_male ?? '');
+                    setVal('admProfGenderFemale', v.gender_female ?? '');
+
+                    setVal('admProfCtaTagline', v.cta_tagline || 'Satu Data Desa Cantik');
+                    setVal('admProfCtaTitle', v.cta_title || 'Siap Mengakses Monografi & Output Statistik Desa?');
+                    setVal('admProfCtaDesc', v.cta_desc || 'Unduh dokumen monografi, tabel statistik sektoral, publikasi makro, dan buku pedoman desa binaan.');
+                    setVal('admProfCtaImg', v.cta_image || v.hero_image || `/images/desa/${activeAdminEditorDesa}.jpg`);
+                    const ctaPrev = document.getElementById('admProfCtaImgPreview');
+                    if (ctaPrev) ctaPrev.src = v.cta_image || v.hero_image || `/images/desa/${activeAdminEditorDesa}.jpg`;
+
+                    setVal('admProfFooterAddress', v.footer_address || `Kantor ${v.title || 'Desa'}, Kecamatan ${v.kecamatan || 'Kodeoha'}, Kabupaten Kolaka Utara, Sulawesi Tenggara.`);
+
+                    adminPembinaanStepsState = Array.isArray(v.pembinaan_steps) && v.pembinaan_steps.length ? v.pembinaan_steps.slice(0, 4) : DESCAN_DEFAULT_PEMBINAAN_STEPS.map(x => ({ ...x }));
+                    renderAdminPembinaanStepsEditor();
+
+                    adminJobsChartState = Array.isArray(v.jobs_chart) && v.jobs_chart.length ? v.jobs_chart.map(x => ({ ...x })) : DESCAN_DEFAULT_JOBS_CHART.map(x => ({ ...x }));
+                    renderAdminJobsChartEditor();
+
+                    adminEduChartState = Array.isArray(v.education_chart) && v.education_chart.length ? v.education_chart.map(x => ({ ...x })) : DESCAN_DEFAULT_EDU_CHART.map(x => ({ ...x }));
+                    renderAdminEduChartEditor();
+
                     const usia = Array.isArray(v.usia_chart) && v.usia_chart.length === 4 ? v.usia_chart : [26, 48, 17, 9];
                     usia.forEach((val, idx) => setVal('admProfUsia' + idx, val));
 
@@ -2415,19 +2997,11 @@
                     if (tourismToggle) tourismToggle.checked = hasTourism;
                     toggleAdminTourismSection(hasTourism);
 
-                    // Prefill 4 Keunggulan Utama Desa from current output
-                    const keungCont = document.getElementById('admProfKeunggulanContainer');
-                    if (keungCont && Array.isArray(v.keunggulan)) {
-                        keungCont.innerHTML = v.keunggulan.slice(0, 4).map((k, idx) => `
-                            <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-2">
-                                <div class="grid grid-cols-3 gap-2">
-                                    <input type="text" id="admKeungTag${idx}" value="${(k.tag || '').replace(/"/g, '&quot;')}" placeholder="Tag" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-[11px] font-bold">
-                                    <input type="text" id="admKeungTitle${idx}" value="${(k.title || '').replace(/"/g, '&quot;')}" placeholder="Judul Keunggulan" class="col-span-2 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold">
-                                </div>
-                                <textarea id="admKeungDesc${idx}" rows="2" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-[11px]">${k.desc || ''}</textarea>
-                            </div>
-                        `).join('');
-                    }
+                    // Prefill Keunggulan Utama Desa (min 2, max 4) from current output
+                    adminKeunggulanState = Array.isArray(v.keunggulan) && v.keunggulan.length
+                        ? v.keunggulan.slice(0, 4).map(item => ({ ...item }))
+                        : [];
+                    renderAdminKeunggulanEditor();
                 }
                 if (contRes.ok) {
                     const cJson = await contRes.json();
@@ -2435,6 +3009,8 @@
                     adminLearningProgressCache = cJson.learning_progress || {};
                     adminAllLearningProgressCache = cJson.all_learning_progress || {};
                     renderAdminGaleriList();
+                    const outSwitchEl = document.getElementById('admOutputDesaSwitch');
+                    if (outSwitchEl) outSwitchEl.value = activeAdminOutputScope === '__global__' ? '__global__' : activeAdminEditorDesa;
                     selectAdminOutputSub(activeAdminOutputSub);
                     hydrateUnifiedMikrolearningUI();
                     renderDescanMonitoringDashboard();
@@ -2533,20 +3109,31 @@
         }
 
         function parseDescanVideoLink(rawUrl) {
-            const url = String(rawUrl || '').trim();
+            let url = String(rawUrl || '').trim();
             if (!url) return null;
 
-            // Direct MP4 / WebM / Ogg or local /videos/ file
-            if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url) || url.startsWith('/videos/')) {
-                return { type: 'video', src: url };
+            // Extract src attribute if admin pasted a full <iframe> embed snippet
+            if (url.startsWith('<')) {
+                const iframeSrcMatch = url.match(/src=["']([^"']+)["']/i);
+                if (iframeSrcMatch && iframeSrcMatch[1]) {
+                    url = iframeSrcMatch[1].trim();
+                }
             }
 
-            // YouTube (watch, youtu.be, shorts, live, embed)
-            const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+            // Direct MP4 / WebM / Ogg or local /videos/ file (strip media time-range #t= fragments so full video plays)
+            if (/\.(mp4|webm|ogg|mov)(\?.*)?(#.*)?$/i.test(url) || url.startsWith('/videos/')) {
+                return { type: 'video', src: url.replace(/#t=[^#]*$/i, '') };
+            }
+
+            // YouTube (watch, youtu.be, shorts, live, embed, youtube-nocookie)
+            const ytMatch = url.match(/(?:(?:youtube(?:-nocookie)?\.com)\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
             if (ytMatch && ytMatch[1]) {
+                const originParam = (window.location && /^https?:\/\//i.test(window.location.origin))
+                    ? `&origin=${encodeURIComponent(window.location.origin)}`
+                    : '';
                 return {
                     type: 'iframe',
-                    src: `https://www.youtube.com/embed/${ytMatch[1]}?rel=0&enablejsapi=1`
+                    src: `https://www.youtube.com/embed/${ytMatch[1]}?rel=0&playsinline=1&enablejsapi=1${originParam}`
                 };
             }
 
@@ -2584,6 +3171,14 @@
             }
             if (parsed.type === 'video') {
                 box.innerHTML = `<video src="${parsed.src}" controls ${autoplay ? 'autoplay' : ''} playsinline class="w-full h-full object-contain bg-black"></video>`;
+                const vidEl = box.querySelector('video');
+                if (vidEl && containerId === 'desaVideoPlayerBox') {
+                    vidEl.addEventListener('ended', () => {
+                        if (typeof activeDesaLearningVideoIdx === 'number' && activeDesaLearningVideoIdx >= 0) {
+                            markDesaVideoItemCompleted(activeDesaLearningVideoIdx);
+                        }
+                    });
+                }
                 return;
             }
             let finalSrc = parsed.src;
@@ -2591,7 +3186,15 @@
                 finalSrc += (finalSrc.includes('?') ? '&' : '?') + 'autoplay=1';
             }
             const safeTitle = String(titleLabel || 'Pemutar Video DESCAN').replace(/"/g, '&quot;');
-            box.innerHTML = `<iframe src="${finalSrc}" title="${safeTitle}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+            box.innerHTML = `<iframe src="${finalSrc}" title="${safeTitle}" referrerpolicy="strict-origin-when-cross-origin" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+            const frameEl = box.querySelector('iframe');
+            if (frameEl && containerId === 'desaVideoPlayerBox' && finalSrc.includes('youtube.com/embed/')) {
+                frameEl.addEventListener('load', () => {
+                    try {
+                        frameEl.contentWindow?.postMessage(JSON.stringify({ event: 'listening' }), '*');
+                    } catch (_) {}
+                });
+            }
         }
 
         function stopDescanVideoPlayer(containerId) {
@@ -2745,6 +3348,163 @@
             `).join('');
         }
 
+        const DESCAN_ICON_OPTIONS = [
+            { value: 'bi-tree-fill', label: 'Pohon / Kebun' },
+            { value: 'bi-laptop', label: 'Laptop / Digital' },
+            { value: 'bi-people-fill', label: 'Masyarakat / Sosial' },
+            { value: 'bi-award-fill', label: 'Penghargaan / Prestasi' },
+            { value: 'bi-stars', label: 'Bintang / Unggulan' },
+            { value: 'bi-shop', label: 'Toko / UMKM' },
+            { value: 'bi-water', label: 'Pantai / Bahari' },
+            { value: 'bi-graph-up-arrow', label: 'Grafik / Ekonomi' },
+            { value: 'bi-building-check', label: 'Gedung / Layanan' },
+            { value: 'bi-patch-check-fill', label: 'Centang / Terverifikasi' },
+            { value: 'bi-geo-alt-fill', label: 'Lokasi / Peta' },
+            { value: 'bi-bar-chart-steps', label: 'Statistik Sektoral' },
+            { value: 'bi-mortarboard-fill', label: 'Pendidikan / Pembinaan' }
+        ];
+
+        const DESCAN_DEFAULT_PEMBINAAN_STEPS = [
+            { title: 'Pre-test Agen', desc: 'Pemetaan pemahaman awal aparatur dan agen statistik desa.' },
+            { title: 'Video Mikrolearning', desc: 'Pembelajaran materi statistik sektoral & pengisian PODES.' },
+            { title: 'Post-test & Sertifikat', desc: 'Evaluasi kelulusan agen statistik desa binaan BPS.' },
+            { title: 'Publikasi & Output', desc: 'Akses monografi desa, tabel sektoral, BRS, dan leaflet resmi.' }
+        ];
+        const DESCAN_DEFAULT_JOBS_CHART = [
+            { name: 'Pertanian & Kebun', pct: 42 },
+            { name: 'Perikanan / Nelayan', pct: 24 },
+            { name: 'UMKM & Dagang', pct: 18 },
+            { name: 'Jasa & Aparatur', pct: 10 },
+            { name: 'Lainnya', pct: 6 }
+        ];
+        const DESCAN_DEFAULT_EDU_CHART = [
+            { label: 'Tidak Sekolah', val: 18 },
+            { label: 'SD / Sederajat', val: 45 },
+            { label: 'SMP / Sederajat', val: 62 },
+            { label: 'SMA / Sederajat', val: 54 },
+            { label: 'Perguruan Tinggi', val: 28 }
+        ];
+
+        let adminPembinaanStepsState = DESCAN_DEFAULT_PEMBINAAN_STEPS.map(x => ({ ...x }));
+        let adminJobsChartState = DESCAN_DEFAULT_JOBS_CHART.map(x => ({ ...x }));
+        let adminEduChartState = DESCAN_DEFAULT_EDU_CHART.map(x => ({ ...x }));
+
+        function buildDescanIconSelectHtml(selectedIcon, idAttr, onInputAttr = '') {
+            const opts = DESCAN_ICON_OPTIONS.map(opt => `<option value="${opt.value}" ${opt.value === selectedIcon ? 'selected' : ''}>${opt.label}</option>`).join('');
+            return `<select id="${idAttr}" ${onInputAttr} class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] font-semibold">${opts}</select>`;
+        }
+
+        function renderAdminPembinaanStepsEditor() {
+            const cont = document.getElementById('admProfPembinaanStepsContainer');
+            if (!cont) return;
+            cont.innerHTML = adminPembinaanStepsState.slice(0, 4).map((st, idx) => `
+                <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2">
+                    <div class="text-[10px] font-bold text-[#1A75BB] uppercase">Tahap 0${idx + 1}</div>
+                    <input type="text" id="admPembinaanTitle${idx}" value="${escapeDescanHtml(st.title || '')}" oninput="adminPembinaanStepsState[${idx}].title = this.value" placeholder="Judul Tahap" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold">
+                    <textarea id="admPembinaanDesc${idx}" rows="2" oninput="adminPembinaanStepsState[${idx}].desc = this.value" placeholder="Deskripsi singkat tahap..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-[11px]">${escapeDescanHtml(st.desc || '')}</textarea>
+                </div>
+            `).join('');
+        }
+
+        function renderAdminJobsChartEditor() {
+            const cont = document.getElementById('admProfJobsChartContainer');
+            if (!cont) return;
+            cont.innerHTML = adminJobsChartState.map((j, idx) => `
+                <div class="grid grid-cols-3 gap-2">
+                    <input type="text" value="${escapeDescanHtml(j.name || '')}" oninput="adminJobsChartState[${idx}].name = this.value" placeholder="Jenis Pekerjaan" class="col-span-2 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] font-semibold">
+                    <input type="number" value="${Number(j.pct ?? 0)}" oninput="adminJobsChartState[${idx}].pct = Number(this.value || 0)" placeholder="%" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] font-bold">
+                </div>
+            `).join('');
+        }
+
+        function renderAdminEduChartEditor() {
+            const cont = document.getElementById('admProfEduChartContainer');
+            if (!cont) return;
+            cont.innerHTML = adminEduChartState.map((ed, idx) => `
+                <div class="grid grid-cols-3 gap-2">
+                    <input type="text" value="${escapeDescanHtml(ed.label || '')}" oninput="adminEduChartState[${idx}].label = this.value" placeholder="Jenjang" class="col-span-2 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] font-semibold">
+                    <input type="number" value="${Number(ed.val ?? 0)}" oninput="adminEduChartState[${idx}].val = Number(this.value || 0)" placeholder="Jumlah" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] font-bold">
+                </div>
+            `).join('');
+        }
+
+        let adminKeunggulanState = [];
+
+        function syncAdminKeunggulanFromDom() {
+            adminKeunggulanState = adminKeunggulanState.map((item, idx) => {
+                const tagEl = document.getElementById('admKeungTag' + idx);
+                if (!tagEl) return item;
+                return {
+                    ...item,
+                    icon: document.getElementById('admKeungIcon' + idx)?.value || item.icon || 'bi-stars',
+                    tag: tagEl.value || '',
+                    title: document.getElementById('admKeungTitle' + idx)?.value || '',
+                    desc: document.getElementById('admKeungDesc' + idx)?.value || ''
+                };
+            });
+        }
+
+        function addAdminKeunggulanItem() {
+            syncAdminKeunggulanFromDom();
+            if (adminKeunggulanState.length >= 4) {
+                alert('Maksimal hanya dapat menambahkan 4 keunggulan utama desa.');
+                return;
+            }
+            const defaultIcons = ['bi-tree-fill', 'bi-laptop', 'bi-people-fill', 'bi-award-fill'];
+            adminKeunggulanState.push({
+                icon: defaultIcons[adminKeunggulanState.length] || 'bi-stars',
+                tag: '',
+                title: '',
+                desc: ''
+            });
+            renderAdminKeunggulanEditor();
+        }
+
+        function removeAdminKeunggulanItem(idx) {
+            syncAdminKeunggulanFromDom();
+            if (adminKeunggulanState.length <= 2) {
+                alert('Minimal harus memiliki 2 keunggulan utama desa.');
+                return;
+            }
+            adminKeunggulanState.splice(idx, 1);
+            renderAdminKeunggulanEditor();
+        }
+
+        function renderAdminKeunggulanEditor() {
+            const keungCont = document.getElementById('admProfKeunggulanContainer');
+            if (!keungCont) return;
+            adminKeunggulanState = adminKeunggulanState.slice(0, 4);
+            const total = adminKeunggulanState.length;
+
+            const headingEl = document.getElementById('admProfKeunggulanHeading');
+            if (headingEl) {
+                headingEl.textContent = `Section 2B: Keunggulan Utama Desa (${total}/4)`;
+            }
+            const addBtn = document.getElementById('btnAddAdminKeunggulan');
+            if (addBtn) {
+                addBtn.disabled = total >= 4;
+                addBtn.title = total >= 4 ? 'Maksimal 4 keunggulan utama desa' : 'Tambah keunggulan baru (maksimal 4)';
+            }
+
+            const canDelete = total > 2;
+            keungCont.innerHTML = adminKeunggulanState.map((k, idx) => `
+                <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-bold text-[#1A75BB] uppercase">Keunggulan #${idx + 1}</span>
+                        <button type="button" onclick="removeAdminKeunggulanItem(${idx})" ${canDelete ? '' : 'disabled'} title="${canDelete ? 'Hapus keunggulan ini' : 'Minimal harus ada 2 keunggulan'}" class="px-2 py-0.5 rounded-md ${canDelete ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200 cursor-pointer' : 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'} border text-[10px] font-bold">
+                            Hapus
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                        ${buildDescanIconSelectHtml(k.icon || 'bi-stars', `admKeungIcon${idx}`)}
+                        <input type="text" id="admKeungTag${idx}" value="${(k.tag || '').replace(/"/g, '&quot;')}" placeholder="Tag" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-[11px] font-bold">
+                        <input type="text" id="admKeungTitle${idx}" value="${(k.title || '').replace(/"/g, '&quot;')}" placeholder="Judul Keunggulan" class="sm:col-span-2 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold">
+                    </div>
+                    <textarea id="admKeungDesc${idx}" rows="2" placeholder="Deskripsi singkat keunggulan desa..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-[11px]">${k.desc || ''}</textarea>
+                </div>
+            `).join('');
+        }
+
         function collectAdminProfileFormPayload() {
             const hasTourismChecked = Boolean(document.getElementById('admProfHasTourism')?.checked);
             if (hasTourismChecked) {
@@ -2762,17 +3522,37 @@
                     .filter(p => p.title !== '' || p.subtitle !== '' || p.description !== '')
                 : [];
             const effectiveHasTourism = hasTourismChecked && featuredPlaces.length > 0;
-            const keunggulan = [0, 1, 2, 3].map(idx => ({
-                tag: document.getElementById('admKeungTag' + idx)?.value.trim() || '',
-                title: document.getElementById('admKeungTitle' + idx)?.value.trim() || '',
-                desc: document.getElementById('admKeungDesc' + idx)?.value.trim() || '',
-            }));
+            syncAdminKeunggulanFromDom();
+            const keunggulan = adminKeunggulanState.slice(0, 4).map((item, idx) => {
+                const defaultIcons = ['bi-tree-fill', 'bi-laptop', 'bi-people-fill', 'bi-award-fill'];
+                return {
+                    icon: (item.icon || '').trim() || defaultIcons[idx] || 'bi-stars',
+                    tag: (item.tag || '').trim(),
+                    title: (item.title || '').trim(),
+                    desc: (item.desc || '').trim(),
+                };
+            }).filter(item => item.tag !== '' || item.title !== '' || item.desc !== '');
             const luasNum = String(document.getElementById('admProfLuas').value || '').replace(/\s*km(?:\^?2|²)\s*$/i, '').trim();
+            const genderMaleVal = document.getElementById('admProfGenderMale')?.value.trim();
+            const genderFemaleVal = document.getElementById('admProfGenderFemale')?.value.trim();
             return {
                 title: document.getElementById('admProfTitle').value.trim(),
                 kecamatan: document.getElementById('admProfKec').value.trim(),
                 hero_image: document.getElementById('admProfHeroImg').value.trim(),
                 intro: document.getElementById('admProfIntro').value.trim(),
+                about_tagline: document.getElementById('admProfAboutTagline')?.value.trim() || '',
+                about_heading: document.getElementById('admProfAboutHeading')?.value.trim() || '',
+                about_status: document.getElementById('admProfAboutStatus')?.value.trim() || '',
+                about_image: document.getElementById('admProfAboutImg')?.value.trim() || '',
+                about_desc: document.getElementById('admProfAboutDesc')?.value.trim() || '',
+                pembinaan_tagline: document.getElementById('admProfPembinaanTagline')?.value.trim() || '',
+                pembinaan_heading: document.getElementById('admProfPembinaanHeading')?.value.trim() || '',
+                pembinaan_subtext: document.getElementById('admProfPembinaanSubtext')?.value.trim() || '',
+                pembinaan_steps: adminPembinaanStepsState.slice(0, 4).map(st => ({
+                    title: (st.title || '').trim(),
+                    desc: (st.desc || '').trim()
+                })),
+                umkm_descs: [0, 1, 2].map(idx => document.getElementById('admProfUmkmDesc' + idx)?.value.trim() || ''),
                 penduduk: parseInt(document.getElementById('admProfPenduduk').value || '0', 10),
                 kk: parseInt(document.getElementById('admProfKk').value || '0', 10),
                 luas: luasNum ? `${luasNum} km²` : '',
@@ -2783,9 +3563,18 @@
                 ikm: parseInt(document.getElementById('admProfIkm').value || '0', 10),
                 bumdes: parseInt(document.getElementById('admProfBumdes').value || '1', 10),
                 usia_chart: [0, 1, 2, 3].map(idx => parseInt(document.getElementById('admProfUsia' + idx)?.value || '0', 10)),
+                gender_male: genderMaleVal !== '' ? parseInt(genderMaleVal, 10) : null,
+                gender_female: genderFemaleVal !== '' ? parseInt(genderFemaleVal, 10) : null,
+                jobs_chart: adminJobsChartState.filter(j => (j.name || '').trim() !== '').map(j => ({ name: j.name.trim(), pct: Number(j.pct || 0) })),
+                education_chart: adminEduChartState.filter(ed => (ed.label || '').trim() !== '').map(ed => ({ label: ed.label.trim(), val: Number(ed.val || 0) })),
                 has_tourism: effectiveHasTourism,
                 featured_places: featuredPlaces,
                 keunggulan: keunggulan,
+                cta_tagline: document.getElementById('admProfCtaTagline')?.value.trim() || '',
+                cta_title: document.getElementById('admProfCtaTitle')?.value.trim() || '',
+                cta_desc: document.getElementById('admProfCtaDesc')?.value.trim() || '',
+                cta_image: document.getElementById('admProfCtaImg')?.value.trim() || '',
+                footer_address: document.getElementById('admProfFooterAddress')?.value.trim() || '',
                 video_title: document.getElementById('admProfVideoTitle')?.value.trim() || '',
                 video_url: document.getElementById('admProfVideoUrl')?.value.trim() || '',
             };
@@ -2793,7 +3582,16 @@
 
         async function saveAdminProfileForm(e) {
             e.preventDefault();
-            await postAdminPublicContent('profile', collectAdminProfileFormPayload());
+            const payload = collectAdminProfileFormPayload();
+            if (!Array.isArray(payload.keunggulan) || payload.keunggulan.length < 2) {
+                alert('Minimal harus mengisi 2 keunggulan utama desa.');
+                return;
+            }
+            if (payload.keunggulan.length > 4) {
+                alert('Maksimal hanya dapat menambahkan 4 keunggulan utama desa.');
+                return;
+            }
+            await postAdminPublicContent('profile', payload);
         }
 
         const ADMIN_DEFAULT_GALERI_BY_VILLAGE = {
@@ -2852,7 +3650,7 @@
             el.innerHTML = items.map((item, idx) => `
                 <div class="p-4 rounded-2xl border border-[#BFDBFE] bg-white flex flex-col justify-between gap-3">
                     <div class="flex items-start gap-3 min-w-0">
-                        <img src="${item.img || '/images/desa/kamisi.jpg'}" class="w-20 h-16 rounded-xl object-cover shrink-0 bg-slate-100 border border-slate-200">
+                        <img src="${item.img || '/images/desa/kamisi.jpg'}" class="w-24 h-20 rounded-xl object-contain shrink-0 bg-slate-50 border border-slate-200 p-0.5">
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
                                 ${idx === 0 ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[9px] font-black uppercase">Berita Utama</span>' : (idx <= 3 ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-bold uppercase">Agenda Terbaru</span>' : '')}
@@ -2943,6 +3741,227 @@
             }
         }
 
+        const PORTAL_GALERI_SUBTITLES = {
+            pembinaan: 'Pembinaan BPS',
+            potensi: 'Potensi & Kakao',
+            bahari: 'Pesona Bahari & Alam',
+            pelayanan: 'Pelayanan Desa'
+        };
+        let portalGaleriItemsCache = [];
+        let activePortalGaleriSub = 'all';
+
+        function selectPortalGaleriSubjudul(subKey) {
+            activePortalGaleriSub = subKey || 'all';
+            ['all', 'pembinaan', 'potensi', 'bahari', 'pelayanan'].forEach(k => {
+                const btn = document.getElementById('portalGalTabBtn-' + k);
+                if (!btn) return;
+                btn.className = k === activePortalGaleriSub
+                    ? 'portal-gal-sub-btn px-3.5 py-2 rounded-xl font-bold bg-[#1A75BB] text-white cursor-pointer'
+                    : 'portal-gal-sub-btn px-3.5 py-2 rounded-xl font-bold bg-[#F1F6FA] text-slate-700 border border-[#BFDBFE] cursor-pointer';
+            });
+
+            if (activePortalGaleriSub !== 'all') {
+                const catSel = document.getElementById('portalGalCat');
+                if (catSel) catSel.value = activePortalGaleriSub;
+                onPortalGalCatSelectChanged(activePortalGaleriSub);
+            }
+            renderPortalDescanGaleriGrid();
+        }
+
+        function onPortalGalCatSelectChanged(catVal) {
+            const labelEl = document.getElementById('portalGalFormModeLabel');
+            const editId = document.getElementById('portalGalEditId')?.value || '';
+            if (labelEl && !editId) {
+                labelEl.textContent = `Upload Foto Baru ke Sub Judul: ${PORTAL_GALERI_SUBTITLES[catVal] || catVal}`;
+            }
+        }
+
+        function previewPortalGaleriUploadFile(input) {
+            const file = input?.files?.[0];
+            const label = document.getElementById('portalGalFileNameLabel');
+            const prev = document.getElementById('portalGalImgPreview');
+            if (!file) {
+                if (label) label.textContent = 'Belum ada file dipilih';
+                return;
+            }
+            if (label) label.textContent = file.name;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                if (prev && ev.target?.result) {
+                    prev.src = ev.target.result;
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function loadPortalDescanGaleriItems() {
+            try {
+                const res = await fetch('/api/descan/galeri', { headers: { 'Accept': 'application/json' }, cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                portalGaleriItemsCache = Array.isArray(data.items) ? data.items : [];
+                renderPortalDescanGaleriGrid();
+            } catch (e) {}
+        }
+
+        function renderPortalDescanGaleriGrid() {
+            const grid = document.getElementById('portalGaleriGrid');
+            if (!grid) return;
+
+            const allCount = document.getElementById('portalGalCountAll');
+            if (allCount) allCount.textContent = String(portalGaleriItemsCache.length);
+            ['pembinaan', 'potensi', 'bahari', 'pelayanan'].forEach(k => {
+                const el = document.getElementById('portalGalCount-' + k);
+                if (el) el.textContent = String(portalGaleriItemsCache.filter(it => it.cat === k).length);
+            });
+
+            const filtered = activePortalGaleriSub === 'all'
+                ? portalGaleriItemsCache
+                : portalGaleriItemsCache.filter(it => it.cat === activePortalGaleriSub);
+
+            if (!filtered.length) {
+                grid.innerHTML = '<div class="col-span-full p-5 rounded-2xl bg-[#F1F6FA] border border-dashed border-[#BFDBFE] text-center text-slate-500">Belum ada foto di sub judul ini. Silakan upload foto menggunakan form di atas.</div>';
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => {
+                const subLabel = PORTAL_GALERI_SUBTITLES[item.cat] || item.cat;
+                const lockedSlug = window.LOCKED_ADMIN_DESA || '';
+                const canMutate = !lockedSlug || (item.desa_key && item.desa_key === lockedSlug);
+                const safeId = escapeDescanHtml(item.id || '');
+                return `
+                    <div class="rounded-2xl border border-[#BFDBFE] bg-white overflow-hidden flex flex-col justify-between shadow-2xs">
+                        <div>
+                            <div class="relative h-44 bg-slate-50 flex items-center justify-center p-1.5">
+                                <img src="${escapeDescanHtml(item.img || '/images/desa-cantik-hero.jpg')}" alt="${escapeDescanHtml(item.title || '')}" class="max-w-full max-h-full w-auto h-auto object-contain rounded-lg">
+                                <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#156EB6]/90 text-white text-[10px] font-bold">${escapeDescanHtml(item.desa || '')}</span>
+                                <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-white/95 text-[#156EB6] text-[10px] font-extrabold border border-[#BFDBFE]">${escapeDescanHtml(subLabel)}</span>
+                            </div>
+                            <div class="p-3.5 space-y-1">
+                                <h5 class="font-bold text-slate-900 line-clamp-1">${escapeDescanHtml(item.title || '')}</h5>
+                                <p class="text-[11px] text-slate-500 line-clamp-2">${escapeDescanHtml(item.desc || '')}</p>
+                            </div>
+                        </div>
+                        <div class="px-3.5 py-2.5 border-t border-slate-100 flex items-center justify-between gap-2 bg-[#FAFCFF]">
+                            <span class="text-[10px] font-bold text-slate-400 truncate">${escapeDescanHtml(item.badge || subLabel)}</span>
+                            ${canMutate
+                                ? `<div class="flex items-center gap-1.5 shrink-0">
+                                        <button type="button" onclick="editPortalDescanGaleriItem('${safeId}')" class="px-2.5 py-1 rounded-lg bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1A75BB] font-bold cursor-pointer">Edit</button>
+                                        <button type="button" onclick="deletePortalDescanGaleriItem('${safeId}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold cursor-pointer">Hapus</button>
+                                   </div>`
+                                : '<span class="text-[10px] text-slate-400 font-semibold">Milik Wilayah Lain</span>'
+                            }
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function editPortalDescanGaleriItem(uid) {
+            const item = portalGaleriItemsCache.find(it => String(it.id) === String(uid));
+            if (!item) return;
+            document.getElementById('portalGalEditId').value = item.id || '';
+            document.getElementById('portalGalCat').value = item.cat || 'pembinaan';
+            const desaEl = document.getElementById('portalGalDesa');
+            if (desaEl && !window.LOCKED_ADMIN_DESA && item.desa) {
+                desaEl.value = item.desa;
+            }
+            document.getElementById('portalGalTitle').value = item.title || '';
+            document.getElementById('portalGalBadge').value = item.badge || '';
+            document.getElementById('portalGalImgUrl').value = item.img || '';
+            document.getElementById('portalGalDesc').value = item.desc || '';
+            document.getElementById('portalGalImgPreview').src = item.img || '/images/desa-cantik-hero.jpg';
+            document.getElementById('portalGalFormModeLabel').textContent = `Edit Foto: ${item.title}`;
+            document.getElementById('portalGalCancelEditBtn').classList.remove('hidden');
+            document.getElementById('portalGalSubmitBtn').innerHTML = '<i class="bi bi-check2-circle"></i><span>Simpan Perubahan ke Database</span>';
+            document.getElementById('portalGalTitle').focus();
+        }
+
+        function resetPortalDescanGaleriForm() {
+            document.getElementById('portalGalEditId').value = '';
+            document.getElementById('portalGalTitle').value = '';
+            document.getElementById('portalGalBadge').value = '';
+            document.getElementById('portalGalImgUrl').value = '';
+            document.getElementById('portalGalDesc').value = '';
+            const fileInp = document.getElementById('portalGalImgFile');
+            if (fileInp) fileInp.value = '';
+            document.getElementById('portalGalFileNameLabel').textContent = 'Belum ada file dipilih';
+            document.getElementById('portalGalImgPreview').src = `/images/desa/${window.LOCKED_ADMIN_DESA || 'kamisi'}.jpg`;
+            document.getElementById('portalGalCancelEditBtn').classList.add('hidden');
+            document.getElementById('portalGalSubmitBtn').innerHTML = '<i class="bi bi-database-add"></i><span>Upload &amp; Simpan ke Database</span>';
+            onPortalGalCatSelectChanged(document.getElementById('portalGalCat')?.value || 'pembinaan');
+        }
+
+        async function savePortalDescanGaleriForm(e) {
+            e.preventDefault();
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const formData = new FormData();
+            const editId = document.getElementById('portalGalEditId')?.value.trim() || '';
+            if (editId) formData.append('id', editId);
+            formData.append('cat', document.getElementById('portalGalCat').value);
+            formData.append('desa', document.getElementById('portalGalDesa').value);
+            const desaKeyVal = window.LOCKED_ADMIN_DESA || document.getElementById('portalGalDesaKey')?.value || '';
+            if (desaKeyVal) formData.append('desa_key', desaKeyVal);
+            formData.append('title', document.getElementById('portalGalTitle').value.trim());
+            formData.append('badge', document.getElementById('portalGalBadge').value.trim());
+            formData.append('desc', document.getElementById('portalGalDesc').value.trim());
+            formData.append('img', document.getElementById('portalGalImgUrl').value.trim());
+
+            const fileInput = document.getElementById('portalGalImgFile');
+            if (fileInput?.files?.[0]) {
+                formData.append('img_file', fileInput.files[0]);
+            }
+
+            try {
+                const res = await fetch('/api/descan/galeri/save', {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrf
+                    },
+                    body: formData
+                });
+                if (handleDescanUnauthenticatedResponse(res)) return;
+                const json = await res.json();
+                if (!res.ok || !json.success) {
+                    const firstErr = json.errors ? Object.values(json.errors)[0]?.[0] : null;
+                    alert(firstErr || json.message || 'Gagal menyimpan foto galeri.');
+                    return;
+                }
+                portalGaleriItemsCache = Array.isArray(json.items) ? json.items : portalGaleriItemsCache;
+                resetPortalDescanGaleriForm();
+                renderPortalDescanGaleriGrid();
+                alert('✓ ' + (json.message || 'Foto galeri berhasil disimpan ke database!'));
+            } catch (err) {
+                alert('Terjadi kesalahan koneksi saat menyimpan foto galeri.');
+            }
+        }
+
+        async function deletePortalDescanGaleriItem(uid) {
+            if (!confirm('Hapus foto ini dari galeri database?')) return;
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            try {
+                const res = await fetch(`/api/descan/galeri/${encodeURIComponent(uid)}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrf
+                    }
+                });
+                if (handleDescanUnauthenticatedResponse(res)) return;
+                const json = await res.json();
+                if (!res.ok || !json.success) {
+                    alert(json.message || 'Gagal menghapus foto.');
+                    return;
+                }
+                portalGaleriItemsCache = Array.isArray(json.items) ? json.items : [];
+                renderPortalDescanGaleriGrid();
+                alert('✓ ' + (json.message || 'Foto dihapus dari database!'));
+            } catch (err) {
+                alert('Terjadi kesalahan koneksi saat menghapus foto.');
+            }
+        }
+
         async function deleteAdminGaleriItem(idx) {
             if (!confirm('Hapus berita kegiatan ini dari halaman Galeri publik?')) return;
             const state = getAdminGaleriState();
@@ -2959,9 +3978,12 @@
             passing_grade: 70,
             pretest_desc: '',
             pretest_questions: [],
+            tests: [],
             videos: [],
             materials: []
         };
+        let activeBpsTestIndex = 0;
+        let activeDesaTestId = null;
 
         function escapeDescanHtml(str) {
             return String(str ?? '')
@@ -2972,32 +3994,144 @@
                 .replace(/'/g, '&#39;');
         }
 
+        function ensureBpsTestsInitialized() {
+            if (!Array.isArray(bpsMikroState.tests) || !bpsMikroState.tests.length) {
+                bpsMikroState.tests = [{
+                    id: 'test_1',
+                    title: bpsMikroState.pretest_title || 'Evaluasi Pretest Kompetensi Agen Statistik Desa Cantik 2026',
+                    category: 'Pretest',
+                    passing_grade: Number(bpsMikroState.passing_grade ?? 70),
+                    desc: bpsMikroState.pretest_desc || 'Kerjakan soal Pretest pilihan ganda terlebih dahulu untuk membuka akses ke Video Materi dan Materi Pembelajaran.',
+                    questions: Array.isArray(bpsMikroState.pretest_questions) ? bpsMikroState.pretest_questions : []
+                }];
+            }
+            if (activeBpsTestIndex < 0 || activeBpsTestIndex >= bpsMikroState.tests.length) {
+                activeBpsTestIndex = 0;
+            }
+            return bpsMikroState.tests[activeBpsTestIndex];
+        }
+
         function hydrateUnifiedMikrolearningUI() {
             const mod = (adminPublicContentCache.global && adminPublicContentCache.global.mikrolearning_module) || {};
+            const legacyTitle = mod.pretest_title || 'Evaluasi Pretest Kompetensi Agen Statistik Desa Cantik 2026';
+            const legacyPassing = Number(mod.passing_grade ?? 70);
+            const legacyDesc = mod.pretest_desc || 'Kerjakan soal Pretest pilihan ganda terlebih dahulu untuk membuka akses ke Video Materi dan Materi Pembelajaran.';
+            const legacyQuestions = Array.isArray(mod.pretest_questions) ? JSON.parse(JSON.stringify(mod.pretest_questions)) : [];
+            const testsList = (Array.isArray(mod.tests) && mod.tests.length)
+                ? JSON.parse(JSON.stringify(mod.tests))
+                : [{
+                    id: 'test_1',
+                    title: legacyTitle,
+                    category: 'Pretest',
+                    passing_grade: legacyPassing,
+                    desc: legacyDesc,
+                    questions: legacyQuestions
+                }];
+
             bpsMikroState = {
-                pretest_title: mod.pretest_title || 'Evaluasi Pretest Kompetensi Agen Statistik Desa Cantik 2026',
-                passing_grade: Number(mod.passing_grade ?? 70),
-                pretest_desc: mod.pretest_desc || 'Kerjakan soal Pretest pilihan ganda terlebih dahulu untuk membuka akses ke Video Materi dan Materi Pembelajaran.',
-                pretest_questions: Array.isArray(mod.pretest_questions) ? JSON.parse(JSON.stringify(mod.pretest_questions)) : [],
+                pretest_title: testsList[0].title || legacyTitle,
+                passing_grade: Number(testsList[0].passing_grade ?? legacyPassing),
+                pretest_desc: testsList[0].desc || legacyDesc,
+                pretest_questions: Array.isArray(testsList[0].questions) ? testsList[0].questions : legacyQuestions,
+                tests: testsList,
                 videos: Array.isArray(mod.videos) ? JSON.parse(JSON.stringify(mod.videos)) : [],
                 materials: Array.isArray(mod.materials) ? JSON.parse(JSON.stringify(mod.materials)) : []
             };
 
-            if (!window.LOCKED_ADMIN_DESA) {
-                const tEl = document.getElementById('admPreTitle');
-                const pEl = document.getElementById('admPrePassing');
-                const dEl = document.getElementById('admPreDesc');
-                if (tEl) tEl.value = bpsMikroState.pretest_title;
-                if (pEl) pEl.value = bpsMikroState.passing_grade;
-                if (dEl) dEl.value = bpsMikroState.pretest_desc;
-
-                renderBpsQuestionsList();
+            if (window.IS_MASTER_BPS_ADMIN) {
+                renderBpsActiveTestEditor();
                 renderBpsVideosList();
                 renderBpsMaterialsList();
                 renderBpsLearningProgressTable();
-            } else {
+            } else if (window.LOCKED_ADMIN_DESA) {
                 renderDesaUnifiedLearningWorkspace();
             }
+        }
+
+        function switchBpsActiveTest(idx) {
+            syncActiveBpsTestMeta();
+            activeBpsTestIndex = idx;
+            renderBpsActiveTestEditor();
+        }
+
+        function syncActiveBpsTestMeta() {
+            const activeTest = ensureBpsTestsInitialized();
+            const tEl = document.getElementById('admPreTitle');
+            const cEl = document.getElementById('admPreCategory');
+            const pEl = document.getElementById('admPrePassing');
+            const dEl = document.getElementById('admPreDesc');
+            if (tEl) activeTest.title = tEl.value.trim();
+            if (cEl) activeTest.category = cEl.value.trim() || 'Evaluasi';
+            if (pEl) activeTest.passing_grade = parseInt(pEl.value || '70', 10);
+            if (dEl) activeTest.desc = dEl.value.trim();
+
+            if (activeBpsTestIndex === 0) {
+                bpsMikroState.pretest_title = activeTest.title;
+                bpsMikroState.passing_grade = activeTest.passing_grade;
+                bpsMikroState.pretest_desc = activeTest.desc;
+                bpsMikroState.pretest_questions = activeTest.questions;
+            }
+        }
+
+        function renderBpsActiveTestEditor() {
+            const activeTest = ensureBpsTestsInitialized();
+            const bar = document.getElementById('bpsTestsSelectorBar');
+            if (bar) {
+                bar.innerHTML = bpsMikroState.tests.map((t, idx) => `
+                    <button type="button" onclick="switchBpsActiveTest(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition ${idx === activeBpsTestIndex ? 'bg-[#1A75BB] text-white shadow-2xs' : 'bg-white text-slate-700 border border-[#BFDBFE] hover:bg-[#EFF6FF]'}">
+                        Test #${idx + 1}: ${escapeDescanHtml(t.category || t.title || 'Test')} (${(t.questions || []).length} Soal)
+                    </button>
+                `).join('');
+            }
+            const removeBtn = document.getElementById('btnRemoveActiveMikroTest');
+            if (removeBtn) {
+                removeBtn.classList.toggle('hidden', bpsMikroState.tests.length <= 1);
+            }
+
+            const tEl = document.getElementById('admPreTitle');
+            const cEl = document.getElementById('admPreCategory');
+            const pEl = document.getElementById('admPrePassing');
+            const dEl = document.getElementById('admPreDesc');
+            if (tEl) tEl.value = activeTest.title || '';
+            if (cEl) cEl.value = activeTest.category || (activeBpsTestIndex === 0 ? 'Pretest' : 'Post-test');
+            if (pEl) pEl.value = Number(activeTest.passing_grade ?? 70);
+            if (dEl) dEl.value = activeTest.desc || '';
+
+            renderBpsQuestionsList();
+        }
+
+        function addBpsMikroTest() {
+            syncActiveBpsTestMeta();
+            const nextNum = bpsMikroState.tests.length + 1;
+            bpsMikroState.tests.push({
+                id: 'test_' + nextNum + '_' + Date.now(),
+                title: `Evaluasi Test #${nextNum} Kompetensi Agen Statistik`,
+                category: nextNum === 2 ? 'Post-test' : `Test #${nextNum}`,
+                passing_grade: 75,
+                desc: 'Kerjakan soal pilihan ganda ini untuk mengukur peningkatan pemahaman Anda.',
+                questions: [{
+                    id: 'q' + Date.now() + '_1',
+                    question: '',
+                    options: { A: '', B: '', C: '', D: '' },
+                    correct: 'A',
+                    explanation: ''
+                }]
+            });
+            activeBpsTestIndex = bpsMikroState.tests.length - 1;
+            renderBpsActiveTestEditor();
+        }
+
+        function removeBpsMikroTest() {
+            if (bpsMikroState.tests.length <= 1) {
+                alert('Minimal harus terdapat 1 test di dalam Microlearning.');
+                return;
+            }
+            if (!confirm('Hapus test ini beserta seluruh soalnya? Jangan lupa klik Simpan Semua Pengaturan Microlearning.')) {
+                return;
+            }
+            bpsMikroState.tests.splice(activeBpsTestIndex, 1);
+            activeBpsTestIndex = Math.max(0, activeBpsTestIndex - 1);
+            renderBpsActiveTestEditor();
         }
 
         function switchBpsMikroSubTab(subKey) {
@@ -3017,11 +4151,13 @@
         function renderBpsQuestionsList() {
             const container = document.getElementById('bpsQuestionsList');
             if (!container) return;
-            if (!bpsMikroState.pretest_questions.length) {
-                container.innerHTML = '<div class="p-4 rounded-2xl border border-dashed border-slate-300 text-center text-slate-400">Belum ada soal pretest. Klik <strong>Tambah Soal Pilihan Ganda</strong> di atas.</div>';
+            const activeTest = ensureBpsTestsInitialized();
+            const qList = Array.isArray(activeTest.questions) ? activeTest.questions : [];
+            if (!qList.length) {
+                container.innerHTML = '<div class="p-4 rounded-2xl border border-dashed border-slate-300 text-center text-slate-400">Belum ada soal pada test ini. Klik <strong>Tambah Soal Pilihan Ganda</strong> di atas.</div>';
                 return;
             }
-            container.innerHTML = bpsMikroState.pretest_questions.map((q, idx) => {
+            container.innerHTML = qList.map((q, idx) => {
                 const opts = q.options || {};
                 const corr = (q.correct || 'A').toUpperCase();
                 return `
@@ -3034,26 +4170,26 @@
                         </div>
                         <div>
                             <label class="block font-bold text-slate-700 mb-1">Pertanyaan Pilihan Ganda</label>
-                            <textarea rows="2" oninput="bpsMikroState.pretest_questions[${idx}].question = this.value" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">${escapeDescanHtml(q.question || '')}</textarea>
+                            <textarea rows="2" oninput="bpsMikroState.tests[${activeBpsTestIndex}].questions[${idx}].question = this.value" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">${escapeDescanHtml(q.question || '')}</textarea>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             ${['A', 'B', 'C', 'D'].map(letter => `
                                 <div>
                                     <label class="block font-bold text-slate-700 mb-1">Pilihan ${letter}</label>
-                                    <input type="text" value="${escapeDescanHtml(opts[letter] || '')}" oninput="bpsMikroState.pretest_questions[${idx}].options = bpsMikroState.pretest_questions[${idx}].options || {}; bpsMikroState.pretest_questions[${idx}].options['${letter}'] = this.value" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white">
+                                    <input type="text" value="${escapeDescanHtml(opts[letter] || '')}" oninput="bpsMikroState.tests[${activeBpsTestIndex}].questions[${idx}].options = bpsMikroState.tests[${activeBpsTestIndex}].questions[${idx}].options || {}; bpsMikroState.tests[${activeBpsTestIndex}].questions[${idx}].options['${letter}'] = this.value" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white">
                                 </div>
                             `).join('')}
                         </div>
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
                             <div>
                                 <label class="block font-bold text-slate-700 mb-1">Kunci Jawaban Benar</label>
-                                <select onchange="bpsMikroState.pretest_questions[${idx}].correct = this.value" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white font-bold text-emerald-700">
+                                <select onchange="bpsMikroState.tests[${activeBpsTestIndex}].questions[${idx}].correct = this.value" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white font-bold text-emerald-700">
                                     ${['A', 'B', 'C', 'D'].map(letter => `<option value="${letter}" ${corr === letter ? 'selected' : ''}>Pilihan ${letter}</option>`).join('')}
                                 </select>
                             </div>
                             <div class="md:col-span-2">
                                 <label class="block font-bold text-slate-700 mb-1">Pembahasan Singkat (Opsional)</label>
-                                <input type="text" value="${escapeDescanHtml(q.explanation || '')}" oninput="bpsMikroState.pretest_questions[${idx}].explanation = this.value" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white" placeholder="Penjelasan jawaban benar untuk admin desa...">
+                                <input type="text" value="${escapeDescanHtml(q.explanation || '')}" oninput="bpsMikroState.tests[${activeBpsTestIndex}].questions[${idx}].explanation = this.value" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white" placeholder="Penjelasan jawaban benar untuk admin desa...">
                             </div>
                         </div>
                     </div>
@@ -3062,20 +4198,25 @@
         }
 
         function addBpsPretestQuestion() {
-            const nextNum = bpsMikroState.pretest_questions.length + 1;
-            bpsMikroState.pretest_questions.push({
+            const activeTest = ensureBpsTestsInitialized();
+            activeTest.questions = Array.isArray(activeTest.questions) ? activeTest.questions : [];
+            const nextNum = activeTest.questions.length + 1;
+            activeTest.questions.push({
                 id: 'q' + Date.now() + '_' + nextNum,
                 question: '',
                 options: { A: '', B: '', C: '', D: '' },
                 correct: 'A',
                 explanation: ''
             });
-            renderBpsQuestionsList();
+            renderBpsActiveTestEditor();
         }
 
         function removeBpsPretestQuestion(idx) {
-            bpsMikroState.pretest_questions.splice(idx, 1);
-            renderBpsQuestionsList();
+            const activeTest = ensureBpsTestsInitialized();
+            if (Array.isArray(activeTest.questions)) {
+                activeTest.questions.splice(idx, 1);
+            }
+            renderBpsActiveTestEditor();
         }
 
         function renderBpsVideosList() {
@@ -3098,7 +4239,7 @@
                             </button>
                         </div>
                     </div>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                         <div>
                             <label class="block font-bold mb-1">Judul Video</label>
                             <input type="text" value="${escapeDescanHtml(v.title || '')}" oninput="bpsMikroState.videos[${idx}].title = this.value" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
@@ -3106,12 +4247,9 @@
                         <div>
                             <label class="block font-bold mb-1">URL / Embed Video (YouTube/MP4)</label>
                             <input type="text" value="${escapeDescanHtml(v.url || '')}" oninput="bpsMikroState.videos[${idx}].url = this.value" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono">
+                            <p class="text-[10px] text-slate-500 mt-1">Diputar langsung di halaman. Untuk YouTube, pastikan video mengizinkan penyematan (embed).</p>
                         </div>
-                        <div>
-                            <label class="block font-bold mb-1">Durasi</label>
-                            <input type="text" value="${escapeDescanHtml(v.duration || '5 Menit')}" oninput="bpsMikroState.videos[${idx}].duration = this.value" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
-                        </div>
-                        <div class="md:col-span-3">
+                        <div class="md:col-span-2">
                             <label class="block font-bold mb-1">Ringkasan Video</label>
                             <input type="text" value="${escapeDescanHtml(v.summary || '')}" oninput="bpsMikroState.videos[${idx}].summary = this.value" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
                         </div>
@@ -3121,7 +4259,7 @@
         }
 
         function addBpsMikroVideo() {
-            bpsMikroState.videos.push({ title: '', url: '', duration: '5 Menit', summary: '' });
+            bpsMikroState.videos.push({ title: '', url: '', duration: '', summary: '' });
             renderBpsVideosList();
         }
 
@@ -3218,9 +4356,12 @@
         }
 
         async function saveAdminUnifiedMikrolearning() {
-            bpsMikroState.pretest_title = (document.getElementById('admPreTitle')?.value || '').trim();
-            bpsMikroState.passing_grade = parseInt(document.getElementById('admPrePassing')?.value || '70', 10);
-            bpsMikroState.pretest_desc = (document.getElementById('admPreDesc')?.value || '').trim();
+            syncActiveBpsTestMeta();
+            const firstTest = ensureBpsTestsInitialized();
+            bpsMikroState.pretest_title = firstTest.title;
+            bpsMikroState.passing_grade = firstTest.passing_grade;
+            bpsMikroState.pretest_desc = firstTest.desc;
+            bpsMikroState.pretest_questions = firstTest.questions;
 
             await postAdminPublicContent('mikrolearning_module', bpsMikroState);
         }
@@ -3236,14 +4377,28 @@
                 { key: 'tanggeawo', name: 'Desa Tanggeawo (Tiwu)' },
                 { key: 'mattirobulu', name: 'Desa Mattiro Bulu (Tiwu)' }
             ];
+            const testsList = ensureBpsTestsInitialized() ? (bpsMikroState.tests || []) : [];
             tbody.innerHTML = villages.map(v => {
                 const p = adminAllLearningProgressCache[v.key] || {};
                 const preDone = Boolean(p.pretest_completed_at);
                 const vidDone = Boolean(p.video_completed_at);
                 const matDone = Boolean(p.materi_completed_at);
-                const preBadge = preDone
-                    ? `<span class="px-2.5 py-1 rounded-full ${p.pretest_passed ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'} border font-bold">Skor ${p.pretest_score}/100</span>`
-                    : '<span class="text-slate-400">Belum Mengerjakan</span>';
+                const testResults = p.test_results || {};
+                let preBadge = '';
+                if (testsList.length > 1) {
+                    const chips = testsList.map((t, idx) => {
+                        const tr = testResults[t.id] || (idx === 0 && preDone ? { score: p.pretest_score, passed: p.pretest_passed, completed_at: p.pretest_completed_at } : null);
+                        if (tr && tr.completed_at) {
+                            return `<span class="inline-block px-2 py-0.5 rounded-full ${tr.passed ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'} border font-bold text-[10px] mr-1 mb-0.5">${escapeDescanHtml(t.category || ('Test #' + (idx + 1)))}: ${tr.score}</span>`;
+                        }
+                        return `<span class="inline-block px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] mr-1 mb-0.5">${escapeDescanHtml(t.category || ('Test #' + (idx + 1)))}: Belum</span>`;
+                    }).join('');
+                    preBadge = `<div class="flex flex-wrap justify-center">${chips}</div>`;
+                } else {
+                    preBadge = preDone
+                        ? `<span class="px-2.5 py-1 rounded-full ${p.pretest_passed ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'} border font-bold">Skor ${p.pretest_score}/100</span>`
+                        : '<span class="text-slate-400">Belum Mengerjakan</span>';
+                }
                 const vidBadge = vidDone
                     ? '<span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">Sudah Ditonton</span>'
                     : '<span class="text-slate-400">Belum</span>';
@@ -3268,17 +4423,68 @@
         // === ADMIN DESA: ALUR KERJA 1. PRETEST -> 2. VIDEO -> 3. MATERI ===
         let activeDesaLearningStep = 'pretest';
 
+        function switchDesaActiveTest(testId) {
+            activeDesaTestId = testId;
+            renderDesaUnifiedLearningWorkspace();
+        }
+
         function renderDesaUnifiedLearningWorkspace() {
             const p = adminLearningProgressCache || {};
             const preDone = Boolean(p.pretest_completed_at || p.unlocked_video);
             const vidDone = Boolean(p.video_completed_at || p.unlocked_materi);
             const matDone = Boolean(p.materi_completed_at);
+            const testResults = p.test_results || {};
+            const testsList = (Array.isArray(bpsMikroState.tests) && bpsMikroState.tests.length)
+                ? bpsMikroState.tests
+                : [{
+                    id: 'test_1',
+                    title: bpsMikroState.pretest_title,
+                    category: 'Pretest',
+                    passing_grade: bpsMikroState.passing_grade,
+                    desc: bpsMikroState.pretest_desc,
+                    questions: bpsMikroState.pretest_questions || []
+                }];
+
+            if (!activeDesaTestId || !testsList.some(t => t.id === activeDesaTestId)) {
+                activeDesaTestId = testsList[0].id;
+            }
+            const activeTestIdx = Math.max(0, testsList.findIndex(t => t.id === activeDesaTestId));
+            const activeTest = testsList[activeTestIdx];
+            const isFirstTest = activeTestIdx === 0;
+            const activeTestResult = testResults[activeTest.id] || (isFirstTest && p.pretest_completed_at ? {
+                test_id: activeTest.id,
+                score: p.pretest_score,
+                correct: p.pretest_correct,
+                total: p.pretest_total,
+                passed: p.pretest_passed,
+                answers: p.pretest_answers || {},
+                review: p.pretest_review || [],
+                completed_at: p.pretest_completed_at
+            } : null);
+
+            const testsSelectorBar = document.getElementById('desaTestsSelectorBar');
+            if (testsSelectorBar) {
+                if (testsList.length > 1) {
+                    testsSelectorBar.classList.remove('hidden');
+                    testsSelectorBar.innerHTML = testsList.map((t, idx) => {
+                        const res = testResults[t.id] || (idx === 0 && p.pretest_completed_at ? { score: p.pretest_score, completed_at: p.pretest_completed_at } : null);
+                        const isSelected = t.id === activeTest.id;
+                        const doneTag = res && res.completed_at ? ` • ✓ ${res.score ?? 0}` : ' • Belum';
+                        return `<button type="button" onclick="switchDesaActiveTest('${escapeDescanHtml(t.id)}')" class="px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition ${isSelected ? 'bg-[#1A75BB] text-white shadow-xs' : 'bg-white text-slate-700 border border-[#BFDBFE] hover:bg-[#EFF6FF]'}">
+                            ${idx + 1}. ${escapeDescanHtml(t.category || t.title || ('Test #' + (idx + 1)))}${doneTag}
+                        </button>`;
+                    }).join('');
+                } else {
+                    testsSelectorBar.classList.add('hidden');
+                    testsSelectorBar.innerHTML = '';
+                }
+            }
 
             const overallEl = document.getElementById('desaMikroOverallBadge');
             if (overallEl) {
                 if (matDone) {
                     overallEl.className = 'px-3.5 py-1.5 rounded-full bg-emerald-600 text-white font-extrabold text-xs';
-                    overallEl.textContent = '✓ Selesai 100% (Pretest, Video & Materi)';
+                    overallEl.textContent = '✓ Selesai 100% (Test, Video & Materi)';
                 } else if (vidDone) {
                     overallEl.className = 'px-3.5 py-1.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200 font-extrabold text-xs';
                     overallEl.textContent = 'Tahap 3: Pelajari Materi Pembelajaran';
@@ -3287,33 +4493,36 @@
                     overallEl.textContent = 'Tahap 2: Tonton Video Materi';
                 } else {
                     overallEl.className = 'px-3.5 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-extrabold text-xs';
-                    overallEl.textContent = 'Tahap 1: Kerjakan Pretest';
+                    overallEl.textContent = 'Tahap 1: Kerjakan Test';
                 }
             }
 
+            const catEl = document.getElementById('desaPretestCategoryBadge');
             const titleEl = document.getElementById('desaPretestHeaderTitle');
             const descEl = document.getElementById('desaPretestHeaderDesc');
             const passEl = document.getElementById('desaPretestPassingBadge');
-            if (titleEl) titleEl.textContent = bpsMikroState.pretest_title;
-            if (descEl) descEl.textContent = bpsMikroState.pretest_desc;
-            if (passEl) passEl.textContent = `Nilai Minimal: ${bpsMikroState.passing_grade}`;
+            if (catEl) catEl.textContent = `${activeTest.category || 'Test'} (#${activeTestIdx + 1} dari ${testsList.length})`;
+            if (titleEl) titleEl.textContent = activeTest.title || 'Evaluasi Test';
+            if (descEl) descEl.textContent = activeTest.desc || '';
+            if (passEl) passEl.textContent = `Nilai Minimal: ${activeTest.passing_grade ?? 70}`;
 
-            // Render Step 1 Pretest MCQs (lock answers permanently once submitted)
-            const pretestLocked = Boolean(p.pretest_completed_at);
+            // Render active Test MCQs (lock answers permanently once that specific test is submitted)
+            const pretestLocked = Boolean(activeTestResult && activeTestResult.completed_at);
             const reviewById = {};
-            if (Array.isArray(p.pretest_review)) {
-                p.pretest_review.forEach(item => {
+            if (activeTestResult && Array.isArray(activeTestResult.review)) {
+                activeTestResult.review.forEach(item => {
                     if (item && item.id) reviewById[item.id] = item;
                 });
             }
 
             const qContainer = document.getElementById('desaPretestQuestionsContainer');
-            const prevAnswers = p.pretest_answers || {};
+            const prevAnswers = (activeTestResult && activeTestResult.answers) ? activeTestResult.answers : {};
+            const activeQuestions = Array.isArray(activeTest.questions) ? activeTest.questions : [];
             if (qContainer) {
-                if (!bpsMikroState.pretest_questions.length) {
-                    qContainer.innerHTML = '<div class="p-4 rounded-2xl border bg-slate-50 text-slate-500">Master Admin BPS belum menambahkan soal pretest.</div>';
+                if (!activeQuestions.length) {
+                    qContainer.innerHTML = '<div class="p-4 rounded-2xl border bg-slate-50 text-slate-500">Master Admin BPS belum menambahkan soal pada test ini.</div>';
                 } else {
-                    qContainer.innerHTML = bpsMikroState.pretest_questions.map((q, idx) => {
+                    qContainer.innerHTML = activeQuestions.map((q, idx) => {
                         const qKey = q.id || ('q' + (idx + 1));
                         const opts = q.options || {};
                         const savedAns = (prevAnswers[qKey] || '').toUpperCase();
@@ -3373,24 +4582,31 @@
                     : 'Jawab seluruh soal pilihan ganda lalu kirim jawaban untuk membuka Video Materi. Setelah dikirim, jawaban terkunci permanen.';
             }
 
-            // Show previous Pretest result if already taken
+            // Show previous result if active test is already submitted
             const resCard = document.getElementById('desaPretestResultCard');
             if (resCard) {
-                if (p.pretest_completed_at) {
+                if (activeTestResult && activeTestResult.completed_at) {
                     resCard.classList.remove('hidden');
-                    const passed = Boolean(p.pretest_passed);
+                    const passed = Boolean(activeTestResult.passed);
                     resCard.className = passed
                         ? 'p-4 rounded-2xl border bg-emerald-50 border-emerald-200 text-emerald-950 space-y-2'
                         : 'p-4 rounded-2xl border bg-amber-50 border-amber-200 text-amber-950 space-y-2';
+                    const nextTest = testsList[activeTestIdx + 1] || null;
+                    const nextTestDone = nextTest && Boolean((testResults[nextTest.id] || {}).completed_at);
+                    const nextActionBtn = (nextTest && !nextTestDone)
+                        ? `<button type="button" onclick="switchDesaActiveTest('${escapeDescanHtml(nextTest.id)}')" class="px-4 py-2 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold cursor-pointer">
+                                Lanjut ke ${escapeDescanHtml(nextTest.category || ('Test #' + (activeTestIdx + 2)))} &rarr;
+                           </button>`
+                        : `<button type="button" onclick="switchDesaLearningStep('video')" class="px-4 py-2 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold cursor-pointer">
+                                Lanjut ke Video Materi &rarr;
+                           </button>`;
                     resCard.innerHTML = `
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <div class="text-[10px] font-black uppercase tracking-wider">Hasil Pretest Anda</div>
-                                <div class="text-base font-black">Skor: ${p.pretest_score ?? 0} / 100 (${p.pretest_correct ?? 0} dari ${p.pretest_total ?? 0} benar)</div>
+                                <div class="text-[10px] font-black uppercase tracking-wider">Hasil ${escapeDescanHtml(activeTest.category || activeTest.title || 'Test')} Anda</div>
+                                <div class="text-base font-black">Skor: ${activeTestResult.score ?? 0} / 100 (${activeTestResult.correct ?? 0} dari ${activeTestResult.total ?? 0} benar)</div>
                             </div>
-                            <button type="button" onclick="switchDesaLearningStep('video')" class="px-4 py-2 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold cursor-pointer">
-                                Lanjut ke Video Materi &rarr;
-                            </button>
+                            ${nextActionBtn}
                         </div>
                     `;
                 } else {
@@ -3402,26 +4618,54 @@
             const vidLocked = document.getElementById('desaVideoLockedBanner');
             const vidArea = document.getElementById('desaVideoUnlockedArea');
             const vidList = document.getElementById('desaVideoListContainer');
+            const watchedVideos = Array.isArray(p.watched_videos) ? p.watched_videos.map(Number) : [];
+            const totalVideos = bpsMikroState.videos.length;
+            const watchedCount = totalVideos > 0
+                ? bpsMikroState.videos.filter((_, i) => watchedVideos.includes(i)).length
+                : 0;
+            const vidProgBadge = document.getElementById('desaVideoProgressBadge');
+            const vidProgHint = document.getElementById('desaVideoProgressHint');
+            const btnCompVid = document.getElementById('btnCompleteDesaVideo');
+            if (vidProgBadge) {
+                vidProgBadge.textContent = vidDone
+                    ? `✓ Semua Video Selesai (${watchedCount} / ${totalVideos}) — Langkah 3 Terbuka`
+                    : `Progres Menonton Video: ${watchedCount} / ${totalVideos} video selesai`;
+            }
+            if (vidProgHint) {
+                vidProgHint.textContent = vidDone
+                    ? 'Langkah 3: Materi Pembelajaran sudah terbuka! Anda dapat langsung membukanya sekarang.'
+                    : 'Tonton tiap video hingga selesai agar otomatis tercatat, atau klik tombol konfirmasi di samping untuk membuka Langkah 3.';
+            }
+            if (btnCompVid) {
+                btnCompVid.innerHTML = vidDone
+                    ? '<i class="bi bi-arrow-right-circle-fill"></i><span>Buka Langkah 3: Materi Pembelajaran &rarr;</span>'
+                    : '<i class="bi bi-check2-circle"></i><span>Tandai Sudah Menonton &amp; Lanjut ke Materi &rarr;</span>';
+            }
             if (vidLocked && vidArea) {
                 vidLocked.classList.toggle('hidden', preDone);
                 vidArea.classList.toggle('hidden', !preDone);
             }
             if (vidList) {
-                vidList.innerHTML = bpsMikroState.videos.map((v, idx) => `
-                    <div class="p-4 rounded-2xl bg-[#F1F6FA] border border-[#BFDBFE] flex flex-col justify-between gap-3">
+                vidList.innerHTML = bpsMikroState.videos.map((v, idx) => {
+                    const isWatched = watchedVideos.includes(idx) || vidDone;
+                    return `
+                    <div class="p-4 rounded-2xl bg-[#F1F6FA] border ${isWatched ? 'border-emerald-300' : 'border-[#BFDBFE]'} flex flex-col justify-between gap-3">
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-1">
                                 <span class="px-2 py-0.5 rounded-full bg-white text-[#1A75BB] border border-[#BFDBFE] font-bold text-[10px]">Video #${idx + 1}</span>
-                                <span class="text-[10px] font-bold text-slate-500"><i class="bi bi-clock me-1"></i>${escapeDescanHtml(v.duration || '')}</span>
+                                ${isWatched
+                                    ? '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold"><i class="bi bi-check-circle-fill me-1"></i>Selesai Ditonton</span>'
+                                    : '<span class="text-[10px] font-bold text-emerald-700"><i class="bi bi-play-circle me-1"></i>Tonton Penuh</span>'}
                             </div>
                             <h5 class="font-extrabold text-slate-900 text-xs">${escapeDescanHtml(v.title || '')}</h5>
                             ${v.summary ? `<p class="text-[11px] text-slate-600 mt-1">${escapeDescanHtml(v.summary)}</p>` : ''}
                         </div>
                         <button type="button" onclick="playDesaLearningVideo(${idx})" class="w-full py-2 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold cursor-pointer inline-flex items-center justify-center gap-1.5">
-                            <i class="bi bi-play-circle-fill"></i><span>Tonton Video</span>
+                            <i class="bi bi-play-circle-fill"></i><span>${isWatched ? 'Tonton Ulang Video' : 'Tonton Video'}</span>
                         </button>
                     </div>
-                `).join('');
+                `;
+                }).join('');
             }
 
             // Render Step 3 Materials
@@ -3483,31 +4727,68 @@
             });
         }
 
+        let activeDesaLearningVideoIdx = null;
+
         function playDesaLearningVideo(idx) {
             const v = bpsMikroState.videos[idx];
             if (!v) return;
+            activeDesaLearningVideoIdx = idx;
             const label = document.getElementById('desaActiveVideoTitle');
             if (label) label.textContent = v.title || 'Pemutar Video Materi BPS';
             playDescanVideoUrl(v.url, 'desaVideoPlayerBox', v.title || 'Video Materi');
         }
 
+        async function markDesaVideoItemCompleted(idx) {
+            const p = adminLearningProgressCache || {};
+            const watched = Array.isArray(p.watched_videos) ? p.watched_videos.map(Number) : [];
+            if (watched.includes(Number(idx)) && (Boolean(p.video_completed_at) || Boolean(p.unlocked_materi))) {
+                return;
+            }
+            await submitDesaLearningAction('video_watched', { item_index: Number(idx) }, true);
+        }
+
+        window.addEventListener('message', (event) => {
+            if (!event || !event.origin || !/youtube(-nocookie)?\.com$/i.test(event.origin)) return;
+            try {
+                const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+                if (data && data.event === 'infoDelivery' && data.info && data.info.playerState === 0) {
+                    if (typeof activeDesaLearningVideoIdx === 'number' && activeDesaLearningVideoIdx >= 0) {
+                        markDesaVideoItemCompleted(activeDesaLearningVideoIdx);
+                    }
+                }
+            } catch (_) {}
+        });
+
         async function submitDesaPretestAnswers(e) {
             e.preventDefault();
-            if (adminLearningProgressCache && adminLearningProgressCache.pretest_completed_at) {
-                alert('Jawaban Pretest sudah dikirim dan dikunci. Anda tidak dapat mengubah jawaban lagi.');
+            const testsList = (Array.isArray(bpsMikroState.tests) && bpsMikroState.tests.length)
+                ? bpsMikroState.tests
+                : [{ id: 'test_1', questions: bpsMikroState.pretest_questions || [] }];
+            const activeTest = testsList.find(t => t.id === activeDesaTestId) || testsList[0];
+            const testResults = (adminLearningProgressCache && adminLearningProgressCache.test_results) || {};
+            const isFirst = activeTest.id === testsList[0].id;
+            const alreadyDone = Boolean((testResults[activeTest.id] || {}).completed_at)
+                || (isFirst && Boolean(adminLearningProgressCache && adminLearningProgressCache.pretest_completed_at));
+            if (alreadyDone) {
+                alert('Jawaban test ini sudah dikirim dan dikunci. Anda tidak dapat mengubah jawaban lagi.');
                 return;
             }
             const answers = {};
-            bpsMikroState.pretest_questions.forEach((q, idx) => {
+            (activeTest.questions || []).forEach((q, idx) => {
                 const qKey = q.id || ('q' + (idx + 1));
                 const checked = document.querySelector(`input[name="desa_pre_q_${qKey}"]:checked`);
                 if (checked) answers[qKey] = checked.value;
             });
 
-            await submitDesaLearningAction('pretest', { answers });
+            await submitDesaLearningAction('pretest', { test_id: activeTest.id, answers });
         }
 
         async function submitDesaVideoWatched() {
+            const p = adminLearningProgressCache || {};
+            if (Boolean(p.unlocked_materi) || Boolean(p.video_completed_at)) {
+                switchDesaLearningStep('materi');
+                return;
+            }
             await submitDesaLearningAction('video_watched', {});
             switchDesaLearningStep('materi');
         }
@@ -3516,7 +4797,7 @@
             await submitDesaLearningAction('materi_completed', {});
         }
 
-        async function submitDesaLearningAction(action, extraPayload) {
+        async function submitDesaLearningAction(action, extraPayload, silent = false) {
             const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             try {
                 const res = await fetch('/api/descan/learning/submit', {
@@ -3535,7 +4816,9 @@
                 if (handleDescanUnauthenticatedResponse(res)) return;
                 const json = await res.json();
                 if (!res.ok || !json.success) {
-                    alert(json.message || 'Gagal menyimpan progres belajar.');
+                    if (!silent) {
+                        alert(json.message || 'Gagal menyimpan progres belajar.');
+                    }
                     return;
                 }
                 adminLearningProgressCache = json.learning_progress || {};
@@ -3545,37 +4828,620 @@
                 }
                 hydrateUnifiedMikrolearningUI();
                 renderDescanMonitoringDashboard();
-                alert(json.message || 'Progres berhasil disimpan!');
+                if (!silent) {
+                    alert(json.message || 'Progres berhasil disimpan!');
+                }
             } catch (err) {
                 alert('Terjadi kesalahan koneksi saat menyimpan progres.');
             }
         }
 
+        let activeAdminOutputScope = window.IS_MASTER_BPS_ADMIN ? '__global__' : (window.LOCKED_ADMIN_DESA || 'kamisi');
+        let adminDusunTableDraft = {
+            columns: ['Dusun 1', 'Dusun 2', 'Dusun 3', 'Dusun 4'],
+            rows: [
+                { label: 'Nelayan', values: [0, 0, 0, 0] },
+                { label: 'Petani', values: [0, 0, 0, 0] },
+                { label: 'Pedagang', values: [0, 0, 0, 0] },
+                { label: 'ASN', values: [0, 0, 0, 0] }
+            ]
+        };
+
+        function onAdminOutputScopeChanged(val) {
+            activeAdminOutputScope = val || '__global__';
+            if (val && val !== '__global__' && val !== activeAdminEditorDesa) {
+                loadAdminPublicContent(val);
+                return;
+            }
+            const outBadge = document.getElementById('admOutputDesaBadge');
+            if (outBadge) {
+                outBadge.textContent = activeAdminOutputScope === '__global__'
+                    ? 'Semua 6 Desa (Master Admin BPS)'
+                    : ((DESCAN_VILLAGE_META[activeAdminEditorDesa]?.label) || activeAdminEditorDesa.toUpperCase());
+            }
+            renderAdminProdukLists();
+        }
+
+        function getActiveProdukSaveSection() {
+            return (!window.LOCKED_ADMIN_DESA && activeAdminOutputScope === '__global__')
+                ? 'output_global'
+                : 'output';
+        }
+
         function selectAdminOutputSub(subKey) {
+            if (!['publikasi', 'tabel', 'infografis'].includes(subKey)) {
+                subKey = 'publikasi';
+            }
             activeAdminOutputSub = subKey;
             document.querySelectorAll('.out-sub-btn').forEach(btn => {
                 if (btn.id === 'outSubBtn-' + subKey) {
-                    btn.className = 'out-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1A75BB] text-white cursor-pointer';
+                    btn.className = 'out-sub-btn px-4 py-2 rounded-xl text-xs font-bold bg-[#1A75BB] text-white cursor-pointer inline-flex items-center gap-1.5';
                 } else {
-                    btn.className = 'out-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#F1F6FA] text-slate-700 border border-[#BFDBFE] cursor-pointer';
+                    btn.className = 'out-sub-btn px-4 py-2 rounded-xl text-xs font-bold bg-[#F1F6FA] text-slate-700 border border-[#BFDBFE] cursor-pointer inline-flex items-center gap-1.5';
                 }
             });
-            const savedOut = (adminPublicContentCache.village.output && adminPublicContentCache.village.output[subKey]) || {};
-            const def = DEFAULT_OUTPUT_TEMPLATES[subKey] || DEFAULT_OUTPUT_TEMPLATES.monografi;
-            document.getElementById('admOutTitle').value = savedOut.title || def.title;
-            document.getElementById('admOutUrl').value = savedOut.url || def.url.replace(/__DESA__/g, activeAdminEditorDesa);
-            document.getElementById('admOutDesc').value = savedOut.desc || def.desc;
+            ['publikasi', 'tabel', 'infografis'].forEach(panelKey => {
+                const panelEl = document.getElementById('admProdukSubPanel-' + panelKey);
+                if (panelEl) panelEl.classList.toggle('hidden', panelKey !== subKey);
+            });
+            renderAdminProdukLists();
+            if (subKey === 'tabel') {
+                renderAdminDusunBuilderMatrix();
+            }
         }
 
-        async function saveAdminOutputSubForm(e) {
+        function getAdminOutputState() {
+            const useGlobal = getActiveProdukSaveSection() === 'output_global';
+            const raw = useGlobal
+                ? ((adminPublicContentCache.global && adminPublicContentCache.global.output_global) ? { ...adminPublicContentCache.global.output_global } : {})
+                : ((adminPublicContentCache.village && adminPublicContentCache.village.output) ? { ...adminPublicContentCache.village.output } : {});
+            if (!Array.isArray(raw.publikasi_items)) raw.publikasi_items = [];
+            if (!Array.isArray(raw.tabel_items)) raw.tabel_items = [];
+            if (!Array.isArray(raw.infografis_items)) raw.infografis_items = [];
+            if (!Array.isArray(raw.dusun_tables)) raw.dusun_tables = [];
+            return raw;
+        }
+
+        async function uploadDescanProdukAsset(inputEl, targetUrlId) {
+            const file = inputEl?.files?.[0];
+            if (!file) return;
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const fd = new FormData();
+            fd.append('produk_file', file);
+            try {
+                const res = await fetch('/api/descan/produk/upload-file', {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                    body: fd
+                });
+                if (handleDescanUnauthenticatedResponse(res)) return;
+                const json = await res.json();
+                if (!res.ok || !json.success) {
+                    alert(json.message || 'Gagal mengunggah file produk.');
+                    return;
+                }
+                const targetInput = document.getElementById(targetUrlId);
+                if (targetInput && json.url) targetInput.value = json.url;
+                alert('✓ File berhasil diunggah!');
+            } catch (err) {
+                alert('Koneksi terputus saat mengunggah file produk.');
+            } finally {
+                inputEl.value = '';
+            }
+        }
+
+        function renderAdminProdukLists() {
+            const state = getAdminOutputState();
+            const isOperator = Boolean(window.LOCKED_ADMIN_DESA);
+
+            const pubListEl = document.getElementById('admProdukPublikasiList');
+            if (pubListEl) {
+                pubListEl.innerHTML = state.publikasi_items.length
+                    ? state.publikasi_items.map((item, idx) => {
+                        const isBpsAuth = (item.uploaded_by_role || '') === 'admin_bps';
+                        const canEdit = !isOperator || !isBpsAuth;
+                        const authorBadge = escapeDescanHtml(item.author_label || (isBpsAuth ? 'Master Admin BPS' : 'Admin Desa'));
+                        return `
+                        <div class="p-3.5 rounded-2xl bg-[#F1F6FA] border border-[#BFDBFE] flex items-start justify-between gap-3">
+                            <div class="min-w-0 space-y-1">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="px-2 py-0.5 rounded-full ${isBpsAuth ? 'bg-[#156EB6] text-white' : 'bg-emerald-600 text-white'} text-[10px] font-bold">${authorBadge}</span>
+                                    <span class="px-2 py-0.5 rounded-full bg-white text-[#156EB6] border border-[#BFDBFE] text-[10px] font-bold">${escapeDescanHtml(item.category || 'Publikasi')} • ${escapeDescanHtml(item.year || '2026')}</span>
+                                </div>
+                                <div class="font-bold text-slate-900 truncate">${escapeDescanHtml(item.title || '')}</div>
+                                ${item.summary ? `<p class="text-[11px] text-slate-500 line-clamp-2">${escapeDescanHtml(item.summary)}</p>` : ''}
+                                ${item.file_url ? `
+                                    <div class="flex flex-wrap items-center gap-3 pt-1">
+                                        <a href="${escapeDescanHtml(item.file_url)}" target="_blank" class="inline-flex items-center gap-1 text-[11px] font-bold text-[#1A75BB] hover:underline"><i class="bi bi-eye"></i> Buka</a>
+                                        <a href="${escapeDescanHtml(item.file_url)}" download class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:underline"><i class="bi bi-download"></i> Download</a>
+                                    </div>
+                                ` : ''}
+                            </div>
+                            ${canEdit ? `
+                                <div class="flex flex-col gap-1 shrink-0">
+                                    <button type="button" onclick="editAdminProdukPublikasi(${idx})" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#EFF6FF] text-[#1A75BB] border border-[#BFDBFE] font-bold cursor-pointer">Edit</button>
+                                    <button type="button" onclick="deleteAdminProdukItem('publikasi_items', ${idx})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold cursor-pointer">Hapus</button>
+                                </div>
+                            ` : '<span class="text-[10px] text-slate-400 font-semibold shrink-0">Milik BPS</span>'}
+                        </div>
+                    `;
+                    }).join('')
+                    : '<div class="col-span-full p-4 rounded-2xl border border-dashed border-slate-300 text-center text-slate-400">Belum ada publikasi ditambahkan pada cakupan ini.</div>';
+            }
+
+            const dusunListEl = document.getElementById('admProdukDusunTablesList');
+            if (dusunListEl) {
+                dusunListEl.innerHTML = state.dusun_tables.length
+                    ? state.dusun_tables.map((tbl, idx) => {
+                        const isBpsAuth = (tbl.uploaded_by_role || '') === 'admin_bps';
+                        const canEdit = !isOperator || !isBpsAuth;
+                        const authorBadge = escapeDescanHtml(tbl.author_label || (isBpsAuth ? 'Master Admin BPS' : 'Admin Desa'));
+                        const colCnt = Array.isArray(tbl.dusun_columns) ? tbl.dusun_columns.length : 0;
+                        const rowCnt = Array.isArray(tbl.rows) ? tbl.rows.length : 0;
+                        const grandTot = (Array.isArray(tbl.rows) ? tbl.rows : []).reduce((acc, r) => acc + (Array.isArray(r.values) ? r.values.reduce((s, v) => s + Number(v || 0), 0) : 0), 0);
+                        return `
+                        <div class="p-3.5 rounded-2xl bg-[#F1F6FA] border border-[#BFDBFE] flex items-start justify-between gap-3">
+                            <div class="min-w-0 space-y-1">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="px-2 py-0.5 rounded-full ${isBpsAuth ? 'bg-[#156EB6] text-white' : 'bg-emerald-600 text-white'} text-[10px] font-bold">${authorBadge}</span>
+                                    <span class="px-2 py-0.5 rounded-full bg-white text-[#156EB6] border border-[#BFDBFE] text-[10px] font-bold">${escapeDescanHtml(tbl.year || '2026')} • ${colCnt} Dusun • ${rowCnt} Baris</span>
+                                </div>
+                                <div class="font-bold text-slate-900 truncate">${escapeDescanHtml(tbl.title || '')}</div>
+                                <div class="text-[11px] text-slate-500 truncate">Dropdown: ${escapeDescanHtml(tbl.short_title || tbl.title || '')} • Total: <strong>${grandTot.toLocaleString('id-ID')}</strong></div>
+                                <div class="pt-1">
+                                    <button type="button" onclick="downloadSavedDusunTableExcel(${idx})" class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:underline cursor-pointer"><i class="bi bi-file-earmark-excel"></i> Download Excel (.xlsx)</button>
+                                </div>
+                            </div>
+                            ${canEdit ? `
+                                <div class="flex flex-col gap-1 shrink-0">
+                                    <button type="button" onclick="editAdminDusunTable(${idx})" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#EFF6FF] text-[#1A75BB] border border-[#BFDBFE] font-bold cursor-pointer">Edit</button>
+                                    <button type="button" onclick="deleteAdminProdukItem('dusun_tables', ${idx})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold cursor-pointer">Hapus</button>
+                                </div>
+                            ` : '<span class="text-[10px] text-slate-400 font-semibold shrink-0">Milik BPS</span>'}
+                        </div>`;
+                    }).join('')
+                    : '<div class="col-span-full p-4 rounded-2xl border border-dashed border-slate-300 text-center text-slate-400">Belum ada tabel Data Per Dusun tersimpan di cakupan ini. Buat tabel baru di form di atas.</div>';
+            }
+
+            const tabListEl = document.getElementById('admProdukTabelFilesList');
+            if (tabListEl) {
+                tabListEl.innerHTML = state.tabel_items.length
+                    ? state.tabel_items.map((item, idx) => `
+                        <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="font-bold text-slate-800 truncate">${escapeDescanHtml(item.title || 'Tabel Statistik')}</div>
+                                ${item.file_url ? `<a href="${escapeDescanHtml(item.file_url)}" download class="text-[11px] text-[#1A75BB] font-semibold hover:underline truncate inline-flex items-center gap-1"><i class="bi bi-download"></i> Download File</a>` : ''}
+                            </div>
+                            <button type="button" onclick="deleteAdminProdukItem('tabel_items', ${idx})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold cursor-pointer shrink-0">Hapus</button>
+                        </div>
+                    `).join('')
+                    : '<div class="col-span-full text-[11px] text-slate-400">Belum ada file tabel tambahan diunggah.</div>';
+            }
+
+            const infoListEl = document.getElementById('admProdukInfografisList');
+            if (infoListEl) {
+                infoListEl.innerHTML = state.infografis_items.length
+                    ? state.infografis_items.map((item, idx) => {
+                        const isBpsAuth = (item.uploaded_by_role || '') === 'admin_bps';
+                        const canEdit = !isOperator || !isBpsAuth;
+                        const authorBadge = escapeDescanHtml(item.author_label || (isBpsAuth ? 'Master Admin BPS' : 'Admin Desa'));
+                        const dlUrl = item.file_url || item.image_url || '#';
+                        return `
+                        <div class="rounded-2xl border border-[#BFDBFE] bg-white overflow-hidden flex flex-col justify-between shadow-2xs">
+                            <div>
+                                <div class="relative h-44 bg-slate-50 flex items-center justify-center p-2 border-b border-slate-100">
+                                    <img src="${escapeDescanHtml(item.image_url || '/images/desa/kamisi.jpg')}" alt="${escapeDescanHtml(item.title || '')}" class="max-w-full max-h-full w-auto h-auto object-contain rounded-lg">
+                                    <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full ${isBpsAuth ? 'bg-[#156EB6] text-white' : 'bg-emerald-600 text-white'} text-[10px] font-bold">${authorBadge}</span>
+                                </div>
+                                <div class="p-3.5 space-y-1">
+                                    <span class="px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#156EB6] text-[10px] font-bold">${escapeDescanHtml(item.category || 'Infografis')}</span>
+                                    <h5 class="font-bold text-slate-900 line-clamp-1">${escapeDescanHtml(item.title || '')}</h5>
+                                    ${item.summary ? `<p class="text-[11px] text-slate-500 line-clamp-2">${escapeDescanHtml(item.summary)}</p>` : ''}
+                                </div>
+                            </div>
+                            <div class="px-3.5 py-2.5 border-t border-slate-100 bg-[#FAFCFF] flex items-center justify-between gap-2">
+                                <a href="${escapeDescanHtml(dlUrl)}" download class="text-[11px] font-bold text-emerald-700 hover:underline inline-flex items-center gap-1"><i class="bi bi-download"></i> Download</a>
+                                ${canEdit ? `
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button" onclick="editAdminProdukInfografis(${idx})" class="px-2.5 py-1 rounded-lg bg-[#EFF6FF] text-[#1A75BB] font-bold cursor-pointer">Edit</button>
+                                        <button type="button" onclick="deleteAdminProdukItem('infografis_items', ${idx})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold cursor-pointer">Hapus</button>
+                                    </div>
+                                ` : '<span class="text-[10px] text-slate-400 font-semibold">Milik BPS</span>'}
+                            </div>
+                        </div>
+                    `;
+                    }).join('')
+                    : '<div class="col-span-full p-4 rounded-2xl border border-dashed border-slate-300 text-center text-slate-400">Belum ada infografis ditambahkan pada cakupan ini.</div>';
+            }
+        }
+
+        function resetAdminProdukPublikasiForm() {
+            document.getElementById('admPubEditIdx').value = '';
+            document.getElementById('admPubTitle').value = '';
+            document.getElementById('admPubCategory').value = 'Monografi Desa';
+            document.getElementById('admPubYear').value = '2026';
+            document.getElementById('admPubFileUrl').value = '';
+            document.getElementById('admPubSummary').value = '';
+            document.getElementById('admPubFormModeLabel').textContent = 'Tambah Dokumen Publikasi Baru';
+            document.getElementById('admPubCancelEditBtn').classList.add('hidden');
+            document.getElementById('admPubSubmitBtn').textContent = '+ Simpan Publikasi ke Database';
+        }
+
+        function editAdminProdukPublikasi(idx) {
+            const item = getAdminOutputState().publikasi_items[idx];
+            if (!item) return;
+            document.getElementById('admPubEditIdx').value = String(idx);
+            document.getElementById('admPubTitle').value = item.title || '';
+            document.getElementById('admPubCategory').value = item.category || 'Monografi Desa';
+            document.getElementById('admPubYear').value = item.year || '2026';
+            document.getElementById('admPubFileUrl').value = item.file_url || '';
+            document.getElementById('admPubSummary').value = item.summary || '';
+            document.getElementById('admPubFormModeLabel').textContent = 'Edit Publikasi #' + (idx + 1);
+            document.getElementById('admPubCancelEditBtn').classList.remove('hidden');
+            document.getElementById('admPubSubmitBtn').textContent = 'Simpan Perubahan Publikasi';
+        }
+
+        async function saveAdminProdukPublikasiForm(e) {
             e.preventDefault();
-            const currentOut = { ...(adminPublicContentCache.village.output || {}) };
-            currentOut[activeAdminOutputSub] = {
-                title: document.getElementById('admOutTitle').value.trim(),
-                url: document.getElementById('admOutUrl').value.trim(),
-                desc: document.getElementById('admOutDesc').value.trim(),
+            const state = getAdminOutputState();
+            const editIdxRaw = document.getElementById('admPubEditIdx').value;
+            const entry = {
+                id: 'pub_' + Date.now(),
+                title: document.getElementById('admPubTitle').value.trim(),
+                category: document.getElementById('admPubCategory').value,
+                year: document.getElementById('admPubYear').value.trim() || '2026',
+                file_url: document.getElementById('admPubFileUrl').value.trim(),
+                summary: document.getElementById('admPubSummary').value.trim()
             };
-            await postAdminPublicContent('output', currentOut);
+            if (editIdxRaw !== '' && state.publikasi_items[parseInt(editIdxRaw, 10)]) {
+                const prev = state.publikasi_items[parseInt(editIdxRaw, 10)];
+                entry.id = prev.id || entry.id;
+                entry.uploaded_by_role = prev.uploaded_by_role;
+                entry.author_label = prev.author_label;
+                state.publikasi_items[parseInt(editIdxRaw, 10)] = entry;
+            } else {
+                state.publikasi_items.unshift(entry);
+            }
+            if (await postAdminPublicContent(getActiveProdukSaveSection(), state)) {
+                resetAdminProdukPublikasiForm();
+                renderAdminProdukLists();
+            }
+        }
+
+        async function saveAdminProdukTabelFileForm(e) {
+            e.preventDefault();
+            const state = getAdminOutputState();
+            state.tabel_items.unshift({
+                id: 'tbl_' + Date.now(),
+                title: document.getElementById('admTabTitle').value.trim(),
+                file_url: document.getElementById('admTabFileUrl').value.trim()
+            });
+            if (await postAdminPublicContent(getActiveProdukSaveSection(), state)) {
+                document.getElementById('admTabTitle').value = '';
+                document.getElementById('admTabFileUrl').value = '';
+                renderAdminProdukLists();
+            }
+        }
+
+        function resetAdminProdukInfografisForm() {
+            document.getElementById('admInfoEditIdx').value = '';
+            document.getElementById('admInfoTitle').value = '';
+            document.getElementById('admInfoCategory').value = 'Leaflet Lipat Tiga';
+            document.getElementById('admInfoImgUrl').value = '';
+            document.getElementById('admInfoFileUrl').value = '';
+            document.getElementById('admInfoSummary').value = '';
+            document.getElementById('admInfoImgPreview').src = `/images/desa/${activeAdminEditorDesa}.jpg`;
+            document.getElementById('admInfoFormModeLabel').textContent = 'Tambah Infografis Baru';
+            document.getElementById('admInfoCancelEditBtn').classList.add('hidden');
+            document.getElementById('admInfoSubmitBtn').textContent = '+ Simpan Infografis ke Database';
+        }
+
+        function editAdminProdukInfografis(idx) {
+            const item = getAdminOutputState().infografis_items[idx];
+            if (!item) return;
+            document.getElementById('admInfoEditIdx').value = String(idx);
+            document.getElementById('admInfoTitle').value = item.title || '';
+            document.getElementById('admInfoCategory').value = item.category || 'Leaflet Lipat Tiga';
+            document.getElementById('admInfoImgUrl').value = item.image_url || '';
+            document.getElementById('admInfoFileUrl').value = item.file_url || '';
+            document.getElementById('admInfoSummary').value = item.summary || '';
+            document.getElementById('admInfoImgPreview').src = item.image_url || `/images/desa/${activeAdminEditorDesa}.jpg`;
+            document.getElementById('admInfoFormModeLabel').textContent = 'Edit Infografis #' + (idx + 1);
+            document.getElementById('admInfoCancelEditBtn').classList.remove('hidden');
+            document.getElementById('admInfoSubmitBtn').textContent = 'Simpan Perubahan Infografis';
+        }
+
+        async function saveAdminProdukInfografisForm(e) {
+            e.preventDefault();
+            const state = getAdminOutputState();
+            const editIdxRaw = document.getElementById('admInfoEditIdx').value;
+            const entry = {
+                id: 'info_' + Date.now(),
+                title: document.getElementById('admInfoTitle').value.trim(),
+                category: document.getElementById('admInfoCategory').value,
+                image_url: document.getElementById('admInfoImgUrl').value.trim() || `/images/desa/${activeAdminEditorDesa}.jpg`,
+                file_url: document.getElementById('admInfoFileUrl').value.trim(),
+                summary: document.getElementById('admInfoSummary').value.trim()
+            };
+            if (editIdxRaw !== '' && state.infografis_items[parseInt(editIdxRaw, 10)]) {
+                const prev = state.infografis_items[parseInt(editIdxRaw, 10)];
+                entry.id = prev.id || entry.id;
+                entry.uploaded_by_role = prev.uploaded_by_role;
+                entry.author_label = prev.author_label;
+                state.infografis_items[parseInt(editIdxRaw, 10)] = entry;
+            } else {
+                state.infografis_items.unshift(entry);
+            }
+            if (await postAdminPublicContent(getActiveProdukSaveSection(), state)) {
+                resetAdminProdukInfografisForm();
+                renderAdminProdukLists();
+            }
+        }
+
+        async function deleteAdminProdukItem(bucketKey, idx) {
+            if (!confirm('Hapus item produk ini dari database?')) return;
+            const state = getAdminOutputState();
+            if (!Array.isArray(state[bucketKey])) return;
+            state[bucketKey].splice(idx, 1);
+            if (await postAdminPublicContent(getActiveProdukSaveSection(), state)) {
+                renderAdminProdukLists();
+            }
+        }
+
+        function renderAdminDusunBuilderMatrix() {
+            const colsCont = document.getElementById('admDusunColumnsContainer');
+            const headEl = document.getElementById('admDusunMatrixHead');
+            const bodyEl = document.getElementById('admDusunMatrixBody');
+            const footEl = document.getElementById('admDusunMatrixFoot');
+            if (!colsCont || !headEl || !bodyEl || !footEl) return;
+
+            const cols = adminDusunTableDraft.columns;
+            const rows = adminDusunTableDraft.rows;
+            const rowHeader = document.getElementById('admDusunRowHeader')?.value.trim() || 'Kategori';
+
+            colsCont.innerHTML = cols.map((colName, cIdx) => `
+                <div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#F1F6FA] border border-[#BFDBFE]">
+                    <input type="text" value="${escapeDescanHtml(colName)}" oninput="adminDusunTableDraft.columns[${cIdx}] = this.value; syncDusunColumnHeaderLabel(${cIdx}, this.value)" class="w-24 bg-transparent text-xs font-bold text-slate-800 focus:outline-none">
+                    ${cols.length > 1 ? `<button type="button" onclick="removeAdminDusunColumn(${cIdx})" class="text-rose-600 hover:text-rose-800 font-bold cursor-pointer px-1" title="Hapus kolom">&times;</button>` : ''}
+                </div>
+            `).join('');
+
+            headEl.innerHTML = `<tr>
+                <th class="p-3 min-w-[160px]">${escapeDescanHtml(rowHeader)}</th>
+                ${cols.map((c, idx) => `<th id="admDusunTh-${idx}" class="p-3 min-w-[100px] text-center">${escapeDescanHtml(c || ('Dusun ' + (idx + 1)))}</th>`).join('')}
+                <th class="p-3 text-center min-w-[85px] bg-[#125488]">Total</th>
+                <th class="p-3 text-center w-14">Aksi</th>
+            </tr>`;
+
+            bodyEl.innerHTML = rows.map((row, rIdx) => {
+                const rowSum = cols.reduce((s, _, cIdx) => s + Number(row.values?.[cIdx] ?? 0), 0);
+                return `<tr>
+                    <td class="p-2">
+                        <input type="text" value="${escapeDescanHtml(row.label || '')}" oninput="adminDusunTableDraft.rows[${rIdx}].label = this.value" placeholder="Nama Kategori..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 font-semibold text-slate-800">
+                    </td>
+                    ${cols.map((_, cIdx) => `
+                        <td class="p-2">
+                            <input type="number" step="any" value="${Number(row.values?.[cIdx] ?? 0)}" oninput="updateAdminDusunCellValue(${rIdx}, ${cIdx}, this.value)" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-center font-semibold text-slate-800">
+                        </td>
+                    `).join('')}
+                    <td id="admDusunRowSum-${rIdx}" class="p-2 text-center font-extrabold text-slate-900 bg-slate-50">${rowSum.toLocaleString('id-ID')}</td>
+                    <td class="p-2 text-center">
+                        ${rows.length > 1 ? `<button type="button" onclick="removeAdminDusunRow(${rIdx})" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold cursor-pointer">&times;</button>` : ''}
+                    </td>
+                </tr>`;
+            }).join('');
+
+            refreshAdminDusunTotalsDisplay();
+        }
+
+        function syncDusunColumnHeaderLabel(cIdx, val) {
+            const th = document.getElementById('admDusunTh-' + cIdx);
+            if (th) th.textContent = val || ('Dusun ' + (cIdx + 1));
+        }
+
+        function updateAdminDusunCellValue(rIdx, cIdx, val) {
+            if (!adminDusunTableDraft.rows[rIdx]) return;
+            if (!Array.isArray(adminDusunTableDraft.rows[rIdx].values)) {
+                adminDusunTableDraft.rows[rIdx].values = [];
+            }
+            adminDusunTableDraft.rows[rIdx].values[cIdx] = val === '' ? 0 : Number(val);
+            refreshAdminDusunTotalsDisplay();
+        }
+
+        function refreshAdminDusunTotalsDisplay() {
+            const footEl = document.getElementById('admDusunMatrixFoot');
+            if (!footEl) return;
+            const cols = adminDusunTableDraft.columns;
+            const rows = adminDusunTableDraft.rows;
+            const colTotals = cols.map(() => 0);
+            let grandTotal = 0;
+
+            rows.forEach((row, rIdx) => {
+                let rowSum = 0;
+                cols.forEach((_, cIdx) => {
+                    const num = Number(row.values?.[cIdx] ?? 0) || 0;
+                    rowSum += num;
+                    colTotals[cIdx] += num;
+                });
+                grandTotal += rowSum;
+                const rowSumEl = document.getElementById('admDusunRowSum-' + rIdx);
+                if (rowSumEl) rowSumEl.textContent = rowSum.toLocaleString('id-ID');
+            });
+
+            footEl.innerHTML = `<tr>
+                <td class="p-3">Total</td>
+                ${colTotals.map(t => `<td class="p-3 text-center">${t.toLocaleString('id-ID')}</td>`).join('')}
+                <td class="p-3 text-center text-[#156EB6]">${grandTotal.toLocaleString('id-ID')}</td>
+                <td></td>
+            </tr>`;
+        }
+
+        function addAdminDusunColumn() {
+            const nextNum = adminDusunTableDraft.columns.length + 1;
+            adminDusunTableDraft.columns.push('Dusun ' + nextNum);
+            adminDusunTableDraft.rows.forEach(r => {
+                if (!Array.isArray(r.values)) r.values = [];
+                r.values.push(0);
+            });
+            renderAdminDusunBuilderMatrix();
+        }
+
+        function removeAdminDusunColumn(cIdx) {
+            if (adminDusunTableDraft.columns.length <= 1) return;
+            adminDusunTableDraft.columns.splice(cIdx, 1);
+            adminDusunTableDraft.rows.forEach(r => {
+                if (Array.isArray(r.values)) r.values.splice(cIdx, 1);
+            });
+            renderAdminDusunBuilderMatrix();
+        }
+
+        function addAdminDusunRow() {
+            adminDusunTableDraft.rows.push({
+                label: 'Kategori ' + (adminDusunTableDraft.rows.length + 1),
+                values: adminDusunTableDraft.columns.map(() => 0)
+            });
+            renderAdminDusunBuilderMatrix();
+        }
+
+        function removeAdminDusunRow(rIdx) {
+            if (adminDusunTableDraft.rows.length <= 1) return;
+            adminDusunTableDraft.rows.splice(rIdx, 1);
+            renderAdminDusunBuilderMatrix();
+        }
+
+        function resetAdminDusunTableForm() {
+            document.getElementById('admDusunEditIdx').value = '';
+            document.getElementById('admDusunTitle').value = '';
+            document.getElementById('admDusunShortTitle').value = '';
+            document.getElementById('admDusunRowHeader').value = 'Jenis Pekerjaan';
+            document.getElementById('admDusunYear').value = '2026';
+            document.getElementById('admDusunFormModeLabel').textContent = 'Tambah Tabel Data Per Dusun Baru';
+            document.getElementById('admDusunCancelEditBtn').classList.add('hidden');
+            document.getElementById('admDusunSubmitBtn').innerHTML = '<i class="bi bi-save"></i><span>+ Simpan Tabel Data Per Dusun</span>';
+            adminDusunTableDraft = {
+                columns: ['Dusun 1', 'Dusun 2', 'Dusun 3', 'Dusun 4'],
+                rows: [
+                    { label: 'Nelayan', values: [0, 0, 0, 0] },
+                    { label: 'Petani', values: [0, 0, 0, 0] },
+                    { label: 'Pedagang', values: [0, 0, 0, 0] },
+                    { label: 'ASN', values: [0, 0, 0, 0] }
+                ]
+            };
+            renderAdminDusunBuilderMatrix();
+        }
+
+        function editAdminDusunTable(idx) {
+            const tbl = getAdminOutputState().dusun_tables[idx];
+            if (!tbl) return;
+            document.getElementById('admDusunEditIdx').value = String(idx);
+            document.getElementById('admDusunTitle').value = tbl.title || '';
+            document.getElementById('admDusunShortTitle').value = tbl.short_title || tbl.title || '';
+            document.getElementById('admDusunRowHeader').value = tbl.row_header || 'Kategori';
+            document.getElementById('admDusunYear').value = tbl.year || '2026';
+            document.getElementById('admDusunFormModeLabel').textContent = 'Edit Tabel Data Per Dusun #' + (idx + 1);
+            document.getElementById('admDusunCancelEditBtn').classList.remove('hidden');
+            document.getElementById('admDusunSubmitBtn').innerHTML = '<i class="bi bi-save"></i><span>Simpan Perubahan Tabel</span>';
+
+            const cols = Array.isArray(tbl.dusun_columns) && tbl.dusun_columns.length ? [...tbl.dusun_columns] : ['Dusun 1', 'Dusun 2', 'Dusun 3'];
+            const rows = (Array.isArray(tbl.rows) && tbl.rows.length)
+                ? tbl.rows.map(r => ({
+                    label: r.label || '',
+                    values: cols.map((_, cIdx) => Number(r.values?.[cIdx] ?? 0))
+                }))
+                : [{ label: 'Kategori 1', values: cols.map(() => 0) }];
+
+            adminDusunTableDraft = { columns: cols, rows };
+            renderAdminDusunBuilderMatrix();
+        }
+
+        async function saveAdminDusunTableForm(e) {
+            e.preventDefault();
+            const state = getAdminOutputState();
+            const editIdxRaw = document.getElementById('admDusunEditIdx').value;
+            const title = document.getElementById('admDusunTitle').value.trim();
+            if (!title) return;
+
+            const entry = {
+                id: 'dusun_tbl_' + Date.now(),
+                title,
+                short_title: document.getElementById('admDusunShortTitle').value.trim() || title,
+                row_header: document.getElementById('admDusunRowHeader').value.trim() || 'Kategori',
+                year: document.getElementById('admDusunYear').value.trim() || '2026',
+                dusun_columns: adminDusunTableDraft.columns.map((c, i) => (c || '').trim() || ('Dusun ' + (i + 1))),
+                rows: adminDusunTableDraft.rows
+                    .filter(r => (r.label || '').trim() !== '')
+                    .map(r => ({
+                        label: r.label.trim(),
+                        values: adminDusunTableDraft.columns.map((_, cIdx) => Number(r.values?.[cIdx] ?? 0) || 0)
+                    }))
+            };
+
+            if (editIdxRaw !== '' && state.dusun_tables[parseInt(editIdxRaw, 10)]) {
+                const prev = state.dusun_tables[parseInt(editIdxRaw, 10)];
+                entry.id = prev.id || entry.id;
+                entry.uploaded_by_role = prev.uploaded_by_role;
+                entry.author_label = prev.author_label;
+                state.dusun_tables[parseInt(editIdxRaw, 10)] = entry;
+            } else {
+                state.dusun_tables.unshift(entry);
+            }
+
+            if (await postAdminPublicContent(getActiveProdukSaveSection(), state)) {
+                resetAdminDusunTableForm();
+                renderAdminProdukLists();
+            }
+        }
+
+        async function exportDusunTableObjectToExcel(tbl) {
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            try {
+                const res = await fetch('/api/descan/dusun-table/export-excel', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                        'X-CSRF-TOKEN': csrf
+                    },
+                    body: JSON.stringify({
+                        title: tbl.title || 'Tabel Data Per Dusun',
+                        short_title: tbl.short_title || tbl.title || 'Tabel Data Per Dusun',
+                        row_header: tbl.row_header || 'Kategori',
+                        dusun_columns: Array.isArray(tbl.dusun_columns) ? tbl.dusun_columns : [],
+                        rows: Array.isArray(tbl.rows) ? tbl.rows : []
+                    })
+                });
+                if (!res.ok) {
+                    alert('Gagal mengekspor tabel ke file Excel.');
+                    return;
+                }
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = ((tbl.short_title || tbl.title || 'data-per-dusun').toLowerCase().replace(/[^a-z0-9]+/g, '-')) + '.xlsx';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+            } catch (_) {
+                alert('Terjadi kesalahan koneksi saat mengunduh file Excel.');
+            }
+        }
+
+        function downloadAdminDusunDraftExcel() {
+            const title = document.getElementById('admDusunTitle').value.trim() || 'Pratinjau Data Per Dusun';
+            exportDusunTableObjectToExcel({
+                title,
+                short_title: document.getElementById('admDusunShortTitle').value.trim() || title,
+                row_header: document.getElementById('admDusunRowHeader').value.trim() || 'Kategori',
+                dusun_columns: adminDusunTableDraft.columns,
+                rows: adminDusunTableDraft.rows
+            });
+        }
+
+        function downloadSavedDusunTableExcel(idx) {
+            const tbl = getAdminOutputState().dusun_tables[idx];
+            if (tbl) exportDusunTableObjectToExcel(tbl);
         }
 
         // =========================================================================
@@ -3897,6 +5763,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             renderAgenTable('all');
             loadAdminPublicContent(window.LOCKED_ADMIN_DESA || 'kamisi');
+            loadPortalDescanGaleriItems();
             if (!window.LOCKED_ADMIN_DESA) {
                 loadDescanVillageUsers();
             }
