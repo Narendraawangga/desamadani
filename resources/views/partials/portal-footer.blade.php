@@ -3,10 +3,10 @@
             <div class="flex items-center gap-2">
                 <span class="font-extrabold text-slate-700">Desa Madani Kolaka Utara</span>
                 <span>•</span>
-                <span>Satu Data Desa Presisi © 2025</span>
+                <span>Portal Satu Data Desa © 2026</span>
             </div>
             <div>
-                BPS Kabupaten Kolaka Utara & Pemerintah Daerah Kabupaten Kolaka Utara
+                Kolaborasi antara Pemerintah Daerah Kabupaten Kolaka Utara dan BPS Kabupaten Kolaka Utara
             </div>
         </div>
     </footer>

@@ -917,7 +917,7 @@
                     <div class="space-y-3">
                         <div class="flex items-center gap-2">
                             <span class="w-2 h-2 rounded-full bg-[#0D6E5B]"></span>
-                            <span class="text-xs font-extrabold uppercase tracking-widest text-[#0D6E5B]">Portal Satu Data & Inisiatif Desa Madani</span>
+                            <span class="text-xs font-extrabold uppercase tracking-widest text-[#0D6E5B]">Portal Satu Data Desa</span>
                         </div>
 
                         <h2 class="text-3xl sm:text-4xl lg:text-[40px] xl:text-[44px] font-black text-[#0D6E5B] tracking-tight leading-[1.15]">
@@ -926,9 +926,14 @@
                         </h2>
                     </div>
 
-                    <p class="text-[#5A6B65] text-sm sm:text-base leading-relaxed font-normal">
-                        Program <b>DESA MADANI</b> memperkuat pembinaan Desa Cinta Statistik di Kabupaten Kolaka Utara melalui sinergi BPS dan pemangku kepentingan agar desa mandiri mengelola data akurat dan mutakhir untuk perencanaan pembangunan.
-                    </p>
+                    <div class="space-y-3">
+                        <p class="text-[#5A6B65] text-sm sm:text-base leading-relaxed font-normal">
+                            Program <b>DESA MADANI</b> (<b>Desa dengan Manajemen Data Akurat, Dinamis dan Terintegrasi</b>) memperkuat pembinaan Desa Cinta Statistik di Kabupaten Kolaka Utara melalui sinergi BPS dan pemangku kepentingan untuk perencanaan pembangunan.
+                        </p>
+                        <p class="text-[#5A6B65] text-sm sm:text-base leading-relaxed font-normal">
+                            Menghadirkan Portal Satu Data Desa yang sejalan dengan Asta Cita ke-6 untuk pembangunan yang dimulai dari desa dan dari bawah untuk pemerataan ekonomi dan pemberantasan kemiskinan.
+                        </p>
+                    </div>
 
                 </div>
 
@@ -1140,13 +1145,10 @@
 
         <div class="max-w-7xl mx-auto px-4 sm:px-8 space-y-12 relative z-10">
             <!-- Section Title: Data Utama PODES -->
-            <div class="text-center max-w-3xl mx-auto space-y-3">
+            <div class="text-center max-w-4xl mx-auto space-y-3">
                 <div class="w-8 h-1 bg-[#0D6E5B] rounded-full mx-auto mb-2"></div>
-                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0D6E5B]/10 border border-[#0D6E5B]/20 text-xs font-bold text-[#0D6E5B] uppercase tracking-wider scroll-anim">
-                    <span>{{ $aggActive['label_sumber'] ?? 'BPS PODES 2025' }}</span>
-                </div>
                 <h2 class="text-3xl sm:text-4xl font-extrabold text-[#0D6E5B] tracking-tight scroll-anim delay-75">
-                    Data Utama PODES Kabupaten Kolaka Utara
+                    Data Utama Potensi Desa Kabupaten Kolaka Utara Tahun 2025
                 </h2>
                 <p class="text-[#5A6B65] text-sm sm:text-base leading-relaxed scroll-anim delay-150">
                     Indikator utama Potensi Desa meliputi wilayah administrasi, kependudukan, ekonomi rakyat, layanan dasar, dan elektrifikasi desa.
@@ -1341,19 +1343,12 @@
             <div class="flex flex-wrap items-end justify-between gap-6 border-b border-slate-200/80 pb-8">
                 <div class="space-y-2 max-w-2xl">
                     <div class="w-10 h-1 bg-[#0D6E5B] rounded-full mb-1"></div>
-                    <span class="text-xs font-black uppercase tracking-widest text-[#0D6E5B] block scroll-anim">Sorotan Wilayah Berprestasi</span>
                     <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight font-heading scroll-anim delay-75">
-                        Desa Unggulan Kolaka Utara
+                        Potensi Desa se-Kabupaten Kolaka Utara
                     </h2>
                     <p class="text-slate-500 text-xs sm:text-sm leading-relaxed scroll-anim delay-150">
-                        Eksplorasi narasi 4 desa percontohan dengan potensi unggulan terbaik, karakteristik lanskap alam pesisir karst, dan sentra komoditas unggulan daerah.
+                        Eksplorasi potensi unggulan desa dengan karakteristik lanskap alam, pantai, dan sentra komoditas unggulan daerah.
                     </p>
-                </div>
-                <div class="scroll-anim delay-150">
-                    <a href="/portal#sectionPeta" class="px-6 py-3 rounded-full bg-[#0D6E5B] hover:bg-[#095244] text-white font-black text-xs uppercase tracking-wider shadow-md transition transform hover:scale-105 active:scale-95 flex items-center gap-2.5 group">
-                        <span>Buka Peta WebGIS Lengkap</span>
-                        <svg class="w-3.5 h-3.5 text-white group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                    </a>
                 </div>
             </div>
 
@@ -1659,11 +1654,6 @@
         <div data-parallax-speed="-0.16" class="parallax-float absolute -bottom-24 -right-24 w-96 h-96 bg-amber-400/15 rounded-full blur-3xl pointer-events-none"></div>
 
         <div class="max-w-7xl mx-auto px-4 sm:px-8 relative z-10 text-center space-y-6">
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-black tracking-widest uppercase border border-emerald-400/30 scroll-anim">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                <span>Pusat Data & WebGIS Interaktif</span>
-            </div>
-
             <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight max-w-3xl mx-auto leading-tight font-heading scroll-anim delay-75">
                 Siap Menjelajahi Seluruh Potensi Desa Madani Kolaka Utara?
             </h2>
@@ -1676,10 +1666,6 @@
                 <a href="/portal/peta" onclick="window.onNavClick(event, 3, '/portal/peta')" class="px-8 py-3.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow-xl transition transform hover:-translate-y-1 flex items-center gap-2.5">
                     <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
                     <span>Masuk ke Web Utama & Peta WebGIS</span>
-                </a>
-                <a href="/portal#sectionDesaPresisi" class="px-7 py-3.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/20 transition flex items-center gap-2">
-                    <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span>Data Desa Presisi</span>
                 </a>
             </div>
         </div>
@@ -3659,46 +3645,13 @@
             <div class="flex items-center gap-2">
                 <span class="font-extrabold text-slate-700">Desa Madani Kolaka Utara</span>
                 <span>•</span>
-                <span>Satu Data Desa Presisi © 2025</span>
+                <span>Portal Satu Data Desa © 2026</span>
             </div>
             <div>
-                BPS Kabupaten Kolaka Utara & Pemerintah Daerah Kabupaten Kolaka Utara
+                Kolaborasi antara Pemerintah Daerah Kabupaten Kolaka Utara dan BPS Kabupaten Kolaka Utara
             </div>
         </div>
     </footer>
-
-    <!-- FLOATING PUSAT BANTUAN BUTTON -->
-    <button onclick="window.togglePusatBantuan()" id="btnFloatingHelp" class="fixed bottom-6 right-6 z-[9990] bg-[#3B4D3B] hover:bg-[#566B53] text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2 font-bold text-xs transition-all hover:scale-105 cursor-pointer">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
-        <span>Pusat Bantuan</span>
-    </button>
-
-    <!-- MODAL PUSAT BANTUAN -->
-    <div id="modalPusatBantuan" class="fixed inset-0 z-[10000] bg-black/40 backdrop-blur-xs hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 relative">
-            <button onclick="window.togglePusatBantuan()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-1">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
-            <div class="flex items-center gap-3 mb-4">
-                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-[#3B4D3B] flex items-center justify-center font-bold text-lg"><i class="bi bi-lightbulb-fill"></i></div>
-                <div>
-                    <h3 class="font-extrabold text-base text-slate-900">Pusat Bantuan & Panduan</h3>
-                    <p class="text-xs text-slate-500">Portal Desa Madani Kolaka Utara</p>
-                </div>
-            </div>
-            <div class="space-y-3 text-xs text-slate-600">
-                <p>Silakan hubungi tim sekretariat Satu Data BPS Kolaka Utara jika Anda membutuhkan asistensi pengisian kuesioner atau integrasi dataset desa:</p>
-                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
-                    <div class="flex justify-between"><span class="font-semibold text-slate-700">Email:</span><span>bps7408@bps.go.id</span></div>
-                    <div class="flex justify-between"><span class="font-semibold text-slate-700">Alamat:</span><span>Lasusua, Kab. Kolaka Utara</span></div>
-                    <div class="flex justify-between"><span class="font-semibold text-slate-700">Layanan:</span><span>Senin - Jumat (08.00 - 16.00 WITA)</span></div>
-                </div>
-            </div>
-            <div class="mt-5">
-                <button onclick="window.togglePusatBantuan()" class="w-full py-2.5 rounded-xl bg-[#3B4D3B] text-white font-bold text-xs hover:bg-[#566B53] transition-all">Tutup</button>
-            </div>
-        </div>
-    </div>
 
     <!-- MODAL 15 KECAMATAN -->
     <div id="modalKecamatanList" class="fixed inset-0 z-[10000] bg-black/40 backdrop-blur-xs hidden items-center justify-center p-4">
