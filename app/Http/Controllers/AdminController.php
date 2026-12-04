@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DescanGaleriItem;
 use App\Models\DescanGuidebook;
 use App\Models\DescanMikrolearningProgress;
 use App\Models\DescanPublicContent;
@@ -233,7 +234,7 @@ class AdminController extends Controller
         $kecamatanRows = [];
         $desaRow = null;
         $cleanKecTarget = str_replace([' ', '-', '_'], '', $kecamatan);
-        $cleanDesaTarget = preg_replace('/^(DESA|KELURAHAN)\s+/i', '', $desa);
+        $cleanDesaTarget = preg_replace('/[\s\-_]+/', '', (string) preg_replace('/^(DESA|KELURAHAN)\s+/i', '', $desa));
 
         $isAllKec = empty($kecamatan) || $kecamatan === 'ALL';
         foreach ($rows as $r) {
@@ -242,7 +243,7 @@ class AdminController extends Controller
             if ($isAllKec || $cleanRKec === $cleanKecTarget || $rKec === $kecamatan) {
                 $kecamatanRows[] = $r;
                 $rDesa = strtoupper($r['desa'] ?? '');
-                $cleanRDesa = preg_replace('/^(DESA|KELURAHAN)\s+/i', '', $rDesa);
+                $cleanRDesa = preg_replace('/[\s\-_]+/', '', (string) preg_replace('/^(DESA|KELURAHAN)\s+/i', '', $rDesa));
                 if (!$r['is_total'] && ($cleanRDesa === $cleanDesaTarget || $rDesa === $desa || empty($desa))) {
                     if (!$desaRow) {
                         $desaRow = $r;
@@ -320,12 +321,12 @@ class AdminController extends Controller
 
         $found = false;
         $cleanKecTarget = str_replace([' ', '-', '_'], '', $kecamatan);
-        $cleanDesaTarget = preg_replace('/^(DESA|KELURAHAN)\s+/i', '', $desa);
+        $cleanDesaTarget = preg_replace('/[\s\-_]+/', '', (string) preg_replace('/^(DESA|KELURAHAN)\s+/i', '', $desa));
 
         foreach ($allData[$module][$table]['rows'] as &$r) {
             if (!empty($r['desa']) && !$r['is_total']) {
                 $cleanRKec = str_replace([' ', '-', '_'], '', strtoupper($r['kecamatan'] ?? ''));
-                $cleanRDesa = preg_replace('/^(DESA|KELURAHAN)\s+/i', '', strtoupper($r['desa'] ?? ''));
+                $cleanRDesa = preg_replace('/[\s\-_]+/', '', (string) preg_replace('/^(DESA|KELURAHAN)\s+/i', '', strtoupper($r['desa'] ?? '')));
                 if (($cleanRKec === $cleanKecTarget || strtoupper($r['kecamatan']) === $kecamatan) &&
                     ($cleanRDesa === $cleanDesaTarget || strtoupper($r['desa']) === $desa)) {
                     foreach ($newValues as $col => $val) {
@@ -2832,6 +2833,305 @@ JS;
     }
 
     /**
+     * Convert a 1-based column index to an Excel column letter (e.g., 1 => A, 27 => AA).
+     */
+    private function indexToExcelColumn(int $index): string
+    {
+        $col = '';
+        while ($index > 0) {
+            $mod = ($index - 1) % 26;
+            $col = chr(65 + $mod) . $col;
+            $index = (int) (($index - 1) / 26);
+        }
+
+        return $col ?: 'A';
+    }
+
+    /**
+     * Export a Data Per Dusun table as a styled Microsoft Excel (.xlsx) workbook.
+     */
+    public function exportDescanDusunTableExcel(Request $request): BinaryFileResponse|JsonResponse
+    {
+        $validated = $request->validate([
+            'title' => ['nullable', 'string', 'max:300'],
+            'short_title' => ['nullable', 'string', 'max:200'],
+            'row_header' => ['nullable', 'string', 'max:120'],
+            'dusun_columns' => ['required', 'array', 'min:1'],
+            'dusun_columns.*' => ['nullable', 'string', 'max:100'],
+            'rows' => ['required', 'array', 'min:1'],
+            'rows.*.label' => ['nullable', 'string', 'max:150'],
+            'rows.*.values' => ['nullable', 'array'],
+        ]);
+
+        $title = trim((string) ($validated['title'] ?? 'Data Per Dusun')) ?: 'Data Per Dusun';
+        $shortTitle = trim((string) ($validated['short_title'] ?? '')) ?: $title;
+        $rowHeader = trim((string) ($validated['row_header'] ?? 'Kategori')) ?: 'Kategori';
+        $dusunColumns = array_values(array_map(
+            static fn ($col, $i): string => trim((string) $col) ?: ('Dusun ' . ($i + 1)),
+            $validated['dusun_columns'],
+            array_keys($validated['dusun_columns'])
+        ));
+
+        $colCount = count($dusunColumns);
+        $rows = [];
+        foreach ($validated['rows'] as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $label = trim((string) ($row['label'] ?? ''));
+            if ($label === '') {
+                continue;
+            }
+            $rawVals = is_array($row['values'] ?? null) ? $row['values'] : [];
+            $vals = [];
+            for ($c = 0; $c < $colCount; $c++) {
+                $v = $rawVals[$c] ?? 0;
+                $vals[] = is_numeric($v) ? (str_contains((string) $v, '.') ? (float) $v : (int) $v) : 0;
+            }
+            $rows[] = ['label' => $label, 'values' => $vals];
+        }
+
+        if (empty($rows)) {
+            $rows[] = ['label' => '-', 'values' => array_fill(0, $colCount, 0)];
+        }
+
+        $tmpPath = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'dusun_tbl_' . Str::random(16) . '.xlsx';
+        $built = $this->buildDusunTableXlsx([
+            'title' => $title,
+            'short_title' => $shortTitle,
+            'row_header' => $rowHeader,
+            'dusun_columns' => $dusunColumns,
+            'rows' => $rows,
+        ], $tmpPath);
+
+        if (!$built) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal membuat file Excel (.xlsx).',
+            ], 500);
+        }
+
+        $slug = Str::slug($shortTitle);
+        $downloadFilename = ($slug !== '' ? $slug : 'data-per-dusun') . '.xlsx';
+
+        return response()->download(
+            $tmpPath,
+            $downloadFilename,
+            ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']
+        )->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Build a formatted single-sheet OOXML (.xlsx) workbook for a Data Per Dusun table.
+     *
+     * @param array{title: string, short_title: string, row_header: string, dusun_columns: array<int, string>, rows: array<int, array{label: string, values: array<int, int|float>}>} $table
+     */
+    private function buildDusunTableXlsx(array $table, string $outputPath): bool
+    {
+        if (!class_exists(\ZipArchive::class)) {
+            return false;
+        }
+
+        $zip = new \ZipArchive();
+        if ($zip->open($outputPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
+            return false;
+        }
+
+        $sharedStrings = [];
+        $sharedMap = [];
+        $addSharedString = static function (string $text) use (&$sharedStrings, &$sharedMap): int {
+            if (!isset($sharedMap[$text])) {
+                $sharedMap[$text] = count($sharedStrings);
+                $sharedStrings[] = $text;
+            }
+
+            return $sharedMap[$text];
+        };
+
+        $dusunCols = $table['dusun_columns'];
+        $rows = $table['rows'];
+        $totalColIndex = count($dusunCols) + 2; // A = category, B.. = dusuns, last = Total
+        $lastColLetter = $this->indexToExcelColumn($totalColIndex);
+        $lastDusunLetter = $this->indexToExcelColumn(count($dusunCols) + 1);
+
+        // Row 1: Merged centered title + Row 2: Spacer
+        $rowsXml = '<row r="1" ht="28" customHeight="1">'
+            . '<c r="A1" t="s" s="5"><v>' . $addSharedString($table['title']) . '</v></c>';
+        for ($c = 2; $c <= $totalColIndex; $c++) {
+            $rowsXml .= '<c r="' . $this->indexToExcelColumn($c) . '1" s="5"/>';
+        }
+        $rowsXml .= '</row>';
+        $rowsXml .= '<row r="2" ht="8" customHeight="1"/>';
+
+        // Row 3: Dark Emerald Header (#132a1e, white bold)
+        $rowsXml .= '<row r="3" ht="26" customHeight="1">';
+        $rowsXml .= '<c r="A3" t="s" s="6"><v>' . $addSharedString($table['row_header']) . '</v></c>';
+        foreach ($dusunCols as $idx => $colLabel) {
+            $letter = $this->indexToExcelColumn($idx + 2);
+            $rowsXml .= '<c r="' . $letter . '3" t="s" s="1"><v>' . $addSharedString($colLabel) . '</v></c>';
+        }
+        $rowsXml .= '<c r="' . $lastColLetter . '3" t="s" s="1"><v>' . $addSharedString('Total') . '</v></c>';
+        $rowsXml .= '</row>';
+
+        // Rows 4..(3+N): Data rows with numeric cells and SUM row total
+        $dataStartRow = 4;
+        $colTotals = array_fill(0, count($dusunCols), 0);
+        $grandTotal = 0;
+
+        foreach ($rows as $rIdx => $row) {
+            $excelRow = $dataStartRow + $rIdx;
+            $isAlt = ($rIdx % 2) === 1;
+            $catStyle = $isAlt ? '7' : '2';
+            $numStyle = $isAlt ? '8' : '3';
+
+            $rowsXml .= '<row r="' . $excelRow . '" ht="21" customHeight="1">';
+            $rowsXml .= '<c r="A' . $excelRow . '" t="s" s="' . $catStyle . '"><v>' . $addSharedString($row['label']) . '</v></c>';
+
+            $rowSum = 0;
+            foreach ($dusunCols as $cIdx => $unused) {
+                $val = $row['values'][$cIdx] ?? 0;
+                $numVal = is_numeric($val) ? (0 + $val) : 0;
+                $rowSum += $numVal;
+                $colTotals[$cIdx] += $numVal;
+                $letter = $this->indexToExcelColumn($cIdx + 2);
+                $rowsXml .= '<c r="' . $letter . $excelRow . '" s="' . $numStyle . '"><v>' . $numVal . '</v></c>';
+            }
+
+            $grandTotal += $rowSum;
+            $rowsXml .= '<c r="' . $lastColLetter . $excelRow . '" s="4"><f>SUM(B' . $excelRow . ':' . $lastDusunLetter . $excelRow . ')</f><v>' . $rowSum . '</v></c>';
+            $rowsXml .= '</row>';
+        }
+
+        // Bottom Total Row
+        $dataEndRow = $dataStartRow + count($rows) - 1;
+        $totalRowNum = $dataEndRow + 1;
+        $rowsXml .= '<row r="' . $totalRowNum . '" ht="23" customHeight="1">';
+        $rowsXml .= '<c r="A' . $totalRowNum . '" t="s" s="9"><v>' . $addSharedString('Total') . '</v></c>';
+        foreach ($dusunCols as $cIdx => $unused) {
+            $letter = $this->indexToExcelColumn($cIdx + 2);
+            $rowsXml .= '<c r="' . $letter . $totalRowNum . '" s="4"><f>SUM(' . $letter . $dataStartRow . ':' . $letter . $dataEndRow . ')</f><v>' . $colTotals[$cIdx] . '</v></c>';
+        }
+        $rowsXml .= '<c r="' . $lastColLetter . $totalRowNum . '" s="4"><f>SUM(' . $lastColLetter . $dataStartRow . ':' . $lastColLetter . $dataEndRow . ')</f><v>' . $grandTotal . '</v></c>';
+        $rowsXml .= '</row>';
+
+        // Auto-fit column widths
+        $maxLabelLen = mb_strlen($table['row_header']);
+        foreach ($rows as $row) {
+            $maxLabelLen = max($maxLabelLen, mb_strlen($row['label']));
+        }
+        $catWidth = max(24, min(48, $maxLabelLen + 6));
+        $colsXml = '<cols><col min="1" max="1" width="' . $catWidth . '" customWidth="1"/>';
+        foreach ($dusunCols as $cIdx => $colLabel) {
+            $w = max(14, min(28, mb_strlen($colLabel) + 6));
+            $colNo = $cIdx + 2;
+            $colsXml .= '<col min="' . $colNo . '" max="' . $colNo . '" width="' . $w . '" customWidth="1"/>';
+        }
+        $colsXml .= '<col min="' . $totalColIndex . '" max="' . $totalColIndex . '" width="15" customWidth="1"/></cols>';
+
+        $sheetName = $this->sanitizeXlsxSheetName($table['short_title'] ?: 'Data Per Dusun', []);
+        $sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            . $colsXml
+            . '<sheetData>' . $rowsXml . '</sheetData>'
+            . '<mergeCells count="1"><mergeCell ref="A1:' . $lastColLetter . '1"/></mergeCells>'
+            . '</worksheet>';
+
+        $siXml = '';
+        foreach ($sharedStrings as $str) {
+            $siXml .= '<si><t xml:space="preserve">' . htmlspecialchars($str, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</t></si>';
+        }
+
+        // Styles:
+        // 0: default
+        // 1: Dark emerald header centered (#132a1e, white bold)
+        // 2: Data text left-aligned bordered
+        // 3: Data number (#,##0) centered bordered
+        // 4: Total number (#,##0) bold mint (#E8F5E9, #132a1e text)
+        // 5: Merged title centered bold 13pt (#132a1e, bottom accent border)
+        // 6: Dark emerald header left-aligned (#132a1e, white bold)
+        // 7: Alt row text left-aligned (#F8FAF9)
+        // 8: Alt row number (#,##0) centered (#F8FAF9)
+        // 9: Total label left-aligned bold mint (#E8F5E9, #132a1e text)
+        $stylesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            . '<fonts count="4">'
+            . '<font><sz val="11"/><color rgb="FF1E293B"/><name val="Calibri"/></font>'
+            . '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>'
+            . '<font><b/><sz val="11"/><color rgb="FF132A1E"/><name val="Calibri"/></font>'
+            . '<font><b/><sz val="13"/><color rgb="FF132A1E"/><name val="Calibri"/></font>'
+            . '</fonts>'
+            . '<fills count="6">'
+            . '<fill><patternFill patternType="none"/></fill>'
+            . '<fill><patternFill patternType="gray125"/></fill>'
+            . '<fill><patternFill patternType="solid"><fgColor rgb="FF132A1E"/></patternFill></fill>'
+            . '<fill><patternFill patternType="solid"><fgColor rgb="FFE8F5E9"/></patternFill></fill>'
+            . '<fill><patternFill patternType="solid"><fgColor rgb="FFF8FAF9"/></patternFill></fill>'
+            . '<fill><patternFill patternType="solid"><fgColor rgb="FFFFFFFF"/></patternFill></fill>'
+            . '</fills>'
+            . '<borders count="3">'
+            . '<border><left/><right/><top/><bottom/><diagonal/></border>'
+            . '<border><left style="thin"><color rgb="FFE2E8F0"/></left><right style="thin"><color rgb="FFE2E8F0"/></right><top style="thin"><color rgb="FFE2E8F0"/></top><bottom style="thin"><color rgb="FFE2E8F0"/></bottom></border>'
+            . '<border><left/><right/><top/><bottom style="medium"><color rgb="FF1B4332"/></bottom></border>'
+            . '</borders>'
+            . '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+            . '<cellXfs count="10">'
+            . '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+            . '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+            . '<xf numFmtId="0" fontId="0" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>'
+            . '<xf numFmtId="3" fontId="0" fillId="5" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+            . '<xf numFmtId="3" fontId="2" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+            . '<xf numFmtId="0" fontId="3" fillId="0" borderId="2" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+            . '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>'
+            . '<xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>'
+            . '<xf numFmtId="3" fontId="0" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+            . '<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>'
+            . '</cellXfs>'
+            . '</styleSheet>';
+
+        $contentTypesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.relationships+xml"/>'
+            . '<Default Extension="xml" ContentType="application/xml"/>'
+            . '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+            . '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>'
+            . '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+            . '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+            . '</Types>';
+
+        $rootRelsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+            . '</Relationships>';
+
+        $workbookXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+            . '<sheets><sheet name="' . htmlspecialchars($sheetName, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '" sheetId="1" r:id="rId1"/></sheets>'
+            . '</workbook>';
+
+        $workbookRelsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+            . '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/>'
+            . '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+            . '</Relationships>';
+
+        $sharedStringsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="' . count($sharedStrings) . '" uniqueCount="' . count($sharedStrings) . '">'
+            . $siXml
+            . '</sst>';
+
+        $zip->addFromString('[Content_Types].xml', $contentTypesXml);
+        $zip->addFromString('_rels/.rels', $rootRelsXml);
+        $zip->addFromString('xl/workbook.xml', $workbookXml);
+        $zip->addFromString('xl/_rels/workbook.xml.rels', $workbookRelsXml);
+        $zip->addFromString('xl/styles.xml', $stylesXml);
+        $zip->addFromString('xl/sharedStrings.xml', $sharedStringsXml);
+        $zip->addFromString('xl/worksheets/sheet1.xml', $sheetXml);
+
+        return $zip->close();
+    }
+
+    /**
      * Store new system user (Admin or Operator Desa).
      */
     public function storeUser(Request $request)
@@ -3438,17 +3738,145 @@ JS;
                 'desc' => "Capaian Indeks Pembangunan Desa ({$ipd}) dengan pelayanan publik responsif dan tertib.",
             ],
         ];
+        $resolvedKeunggulan = $defaultKeunggulan;
         if (!empty($profileOverride['keunggulan']) && is_array($profileOverride['keunggulan'])) {
-            foreach ($profileOverride['keunggulan'] as $idx => $ovKeung) {
-                if (isset($defaultKeunggulan[$idx]) && is_array($ovKeung)) {
-                    $defaultKeunggulan[$idx] = array_merge($defaultKeunggulan[$idx], array_filter($ovKeung, static fn ($val) => $val !== null && $val !== ''));
+            $customKeunggulan = [];
+            foreach (array_slice(array_values($profileOverride['keunggulan']), 0, 4) as $idx => $ovKeung) {
+                if (!is_array($ovKeung)) {
+                    continue;
                 }
+                $tag = trim((string) ($ovKeung['tag'] ?? ''));
+                $kTitle = trim((string) ($ovKeung['title'] ?? ''));
+                $desc = trim((string) ($ovKeung['desc'] ?? ''));
+                if ($tag === '' && $kTitle === '' && $desc === '') {
+                    continue;
+                }
+                $fallback = $defaultKeunggulan[$idx] ?? [
+                    'icon' => 'bi-stars',
+                    'tag' => 'Keunggulan',
+                    'title' => 'Keunggulan Desa',
+                    'desc' => '',
+                ];
+                $customKeunggulan[] = [
+                    'icon' => trim((string) ($ovKeung['icon'] ?? '')) ?: $fallback['icon'],
+                    'tag' => $tag !== '' ? $tag : $fallback['tag'],
+                    'title' => $kTitle !== '' ? $kTitle : $fallback['title'],
+                    'desc' => $desc,
+                ];
+            }
+            if (count($customKeunggulan) > 0) {
+                $resolvedKeunggulan = $customKeunggulan;
             }
         }
 
         $usiaChart = (!empty($profileOverride['usia_chart']) && is_array($profileOverride['usia_chart']) && count($profileOverride['usia_chart']) === 4)
             ? array_map('intval', $profileOverride['usia_chart'])
             : [26, 48, 17, 9];
+
+        $defaultQuickStrips = [
+            ['icon' => 'bi-patch-check-fill', 'title' => 'Data Terverifikasi', 'subtitle' => 'Standar Satu Data'],
+            ['icon' => 'bi-geo-alt-fill', 'title' => 'Peta & Spasial', 'subtitle' => 'Batas & Wilayah Desa'],
+            ['icon' => 'bi-bar-chart-steps', 'title' => 'Statistik Sektoral', 'subtitle' => 'Tabulasi PODES 2026'],
+            ['icon' => 'bi-shop', 'title' => 'Potensi UMKM', 'subtitle' => 'Komoditas & IKM Desa'],
+            ['icon' => 'bi-mortarboard-fill', 'title' => 'Pembinaan BPS', 'subtitle' => 'Agen Statistik Aktif'],
+        ];
+        $resolvedQuickStrips = $defaultQuickStrips;
+        if (!empty($profileOverride['quick_strips']) && is_array($profileOverride['quick_strips'])) {
+            foreach (array_slice(array_values($profileOverride['quick_strips']), 0, 5) as $idx => $ovStrip) {
+                if (!is_array($ovStrip) || !isset($resolvedQuickStrips[$idx])) {
+                    continue;
+                }
+                $resolvedQuickStrips[$idx] = [
+                    'icon' => trim((string) ($ovStrip['icon'] ?? '')) ?: $resolvedQuickStrips[$idx]['icon'],
+                    'title' => trim((string) ($ovStrip['title'] ?? '')) ?: $resolvedQuickStrips[$idx]['title'],
+                    'subtitle' => trim((string) ($ovStrip['subtitle'] ?? '')) ?: $resolvedQuickStrips[$idx]['subtitle'],
+                ];
+            }
+        }
+
+        $defaultPembinaanSteps = [
+            ['title' => 'Pre-test Agen', 'desc' => 'Pemetaan pemahaman awal aparatur dan agen statistik desa.'],
+            ['title' => 'Video Mikrolearning', 'desc' => 'Pembelajaran materi statistik sektoral & pengisian PODES.'],
+            ['title' => 'Post-test & Sertifikat', 'desc' => 'Evaluasi kelulusan agen statistik desa binaan BPS.'],
+            ['title' => 'Publikasi & Output', 'desc' => 'Akses monografi desa, tabel sektoral, BRS, dan leaflet resmi.'],
+        ];
+        $resolvedPembinaanSteps = $defaultPembinaanSteps;
+        if (!empty($profileOverride['pembinaan_steps']) && is_array($profileOverride['pembinaan_steps'])) {
+            foreach (array_slice(array_values($profileOverride['pembinaan_steps']), 0, 4) as $idx => $ovStep) {
+                if (!is_array($ovStep) || !isset($resolvedPembinaanSteps[$idx])) {
+                    continue;
+                }
+                $resolvedPembinaanSteps[$idx] = [
+                    'title' => trim((string) ($ovStep['title'] ?? '')) ?: $resolvedPembinaanSteps[$idx]['title'],
+                    'desc' => trim((string) ($ovStep['desc'] ?? '')) ?: $resolvedPembinaanSteps[$idx]['desc'],
+                ];
+            }
+        }
+
+        $defaultUmkmDescs = [
+            'Produk perkebunan, pertanian, dan hasil kelautan bernilai ekonomi tinggi yang dikelola masyarakat.',
+            'Usaha pengolahan pangan, hasil perkebunan, serta kerajinan kreatif rumah tangga warga desa.',
+            'Penguatan pemasaran produk lokal serta kemudahan layanan usaha desa yang terintegrasi.',
+        ];
+        $resolvedUmkmDescs = $defaultUmkmDescs;
+        if (!empty($profileOverride['umkm_descs']) && is_array($profileOverride['umkm_descs'])) {
+            foreach (array_slice(array_values($profileOverride['umkm_descs']), 0, 3) as $idx => $ovDesc) {
+                $trimmed = trim((string) $ovDesc);
+                if ($trimmed !== '') {
+                    $resolvedUmkmDescs[$idx] = $trimmed;
+                }
+            }
+        }
+
+        $aboutImage = trim((string) ($profileOverride['about_image'] ?? '')) ?: $heroImage;
+        $aboutDesc = trim((string) ($profileOverride['about_desc'] ?? '')) ?: $intro;
+        $aboutTagline = trim((string) ($profileOverride['about_tagline'] ?? '')) ?: 'Tentang Desa Binaan';
+        $aboutHeading = trim((string) ($profileOverride['about_heading'] ?? '')) ?: "Mengenal Lebih Dekat {$title}";
+        $aboutStatus = trim((string) ($profileOverride['about_status'] ?? '')) ?: $status;
+
+        $ctaImage = trim((string) ($profileOverride['cta_image'] ?? '')) ?: $heroImage;
+        $jobsChart = null;
+        if (!empty($profileOverride['jobs_chart']) && is_array($profileOverride['jobs_chart'])) {
+            $parsedJobs = [];
+            foreach ($profileOverride['jobs_chart'] as $jobItem) {
+                if (!is_array($jobItem)) {
+                    continue;
+                }
+                $jName = trim((string) ($jobItem['name'] ?? ''));
+                if ($jName === '') {
+                    continue;
+                }
+                $parsedJobs[] = ['name' => $jName, 'pct' => max(0, (int) ($jobItem['pct'] ?? 0))];
+            }
+            if (!empty($parsedJobs)) {
+                $jobsChart = $parsedJobs;
+            }
+        }
+
+        $educationChart = null;
+        if (!empty($profileOverride['education_chart']) && is_array($profileOverride['education_chart'])) {
+            $parsedEdu = [];
+            foreach ($profileOverride['education_chart'] as $eduItem) {
+                if (!is_array($eduItem)) {
+                    continue;
+                }
+                $eLabel = trim((string) ($eduItem['label'] ?? ''));
+                if ($eLabel === '') {
+                    continue;
+                }
+                $parsedEdu[] = ['label' => $eLabel, 'val' => max(0, (int) ($eduItem['val'] ?? 0))];
+            }
+            if (!empty($parsedEdu)) {
+                $educationChart = $parsedEdu;
+            }
+        }
+
+        $genderMale = isset($profileOverride['gender_male']) && $profileOverride['gender_male'] !== '' && is_numeric($profileOverride['gender_male'])
+            ? max(0, (int) $profileOverride['gender_male'])
+            : null;
+        $genderFemale = isset($profileOverride['gender_female']) && $profileOverride['gender_female'] !== '' && is_numeric($profileOverride['gender_female'])
+            ? max(0, (int) $profileOverride['gender_female'])
+            : null;
 
         return [
             'key' => $key,
@@ -3460,9 +3888,38 @@ JS;
             'kabupaten' => 'Kabupaten Kolaka Utara',
             'tagline_categories' => $base['tagline_categories'],
             'hero_image' => $heroImage,
+            'hero_portal_label' => trim((string) ($profileOverride['hero_portal_label'] ?? '')) ?: 'Portal Resmi Profil & Satu Data Desa Cantik 2026',
+            'hero_badge_label' => trim((string) ($profileOverride['hero_badge_label'] ?? '')) ?: 'Pembinaan BPS',
+            'hero_badge_value' => trim((string) ($profileOverride['hero_badge_value'] ?? '')) ?: '4 Agen Statistik • Modul Lengkap',
+            'about_tagline' => $aboutTagline,
+            'about_heading' => $aboutHeading,
+            'about_desc' => $aboutDesc,
+            'about_image' => $aboutImage,
+            'about_status' => $aboutStatus,
+            'quick_strips' => $resolvedQuickStrips,
+            'pembinaan_tagline' => trim((string) ($profileOverride['pembinaan_tagline'] ?? '')) ?: 'Tahapan Program',
+            'pembinaan_heading' => trim((string) ($profileOverride['pembinaan_heading'] ?? '')) ?: 'Alur Pembinaan & Satu Data Desa',
+            'pembinaan_subtext' => trim((string) ($profileOverride['pembinaan_subtext'] ?? '')) ?: 'Klik salah satu tahapan untuk membuka modul pembinaan melalui portal atau sidebar menu.',
+            'pembinaan_steps' => $resolvedPembinaanSteps,
+            'umkm_descs' => $resolvedUmkmDescs,
+            'gender_male' => $genderMale,
+            'gender_female' => $genderFemale,
+            'jobs_chart' => $jobsChart,
+            'education_chart' => $educationChart,
+            'cta_tagline' => trim((string) ($profileOverride['cta_tagline'] ?? '')) ?: 'Satu Data Desa Cantik',
+            'cta_title' => trim((string) ($profileOverride['cta_title'] ?? '')) ?: 'Siap Mengakses Monografi & Output Statistik Desa?',
+            'cta_desc' => trim((string) ($profileOverride['cta_desc'] ?? '')) ?: 'Unduh dokumen monografi, tabel statistik sektoral, publikasi makro, dan buku pedoman desa binaan.',
+            'cta_image' => $ctaImage,
+            'footer_address' => trim((string) ($profileOverride['footer_address'] ?? '')) ?: "Kantor {$title}, Kecamatan {$kecamatan}, Kabupaten Kolaka Utara, Sulawesi Tenggara.",
+            'footer_email' => trim((string) ($profileOverride['footer_email'] ?? '')) ?: "admin.{$key}@descan.bps.go.id",
+            'footer_hours' => trim((string) ($profileOverride['footer_hours'] ?? '')) ?: 'Senin – Jumat, 08.00 – 16.00 WITA',
+            'footer_phone' => trim((string) ($profileOverride['footer_phone'] ?? '')) ?: 'Layanan PST BPS & Operator Desa',
+            'footer_social_note' => trim((string) ($profileOverride['footer_social_note'] ?? '')) ?: 'Terhubung dengan ekosistem Satu Data Desa Madani Kolaka Utara.',
+            'footer_instagram_url' => trim((string) ($profileOverride['footer_instagram_url'] ?? '')),
+            'footer_youtube_url' => trim((string) ($profileOverride['footer_youtube_url'] ?? '')),
             'has_tourism' => $hasTourism,
             'intro' => $intro,
-            'keunggulan' => $defaultKeunggulan,
+            'keunggulan' => $resolvedKeunggulan,
             'usia_chart' => $usiaChart,
             'summary_columns' => [
                 [
@@ -3814,13 +4271,13 @@ JS;
                 [
                     'title' => '1. Profil & Pengenalan Program Desa Cantik (DESCAN)',
                     'url' => 'https://www.youtube.com/embed/RXV4X0cOIA0?enablejsapi=1&rel=0',
-                    'duration' => '4 Menit',
+                    'duration' => '',
                     'summary' => 'Memahami konsep dasar Desa Cinta Statistik, peran Agen Statistik Desa, serta integrasi data dengan BPS.',
                 ],
                 [
                     'title' => '2. Konsep Dasar Statistik Sektoral & Pengolahan Data Desa',
-                    'url' => 'https://www.youtube.com/embed/dQw4w9WgXcQ?enablejsapi=1&rel=0',
-                    'duration' => '6 Menit',
+                    'url' => '/videos/Kolaka_Utara.mp4',
+                    'duration' => '',
                     'summary' => 'Panduan praktis memahami metadata, verifikasi data kependudukan, dan penyusunan indikator mikro desa.',
                 ],
             ],
@@ -3875,7 +4332,10 @@ JS;
                 if (!isset($villages[$profRow->desa_key]) || !is_array($villages[$profRow->desa_key])) {
                     $villages[$profRow->desa_key] = [];
                 }
-                $villages[$profRow->desa_key]['profile'] = $profRow->toProfilePayload();
+                $existingProfile = is_array($villages[$profRow->desa_key]['profile'] ?? null)
+                    ? $villages[$profRow->desa_key]['profile']
+                    : [];
+                $villages[$profRow->desa_key]['profile'] = array_merge($existingProfile, $profRow->toProfilePayload());
             }
         }
 
@@ -3910,22 +4370,64 @@ JS;
             }
         }
 
+        $legacyTitle = trim((string) ($savedModule['pretest_title'] ?? $defaultModule['pretest_title'])) ?: $defaultModule['pretest_title'];
+        $legacyPassing = (int) ($savedModule['passing_grade'] ?? $defaultModule['passing_grade']);
+        $legacyDesc = trim((string) ($savedModule['pretest_desc'] ?? $defaultModule['pretest_desc'])) ?: $defaultModule['pretest_desc'];
+        $legacyQuestions = (is_array($savedModule['pretest_questions'] ?? null) && !empty($savedModule['pretest_questions']))
+            ? array_values($savedModule['pretest_questions'])
+            : $defaultModule['pretest_questions'];
+
+        $rawTests = is_array($savedModule['tests'] ?? null) && !empty($savedModule['tests'])
+            ? array_values($savedModule['tests'])
+            : [[
+                'id' => 'test_1',
+                'title' => $legacyTitle,
+                'category' => 'Pretest',
+                'passing_grade' => $legacyPassing,
+                'desc' => $legacyDesc,
+                'questions' => $legacyQuestions,
+            ]];
+
+        $firstTest = $rawTests[0];
+
+        $resolvedVideos = (is_array($savedModule['videos'] ?? null) && !empty($savedModule['videos']))
+            ? array_values($savedModule['videos'])
+            : $defaultModule['videos'];
+
+        $resolvedVideos = array_map(static function ($video) {
+            if (!is_array($video)) {
+                return $video;
+            }
+            $url = (string) ($video['url'] ?? '');
+            if (preg_match('/(dQw4w9WgXcQ|tVzS4sM0uG4|2nF2Q3g8bNo)/', $url) === 1) {
+                $video['url'] = '/videos/Kolaka_Utara.mp4';
+            }
+
+            return $video;
+        }, $resolvedVideos);
+
         $mergedModule = [
-            'pretest_title' => trim((string) ($savedModule['pretest_title'] ?? $defaultModule['pretest_title'])) ?: $defaultModule['pretest_title'],
-            'passing_grade' => (int) ($savedModule['passing_grade'] ?? $defaultModule['passing_grade']),
-            'pretest_desc' => trim((string) ($savedModule['pretest_desc'] ?? $defaultModule['pretest_desc'])) ?: $defaultModule['pretest_desc'],
-            'pretest_questions' => (is_array($savedModule['pretest_questions'] ?? null) && !empty($savedModule['pretest_questions']))
-                ? array_values($savedModule['pretest_questions'])
+            'pretest_title' => trim((string) ($firstTest['title'] ?? $legacyTitle)) ?: $defaultModule['pretest_title'],
+            'passing_grade' => (int) ($firstTest['passing_grade'] ?? $legacyPassing),
+            'pretest_desc' => trim((string) ($firstTest['desc'] ?? $legacyDesc)) ?: $defaultModule['pretest_desc'],
+            'pretest_questions' => (is_array($firstTest['questions'] ?? null) && !empty($firstTest['questions']))
+                ? array_values($firstTest['questions'])
                 : $defaultModule['pretest_questions'],
-            'videos' => (is_array($savedModule['videos'] ?? null) && !empty($savedModule['videos']))
-                ? array_values($savedModule['videos'])
-                : $defaultModule['videos'],
+            'tests' => $rawTests,
+            'videos' => $resolvedVideos,
             'materials' => (is_array($savedModule['materials'] ?? null) && !empty($savedModule['materials']))
                 ? array_values($savedModule['materials'])
                 : $defaultModule['materials'],
         ];
 
         $global['mikrolearning_module'] = $mergedModule;
+        $savedOutputGlobal = is_array($global['output_global'] ?? null) ? $global['output_global'] : [];
+        $global['output_global'] = [
+            'publikasi_items' => is_array($savedOutputGlobal['publikasi_items'] ?? null) ? array_values($savedOutputGlobal['publikasi_items']) : [],
+            'tabel_items' => is_array($savedOutputGlobal['tabel_items'] ?? null) ? array_values($savedOutputGlobal['tabel_items']) : [],
+            'infografis_items' => is_array($savedOutputGlobal['infografis_items'] ?? null) ? array_values($savedOutputGlobal['infografis_items']) : [],
+            'dusun_tables' => is_array($savedOutputGlobal['dusun_tables'] ?? null) ? array_values($savedOutputGlobal['dusun_tables']) : [],
+        ];
 
         return [
             'global' => $global,
@@ -4043,6 +4545,71 @@ JS;
             }
         }
 
+        if (Schema::hasTable('descan_galeri_items') && DescanGaleriItem::count() === 0) {
+            self::seedBaselineDescanGalleryItems($userId);
+        }
+
+        return $seeded;
+    }
+
+    /**
+     * Resolve canonical 6-village slug from a gallery desa display name when applicable.
+     */
+    private static function resolveDescanDesaKeyFromName(string $desaName): ?string
+    {
+        $normalized = strtolower(preg_replace('/^(desa|kelurahan|kel\.?)\s+/i', '', trim($desaName)));
+        $slug = preg_replace('/[\s\-]+/', '', $normalized);
+        $valid = ['kamisi', 'koroha', 'malamala', 'lapolu', 'tanggeawo', 'mattirobulu'];
+
+        return in_array($slug, $valid, true) ? $slug : null;
+    }
+
+    /**
+     * Format official display name for a 6-village DESCAN key.
+     */
+    private static function formatDescanVillageLabel(string $desaKey): string
+    {
+        return match ($desaKey) {
+            'kamisi' => 'Desa Kamisi',
+            'koroha' => 'Desa Koroha',
+            'malamala' => 'Kel. Mala-Mala',
+            'lapolu' => 'Desa Lapolu',
+            'tanggeawo' => 'Desa Tanggeawo',
+            'mattirobulu' => 'Desa Mattiro Bulu',
+            default => 'Desa ' . ucfirst($desaKey),
+        };
+    }
+
+    /**
+     * Seed baseline DESCAN gallery documentation items into SQL table if empty.
+     */
+    public static function seedBaselineDescanGalleryItems(?int $userId = null): int
+    {
+        if (!Schema::hasTable('descan_galeri_items')) {
+            return 0;
+        }
+
+        $seeded = 0;
+        foreach (self::getDescanGalleryDefaults() as $index => $item) {
+            $row = DescanGaleriItem::firstOrCreate(
+                ['uid' => (string) $item['id']],
+                [
+                    'cat' => (string) $item['cat'],
+                    'desa' => (string) $item['desa'],
+                    'desa_key' => self::resolveDescanDesaKeyFromName((string) $item['desa']),
+                    'title' => (string) $item['title'],
+                    'desc' => (string) $item['desc'],
+                    'img' => (string) $item['img'],
+                    'badge' => (string) $item['badge'],
+                    'sort_order' => $index,
+                    'updated_by' => $userId,
+                ]
+            );
+            if ($row->wasRecentlyCreated) {
+                $seeded++;
+            }
+        }
+
         return $seeded;
     }
 
@@ -4152,7 +4719,7 @@ JS;
         $progressBucket = $content['learning_progress'][$key] ?? [];
 
         $authUser = Auth::user();
-        $isMasterAdmin = $authUser instanceof User && !$authUser->isOperatorDesa();
+        $isMasterAdmin = $authUser instanceof User && $authUser->isAdminBps();
         $isOperator = $authUser instanceof User && $authUser->isOperatorDesa();
         if ($isOperator) {
             $ownKey = $authUser->desaSlug() ?? $key;
@@ -4160,16 +4727,33 @@ JS;
         }
 
         $global = $content['global'];
-        // Hide answer keys from uncompleted operator/public quiz payloads until pretest is submitted
+        // Hide answer keys from uncompleted operator/public quiz payloads per test until submitted
         $hasCompletedPretest = !empty($progressBucket['pretest_completed_at']);
-        if (!$isMasterAdmin && !$hasCompletedPretest && isset($global['mikrolearning_module']['pretest_questions'])) {
-            $global['mikrolearning_module']['pretest_questions'] = array_map(
-                function (array $q): array {
-                    unset($q['correct'], $q['explanation']);
-                    return $q;
-                },
-                $global['mikrolearning_module']['pretest_questions']
-            );
+        $testResults = is_array($progressBucket['test_results'] ?? null) ? $progressBucket['test_results'] : [];
+        $stripQuestionKeys = static function (array $q): array {
+            unset($q['correct'], $q['explanation']);
+            return $q;
+        };
+
+        if (!$isMasterAdmin) {
+            if (!$hasCompletedPretest && isset($global['mikrolearning_module']['pretest_questions'])) {
+                $global['mikrolearning_module']['pretest_questions'] = array_map(
+                    $stripQuestionKeys,
+                    $global['mikrolearning_module']['pretest_questions']
+                );
+            }
+            if (isset($global['mikrolearning_module']['tests']) && is_array($global['mikrolearning_module']['tests'])) {
+                foreach ($global['mikrolearning_module']['tests'] as $tIdx => $testEntry) {
+                    $tId = (string) ($testEntry['id'] ?? ('test_' . ($tIdx + 1)));
+                    $testCompleted = !empty($testResults[$tId]['completed_at']) || ($tIdx === 0 && $hasCompletedPretest);
+                    if (!$testCompleted && isset($testEntry['questions']) && is_array($testEntry['questions'])) {
+                        $global['mikrolearning_module']['tests'][$tIdx]['questions'] = array_map(
+                            $stripQuestionKeys,
+                            $testEntry['questions']
+                        );
+                    }
+                }
+            }
         }
 
         $response = [
@@ -4192,12 +4776,22 @@ JS;
     }
 
     /**
-     * Retrieve persisted DESCAN gallery items or fall back to built-in defaults.
+     * Retrieve persisted DESCAN gallery items from SQL table (or JSON/built-in defaults fallback).
      *
      * @return array<int, array<string, mixed>>
      */
     public static function getDescanGalleryItems(): array
     {
+        if (Schema::hasTable('descan_galeri_items')) {
+            $sqlItems = DescanGaleriItem::orderBy('sort_order')
+                ->orderByDesc('id')
+                ->get();
+
+            if ($sqlItems->isNotEmpty()) {
+                return $sqlItems->map(static fn (DescanGaleriItem $row): array => $row->toApiArray())->all();
+            }
+        }
+
         $galeriFile = database_path('data/descan_galeri.json');
         if (file_exists($galeriFile)) {
             $decoded = json_decode((string) file_get_contents($galeriFile), true);
@@ -4295,7 +4889,7 @@ JS;
 
         $validated = $request->validate([
             'desa_key' => ['nullable', 'string', 'max:40'],
-            'section' => ['required', 'string', Rule::in(['profile', 'galeri', 'mikrolearning', 'pretest', 'buku_pedoman', 'mikrolearning_module', 'output'])],
+            'section' => ['required', 'string', Rule::in(['profile', 'galeri', 'mikrolearning', 'pretest', 'buku_pedoman', 'mikrolearning_module', 'output', 'output_global'])],
             'payload' => ['required', 'array'],
         ]);
 
@@ -4305,18 +4899,19 @@ JS;
             $desaKey = 'kamisi';
         }
 
+        if (in_array($section, ['mikrolearning', 'pretest', 'buku_pedoman', 'mikrolearning_module', 'output_global'], true) && !$authUser->isAdminBps()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pengaturan ini hanya dapat dilihat dan diubah oleh Master Admin BPS.',
+            ], 403);
+        }
+
         if ($authUser->isOperatorDesa()) {
             $ownSlug = $authUser->desaSlug() ?? 'kamisi';
             if ($desaKey !== $ownSlug) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Operator Desa hanya dapat mengubah konten wilayah desanya sendiri.',
-                ], 403);
-            }
-            if (in_array($section, ['mikrolearning', 'pretest', 'buku_pedoman', 'mikrolearning_module'], true)) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Pengaturan modul Mikrolearning (Pretest, Video, dan Materi) hanya dapat diubah oleh Master Admin BPS.',
                 ], 403);
             }
         }
@@ -4341,8 +4936,63 @@ JS;
             }
         } elseif (in_array($section, ['mikrolearning', 'pretest', 'buku_pedoman'], true)) {
             $this->upsertDescanContentRecord('global', 'global', $section, $validated['payload'], $authUser->id);
+        } elseif ($section === 'output_global') {
+            $normalizedOutput = $this->normalizeDescanOutputPayload($validated['payload'], $authUser, []);
+            $this->upsertDescanContentRecord('global', 'global', 'output_global', $normalizedOutput, $authUser->id);
         } else {
-            $this->upsertDescanContentRecord('village', $desaKey, $section, $validated['payload'], $authUser->id);
+            $payloadToSave = $validated['payload'];
+            if ($section === 'output') {
+                $existingOutputRecord = DescanPublicContent::where('scope_type', 'village')
+                    ->where('scope_key', $desaKey)
+                    ->where('section', 'output')
+                    ->first();
+                $existingOutputPayload = is_array($existingOutputRecord?->payload) ? $existingOutputRecord->payload : [];
+                $payloadToSave = $this->normalizeDescanOutputPayload($payloadToSave, $authUser, $existingOutputPayload);
+            }
+            if ($section === 'profile') {
+                $existingRecord = DescanPublicContent::where('scope_type', 'village')
+                    ->where('scope_key', $desaKey)
+                    ->where('section', 'profile')
+                    ->first();
+                $existingPayload = is_array($existingRecord?->payload) ? $existingRecord->payload : [];
+                $payloadToSave = array_merge($existingPayload, $payloadToSave);
+            }
+            if ($section === 'profile' && array_key_exists('keunggulan', $validated['payload'])) {
+                $rawKeunggulan = is_array($payloadToSave['keunggulan']) ? array_values($payloadToSave['keunggulan']) : [];
+                $normalizedKeunggulan = [];
+                foreach ($rawKeunggulan as $kIdx => $kItem) {
+                    if (!is_array($kItem)) {
+                        continue;
+                    }
+                    $kTag = trim((string) ($kItem['tag'] ?? ''));
+                    $kTitle = trim((string) ($kItem['title'] ?? ''));
+                    $kDesc = trim((string) ($kItem['desc'] ?? ''));
+                    if ($kTag === '' && $kTitle === '' && $kDesc === '') {
+                        continue;
+                    }
+                    $defaultIcons = ['bi-tree-fill', 'bi-laptop', 'bi-people-fill', 'bi-award-fill'];
+                    $normalizedKeunggulan[] = [
+                        'icon' => trim((string) ($kItem['icon'] ?? '')) ?: ($defaultIcons[$kIdx] ?? 'bi-stars'),
+                        'tag' => $kTag,
+                        'title' => $kTitle,
+                        'desc' => $kDesc,
+                    ];
+                }
+                if (count($normalizedKeunggulan) < 2) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Minimal harus memiliki 2 keunggulan utama desa.',
+                    ], 422);
+                }
+                if (count($normalizedKeunggulan) > 4) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Maksimal hanya dapat menambahkan 4 keunggulan utama desa.',
+                    ], 422);
+                }
+                $payloadToSave['keunggulan'] = $normalizedKeunggulan;
+            }
+            $this->upsertDescanContentRecord('village', $desaKey, $section, $payloadToSave, $authUser->id);
         }
 
         $content = self::loadDescanPublicContent();
@@ -4358,15 +5008,169 @@ JS;
     }
 
     /**
-     * Sanitize and normalize unified Mikrolearning module payload from Master Admin BPS.
+     * Normalize Produk (Publikasi, Tabel, Infografis) payload and stamp author role/label per item.
      *
      * @param array<string, mixed> $payload
+     * @param array<string, mixed> $existingPayload
      * @return array<string, mixed>
      */
-    private function normalizeMicrolearningModulePayload(array $payload): array
+    private function normalizeDescanOutputPayload(array $payload, User $authUser, array $existingPayload): array
+    {
+        $isBps = $authUser->isAdminBps();
+        $defaultRole = $isBps ? 'admin_bps' : 'operator_desa';
+        $defaultAuthor = $isBps
+            ? 'Master Admin BPS'
+            : ('Admin ' . ($authUser->desa ? ('Desa ' . ucwords(strtolower($authUser->desa))) : 'Desa'));
+
+        $normalizeBucket = static function (array $items, array $existingItems) use ($isBps, $defaultRole, $defaultAuthor): array {
+            $bpsProtected = [];
+            if (!$isBps) {
+                foreach ($existingItems as $ex) {
+                    if (is_array($ex) && ($ex['uploaded_by_role'] ?? '') === 'admin_bps') {
+                        $bpsProtected[] = $ex;
+                    }
+                }
+            }
+            $result = [];
+            foreach ($items as $idx => $item) {
+                if (!is_array($item)) {
+                    continue;
+                }
+                $title = trim((string) ($item['title'] ?? ''));
+                if ($title === '') {
+                    continue;
+                }
+                $role = trim((string) ($item['uploaded_by_role'] ?? ''));
+                $author = trim((string) ($item['author_label'] ?? ''));
+                if (!$isBps && $role === 'admin_bps') {
+                    // Village operators cannot spoof or overwrite BPS items inside their payload
+                    continue;
+                }
+                $entry = $item;
+                $entry['id'] = trim((string) ($item['id'] ?? '')) ?: ('item_' . time() . '_' . $idx);
+                $entry['title'] = $title;
+                $entry['uploaded_by_role'] = $role !== '' ? $role : $defaultRole;
+                $entry['author_label'] = $author !== '' ? $author : $defaultAuthor;
+                $result[] = $entry;
+            }
+            if (!$isBps && !empty($bpsProtected)) {
+                $existingIds = array_map(static fn ($x) => $x['id'] ?? '', $result);
+                foreach ($bpsProtected as $bp) {
+                    if (!in_array($bp['id'] ?? '', $existingIds, true)) {
+                        $result[] = $bp;
+                    }
+                }
+            }
+
+            return array_values($result);
+        };
+
+        $merged = array_merge($existingPayload, $payload);
+        foreach (['publikasi_items', 'tabel_items', 'infografis_items'] as $bucket) {
+            if (array_key_exists($bucket, $payload) && is_array($payload[$bucket])) {
+                $existingBucket = is_array($existingPayload[$bucket] ?? null) ? $existingPayload[$bucket] : [];
+                $merged[$bucket] = $normalizeBucket($payload[$bucket], $existingBucket);
+            } else {
+                $merged[$bucket] = is_array($merged[$bucket] ?? null) ? array_values($merged[$bucket]) : [];
+            }
+        }
+
+        if (array_key_exists('dusun_tables', $payload) && is_array($payload['dusun_tables'])) {
+            $existingTables = is_array($existingPayload['dusun_tables'] ?? null) ? $existingPayload['dusun_tables'] : [];
+            $bpsProtectedTables = [];
+            if (!$isBps) {
+                foreach ($existingTables as $exTbl) {
+                    if (is_array($exTbl) && ($exTbl['uploaded_by_role'] ?? '') === 'admin_bps') {
+                        $bpsProtectedTables[] = $exTbl;
+                    }
+                }
+            }
+
+            $normalizedTables = [];
+            foreach ($payload['dusun_tables'] as $tIdx => $tbl) {
+                if (!is_array($tbl)) {
+                    continue;
+                }
+                $title = trim((string) ($tbl['title'] ?? ''));
+                if ($title === '') {
+                    continue;
+                }
+                $role = trim((string) ($tbl['uploaded_by_role'] ?? ''));
+                $author = trim((string) ($tbl['author_label'] ?? ''));
+                if (!$isBps && $role === 'admin_bps') {
+                    continue;
+                }
+
+                $dusunCols = array_values(array_filter(array_map(
+                    static fn ($col) => trim((string) $col),
+                    is_array($tbl['dusun_columns'] ?? null) ? $tbl['dusun_columns'] : []
+                ), static fn ($col) => $col !== ''));
+                if (empty($dusunCols)) {
+                    $dusunCols = ['Dusun 1', 'Dusun 2', 'Dusun 3'];
+                }
+
+                $colCount = count($dusunCols);
+                $rows = [];
+                foreach ((is_array($tbl['rows'] ?? null) ? $tbl['rows'] : []) as $row) {
+                    if (!is_array($row)) {
+                        continue;
+                    }
+                    $label = trim((string) ($row['label'] ?? ''));
+                    if ($label === '') {
+                        continue;
+                    }
+                    $rawVals = is_array($row['values'] ?? null) ? $row['values'] : [];
+                    $vals = [];
+                    for ($c = 0; $c < $colCount; $c++) {
+                        $v = $rawVals[$c] ?? 0;
+                        $vals[] = is_numeric($v) ? (str_contains((string) $v, '.') ? (float) $v : (int) $v) : 0;
+                    }
+                    $rows[] = [
+                        'label' => $label,
+                        'values' => $vals,
+                    ];
+                }
+
+                $normalizedTables[] = [
+                    'id' => trim((string) ($tbl['id'] ?? '')) ?: ('dusun_tbl_' . time() . '_' . $tIdx),
+                    'short_title' => trim((string) ($tbl['short_title'] ?? '')) ?: $title,
+                    'title' => $title,
+                    'year' => trim((string) ($tbl['year'] ?? '')) ?: '2026',
+                    'row_header' => trim((string) ($tbl['row_header'] ?? '')) ?: 'Kategori',
+                    'dusun_columns' => $dusunCols,
+                    'rows' => $rows,
+                    'uploaded_by_role' => $role !== '' ? $role : $defaultRole,
+                    'author_label' => $author !== '' ? $author : $defaultAuthor,
+                ];
+            }
+
+            if (!$isBps && !empty($bpsProtectedTables)) {
+                $existingIds = array_map(static fn ($x) => $x['id'] ?? '', $normalizedTables);
+                foreach ($bpsProtectedTables as $bp) {
+                    if (!in_array($bp['id'] ?? '', $existingIds, true)) {
+                        $normalizedTables[] = $bp;
+                    }
+                }
+            }
+
+            $merged['dusun_tables'] = array_values($normalizedTables);
+        } else {
+            $merged['dusun_tables'] = is_array($merged['dusun_tables'] ?? null) ? array_values($merged['dusun_tables']) : [];
+        }
+
+        return $merged;
+    }
+
+    /**
+     * Normalize a list of multiple-choice questions (A, B, C, D).
+     *
+     * @param  array<int, mixed>  $rawQuestions
+     * @return array<int, array<string, mixed>>
+     */
+    private function normalizeQuestionList(array $rawQuestions): array
     {
         $questions = [];
-        foreach (($payload['pretest_questions'] ?? []) as $idx => $q) {
+        foreach ($rawQuestions as $idx => $q) {
             if (!is_array($q)) {
                 continue;
             }
@@ -4393,6 +5197,57 @@ JS;
             ];
         }
 
+        return $questions;
+    }
+
+    /**
+     * Sanitize and normalize unified Mikrolearning module payload from Master Admin BPS (supports multiple tests).
+     *
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>
+     */
+    private function normalizeMicrolearningModulePayload(array $payload): array
+    {
+        $tests = [];
+        $rawTests = is_array($payload['tests'] ?? null) ? $payload['tests'] : [];
+
+        if (!empty($rawTests)) {
+            foreach (array_values($rawTests) as $tIdx => $t) {
+                if (!is_array($t)) {
+                    continue;
+                }
+                $tQuestions = $this->normalizeQuestionList(is_array($t['questions'] ?? null) ? $t['questions'] : []);
+                $tTitle = trim((string) ($t['title'] ?? ''));
+                if ($tTitle === '' && empty($tQuestions)) {
+                    continue;
+                }
+                $tId = trim((string) ($t['id'] ?? '')) ?: ('test_' . ($tIdx + 1));
+                $tCategory = trim((string) ($t['category'] ?? ($tIdx === 0 ? 'Pretest' : 'Post-test / Evaluasi'))) ?: 'Evaluasi';
+                $tests[] = [
+                    'id' => $tId,
+                    'title' => $tTitle !== '' ? $tTitle : ('Test #' . ($tIdx + 1)),
+                    'category' => $tCategory,
+                    'passing_grade' => max(0, min(100, (int) ($t['passing_grade'] ?? 70))),
+                    'desc' => trim((string) ($t['desc'] ?? '')),
+                    'questions' => $tQuestions,
+                ];
+            }
+        }
+
+        if (empty($tests)) {
+            $legacyQuestions = $this->normalizeQuestionList(is_array($payload['pretest_questions'] ?? null) ? $payload['pretest_questions'] : []);
+            $tests[] = [
+                'id' => 'test_1',
+                'title' => trim((string) ($payload['pretest_title'] ?? '')) ?: 'Pretest Kompetensi Agen Statistik Desa Cantik',
+                'category' => 'Pretest',
+                'passing_grade' => max(0, min(100, (int) ($payload['passing_grade'] ?? 70))),
+                'desc' => trim((string) ($payload['pretest_desc'] ?? '')),
+                'questions' => $legacyQuestions,
+            ];
+        }
+
+        $firstTest = $tests[0];
+
         $videos = [];
         foreach (($payload['videos'] ?? []) as $v) {
             if (!is_array($v)) {
@@ -4406,7 +5261,7 @@ JS;
             $videos[] = [
                 'title' => $title !== '' ? $title : 'Video Materi',
                 'url' => $url,
-                'duration' => trim((string) ($v['duration'] ?? '5 Menit')),
+                'duration' => trim((string) ($v['duration'] ?? '')),
                 'summary' => trim((string) ($v['summary'] ?? '')),
             ];
         }
@@ -4429,13 +5284,12 @@ JS;
             ];
         }
 
-        $passingGrade = max(0, min(100, (int) ($payload['passing_grade'] ?? 70)));
-
         return [
-            'pretest_title' => trim((string) ($payload['pretest_title'] ?? '')) ?: 'Pretest Kompetensi Agen Statistik Desa Cantik',
-            'passing_grade' => $passingGrade,
-            'pretest_desc' => trim((string) ($payload['pretest_desc'] ?? '')),
-            'pretest_questions' => $questions,
+            'pretest_title' => $firstTest['title'],
+            'passing_grade' => $firstTest['passing_grade'],
+            'pretest_desc' => $firstTest['desc'],
+            'pretest_questions' => $firstTest['questions'],
+            'tests' => $tests,
             'videos' => $videos,
             'materials' => $materials,
         ];
@@ -4455,8 +5309,9 @@ JS;
         }
 
         $validated = $request->validate([
-            'action' => ['required', 'string', Rule::in(['pretest', 'video_watched', 'materi_completed'])],
+            'action' => ['required', 'string', Rule::in(['pretest', 'test_submit', 'video_watched', 'materi_completed'])],
             'desa_key' => ['nullable', 'string', 'max:40'],
+            'test_id' => ['nullable', 'string', 'max:60'],
             'answers' => ['nullable', 'array'],
             'item_index' => ['nullable', 'integer', 'min:0'],
         ]);
@@ -4483,17 +5338,56 @@ JS;
 
         $action = $validated['action'];
 
-        if ($action === 'pretest') {
-            if (!empty($progress['pretest_completed_at'])) {
+        $testResults = is_array($progress['test_results'] ?? null) ? $progress['test_results'] : [];
+
+        if (in_array($action, ['pretest', 'test_submit'], true)) {
+            $testsList = is_array($module['tests'] ?? null) && !empty($module['tests'])
+                ? array_values($module['tests'])
+                : [[
+                    'id' => 'test_1',
+                    'title' => (string) ($module['pretest_title'] ?? 'Pretest'),
+                    'category' => 'Pretest',
+                    'passing_grade' => (int) ($module['passing_grade'] ?? 70),
+                    'questions' => $module['pretest_questions'] ?? [],
+                ]];
+
+            $requestedTestId = trim((string) ($validated['test_id'] ?? ''));
+            $targetIdx = 0;
+            $targetTest = $testsList[0];
+
+            if ($requestedTestId !== '') {
+                $found = false;
+                foreach ($testsList as $idx => $tItem) {
+                    if ((string) ($tItem['id'] ?? '') === $requestedTestId) {
+                        $targetIdx = $idx;
+                        $targetTest = $tItem;
+                        $found = true;
+                        break;
+                    }
+                }
+                if (!$found) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => "Test dengan ID {$requestedTestId} tidak ditemukan.",
+                    ], 404);
+                }
+            }
+
+            $resolvedTestId = (string) ($targetTest['id'] ?? ('test_' . ($targetIdx + 1)));
+            $isFirstTest = $targetIdx === 0;
+            $alreadyLocked = !empty($testResults[$resolvedTestId]['completed_at'])
+                || ($isFirstTest && !empty($progress['pretest_completed_at']));
+
+            if ($alreadyLocked) {
                 return response()->json([
                     'success' => false,
                     'locked' => true,
                     'learning_progress' => $progress,
-                    'message' => 'Jawaban Pretest sudah dikirim dan dikunci. Jawaban tidak dapat diubah kembali.',
+                    'message' => 'Jawaban ' . ($targetTest['title'] ?? 'Pretest') . ' sudah dikirim dan dikunci. Jawaban tidak dapat diubah kembali.',
                 ], 422);
             }
 
-            $questions = $module['pretest_questions'] ?? [];
+            $questions = $targetTest['questions'] ?? [];
             $answers = is_array($validated['answers'] ?? null) ? $validated['answers'] : [];
             $total = count($questions);
             $correctCount = 0;
@@ -4517,15 +5411,32 @@ JS;
             }
 
             $score = $total > 0 ? (int) round(($correctCount / $total) * 100) : 100;
-            $passingGrade = (int) ($module['passing_grade'] ?? 70);
+            $passingGrade = (int) ($targetTest['passing_grade'] ?? 70);
+            $completedAt = now()->toIso8601String();
 
-            $progress['pretest_score'] = $score;
-            $progress['pretest_correct'] = $correctCount;
-            $progress['pretest_total'] = $total;
-            $progress['pretest_passed'] = $score >= $passingGrade;
-            $progress['pretest_answers'] = $answers;
-            $progress['pretest_review'] = $review;
-            $progress['pretest_completed_at'] = now()->toIso8601String();
+            $testResults[$resolvedTestId] = [
+                'test_id' => $resolvedTestId,
+                'title' => (string) ($targetTest['title'] ?? 'Test'),
+                'category' => (string) ($targetTest['category'] ?? 'Evaluasi'),
+                'score' => $score,
+                'correct' => $correctCount,
+                'total' => $total,
+                'passed' => $score >= $passingGrade,
+                'answers' => $answers,
+                'review' => $review,
+                'completed_at' => $completedAt,
+            ];
+            $progress['test_results'] = $testResults;
+
+            if ($isFirstTest) {
+                $progress['pretest_score'] = $score;
+                $progress['pretest_correct'] = $correctCount;
+                $progress['pretest_total'] = $total;
+                $progress['pretest_passed'] = $score >= $passingGrade;
+                $progress['pretest_answers'] = $answers;
+                $progress['pretest_review'] = $review;
+                $progress['pretest_completed_at'] = $completedAt;
+            }
             $progress['unlocked_video'] = true;
             $progress['updated_by'] = $authUser->name;
         } elseif ($action === 'video_watched') {
@@ -4537,19 +5448,26 @@ JS;
             }
 
             $watched = is_array($progress['watched_videos'] ?? null) ? $progress['watched_videos'] : [];
+            $videoCount = count($module['videos'] ?? []);
+
             if (isset($validated['item_index'])) {
                 $idx = (int) $validated['item_index'];
                 if (!in_array($idx, $watched, true)) {
                     $watched[] = $idx;
                 }
+                $watched = array_values(array_unique(array_map('intval', $watched)));
+                $allWatched = count($watched) >= max(1, $videoCount);
+                $progress['watched_videos'] = $watched;
+                if ($allWatched) {
+                    $progress['video_completed_at'] = $progress['video_completed_at'] ?? now()->toIso8601String();
+                    $progress['unlocked_materi'] = true;
+                }
             } else {
-                $videoCount = count($module['videos'] ?? []);
                 $watched = $videoCount > 0 ? range(0, $videoCount - 1) : [0];
+                $progress['watched_videos'] = array_values($watched);
+                $progress['video_completed_at'] = now()->toIso8601String();
+                $progress['unlocked_materi'] = true;
             }
-
-            $progress['watched_videos'] = array_values($watched);
-            $progress['video_completed_at'] = now()->toIso8601String();
-            $progress['unlocked_materi'] = true;
             $progress['updated_by'] = $authUser->name;
         } elseif ($action === 'materi_completed') {
             if (empty($progress['unlocked_materi']) && empty($progress['video_completed_at'])) {
@@ -4591,6 +5509,7 @@ JS;
                 'unlocked_materi' => (bool) ($progress['unlocked_materi'] ?? false),
                 'completed_materials' => $progress['completed_materials'] ?? null,
                 'materi_completed_at' => $progress['materi_completed_at'] ?? null,
+                'test_results' => $progress['test_results'] ?? ($testResults ?: null),
                 'updated_by' => $authUser->name,
             ]
         );
@@ -4601,8 +5520,10 @@ JS;
             'learning_progress' => $savedProgress->toApiArray(),
             'module' => $module,
             'message' => match ($action) {
-                'pretest' => 'Pretest selesai! Akses Video Materi sekarang telah terbuka.',
-                'video_watched' => 'Video Materi selesai ditonton! Akses Materi Pembelajaran sekarang telah terbuka.',
+                'pretest', 'test_submit' => 'Evaluasi selesai! Progres belajar Anda telah tersimpan.',
+                'video_watched' => !empty($progress['unlocked_materi'])
+                    ? 'Video Materi selesai ditonton! Akses Materi Pembelajaran sekarang telah terbuka.'
+                    : 'Progres video berhasil dicatat! Tonton seluruh video hingga selesai untuk membuka Materi Pembelajaran.',
                 default => 'Selamat! Seluruh rangkaian Mikrolearning telah dipelajari.',
             },
         ]);
@@ -4614,7 +5535,7 @@ JS;
     public function uploadDescanMaterialFile(Request $request): JsonResponse
     {
         $authUser = Auth::user();
-        if (!($authUser instanceof User) || $authUser->isOperatorDesa()) {
+        if (!($authUser instanceof User) || !$authUser->isAdminBps()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Hanya Master Admin BPS yang diizinkan mengunggah dokumen materi pembelajaran.',
@@ -4665,7 +5586,49 @@ JS;
     }
 
     /**
-     * Upload an image from device/gallery for DESCAN Profile or Galeri.
+     * Upload a Produk document or infographic asset (PDF/Office/Image) by Master Admin BPS or Admin Desa.
+     */
+    public function uploadDescanProdukFile(Request $request): JsonResponse
+    {
+        $authUser = Auth::user();
+        if (!($authUser instanceof User)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Silakan login sebagai Admin terlebih dahulu.',
+            ], 401);
+        }
+
+        $request->validate([
+            'produk_file' => ['required', 'file', 'extensions:pdf,doc,docx,ppt,pptx,xls,xlsx,csv,png,jpg,jpeg,webp', 'max:20480'],
+        ], [
+            'produk_file.required' => 'Pilih file dokumen atau gambar terlebih dahulu.',
+            'produk_file.extensions' => 'Format file harus PDF, Word, Excel, PowerPoint, CSV, atau gambar (PNG/JPG/WEBP).',
+            'produk_file.max' => 'Ukuran file maksimal 20 MB.',
+        ]);
+
+        $file = $request->file('produk_file');
+        $ext = strtolower($file->getClientOriginalExtension() ?: 'pdf');
+        $originalName = basename($file->getClientOriginalName());
+        $filename = 'produk_' . time() . '_' . Str::random(6) . '.' . $ext;
+
+        $destDir = public_path('uploads/descan_produk');
+        if (!is_dir($destDir)) {
+            mkdir($destDir, 0755, true);
+        }
+
+        $file->move($destDir, $filename);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'File produk berhasil diunggah!',
+            'url' => '/uploads/descan_produk/' . $filename,
+            'original_name' => $originalName,
+            'ext' => $ext,
+        ]);
+    }
+
+    /**
+     * Upload an image from device/gallery for DESCAN Profile or Berita/Produk.
      */
     public function uploadDescanImage(Request $request): JsonResponse
     {
@@ -5115,6 +6078,10 @@ JS;
             ], 403);
         }
 
+        if (Schema::hasTable('descan_galeri_items')) {
+            DescanGaleriItem::query()->delete();
+        }
+
         $galeriFile = database_path('data/descan_galeri.json');
         if (file_exists($galeriFile)) {
             @unlink($galeriFile);
@@ -5131,12 +6098,241 @@ JS;
     }
 
     /**
-     * Persist DESCAN gallery items array into database/data/descan_galeri.json.
+     * Save (create/update) a DESCAN gallery photo by category subheading in SQL database
+     * for both Master Admin BPS and Village Operators (locked to their own village).
+     */
+    public function saveDescanPortalGaleri(Request $request): JsonResponse
+    {
+        $authUser = Auth::user();
+        if (!($authUser instanceof User)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Silakan login terlebih dahulu.',
+            ], 401);
+        }
+
+        $validated = $request->validate([
+            'id' => 'nullable|string|max:60',
+            'title' => 'required|string|max:160',
+            'desc' => 'required|string|max:600',
+            'cat' => ['required', 'string', Rule::in(array_keys(self::DESCAN_GALERI_CATEGORIES))],
+            'desa' => 'nullable|string|max:100',
+            'desa_key' => 'nullable|string|max:40',
+            'badge' => 'nullable|string|max:60',
+            'img' => 'nullable|string|max:500',
+            'img_file' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+        ], [
+            'title.required' => 'Judul foto wajib diisi.',
+            'desc.required' => 'Deskripsi singkat wajib diisi.',
+            'cat.required' => 'Sub judul / kategori galeri wajib dipilih.',
+            'cat.in' => 'Sub judul / kategori galeri tidak valid.',
+            'img_file.image' => 'File yang diunggah harus berupa gambar.',
+            'img_file.mimes' => 'Format gambar harus JPG, JPEG, PNG, atau WEBP.',
+            'img_file.max' => 'Ukuran gambar maksimal 5 MB.',
+        ]);
+
+        self::seedBaselineDescanGalleryItems($authUser->id);
+
+        $requestedKeyRaw = trim((string) ($validated['desa_key'] ?? ''));
+        $requestedKey = $requestedKeyRaw !== '' ? strtolower(preg_replace('/[\s\-]+/', '', $requestedKeyRaw)) : null;
+
+        if ($authUser->isOperatorDesa()) {
+            $ownSlug = $authUser->desaSlug() ?? 'kamisi';
+            if ($requestedKey !== null && $requestedKey !== $ownSlug) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Admin Desa hanya dapat mengunggah atau mengubah foto galeri wilayah desanya sendiri.',
+                ], 403);
+            }
+            $desaKey = $ownSlug;
+            $desaLabel = self::formatDescanVillageLabel($ownSlug);
+        } else {
+            $desaInput = trim((string) ($validated['desa'] ?? ''));
+            $desaKey = $requestedKey ?? ($desaInput !== '' ? self::resolveDescanDesaKeyFromName($desaInput) : null);
+            $desaLabel = $desaInput !== ''
+                ? $desaInput
+                : ($desaKey !== null ? self::formatDescanVillageLabel($desaKey) : 'Kolaka Utara');
+        }
+
+        $title = trim($validated['title']);
+        $desc = trim($validated['desc']);
+        $cat = trim($validated['cat']);
+        $badge = trim((string) ($validated['badge'] ?? '')) ?: (self::DESCAN_GALERI_CATEGORIES[$cat] ?? 'Dokumentasi BPS');
+
+        $imgInput = trim((string) ($validated['img'] ?? ''));
+        if ($imgInput !== '' && !preg_match('#^(https?://|/)#i', $imgInput)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'URL atau path gambar harus diawali "/" atau "https://".',
+            ], 422);
+        }
+
+        $targetId = trim((string) ($validated['id'] ?? ''));
+        $existingModel = $targetId !== '' ? DescanGaleriItem::where('uid', $targetId)->first() : null;
+        if ($targetId !== '' && !$existingModel) {
+            return response()->json([
+                'success' => false,
+                'message' => "Item galeri dengan ID {$targetId} tidak ditemukan.",
+            ], 404);
+        }
+
+        if ($existingModel && $authUser->isOperatorDesa()) {
+            $ownSlug = $authUser->desaSlug() ?? 'kamisi';
+            if ($existingModel->desa_key !== $ownSlug) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Admin Desa hanya dapat mengubah foto galeri milik desanya sendiri.',
+                ], 403);
+            }
+        }
+
+        $uploadedImgUrl = null;
+        if ($request->hasFile('img_file')) {
+            $file = $request->file('img_file');
+            $targetDir = public_path('images/descan/galeri');
+            if (!is_dir($targetDir)) {
+                mkdir($targetDir, 0755, true);
+            }
+            $slug = Str::slug($title) ?: 'galeri';
+            $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
+            $filename = $slug . '-' . time() . '-' . Str::lower(Str::random(4)) . '.' . $ext;
+            $file->move($targetDir, $filename);
+            $uploadedImgUrl = '/images/descan/galeri/' . $filename;
+        }
+
+        $finalImg = $uploadedImgUrl ?? ($imgInput !== '' ? $imgInput : ($existingModel?->img ?? ''));
+        if ($finalImg === '') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Silakan pilih file gambar atau masukkan URL foto terlebih dahulu.',
+            ], 422);
+        }
+
+        if ($existingModel) {
+            $existingModel->update([
+                'cat' => $cat,
+                'desa' => $desaLabel,
+                'desa_key' => $desaKey,
+                'title' => $title,
+                'desc' => $desc,
+                'img' => $finalImg,
+                'badge' => $badge,
+                'updated_by' => $authUser->id,
+            ]);
+            $savedModel = $existingModel->fresh();
+        } else {
+            $minOrder = (int) (DescanGaleriItem::min('sort_order') ?? 0);
+            $savedModel = DescanGaleriItem::create([
+                'uid' => 'gal-' . Str::lower(Str::random(8)),
+                'cat' => $cat,
+                'desa' => $desaLabel,
+                'desa_key' => $desaKey,
+                'title' => $title,
+                'desc' => $desc,
+                'img' => $finalImg,
+                'badge' => $badge,
+                'sort_order' => $minOrder - 1,
+                'updated_by' => $authUser->id,
+            ]);
+        }
+
+        $items = self::getDescanGalleryItems();
+
+        return response()->json([
+            'success' => true,
+            'mode' => $existingModel ? 'edit' : 'create',
+            'item' => $savedModel->toApiArray(),
+            'items' => $items,
+            'categories' => self::DESCAN_GALERI_CATEGORIES,
+            'total' => count($items),
+            'message' => $existingModel
+                ? "Foto galeri \"{$title}\" berhasil diperbarui di database!"
+                : "Foto baru \"{$title}\" berhasil diunggah ke sub judul \"" . (self::DESCAN_GALERI_CATEGORIES[$cat] ?? $cat) . "\" dan disimpan ke database!",
+        ]);
+    }
+
+    /**
+     * Delete a DESCAN gallery item from SQL database (Master Admin BPS or owning Admin Desa).
+     */
+    public function deleteDescanPortalGaleri(string $id): JsonResponse
+    {
+        $authUser = Auth::user();
+        if (!($authUser instanceof User)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Silakan login terlebih dahulu.',
+            ], 401);
+        }
+
+        self::seedBaselineDescanGalleryItems($authUser->id);
+
+        $item = DescanGaleriItem::where('uid', $id)->first();
+        if (!$item) {
+            return response()->json([
+                'success' => false,
+                'message' => "Item galeri dengan ID {$id} tidak ditemukan.",
+            ], 404);
+        }
+
+        if ($authUser->isOperatorDesa()) {
+            $ownSlug = $authUser->desaSlug() ?? 'kamisi';
+            if ($item->desa_key !== $ownSlug) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Admin Desa hanya dapat menghapus foto galeri milik desanya sendiri.',
+                ], 403);
+            }
+        }
+
+        $deletedTitle = $item->title;
+        $item->delete();
+
+        $items = self::getDescanGalleryItems();
+
+        return response()->json([
+            'success' => true,
+            'deleted_id' => $id,
+            'items' => $items,
+            'total' => count($items),
+            'message' => "Foto galeri \"{$deletedTitle}\" berhasil dihapus dari database!",
+        ]);
+    }
+
+    /**
+     * Persist DESCAN gallery items array into database/data/descan_galeri.json and SQL table.
      *
      * @param  array<int, array<string, mixed>>  $items
      */
     private function writeDescanGalleryFile(array $items): void
     {
+        if (Schema::hasTable('descan_galeri_items')) {
+            $uids = [];
+            foreach (array_values($items) as $index => $entry) {
+                if (!is_array($entry)) {
+                    continue;
+                }
+                $uid = trim((string) ($entry['id'] ?? '')) ?: ('gal-' . ($index + 1));
+                $uids[] = $uid;
+                DescanGaleriItem::updateOrCreate(
+                    ['uid' => $uid],
+                    [
+                        'cat' => (string) ($entry['cat'] ?? 'pembinaan'),
+                        'desa' => (string) ($entry['desa'] ?? 'Kolaka Utara'),
+                        'desa_key' => self::resolveDescanDesaKeyFromName((string) ($entry['desa'] ?? '')),
+                        'title' => (string) ($entry['title'] ?? 'Dokumentasi Desa Cantik'),
+                        'desc' => (string) ($entry['desc'] ?? ''),
+                        'img' => (string) ($entry['img'] ?? '/images/desa-cantik-hero.jpg'),
+                        'badge' => (string) ($entry['badge'] ?? 'Dokumentasi BPS'),
+                        'sort_order' => $index,
+                        'updated_by' => Auth::id(),
+                    ]
+                );
+            }
+            if (!empty($uids)) {
+                DescanGaleriItem::whereNotIn('uid', $uids)->delete();
+            }
+        }
+
         $galeriFile = database_path('data/descan_galeri.json');
         $dir = dirname($galeriFile);
         if (!is_dir($dir)) {

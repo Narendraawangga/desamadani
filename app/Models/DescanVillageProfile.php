@@ -32,7 +32,45 @@ class DescanVillageProfile extends Model
         'usia_chart',
         'video_title',
         'video_url',
+        'extra_fields',
         'updated_by',
+    ];
+
+    /**
+     * Extra editable profile customization keys stored inside the JSON extra_fields column.
+     *
+     * @var array<int, string>
+     */
+    public const EXTRA_FIELD_KEYS = [
+        'hero_portal_label',
+        'hero_badge_label',
+        'hero_badge_value',
+        'about_tagline',
+        'about_heading',
+        'about_desc',
+        'about_image',
+        'about_status',
+        'quick_strips',
+        'pembinaan_tagline',
+        'pembinaan_heading',
+        'pembinaan_subtext',
+        'pembinaan_steps',
+        'umkm_descs',
+        'gender_male',
+        'gender_female',
+        'jobs_chart',
+        'education_chart',
+        'cta_tagline',
+        'cta_title',
+        'cta_desc',
+        'cta_image',
+        'footer_address',
+        'footer_email',
+        'footer_hours',
+        'footer_phone',
+        'footer_social_note',
+        'footer_instagram_url',
+        'footer_youtube_url',
     ];
 
     /**
@@ -51,6 +89,7 @@ class DescanVillageProfile extends Model
             'ikm' => 'integer',
             'bumdes' => 'integer',
             'usia_chart' => 'array',
+            'extra_fields' => 'array',
         ];
     }
 
@@ -73,6 +112,14 @@ class DescanVillageProfile extends Model
             $featuredPlaces = [];
         }
 
+        $existing = self::where('desa_key', $desaKey)->first();
+        $extraFields = is_array($existing?->extra_fields) ? $existing->extra_fields : [];
+        foreach (self::EXTRA_FIELD_KEYS as $extraKey) {
+            if (array_key_exists($extraKey, $payload)) {
+                $extraFields[$extraKey] = $payload[$extraKey];
+            }
+        }
+
         $attributes = [
             'title' => trim((string) ($payload['title'] ?? '')) ?: ('Desa ' . ucfirst($desaKey)),
             'kecamatan' => trim((string) ($payload['kecamatan'] ?? '')) ?: 'Kodeoha',
@@ -93,6 +140,7 @@ class DescanVillageProfile extends Model
             'usia_chart' => is_array($payload['usia_chart'] ?? null) ? array_map('intval', $payload['usia_chart']) : [26, 48, 17, 9],
             'video_title' => trim((string) ($payload['video_title'] ?? '')) ?: null,
             'video_url' => trim((string) ($payload['video_url'] ?? '')) ?: null,
+            'extra_fields' => !empty($extraFields) ? $extraFields : null,
             'updated_by' => $userId,
         ];
 
@@ -106,7 +154,7 @@ class DescanVillageProfile extends Model
      */
     public function toProfilePayload(): array
     {
-        return [
+        $base = [
             'title' => $this->title,
             'kecamatan' => $this->kecamatan,
             'hero_image' => $this->hero_image ?? '',
@@ -127,5 +175,14 @@ class DescanVillageProfile extends Model
             'video_title' => $this->video_title ?? '',
             'video_url' => $this->video_url ?? '',
         ];
+
+        $extras = is_array($this->extra_fields) ? $this->extra_fields : [];
+        foreach (self::EXTRA_FIELD_KEYS as $extraKey) {
+            if (array_key_exists($extraKey, $extras)) {
+                $base[$extraKey] = $extras[$extraKey];
+            }
+        }
+
+        return $base;
     }
 }
