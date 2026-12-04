@@ -920,8 +920,8 @@
                             <span class="text-xs font-extrabold uppercase tracking-widest text-[#0D6E5B]">Portal Satu Data & Inisiatif Desa Madani</span>
                         </div>
 
-                        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-[#0D6E5B] tracking-tight leading-[1.12]">
-                            Membangun Kolaka Utara <br>
+                        <h2 class="text-3xl sm:text-4xl lg:text-[40px] xl:text-[44px] font-black text-[#0D6E5B] tracking-tight leading-[1.15]">
+                            <span class="lg:whitespace-nowrap">Membangun <span class="whitespace-nowrap">Kolaka Utara</span></span> <br>
                             <span class="text-slate-800 font-extrabold">Dari Desa Madani</span>
                         </h2>
                     </div>
