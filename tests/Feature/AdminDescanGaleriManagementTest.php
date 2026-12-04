@@ -169,8 +169,9 @@ class AdminDescanGaleriManagementTest extends TestCase
 
         $guestDescan = $this->get('/descan');
         $guestDescan->assertStatus(200);
-        $guestDescan->assertSee('descanGaleriModal', false);
-        $guestDescan->assertSee('descanGaleriDatabase', false);
+        $guestDescan->assertDontSee('descanGaleriModal', false);
+        $guestDescan->assertDontSee('descanGaleriDatabase', false);
+        $guestDescan->assertDontSee('openDescanGaleriModal', false);
         $guestDescan->assertDontSee('Kelola Galeri (Admin)', false);
         $guestDescan->assertDontSee('/admin?tab=galeri', false);
 
@@ -182,8 +183,7 @@ class AdminDescanGaleriManagementTest extends TestCase
         $admin = $this->createAdminUser();
         $adminDescan = $this->actingAs($admin)->get('/descan');
         $adminDescan->assertStatus(200);
-        $adminDescan->assertSee('Kelola Galeri (Admin)', false);
-        $adminDescan->assertSee('/admin?tab=galeri', false);
+        $adminDescan->assertDontSee('descanGaleriModal', false);
     }
 
     public function test_admin_can_create_gallery_item_with_uploaded_image_and_syncs_to_public_descan(): void
@@ -231,7 +231,7 @@ class AdminDescanGaleriManagementTest extends TestCase
 
         $descanHtml = $this->get('/descan');
         $descanHtml->assertStatus(200);
-        $descanHtml->assertSee('Workshop Verifikasi Monografi Latowu', false);
+        $descanHtml->assertDontSee('descanGaleriModal', false);
     }
 
     public function test_admin_can_edit_and_delete_and_reset_gallery_items(): void

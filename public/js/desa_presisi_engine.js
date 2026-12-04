@@ -1311,6 +1311,78 @@ window.PresisiEngine = (function() {
     }
   }
 
+  // Luas Wilayah Resmi per Kecamatan (km²) berdasarkan publikasi BPS Kabupaten Kolaka Utara (Total: 2.924,46 km²)
+  const KECAMATAN_OFFICIAL_AREA_KM2 = {
+    ranteangin: 83.35,
+    lambai: 97.97,
+    wawo: 260.96,
+    lasusua: 269.32,
+    katoi: 144.49,
+    kodeoha: 137.26,
+    tiwu: 35.47,
+    ngapa: 222.71,
+    watunohu: 33.40,
+    pakue: 150.68,
+    pakueutara: 223.80,
+    pakuetengah: 174.47,
+    batuputih: 236.56,
+    porehu: 571.60,
+    tolala: 282.42
+  };
+
+  // Jumlah Dusun / Lingkungan (Pelaksana Kewilayahan) resmi dari PODES 2025 Tabel 7.1 (Total: 593)
+  const PODES_DUSUN_BY_DESA = {"ranteangin":{"RANTE BARU":4,"RANTEANGIN":4,"POHU":4,"TOROTUO":4,"LAWEKARA":4,"LANDOLIA":3,"MAROKO":4},"lambai":{"LAPASI-PASI":4,"LAMBAI":6,"LATAWARO":6,"RAODA":3,"WOISE":4,"WOITOMBO":2,"TEBONGEANO":3},"wawo":{"WALASIHO":4,"WAWO":6,"PUUMBOLO":4,"TINUKARI":4,"SALURENGKO":5,"ULUWAWO":4,"LATAWE":4},"lasusua":{"SULAHO":4,"TOTALLANG":5,"PITULUA":4,"RANTE LIMBONG":5,"TOJABI":6,"LASUSUA":5,"WATULIU":6,"PONGGIHA":5,"PATOWONUA":6,"BABUSSALAM":4,"BATUGANDA PERMAI":6,"PUNCAK MONAPA":6},"katoi":{"UJUNG TOBAKU":4,"KATOI":5,"SIMBULA":4,"MARUGE":4,"LANIPA-NIPA":4,"LAMBUNO":5},"kodeoha":{"KALU KALUKU":5,"AWO":5,"LAMETUNA":4,"MALA MALA":5,"JABAL NUR":4,"KOROHA":4,"JABAL KUBIS":4,"KAMISI":4,"MEETO":5,"SAWANGAOHA":4,"DELANG-DELANG":4,"AINANI TAJRIANI":4},"tiwu":{"MATTIRO BULU":5,"LAWADIA":4,"WATUMEA":3,"TIWU":4,"TAHIBUA":4,"LAPOLU":5,"TANGGEAWO":3},"ngapa":{"NGAPA":4,"TADOUMERA":4,"LAPAI":5,"KOREIHA":6,"LAWOLATU":5,"PUURAU":4,"PARUTELLANG":6,"WATUMOTAHA":6,"BERINGIN":5,"PADAELO":4,"NIMBUNEHA":4,"MATAIWOI":4},"watunohu":{"SAPOIHA":4,"WATUNOHU":4,"LAHABARU":4,"SARONA":4,"TAMBUHA":6,"NYULE":3,"SAMATURU":4,"LELEHAO":3},"pakue":{"LALOMBUNDI":4,"TOAHA":4,"KASUMEETO":5,"KOSALI":4,"MIKUASI":5,"OLO OLOHO":4,"KONDARA":5,"SIPAKAINGE":5,"SEUWWA":4,"ALIPATO":4,"LALUME":4},"pakueutara":{"TEPOSUA":4,"PAKUE":5,"MATALEUNO":5,"PUUNDOHO":4,"LAWATA":4,"AMOWE":4,"KALO":3,"SALU DONGKA":5,"LENGKONG BATU":5},"pakuetengah":{"PASAMPANG":6,"LABIPI":4,"LANIPA":5,"MAJAPAHIT":6,"LATALI":5,"TERENGGA":3,"POWALAA":4,"TO LEMO":5,"SALULOTONG":4,"KALAHUNDE":4},"batuputih":{"LATOWU":5,"BATU API":3,"BUKIT TINGGI":5,"BATU PUTIH":5,"MOSIKU":5,"LELEWAWO":5,"PARUNG LAMPE":3,"BUKIT BARU":5,"PUNCAK HARAPAN":3,"MAKKUASENG":4,"TETEBAWO":4},"porehu":{"TOBELA":6,"TANGGA RURU":4,"POREHU":6,"PONGGI":5,"LARUI":5,"BANGSALA":5,"SARAMBU":6,"TINUNA":5},"tolala":{"LAWAKI JAYA":5,"PATIKALA":4,"TOLALA":5,"BAHARI":4,"LELEWULU":5,"LOKA":5}};
+
+  function getOfficialDusunCount(kecName, desaName) {
+    const cleanKec = String(kecName || '').replace(/\s+/g, '').toLowerCase();
+    const kecMap = PODES_DUSUN_BY_DESA[cleanKec];
+    if (!kecMap) return 0;
+    if (!desaName || desaName === 'ALL') {
+      return Object.values(kecMap).reduce((s, v) => s + v, 0);
+    }
+    const cleanDesa = String(desaName).replace(/^(desa|kelurahan)\s+/i, '').trim().toUpperCase();
+    return kecMap[cleanDesa] || 0;
+  }
+
+  function getPolygonPlanarArea(ring) {
+    if (!Array.isArray(ring) || ring.length < 3) return 0;
+    let a = 0;
+    for (let i = 0; i < ring.length - 1; i++) {
+      a += ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1];
+    }
+    return Math.abs(a) / 2;
+  }
+
+  function getOfficialAreaKm2(kecName, desaName) {
+    if (!kecName || kecName === 'ALL') {
+      return Object.values(KECAMATAN_OFFICIAL_AREA_KM2).reduce((s, v) => s + v, 0);
+    }
+    const cleanKec = String(kecName).replace(/\s+/g, '').toLowerCase();
+    const kecArea = KECAMATAN_OFFICIAL_AREA_KM2[cleanKec] || 0;
+    if (!desaName || desaName === 'ALL' || !kecArea) return kecArea;
+
+    const geo = window.KOLUT_DESA_GEOJSON;
+    if (geo && Array.isArray(geo.features)) {
+      const kecFeatures = geo.features.filter(f => (f.properties.kecamatan || '').replace(/\s+/g, '').toLowerCase() === cleanKec);
+      if (kecFeatures.length > 0) {
+        const cleanDesa = String(desaName).replace(/^(desa|kelurahan)\s+/i, '').trim().toLowerCase();
+        let totalPolyArea = 0;
+        let targetPolyArea = 0;
+        kecFeatures.forEach(f => {
+          const ring = f.geometry && f.geometry.type === 'Polygon' ? f.geometry.coordinates[0] : null;
+          const a = getPolygonPlanarArea(ring);
+          totalPolyArea += a;
+          const fDesa = String(f.properties.nama || f.properties.desa || '').replace(/^(desa|kelurahan)\s+/i, '').trim().toLowerCase();
+          if (fDesa === cleanDesa) targetPolyArea = a;
+        });
+        if (totalPolyArea > 0 && targetPolyArea > 0) {
+          return kecArea * (targetPolyArea / totalPolyArea);
+        }
+      }
+    }
+    return kecArea;
+  }
+
   function updateExecutiveSummaryCard(dusun, kk, jiwa, umkm, luas) {
     const elDusun = document.getElementById('execDusunVal');
     const elKk = document.getElementById('execKeluargaVal');
@@ -1318,7 +1390,7 @@ window.PresisiEngine = (function() {
     const elUmkm = document.getElementById('execUmkmVal');
     const elLuas = document.getElementById('execLuasVal');
     const fmtInt = (v) => Number(v || 0).toLocaleString('id-ID');
-    const fmtDec = (v) => Number(v || 0).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const fmtDec = (v) => Number(v || 0).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
     if (elDusun) elDusun.textContent = fmtInt(dusun);
     if (elKk) elKk.textContent = `${fmtInt(kk)} keluarga`;
     if (elJiwa) elJiwa.textContent = `${fmtInt(jiwa)} jiwa`;
@@ -1332,11 +1404,11 @@ window.PresisiEngine = (function() {
     const allDesa = (db && (db.desaList || db.desa)) ? (db.desaList || db.desa) : [];
 
     if (!kecName || kecName === 'ALL') {
-      const kabDusun = allDesa.reduce((s, d) => s + (Number(d.pemerintah?.kadus) || 0), 0) || 439;
+      const kabDusun = Object.keys(PODES_DUSUN_BY_DESA).reduce((s, k) => s + getOfficialDusunCount(k, 'ALL'), 0) || 593;
       const kabUmkm = allDesa.reduce((s, d) => s + (Number(d.ekonomi?.ikm) || 0), 0) || 3622;
-      const kabLuas = allDesa.reduce((s, d) => s + (Number(d.umum?.luas) || 0), 0) || 3391.6;
+      const kabLuas = getOfficialAreaKm2('ALL', 'ALL');
       const kabJiwa = Number(db?.kabupatenOverview?.penduduk_total) || 142692;
-      const kabKk = 38077;
+      const kabKk = allDesa.reduce((s, d) => s + (d.lingkungan ? ((d.lingkungan.pln || 0) + (d.lingkungan.nonPln || 0) + (d.lingkungan.bukanListrik || 0)) : 0), 0) || 41613;
       updateExecutiveSummaryCard(kabDusun, kabKk, kabJiwa, kabUmkm, kabLuas);
       if (elJiwa) elJiwa.textContent = kabJiwa.toLocaleString('id-ID');
       if (elKeluarga) elKeluarga.textContent = kabKk.toLocaleString('id-ID');
@@ -1355,10 +1427,12 @@ window.PresisiEngine = (function() {
       }
       if (d) {
         const jiwaCount = (d.demografi && d.demografi.penduduk_total) ? d.demografi.penduduk_total : (d.penduduk || 0);
-        const kkCount = (d.lingkungan && d.lingkungan.pln) ? (d.lingkungan.pln + (d.lingkungan.nonPln || 0)) : ((d.lingkungan && d.lingkungan.pln_kk) ? (d.lingkungan.pln_kk + (d.lingkungan.non_pln_kk || 0)) : (d.kk || Math.round(jiwaCount / 3.7)));
-        const dusunCount = Number(d.pemerintah?.kadus) || 2;
+        const kkCount = (d.lingkungan && d.lingkungan.pln !== undefined)
+          ? ((d.lingkungan.pln || 0) + (d.lingkungan.nonPln || 0) + (d.lingkungan.bukanListrik || 0))
+          : ((d.lingkungan && d.lingkungan.pln_kk) ? (d.lingkungan.pln_kk + (d.lingkungan.non_pln_kk || 0)) : (d.kk || Math.round(jiwaCount / 3.7)));
+        const dusunCount = getOfficialDusunCount(kecName, desaName) || Number(d.pemerintah?.kadus) || 0;
         const umkmCount = Number(d.ekonomi?.ikm) || 0;
-        const luasCount = Number(d.umum?.luas) || 0;
+        const luasCount = getOfficialAreaKm2(kecName, desaName);
         updateExecutiveSummaryCard(dusunCount, kkCount, jiwaCount, umkmCount, luasCount);
         if (elJiwa) elJiwa.textContent = jiwaCount ? jiwaCount.toLocaleString('id-ID') : '-';
         if (elKeluarga) elKeluarga.textContent = kkCount ? kkCount.toLocaleString('id-ID') : '-';
@@ -1367,9 +1441,9 @@ window.PresisiEngine = (function() {
     }
 
     const vList = allDesa.filter(x => x.kecamatan.replace(/\s+/g, '').toLowerCase() === cleanKec);
-    const kecDusun = vList.reduce((s, d) => s + (Number(d.pemerintah?.kadus) || 0), 0);
+    const kecDusun = getOfficialDusunCount(kecName, 'ALL') || vList.reduce((s, d) => s + (Number(d.pemerintah?.kadus) || 0), 0);
     const kecUmkm = vList.reduce((s, d) => s + (Number(d.ekonomi?.ikm) || 0), 0);
-    const kecLuas = vList.reduce((s, d) => s + (Number(d.umum?.luas) || 0), 0);
+    const kecLuas = getOfficialAreaKm2(kecName, 'ALL');
     const j = KECAMATAN_DEMOGRAPHY[cleanKec]
       ? KECAMATAN_DEMOGRAPHY[cleanKec].jiwa
       : vList.reduce((acc, v) => acc + ((v.demografi && v.demografi.penduduk_total) || v.penduduk || 0), 0);
@@ -1767,12 +1841,6 @@ window.PresisiEngine = (function() {
           const isSelected = currentDesa !== 'ALL' &&
             feature.properties.nama.toLowerCase() === currentDesa.toLowerCase();
           return {
-    setComparatorTab: setComparatorTab,
-    setComparatorKec1: setComparatorKec1,
-    setComparatorKec2: setComparatorKec2,
-    swapComparatorKec: swapComparatorKec,
-    setLeaderboardMetric: setLeaderboardMetric,
-
             fillColor: feature.properties.color || '#10b981',
             weight: isSelected ? 4 : 2,
             opacity: 1,
