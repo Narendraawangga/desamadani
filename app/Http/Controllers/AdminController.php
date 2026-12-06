@@ -2769,7 +2769,7 @@ JS;
 
         $contentTypesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-            . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.relationships+xml"/>'
+            . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
             . '<Default Extension="xml" ContentType="application/xml"/>'
             . '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
             . '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>'
@@ -2939,7 +2939,9 @@ JS;
 
         $sharedStrings = [];
         $sharedMap = [];
-        $addSharedString = static function (string $text) use (&$sharedStrings, &$sharedMap): int {
+        $totalStringRefs = 0;
+        $addSharedString = static function (string $text) use (&$sharedStrings, &$sharedMap, &$totalStringRefs): int {
+            $totalStringRefs++;
             if (!isset($sharedMap[$text])) {
                 $sharedMap[$text] = count($sharedStrings);
                 $sharedStrings[] = $text;
@@ -3030,10 +3032,14 @@ JS;
 
         $sheetName = $this->sanitizeXlsxSheetName($table['short_title'] ?: 'Data Per Dusun', []);
         $sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            . '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+            . '<dimension ref="A1:' . $lastColLetter . $totalRowNum . '"/>'
+            . '<sheetViews><sheetView tabSelected="1" workbookViewId="0"/></sheetViews>'
+            . '<sheetFormatPr defaultRowHeight="15"/>'
             . $colsXml
             . '<sheetData>' . $rowsXml . '</sheetData>'
             . '<mergeCells count="1"><mergeCell ref="A1:' . $lastColLetter . '1"/></mergeCells>'
+            . '<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>'
             . '</worksheet>';
 
         $siXml = '';
@@ -3055,23 +3061,23 @@ JS;
         $stylesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             . '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
             . '<fonts count="4">'
-            . '<font><sz val="11"/><color rgb="FF1E293B"/><name val="Calibri"/></font>'
-            . '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>'
-            . '<font><b/><sz val="11"/><color rgb="FF132A1E"/><name val="Calibri"/></font>'
-            . '<font><b/><sz val="13"/><color rgb="FF132A1E"/><name val="Calibri"/></font>'
+            . '<font><sz val="11"/><color rgb="FF1E293B"/><name val="Calibri"/><family val="2"/></font>'
+            . '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/><family val="2"/></font>'
+            . '<font><b/><sz val="11"/><color rgb="FF132A1E"/><name val="Calibri"/><family val="2"/></font>'
+            . '<font><b/><sz val="13"/><color rgb="FF132A1E"/><name val="Calibri"/><family val="2"/></font>'
             . '</fonts>'
             . '<fills count="6">'
             . '<fill><patternFill patternType="none"/></fill>'
             . '<fill><patternFill patternType="gray125"/></fill>'
-            . '<fill><patternFill patternType="solid"><fgColor rgb="FF132A1E"/></patternFill></fill>'
-            . '<fill><patternFill patternType="solid"><fgColor rgb="FFE8F5E9"/></patternFill></fill>'
-            . '<fill><patternFill patternType="solid"><fgColor rgb="FFF8FAF9"/></patternFill></fill>'
-            . '<fill><patternFill patternType="solid"><fgColor rgb="FFFFFFFF"/></patternFill></fill>'
+            . '<fill><patternFill patternType="solid"><fgColor rgb="FF132A1E"/><bgColor indexed="64"/></patternFill></fill>'
+            . '<fill><patternFill patternType="solid"><fgColor rgb="FFE8F5E9"/><bgColor indexed="64"/></patternFill></fill>'
+            . '<fill><patternFill patternType="solid"><fgColor rgb="FFF8FAF9"/><bgColor indexed="64"/></patternFill></fill>'
+            . '<fill><patternFill patternType="solid"><fgColor rgb="FFFFFFFF"/><bgColor indexed="64"/></patternFill></fill>'
             . '</fills>'
             . '<borders count="3">'
             . '<border><left/><right/><top/><bottom/><diagonal/></border>'
-            . '<border><left style="thin"><color rgb="FFE2E8F0"/></left><right style="thin"><color rgb="FFE2E8F0"/></right><top style="thin"><color rgb="FFE2E8F0"/></top><bottom style="thin"><color rgb="FFE2E8F0"/></bottom></border>'
-            . '<border><left/><right/><top/><bottom style="medium"><color rgb="FF1B4332"/></bottom></border>'
+            . '<border><left style="thin"><color rgb="FFE2E8F0"/></left><right style="thin"><color rgb="FFE2E8F0"/></right><top style="thin"><color rgb="FFE2E8F0"/></top><bottom style="thin"><color rgb="FFE2E8F0"/></bottom><diagonal/></border>'
+            . '<border><left/><right/><top/><bottom style="medium"><color rgb="FF1B4332"/></bottom><diagonal/></border>'
             . '</borders>'
             . '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
             . '<cellXfs count="10">'
@@ -3086,11 +3092,14 @@ JS;
             . '<xf numFmtId="3" fontId="0" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
             . '<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>'
             . '</cellXfs>'
+            . '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
+            . '<dxfs count="0"/>'
+            . '<tableStyles count="0" defaultTableStyle="TableStyleMedium2" defaultPivotStyle="PivotStyleLight16"/>'
             . '</styleSheet>';
 
         $contentTypesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-            . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.relationships+xml"/>'
+            . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
             . '<Default Extension="xml" ContentType="application/xml"/>'
             . '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
             . '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>'
@@ -3105,7 +3114,9 @@ JS;
 
         $workbookXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             . '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+            . '<bookViews><workbookView xWindow="0" yWindow="0" windowWidth="24000" windowHeight="12000"/></bookViews>'
             . '<sheets><sheet name="' . htmlspecialchars($sheetName, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '" sheetId="1" r:id="rId1"/></sheets>'
+            . '<calcPr calcId="191029"/>'
             . '</workbook>';
 
         $workbookRelsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
@@ -3116,7 +3127,7 @@ JS;
             . '</Relationships>';
 
         $sharedStringsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="' . count($sharedStrings) . '" uniqueCount="' . count($sharedStrings) . '">'
+            . '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="' . $totalStringRefs . '" uniqueCount="' . count($sharedStrings) . '">'
             . $siXml
             . '</sst>';
 

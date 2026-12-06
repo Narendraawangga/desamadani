@@ -1358,8 +1358,10 @@ class RoleAccessControlTest extends TestCase
             $this->assertTrue($zip->open($tmpVerify) === true);
             $sheetXml = (string) $zip->getFromName('xl/worksheets/sheet1.xml');
             $sharedStringsXml = (string) $zip->getFromName('xl/sharedStrings.xml');
+            $contentTypesXml = (string) $zip->getFromName('[Content_Types].xml');
             $zip->close();
 
+            $this->assertStringContainsString('application/vnd.openxmlformats-package.relationships+xml', $contentTypesXml);
             $this->assertStringContainsString('Jumlah Penduduk yang Bekerja', $sharedStringsXml);
             $this->assertStringContainsString('Jenis Pekerjaan', $sharedStringsXml);
             $this->assertStringContainsString('Nelayan', $sharedStringsXml);
