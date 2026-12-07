@@ -218,18 +218,20 @@
         /* 12 Klaster PODES Grid (6x2 Header Grid) */
         .klaster-grid-container {
             display: grid;
-            grid-template-columns: repeat(6, 1fr);
+            grid-template-columns: repeat(6, minmax(0, 1fr));
             gap: 10px;
+            width: 100%;
+            box-sizing: border-box;
         }
         @media (max-width: 1200px) {
             .klaster-grid-container {
-                grid-template-columns: repeat(3, 1fr);
+                grid-template-columns: repeat(3, minmax(0, 1fr));
                 gap: 10px;
             }
         }
         @media (max-width: 768px) {
             .klaster-grid-container {
-                grid-template-columns: repeat(2, 1fr);
+                grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 8px;
             }
         }
@@ -237,8 +239,11 @@
             background: #ffffff;
             border: 1px solid #e2e8f0;
             border-radius: 9px;
-            padding: 8px 12px;
+            padding: 8px 10px;
             height: 56px;
+            min-width: 0;
+            overflow: hidden;
+            box-sizing: border-box;
             text-align: left;
             cursor: pointer;
             transition: all 0.15s ease-in-out;
