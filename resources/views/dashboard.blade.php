@@ -50,7 +50,7 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cinzel:wght@400;500;600;700&family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cinzel:wght@400;500;600;700&family=Montserrat:wght@700;800;900&family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     
     <!-- Local Batangas Display Font -->
     <style>
@@ -877,15 +877,16 @@
 
         <!-- Elegant Left-Aligned Editorial Hero Card -->
         <div id="heroCardWrapper" class="relative z-30 w-full max-w-7xl mx-auto px-4 sm:px-8 my-auto transition-all duration-700 ease-out">
-            <div id="heroCard" class="max-w-xl flex flex-col items-start text-left space-y-4 sm:space-y-5 pointer-events-auto">
+            <div id="heroCard" class="max-w-3xl flex flex-col items-start text-left space-y-4 sm:space-y-5 pointer-events-auto">
                 <div class="space-y-2.5 select-none">
-                    <h1 id="heroTitle" class="font-batangas text-4xl sm:text-6xl lg:text-[64px] font-black text-white tracking-tight uppercase leading-[1.04] drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
-                        DESA <span class="text-[#e6c28b]">MADANI</span>
+                    <h1 id="heroTitle" style="font-family: 'Montserrat', 'Plus Jakarta Sans', sans-serif;" class="text-4xl sm:text-6xl lg:text-[72px] xl:text-[80px] font-black text-white tracking-tight uppercase leading-[1.03] drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
+                        DESA
+                        <span class="block text-[#e6c28b]">MADANI</span>
                     </h1>
                     <p class="text-base sm:text-xl font-semibold text-white/95 tracking-wide drop-shadow-sm">
                         Kabupaten Kolaka Utara
                     </p>
-                    <p class="pt-3 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-white/80 drop-shadow-sm">
+                    <p class="pt-2.5 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-white/80 drop-shadow-sm">
                         SULAWESI TENGGARA INDONESIA
                     </p>
                 </div>
@@ -1423,14 +1424,6 @@
                                 </h3>
                             </div>
 
-                            <!-- Status Desa -->
-                            <div class="flex items-center gap-3 pt-1 flex-wrap">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>
-                                    <span>Desa Maju</span>
-                                </span>
-                            </div>
-
                             <!-- Deskripsi Desa -->
                             <p class="text-slate-600 text-sm sm:text-base leading-relaxed pt-1">
                                 Danau alami air jernih biru toska, tebing karst megah, hutan lindung tropis, dan perkebunan kakao rakyat.
@@ -1603,14 +1596,6 @@
                                 </h3>
                             </div>
 
-                            <!-- Status Desa -->
-                            <div class="flex items-center gap-3 pt-1 flex-wrap">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                                    <span>Sentra Kuliner &amp; Kakao</span>
-                                </span>
-                            </div>
-
                             <!-- Deskripsi Desa -->
                             <p class="text-slate-600 text-sm sm:text-base leading-relaxed pt-1">
                                 Destinasi kuliner populer Ayam Bakar Tiup-Tiup (RM Rauk Bambu) di jalur lintas Trans-Sulawesi, sentra perkebunan kakao, dan pesisir Teluk Bone.
@@ -1683,14 +1668,6 @@
                                 </h3>
                             </div>
 
-                            <!-- Status Desa -->
-                            <div class="flex items-center gap-3 pt-1 flex-wrap">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-cyan-50 border border-cyan-200 text-cyan-800 text-xs font-bold">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-cyan-500"></span>
-                                    <span>Desa Wisata Alam</span>
-                                </span>
-                            </div>
-
                             <!-- Deskripsi Desa -->
                             <p class="text-slate-600 text-sm sm:text-base leading-relaxed pt-1">
                                 Pesona Air Terjun Pelangi (Air Terjun Tinuna) bertingkat di tengah hutan tropis asri, ekowisata pegunungan, dan sentra cengkeh-kakao.
@@ -1712,24 +1689,24 @@
         </div>
     </section>
 <!-- SECTION 5: GATEWAY CALL-TO-ACTION (AKSES KE WEB UTAMA DESA MADANI) -->
-    <section class="py-16 bg-gradient-to-br from-[#061a33] via-[#0b2545] to-[#043328] text-white relative overflow-hidden">
+    <section class="py-16 bg-gradient-to-b from-white via-[#eef3f8] to-[#dbe6f0] text-slate-900 relative overflow-hidden">
         <!-- Parallax Ambient Blobs -->
-        <div data-parallax-speed="0.2" class="parallax-float absolute -top-24 -left-24 w-96 h-96 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
-        <div data-parallax-speed="-0.16" class="parallax-float absolute -bottom-24 -right-24 w-96 h-96 bg-amber-400/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div data-parallax-speed="0.2" class="parallax-float absolute -top-24 -left-24 w-96 h-96 bg-white/60 rounded-full blur-3xl pointer-events-none"></div>
+        <div data-parallax-speed="-0.16" class="parallax-float absolute -bottom-24 -right-24 w-96 h-96 bg-sky-200/35 rounded-full blur-3xl pointer-events-none"></div>
 
         <div class="max-w-7xl mx-auto px-4 sm:px-8 relative z-10 text-center space-y-6">
-            <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight max-w-3xl mx-auto leading-tight font-heading scroll-anim delay-75">
+            <h2 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight max-w-3xl mx-auto leading-tight font-heading scroll-anim delay-75">
                 Siap Menjelajahi Seluruh Potensi Desa Madani Kolaka Utara?
             </h2>
 
-            <p class="text-emerald-100/90 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed scroll-anim delay-150">
+            <p class="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed scroll-anim delay-150">
                 Kunjungi Web Utama untuk melihat Peta Interaktif WebGIS 15 Kecamatan, analisis 5 dimensi karakteristik kemandirian desa (Diagram Radar), statistik Podes BPS 2024–2025, dan kelola master data desa.
             </p>
 
             <div class="flex items-center justify-center gap-4 flex-wrap pt-4 scroll-anim delay-225">
-                <a href="/portal/peta" onclick="window.onNavClick(event, 3, '/portal/peta')" class="px-8 py-3.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow-xl transition transform hover:-translate-y-1 flex items-center gap-2.5">
-                    <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
-                    <span>Masuk ke Web Utama & Peta WebGIS</span>
+                <a href="/portal/peta" onclick="window.onNavClick(event, 3, '/portal/peta')" class="px-8 py-3.5 rounded-full bg-[#15803d] hover:bg-[#166534] text-white font-black text-sm shadow-xl transition transform hover:-translate-y-1 flex items-center gap-2.5">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                    <span>Portal Data</span>
                 </a>
             </div>
         </div>

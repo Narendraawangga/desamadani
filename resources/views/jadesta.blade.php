@@ -1143,17 +1143,6 @@
                                 </h3>
                             </div>
 
-                            <!-- Status & IPD Chips -->
-                            <div class="flex items-center gap-3 pt-1 flex-wrap">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>
-                                    <span>Desa Maju</span>
-                                </span>
-                                <span class="font-mono text-xs font-black text-teal-800 bg-teal-500/15 px-2.5 py-0.5 rounded-full border border-teal-500/25">
-                                    IPD: 77.8
-                                </span>
-                            </div>
-
                             <!-- Deskripsi Desa -->
                             <p class="text-slate-600 text-sm sm:text-base leading-relaxed pt-1">
                                 Danau alami air jernih biru toska, tebing karst megah, hutan lindung tropis, dan perkebunan kakao rakyat.
@@ -1332,14 +1321,6 @@
                                 </h3>
                             </div>
 
-                            <!-- Status & IPD Chips -->
-                            <div class="flex items-center gap-3 pt-1 flex-wrap">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                                    <span>Sentra Kuliner &amp; Kakao</span>
-                                </span>
-                            </div>
-
                             <!-- Deskripsi Desa -->
                             <p class="text-slate-600 text-sm sm:text-base leading-relaxed pt-1">
                                 Destinasi kuliner populer Ayam Bakar Tiup-Tiup (RM Rauk Bambu) di jalur lintas Trans-Sulawesi, sentra perkebunan kakao, dan pesisir Teluk Bone.
@@ -1410,14 +1391,6 @@
                                 <h3 class="relative z-10 font-condensed text-2xl sm:text-3xl lg:text-4xl font-black uppercase tracking-tight text-slate-900 leading-tight">
                                     Desa Tinuna (Air Terjun Pelangi)
                                 </h3>
-                            </div>
-
-                            <!-- Status & IPD Chips -->
-                            <div class="flex items-center gap-3 pt-1 flex-wrap">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-cyan-50 border border-cyan-200 text-cyan-800 text-xs font-bold">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-cyan-500"></span>
-                                    <span>Desa Wisata Alam</span>
-                                </span>
                             </div>
 
                             <!-- Deskripsi Desa -->
@@ -1705,24 +1678,24 @@
         </div>
     </section>
 <!-- SECTION 5: GATEWAY CALL-TO-ACTION (AKSES KE WEB UTAMA DESA MADANI) -->
-    <section class="py-16 bg-gradient-to-br from-[#061a33] via-[#0b2545] to-[#043328] text-white relative overflow-hidden">
+    <section class="py-16 bg-gradient-to-b from-white via-[#eef3f8] to-[#dbe6f0] text-slate-900 relative overflow-hidden">
         <!-- Parallax Ambient Blobs -->
-        <div data-parallax-speed="0.2" class="parallax-float absolute -top-24 -left-24 w-96 h-96 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
-        <div data-parallax-speed="-0.16" class="parallax-float absolute -bottom-24 -right-24 w-96 h-96 bg-amber-400/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div data-parallax-speed="0.2" class="parallax-float absolute -top-24 -left-24 w-96 h-96 bg-white/60 rounded-full blur-3xl pointer-events-none"></div>
+        <div data-parallax-speed="-0.16" class="parallax-float absolute -bottom-24 -right-24 w-96 h-96 bg-sky-200/35 rounded-full blur-3xl pointer-events-none"></div>
 
         <div class="max-w-7xl mx-auto px-4 sm:px-8 relative z-10 text-center space-y-6">
-            <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight max-w-3xl mx-auto leading-tight font-heading scroll-anim delay-75">
+            <h2 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight max-w-3xl mx-auto leading-tight font-heading scroll-anim delay-75">
                 Siap Menjelajahi Seluruh Potensi Desa Madani Kolaka Utara?
             </h2>
 
-            <p class="text-emerald-100/90 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed scroll-anim delay-150">
+            <p class="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed scroll-anim delay-150">
                 Kunjungi Web Utama untuk melihat Peta Interaktif WebGIS 15 Kecamatan, analisis 5 dimensi karakteristik kemandirian desa (Diagram Radar), statistik Podes BPS 2024–2025, dan kelola master data desa.
             </p>
 
             <div class="flex items-center justify-center gap-4 flex-wrap pt-4 scroll-anim delay-225">
-                <a href="/portal" class="px-8 py-3.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow-xl transition transform hover:-translate-y-1 flex items-center gap-2.5">
-                    <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
-                    <span>Masuk ke Web Utama & Peta WebGIS</span>
+                <a href="/portal" class="px-8 py-3.5 rounded-full bg-[#15803d] hover:bg-[#166534] text-white font-black text-sm shadow-xl transition transform hover:-translate-y-1 flex items-center gap-2.5">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                    <span>Portal Data</span>
                 </a>
             </div>
         </div>
