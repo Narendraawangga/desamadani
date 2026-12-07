@@ -872,8 +872,7 @@
                 class="absolute inset-0 w-full h-full object-cover z-0 transition-transform duration-1000 ease-out">
             
             <!-- Subtle Left-Weighted Scrim (Keeps sunset sky & landmark bright and clear) -->
-            <div id="videoBackdropOverlay" class="absolute inset-0 bg-gradient-to-r from-black/65 via-black/25 to-transparent z-10 opacity-100 transition-opacity duration-1000 pointer-events-none"></div>
-            <div class="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/15 z-10 pointer-events-none"></div>
+            <div id="videoBackdropOverlay" class="absolute inset-0 bg-gradient-to-r from-black/50 via-black/15 to-transparent z-10 opacity-100 transition-opacity duration-1000 pointer-events-none"></div>
         </div>
 
         <!-- Elegant Left-Aligned Editorial Hero Card -->
