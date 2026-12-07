@@ -525,7 +525,6 @@
 
                     <div class="space-y-3">
                         <div class="flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-[#0D6E5B]"></span>
                             <span class="text-xs font-extrabold uppercase tracking-widest text-[#0D6E5B]">Portal Satu Data Desa</span>
                         </div>
 

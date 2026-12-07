@@ -871,24 +871,23 @@
                 alt="Masjid Agung Kolaka Utara"
                 class="absolute inset-0 w-full h-full object-cover z-0 transition-transform duration-1000 ease-out">
             
-            <!-- Soft Ambient Light & Vignette Overlay (Left-weighted scrim so right-side landmark stays clear) -->
-            <div id="videoBackdropOverlay" class="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/45 to-black/20 z-10 opacity-100 transition-opacity duration-1000 pointer-events-none"></div>
-            <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/35 z-10 pointer-events-none"></div>
-
-            <!-- Soft Floating Ambient Glow Orbs for Parallax Depth -->
-            <div id="orb1" class="absolute -top-28 -left-28 w-[420px] h-[420px] bg-emerald-400/20 rounded-full blur-3xl pointer-events-none animate-aura z-10"></div>
-            <div id="orb2" class="absolute -bottom-28 -right-28 w-[420px] h-[420px] bg-teal-300/20 rounded-full blur-3xl pointer-events-none animate-aura z-10" style="animation-delay: 2.5s;"></div>
+            <!-- Subtle Left-Weighted Scrim (Keeps sunset sky & landmark bright and clear) -->
+            <div id="videoBackdropOverlay" class="absolute inset-0 bg-gradient-to-r from-black/65 via-black/25 to-transparent z-10 opacity-100 transition-opacity duration-1000 pointer-events-none"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/15 z-10 pointer-events-none"></div>
         </div>
 
         <!-- Elegant Left-Aligned Editorial Hero Card -->
         <div id="heroCardWrapper" class="relative z-30 w-full max-w-7xl mx-auto px-4 sm:px-8 my-auto transition-all duration-700 ease-out">
             <div id="heroCard" class="max-w-xl flex flex-col items-start text-left space-y-4 sm:space-y-5 pointer-events-auto">
-                <div class="space-y-1.5 select-none">
+                <div class="space-y-2.5 select-none">
                     <h1 id="heroTitle" class="font-batangas text-4xl sm:text-6xl lg:text-[64px] font-black text-white tracking-tight uppercase leading-[1.04] drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
                         DESA <span class="text-[#e6c28b]">MADANI</span>
                     </h1>
-                    <p class="text-base sm:text-xl font-semibold text-emerald-300 tracking-wide drop-shadow-sm">
+                    <p class="text-base sm:text-xl font-semibold text-white/95 tracking-wide drop-shadow-sm">
                         Kabupaten Kolaka Utara
+                    </p>
+                    <p class="pt-3 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-white/80 drop-shadow-sm">
+                        SULAWESI TENGGARA INDONESIA
                     </p>
                 </div>
             </div>
@@ -897,8 +896,8 @@
         <!-- Bottom Spacer -->
         <div id="videoBottomHud" class="relative z-30 w-full pb-6 sm:pb-8 px-4 sm:px-8"></div>
 
-        <!-- Seamless Soft Gradient Transition uniting top video section into bottom section (#F7F7F5) -->
-        <div class="absolute -bottom-1 left-0 right-0 h-20 sm:h-28 bg-gradient-to-t from-[#F7F7F5] via-[#F7F7F5]/40 to-transparent pointer-events-none z-20"></div>
+        <!-- Seamless Soft Gradient Transition uniting hero section into bottom section (#F7F7F5) -->
+        <div class="absolute -bottom-1 left-0 right-0 h-24 sm:h-32 bg-gradient-to-t from-[#F7F7F5] via-[#F7F7F5]/50 to-transparent pointer-events-none z-20"></div>
 
     </section>
 
@@ -916,7 +915,6 @@
 
                     <div class="space-y-3">
                         <div class="flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-[#0D6E5B]"></span>
                             <span class="text-xs font-extrabold uppercase tracking-widest text-[#0D6E5B]">Portal Satu Data Desa</span>
                         </div>
 
