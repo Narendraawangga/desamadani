@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\PusatBantuanController;
 use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 
@@ -57,6 +58,7 @@ Route::get('/home', function () {
 // Public PODES API Routes (Integrated with Portal & Admin)
 Route::get('/portal/podes/table-data', [AdminController::class, 'getPodesTableData'])->name('portal.podes.table-data');
 Route::get('/portal/podes/catalog', [AdminController::class, 'getPodesCatalog'])->name('portal.podes.catalog');
+Route::post('/api/pusat-bantuan/ask', [PusatBantuanController::class, 'ask'])->name('portal.pusat-bantuan.ask');
 Route::get('/api/descan/profil/{desaKey?}', [AdminController::class, 'getDescanProfil'])->name('descan.api.profil');
 Route::get('/api/descan/content/{desaKey?}', [AdminController::class, 'getDescanPublicContent'])->name('descan.api.content');
 Route::post('/api/descan/content/save', [AdminController::class, 'saveDescanPublicContent'])->middleware('auth')->name('descan.api.content.save');
