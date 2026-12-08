@@ -5368,6 +5368,12 @@ window.PresisiEngine = (function() {
     // Render Level 2: Sheet pills without the word "Tabel"
     renderSheetPills(currentAnalysisModule);
     selectAnalysisSheet(currentAnalysisModule, currentAnalysisSheet, false);
+
+    if (paramDesa && paramDesa !== 'ALL') {
+      setTimeout(() => { onDesaChange(paramDesa); }, 180);
+    } else if (paramKec && paramKec !== 'ALL') {
+      setTimeout(() => { onKecamatanChange(paramKec); }, 180);
+    }
   }
 
   function onModuleChange(modFile) {

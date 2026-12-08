@@ -1124,15 +1124,6 @@
 
                         <!-- Teks Informasi - Kolom Kanan -->
                         <div class="lg:col-span-6 order-2 space-y-4 scroll-anim delay-75 pl-6 lg:pl-0">
-                            <!-- Waypoint Dot (Titik Merah Kecil) -->
-                            <div class="inline-flex items-center gap-2.5 px-3.5 py-1 rounded-full bg-slate-100/90 border border-slate-200/80 text-slate-700 text-xs font-bold uppercase tracking-wider">
-                                <span class="relative flex h-2.5 w-2.5 flex-shrink-0">
-                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-600 ring-2 ring-white"></span>
-                                </span>
-                                <span>Waypoint 01 • Kec. Wawo</span>
-                            </div>
-
                             <!-- Tipografi & Aksen Watermark Handwriting Dekoratif -->
                             <div class="relative pt-3 sm:pt-5 pb-1">
                                 <span class="absolute -top-3 sm:-top-4 left-0 select-none pointer-events-none font-handwriting text-5xl sm:text-6xl lg:text-7xl text-slate-300/35 tracking-wider whitespace-nowrap z-0 -rotate-2">
@@ -1147,15 +1138,6 @@
                             <p class="text-slate-600 text-sm sm:text-base leading-relaxed pt-1">
                                 Danau alami air jernih biru toska, tebing karst megah, hutan lindung tropis, dan perkebunan kakao rakyat.
                             </p>
-
-                            <!-- Tombol Link Bergaris Bawah -->
-                            <div class="pt-3">
-                                <a href="/portal#sectionPeta" 
-                                   class="group/link inline-flex items-center gap-2 text-xs sm:text-sm font-black tracking-widest text-[#0D6E5B] uppercase underline underline-offset-8 decoration-2 decoration-[#0D6E5B] hover:text-[#095244] hover:decoration-[#095244] transition-all">
-                                    <span>LIHAT DI PETA</span>
-                                    <svg class="w-4 h-4 transform group-hover/link:translate-x-1.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                                </a>
-                            </div>
                         </div>
                     </div>
 
@@ -1166,15 +1148,6 @@
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
                         <!-- Teks Informasi - Kolom Kiri -->
                         <div class="lg:col-span-6 order-2 lg:order-1 space-y-4 scroll-anim pl-6 lg:pl-0">
-                            <!-- Waypoint Dot (Titik Merah Kecil) -->
-                            <div class="inline-flex items-center gap-2.5 px-3.5 py-1 rounded-full bg-slate-100/90 border border-slate-200/80 text-slate-700 text-xs font-bold uppercase tracking-wider">
-                                <span class="relative flex h-2.5 w-2.5 flex-shrink-0">
-                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-600 ring-2 ring-white"></span>
-                                </span>
-                                <span>Rute 02 • Kec. Lasusua</span>
-                            </div>
-
                             <!-- Tipografi & Aksen Watermark Handwriting Dekoratif -->
                             <div class="relative pt-3 sm:pt-5 pb-1">
                                 <span class="absolute -top-3 sm:-top-4 left-0 select-none pointer-events-none font-handwriting text-5xl sm:text-6xl lg:text-7xl text-slate-300/35 tracking-wider whitespace-nowrap z-0 -rotate-2">
@@ -1187,8 +1160,7 @@
 
                             <!-- Status & IPD Chips -->
                             <div class="flex items-center gap-3 pt-1 flex-wrap">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                                <span class="inline-flex items-center text-blue-800 text-xs font-bold">
                                     <span>Ibukota Kabupaten</span>
                                 </span>
                                 <span class="font-mono text-xs font-black text-blue-800 bg-blue-500/15 px-2.5 py-0.5 rounded-full border border-blue-500/25">
@@ -1200,15 +1172,6 @@
                             <p class="text-slate-600 text-sm sm:text-base leading-relaxed pt-1">
                                 Pusat perkantoran Pemkab, layanan RSUD Djafar Harun, perbankan, sentra kuliner olahan cokelat, dan perdagangan.
                             </p>
-
-                            <!-- Tombol Link Bergaris Bawah -->
-                            <div class="pt-3">
-                                <a href="/portal#sectionPeta" 
-                                   class="group/link inline-flex items-center gap-2 text-xs sm:text-sm font-black tracking-widest text-[#0D6E5B] uppercase underline underline-offset-8 decoration-2 decoration-[#0D6E5B] hover:text-[#095244] hover:decoration-[#095244] transition-all">
-                                    <span>LIHAT DI PETA</span>
-                                    <svg class="w-4 h-4 transform group-hover/link:translate-x-1.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                                </a>
-                            </div>
                         </div>
 
                         <!-- Foto Organik (Feathered Edge Masking) - Kolom Kanan -->
@@ -1249,15 +1212,6 @@
 
                         <!-- Teks Informasi - Kolom Kanan -->
                         <div class="lg:col-span-6 order-2 space-y-4 scroll-anim delay-75 pl-6 lg:pl-0">
-                            <!-- Waypoint Dot (Titik Merah Kecil) -->
-                            <div class="inline-flex items-center gap-2.5 px-3.5 py-1 rounded-full bg-slate-100/90 border border-slate-200/80 text-slate-700 text-xs font-bold uppercase tracking-wider">
-                                <span class="relative flex h-2.5 w-2.5 flex-shrink-0">
-                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-600 ring-2 ring-white"></span>
-                                </span>
-                                <span>Rute 03 • Kec. Lasusua</span>
-                            </div>
-
                             <!-- Tipografi & Aksen Watermark Handwriting Dekoratif -->
                             <div class="relative pt-3 sm:pt-5 pb-1">
                                 <span class="absolute -top-3 sm:-top-4 left-0 select-none pointer-events-none font-handwriting text-5xl sm:text-6xl lg:text-7xl text-slate-300/35 tracking-wider whitespace-nowrap z-0 -rotate-2">
@@ -1268,30 +1222,10 @@
                                 </h3>
                             </div>
 
-                            <!-- Status & IPD Chips -->
-                            <div class="flex items-center gap-3 pt-1 flex-wrap">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                    <span>Desa Mandiri</span>
-                                </span>
-                                <span class="font-mono text-xs font-black text-emerald-800 bg-emerald-500/15 px-2.5 py-0.5 rounded-full border border-emerald-500/25">
-                                    IPD: 86.4
-                                </span>
-                            </div>
-
                             <!-- Deskripsi Desa -->
                             <p class="text-slate-600 text-sm sm:text-base leading-relaxed pt-1">
                                 Sentra Wisata Bahari Pantai Berova, BUMDes pengelola tiket &amp; kios kuliner, perikanan tangkap, dan perkebunan kakao.
                             </p>
-
-                            <!-- Tombol Link Bergaris Bawah -->
-                            <div class="pt-3">
-                                <a href="/portal#sectionPeta" 
-                                   class="group/link inline-flex items-center gap-2 text-xs sm:text-sm font-black tracking-widest text-[#0D6E5B] uppercase underline underline-offset-8 decoration-2 decoration-[#0D6E5B] hover:text-[#095244] hover:decoration-[#095244] transition-all">
-                                    <span>LIHAT DI PETA</span>
-                                    <svg class="w-4 h-4 transform group-hover/link:translate-x-1.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                                </a>
-                            </div>
                         </div>
                     </div>
 
@@ -1302,15 +1236,6 @@
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
                         <!-- Teks Informasi - Kolom Kiri -->
                         <div class="lg:col-span-6 order-2 lg:order-1 space-y-4 scroll-anim pl-6 lg:pl-0">
-                            <!-- Waypoint Dot (Titik Merah Kecil) -->
-                            <div class="inline-flex items-center gap-2.5 px-3.5 py-1 rounded-full bg-slate-100/90 border border-slate-200/80 text-slate-700 text-xs font-bold uppercase tracking-wider">
-                                <span class="relative flex h-2.5 w-2.5 flex-shrink-0">
-                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-600 ring-2 ring-white"></span>
-                                </span>
-                                <span>Rute 04 • Kec. Kodeoha</span>
-                            </div>
-
                             <!-- Tipografi & Aksen Watermark Handwriting Dekoratif -->
                             <div class="relative pt-3 sm:pt-5 pb-1">
                                 <span class="absolute -top-3 sm:-top-4 left-0 select-none pointer-events-none font-handwriting text-5xl sm:text-6xl lg:text-7xl text-slate-300/35 tracking-wider whitespace-nowrap z-0 -rotate-2">
@@ -1325,15 +1250,6 @@
                             <p class="text-slate-600 text-sm sm:text-base leading-relaxed pt-1">
                                 Destinasi kuliner populer Ayam Bakar Tiup-Tiup (RM Rauk Bambu) di jalur lintas Trans-Sulawesi, sentra perkebunan kakao, dan pesisir Teluk Bone.
                             </p>
-
-                            <!-- Tombol Link Bergaris Bawah -->
-                            <div class="pt-3">
-                                <a href="/portal#sectionPeta" 
-                                   class="group/link inline-flex items-center gap-2 text-xs sm:text-sm font-black tracking-widest text-[#0D6E5B] uppercase underline underline-offset-8 decoration-2 decoration-[#0D6E5B] hover:text-[#095244] hover:decoration-[#095244] transition-all">
-                                    <span>LIHAT DI PETA</span>
-                                    <svg class="w-4 h-4 transform group-hover/link:translate-x-1.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                                </a>
-                            </div>
                         </div>
 
                         <!-- Foto Organik (Feathered Edge Masking) - Kolom Kanan -->
@@ -1374,15 +1290,6 @@
 
                         <!-- Teks Informasi - Kolom Kanan -->
                         <div class="lg:col-span-6 order-2 space-y-4 scroll-anim delay-75 pl-6 lg:pl-0">
-                            <!-- Waypoint Dot (Titik Merah Kecil) -->
-                            <div class="inline-flex items-center gap-2.5 px-3.5 py-1 rounded-full bg-slate-100/90 border border-slate-200/80 text-slate-700 text-xs font-bold uppercase tracking-wider">
-                                <span class="relative flex h-2.5 w-2.5 flex-shrink-0">
-                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-600 ring-2 ring-white"></span>
-                                </span>
-                                <span>Rute 05 • Kec. Porehu</span>
-                            </div>
-
                             <!-- Tipografi & Aksen Watermark Handwriting Dekoratif -->
                             <div class="relative pt-3 sm:pt-5 pb-1">
                                 <span class="absolute -top-3 sm:-top-4 left-0 select-none pointer-events-none font-handwriting text-5xl sm:text-6xl lg:text-7xl text-slate-300/35 tracking-wider whitespace-nowrap z-0 -rotate-2">
@@ -1397,15 +1304,6 @@
                             <p class="text-slate-600 text-sm sm:text-base leading-relaxed pt-1">
                                 Pesona Air Terjun Pelangi (Air Terjun Tinuna) bertingkat di tengah hutan tropis asri, ekowisata pegunungan, dan sentra cengkeh-kakao.
                             </p>
-
-                            <!-- Tombol Link Bergaris Bawah -->
-                            <div class="pt-3">
-                                <a href="/portal#sectionPeta" 
-                                   class="group/link inline-flex items-center gap-2 text-xs sm:text-sm font-black tracking-widest text-[#0D6E5B] uppercase underline underline-offset-8 decoration-2 decoration-[#0D6E5B] hover:text-[#095244] hover:decoration-[#095244] transition-all">
-                                    <span>LIHAT DI PETA</span>
-                                    <svg class="w-4 h-4 transform group-hover/link:translate-x-1.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                                </a>
-                            </div>
                         </div>
                     </div>
 
