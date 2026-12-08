@@ -161,6 +161,9 @@ class AdminController extends Controller
         $descanGaleriList = self::getDescanGalleryItems();
         $descanGaleriImagePicker = self::getDescanGalleryPickerImages();
 
+        // 7. Ringkasan Tingkat Kelengkapan Data Input PODES
+        $podesCompleteness = self::computePodesCompleteness();
+
         return view('admin.dashboard', compact(
             'admin',
             'stats',
@@ -175,8 +178,116 @@ class AdminController extends Controller
             'podesPeriode',
             'availablePodesPeriods',
             'descanGaleriList',
-            'descanGaleriImagePicker'
+            'descanGaleriImagePicker',
+            'podesCompleteness'
         ));
+    }
+
+    /**
+     * Compute real cell-level completeness stats from database/data/podes_all_tables.json.
+     *
+     * @return array<string, mixed>
+     */
+    private static function computePodesCompleteness(): array
+    {
+        $path = database_path('data/podes_all_tables.json');
+        $raw = file_exists($path) ? json_decode((string) file_get_contents($path), true) : [];
+        if (!is_array($raw)) {
+            $raw = [];
+        }
+
+        $totalModules = count($raw);
+        $totalTables = 0;
+        $filledTables = 0;
+        $completeTables = 0;
+        $totalCells = 0;
+        $filledCells = 0;
+        $byModule = [];
+        $allTables = [];
+
+        foreach ($raw as $moduleName => $sheets) {
+            if (!is_array($sheets)) {
+                continue;
+            }
+            $modTables = 0;
+            $modTotalCells = 0;
+            $modFilledCells = 0;
+
+            foreach ($sheets as $sheetKey => $sheetData) {
+                if (!is_array($sheetData)) {
+                    continue;
+                }
+                $columns = is_array($sheetData['columns'] ?? null) ? $sheetData['columns'] : [];
+                $rows = is_array($sheetData['rows'] ?? null) ? $sheetData['rows'] : [];
+                $dataRows = array_values(array_filter($rows, fn ($r) => is_array($r) && empty($r['is_total'])));
+
+                $tableTotal = count($dataRows) * count($columns);
+                $tableFilled = 0;
+
+                foreach ($dataRows as $r) {
+                    $vals = is_array($r['values'] ?? null) ? $r['values'] : [];
+                    foreach ($columns as $colMeta) {
+                        $colKey = (string) ($colMeta['col'] ?? '');
+                        if ($colKey === '') {
+                            continue;
+                        }
+                        $cell = trim((string) ($vals[$colKey] ?? ''));
+                        if ($cell !== '' && $cell !== '-' && $cell !== '−') {
+                            $tableFilled++;
+                        }
+                    }
+                }
+
+                $tablePct = $tableTotal > 0 ? round(($tableFilled / $tableTotal) * 100, 1) : 0.0;
+                $totalTables++;
+                $modTables++;
+                $totalCells += $tableTotal;
+                $filledCells += $tableFilled;
+                $modTotalCells += $tableTotal;
+                $modFilledCells += $tableFilled;
+
+                if ($tableFilled > 0) {
+                    $filledTables++;
+                }
+                if ($tablePct >= 90.0) {
+                    $completeTables++;
+                }
+
+                $cleanTitle = preg_replace('/^(?:Tabel\s*)?[0-9]+(?:\.[0-9]+)*\s*[:.\-–]?\s*/i', '', (string) ($sheetData['title'] ?? $sheetKey));
+                $allTables[] = [
+                    'module' => $moduleName,
+                    'module_label' => str_replace(['.xlsx', '_'], ['', ' '], $moduleName),
+                    'sheet' => (string) ($sheetData['sheet'] ?? $sheetKey),
+                    'title' => trim($cleanTitle) ?: (string) $sheetKey,
+                    'total_cells' => $tableTotal,
+                    'filled_cells' => $tableFilled,
+                    'pct' => $tablePct,
+                ];
+            }
+
+            $byModule[] = [
+                'module' => $moduleName,
+                'label' => ucwords(strtolower(str_replace(['.xlsx', '_'], ['', ' '], $moduleName))),
+                'table_count' => $modTables,
+                'total_cells' => $modTotalCells,
+                'filled_cells' => $modFilledCells,
+                'pct' => $modTotalCells > 0 ? round(($modFilledCells / $modTotalCells) * 100, 1) : 0.0,
+            ];
+        }
+
+        usort($allTables, fn (array $a, array $b) => $a['pct'] <=> $b['pct']);
+
+        return [
+            'total_modules' => $totalModules,
+            'total_tables' => $totalTables,
+            'filled_tables' => $filledTables,
+            'complete_tables' => $completeTables,
+            'total_cells' => $totalCells,
+            'filled_cells' => $filledCells,
+            'overall_pct' => $totalCells > 0 ? round(($filledCells / $totalCells) * 100, 1) : 0.0,
+            'by_module' => $byModule,
+            'incomplete_tables' => array_slice(array_values(array_filter($allTables, fn (array $t) => $t['pct'] < 100.0)), 0, 15),
+        ];
     }
 
     /**

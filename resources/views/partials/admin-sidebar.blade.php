@@ -24,93 +24,26 @@
         </button>
     </div>
 
-    <!-- Sidebar Navigation Items (Dropdown Accordion Groups) -->
-    <div class="flex-grow-1 overflow-y-auto px-3 py-3 no-scrollbar space-y-2">
-        
-        <!-- Grup 1: Ringkasan & Analitik (Dropdown) -->
-        <div class="admin-nav-group mb-2">
-            <button type="button" class="btn btn-sm w-100 text-start text-white-50 fw-bold px-2 py-1.5 d-flex align-items-center justify-content-between text-uppercase border-0 shadow-none" onclick="toggleAdminNavGroup('group-admin-analytics')" style="font-size: 9.5px; letter-spacing: 0.8px;">
-                <span class="d-flex align-items-center gap-1.5">
-                    <span class="rounded-circle bg-emerald-400 d-inline-block" style="width: 6px; height: 6px;"></span>
-                    <span>Analitik & Ringkasan</span>
-                </span>
-                <i class="bi bi-chevron-down fs-8 text-white-50" id="icon-group-admin-analytics"></i>
-            </button>
-            <div id="group-admin-analytics" class="space-y-1 mt-1">
-                <button type="button" onclick="switchAdminTab('overview')" id="tabBtnOverview" class="sidebar-nav-link active w-100 text-start">
-                    <span class="d-flex align-items-center gap-2.5">
-                        <i class="bi bi-speedometer2 fs-6"></i>
-                        <span>Ringkasan Eksekutif</span>
-                    </span>
-                </button>
-                <button type="button" onclick="switchAdminTab('spatial')" id="tabBtnSpatial" class="sidebar-nav-link w-100 text-start">
-                    <span class="d-flex align-items-center gap-2.5">
-                        <i class="bi bi-geo-alt fs-6"></i>
-                        <span>Pemetaan Spasial</span>
-                    </span>
-                </button>
-            </div>
-        </div>
-
-        <!-- Grup 2: Data PODES & Desa (Dropdown) -->
-        <div class="admin-nav-group mb-2">
-            <button type="button" class="btn btn-sm w-100 text-start text-white-50 fw-bold px-2 py-1.5 d-flex align-items-center justify-content-between text-uppercase border-0 shadow-none" onclick="toggleAdminNavGroup('group-admin-podes')" style="font-size: 9.5px; letter-spacing: 0.8px;">
-                <span class="d-flex align-items-center gap-1.5">
-                    <span class="rounded-circle bg-cyan-400 d-inline-block" style="width: 6px; height: 6px;"></span>
-                    <span>Data PODES & Desa</span>
-                </span>
-                <i class="bi bi-chevron-down fs-8 text-white-50" id="icon-group-admin-podes"></i>
-            </button>
-            <div id="group-admin-podes" class="space-y-1 mt-1">
-                <button type="button" onclick="switchAdminTab('podes')" id="tabBtnPodes" class="sidebar-nav-link w-100 text-start">
-                    <span class="d-flex align-items-center gap-2.5">
-                        <i class="bi bi-file-earmark-spreadsheet fs-6"></i>
-                        <span>Input PODES</span>
-                    </span>
-                </button>
-                <button type="button" onclick="switchAdminTab('desa')" id="tabBtnDesa" class="sidebar-nav-link w-100 text-start">
-                    <span class="d-flex align-items-center gap-2.5">
-                        <i class="bi bi-buildings fs-6"></i>
-                        <span>Master Data Desa</span>
-                    </span>
-                </button>
-                @if(!$admin->isOperatorDesa())
-                    <button type="button" onclick="switchAdminTab('kecamatan')" id="tabBtnKecamatan" class="sidebar-nav-link w-100 text-start">
-                        <span class="d-flex align-items-center gap-2.5">
-                            <i class="bi bi-map fs-6"></i>
-                            <span>Master Kecamatan</span>
-                        </span>
-                    </button>
-                    <button type="button" onclick="switchAdminTab('aggregate')" id="tabBtnAggregate" class="sidebar-nav-link w-100 text-start">
-                        <span class="d-flex align-items-center gap-2.5">
-                            <i class="bi bi-sliders2-vertical fs-6"></i>
-                            <span>Ringkasan Portal</span>
-                        </span>
-                    </button>
-                    <button type="button" onclick="switchAdminTab('galeri')" id="tabBtnGaleri" class="sidebar-nav-link w-100 text-start">
-                        <span class="d-flex align-items-center gap-2.5">
-                            <i class="bi bi-images fs-6"></i>
-                            <span>Galeri Desa Cantik</span>
-                        </span>
-                    </button>
-                @endif
-                @if($admin->isAdmin())
-                    <button type="button" onclick="openSyncSpreadsheetModal()" class="sidebar-nav-link w-100 text-start">
-                        <span class="d-flex align-items-center gap-2.5">
-                            <i class="bi bi-arrow-repeat fs-6 text-emerald-400"></i>
-                            <span>Sinkron Excel PODES</span>
-                        </span>
-                    </button>
-                @endif
-                <button type="button" onclick="exportDataToCSV()" class="sidebar-nav-link w-100 text-start">
-                    <span class="d-flex align-items-center gap-2.5">
-                        <i class="bi bi-download fs-6"></i>
-                        <span>Ekspor CSV Master</span>
-                    </span>
-                </button>
-            </div>
-        </div>
-
+    <!-- Sidebar Navigation Items (3 Menu Utama) -->
+    <div class="flex-grow-1 overflow-y-auto px-3 py-3 no-scrollbar space-y-1.5">
+        <button type="button" onclick="switchAdminTab('overview')" id="tabBtnOverview" class="sidebar-nav-link active w-100 text-start">
+            <span class="d-flex align-items-center gap-2.5">
+                <i class="bi bi-speedometer2 fs-6"></i>
+                <span>Dashboard</span>
+            </span>
+        </button>
+        <button type="button" onclick="switchAdminTab('podes')" id="tabBtnPodes" class="sidebar-nav-link w-100 text-start">
+            <span class="d-flex align-items-center gap-2.5">
+                <i class="bi bi-file-earmark-spreadsheet fs-6"></i>
+                <span>Input PODES</span>
+            </span>
+        </button>
+        <button type="button" onclick="switchAdminTab('galeri')" id="tabBtnGaleri" class="sidebar-nav-link w-100 text-start">
+            <span class="d-flex align-items-center gap-2.5">
+                <i class="bi bi-images fs-6"></i>
+                <span>Atur Layout &amp; Image</span>
+            </span>
+        </button>
     </div>
 
     <!-- Sidebar Footer: Profile & Logout -->

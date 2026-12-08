@@ -792,393 +792,190 @@
             @endif
 
             <!-- =================================================================
-                 TAB 1: RINGKASAN EKSEKUTIF (OVERVIEW)
+                 TAB 1: DASHBOARD MONITORING KELENGKAPAN DATA INPUT PODES
                  ================================================================= -->
             <div id="tabContentOverview">
-                
-                <!-- Greeting Hero Banner -->
+                @php
+                    $comp = $podesCompleteness ?? [
+                        'total_modules' => 12,
+                        'total_tables' => 0,
+                        'filled_tables' => 0,
+                        'complete_tables' => 0,
+                        'total_cells' => 0,
+                        'filled_cells' => 0,
+                        'overall_pct' => 0.0,
+                        'by_module' => [],
+                        'incomplete_tables' => [],
+                    ];
+                @endphp
+
+                <!-- Greeting & Overall Completeness Hero Banner -->
                 <div class="hero-banner p-4 p-md-5 mb-4 shadow-2xs">
                     <div class="row align-items-center gy-3">
-                        <div class="col-lg-8">
+                        <div class="col-lg-7">
                             <span class="badge text-white mb-2 px-3 py-1 text-uppercase fw-bold" style="background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.25); font-size: 10px; letter-spacing: 0.5px;">
-                                Selamat Datang di Dashboard Admin
+                                Monitoring Input Data PODES
                             </span>
                             <h2 class="fw-black mb-1.5">
-                                Halo, <span style="color: #6ee7b7;">{{ $admin->name }}</span>
+                                Kelengkapan Data: <span style="color: #6ee7b7;">{{ number_format($comp['overall_pct'], 1, ',', '.') }}%</span>
                             </h2>
-                            <p class="text-white-50 mb-0 small" style="max-width: 600px; line-height: 1.6;">
-                                Kelola data potensi desa, pembaruan indeks kemandirian (IPD), komoditas unggulan, dan titik spasial 133 desa se-Kabupaten Kolaka Utara.
+                            <p class="text-white-50 mb-3 small" style="max-width: 600px; line-height: 1.6;">
+                                Pantau progres pengisian seluruh sel dan tabel survei PODES yang diinput melalui menu <strong>Input PODES</strong> pada {{ $comp['total_modules'] }} modul ({{ $comp['total_tables'] }} tabel).
                             </p>
+                            <div class="w-100 rounded-pill overflow-hidden mb-2" style="max-width: 480px; height: 10px; background: rgba(255, 255, 255, 0.2);">
+                                <div class="h-100 rounded-pill" style="width: {{ min(100, $comp['overall_pct']) }}%; background: linear-gradient(90deg, #34d399 0%, #6ee7b7 100%);"></div>
+                            </div>
+                            <div class="text-white-50 font-mono-num" style="font-size: 11.5px;">
+                                <strong class="text-white">{{ number_format($comp['filled_cells'], 0, ',', '.') }}</strong> dari {{ number_format($comp['total_cells'], 0, ',', '.') }} total sel data sudah terisi
+                            </div>
                         </div>
-                        <div class="col-lg-4 text-lg-end">
-                            <div class="d-inline-flex gap-2">
+                        <div class="col-lg-5 text-lg-end">
+                            <div class="d-inline-flex flex-wrap gap-2 justify-content-lg-end">
                                 <div class="bg-white bg-opacity-10 rounded-3 px-3 py-2 text-center border border-white border-opacity-15">
                                     <div class="text-white-50" style="font-size: 10px;">Tahun Basis Data</div>
                                     <div class="fw-bold text-warning small" id="overviewTahunBasisData">{{ $podesPeriode ?? config('podes.periode_label', 'PODES 2024–2025') }}</div>
                                 </div>
-                                <div class="bg-white bg-opacity-10 rounded-3 px-3 py-2 text-center border border-white border-opacity-15">
-                                    <div class="text-white-50" style="font-size: 10px;">Status Sistem</div>
-                                    <div class="fw-bold text-white small d-flex align-items-center gap-1.5 justify-content-center">
-                                        <span class="spinner-grow spinner-grow-sm text-success" style="width: 8px; height: 8px;" role="status"></span>
-                                        <span>12 Modul</span>
-                                    </div>
-                                </div>
+                                <button type="button" onclick="switchAdminTab('podes')" class="btn btn-light rounded-3 px-3.5 py-2 fw-bold text-success d-inline-flex align-items-center gap-2 shadow-xs" style="font-size: 12.5px;">
+                                    <i class="bi bi-file-earmark-spreadsheet"></i>
+                                    <span>Lanjut Input PODES</span>
+                                    <i class="bi bi-arrow-right"></i>
+                                </button>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- 4 KPI Metric Cards -->
+                <!-- 4 KPI Metric Cards: Kelengkapan Input PODES -->
                 <div class="row g-3 mb-4">
-                    
-                    <!-- Card 1: Total Wilayah -->
                     <div class="col-sm-6 col-xl-3">
                         <div class="bento-card p-3.5 h-100">
                             <div class="d-flex align-items-center justify-content-between mb-2">
-                                <span class="text-uppercase text-muted fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">Total Wilayah</span>
-                                <div class="rounded-3 bg-primary bg-opacity-10 text-primary p-2">
-                                    <i class="bi bi-buildings fs-5"></i>
-                                </div>
-                            </div>
-                            <h3 class="fw-black mb-1"><span id="overviewTotalDesa">{{ $stats['total_desa'] }}</span> <span class="fs-6 fw-semibold text-muted">Desa</span></h3>
-                            <small class="text-muted"><strong class="text-primary"><span id="overviewTotalKecamatan">{{ $stats['total_kecamatan'] }}</span> Kecamatan</strong> di Kab. Kolaka Utara</small>
-                        </div>
-                    </div>
-
-                    <!-- Card 2: Total Penduduk Riil -->
-                    <div class="col-sm-6 col-xl-3">
-                        <div class="bento-card p-3.5 h-100">
-                            <div class="d-flex align-items-center justify-content-between mb-2">
-                                <span class="text-uppercase text-muted fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">Total Penduduk Riil</span>
-                                <div class="rounded-3 bg-info bg-opacity-10 text-info p-2">
-                                    <i class="bi bi-people-fill fs-5"></i>
-                                </div>
-                            </div>
-                            <h3 class="fw-black mb-1 text-info"><span id="overviewTotalPendudukKpi">{{ number_format($portalAggregate['active']['total_penduduk'] ?? 141603, 0, ',', '.') }}</span> <span class="fs-6 fw-semibold text-muted">Jiwa</span></h3>
-                            <small class="text-muted">Agregat kependudukan 15 kecamatan</small>
-                        </div>
-                    </div>
-
-                    <!-- Card 3: Sarana Pendidikan -->
-                    <div class="col-sm-6 col-xl-3">
-                        <div class="bento-card p-3.5 h-100">
-                            <div class="d-flex align-items-center justify-content-between mb-2">
-                                <span class="text-uppercase text-muted fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">Sarana Pendidikan</span>
-                                <div class="rounded-3 bg-warning bg-opacity-10 text-warning p-2">
-                                    <i class="bi bi-mortarboard-fill fs-5"></i>
-                                </div>
-                            </div>
-                            <h3 class="fw-black mb-1 text-warning"><span id="overviewTotalSekolahKpi">{{ number_format($portalAggregate['active']['total_sekolah'] ?? 347, 0, ',', '.') }}</span> <span class="fs-6 fw-semibold text-muted">Unit</span></h3>
-                            <small class="text-muted">SD, SMP, SMA &amp; SMK se-Kolaka Utara</small>
-                        </div>
-                    </div>
-
-                    <!-- Card 4: Fasilitas Kesehatan -->
-                    <div class="col-sm-6 col-xl-3">
-                        <div class="bento-card p-3.5 h-100">
-                            <div class="d-flex align-items-center justify-content-between mb-2">
-                                <span class="text-uppercase text-muted fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">Fasilitas Kesehatan</span>
+                                <span class="text-uppercase text-muted fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">Persentase Terisi</span>
                                 <div class="rounded-3 bg-success bg-opacity-10 text-success p-2">
-                                    <i class="bi bi-hospital-fill fs-5"></i>
+                                    <i class="bi bi-pie-chart-fill fs-5"></i>
                                 </div>
                             </div>
-                            <h3 class="fw-black mb-1 text-success"><span id="overviewTotalFaskesKpi">{{ number_format($portalAggregate['active']['total_faskes'] ?? 223, 0, ',', '.') }}</span> <span class="fs-6 fw-semibold text-muted">Faskes</span></h3>
-                            <small class="text-muted">RS, Puskesmas, Pustu &amp; Poskesdes</small>
+                            <h3 class="fw-black mb-1 text-success font-mono-num">{{ number_format($comp['overall_pct'], 1, ',', '.') }}%</h3>
+                            <small class="text-muted">Total kelengkapan seluruh modul PODES</small>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="bento-card p-3.5 h-100">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="text-uppercase text-muted fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">Sel Data Terisi</span>
+                                <div class="rounded-3 bg-primary bg-opacity-10 text-primary p-2">
+                                    <i class="bi bi-check2-square fs-5"></i>
+                                </div>
+                            </div>
+                            <h3 class="fw-black mb-1 font-mono-num">{{ number_format($comp['filled_cells'], 0, ',', '.') }}</h3>
+                            <small class="text-muted">Dari <strong>{{ number_format($comp['total_cells'], 0, ',', '.') }}</strong> total sel tersedia</small>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="bento-card p-3.5 h-100">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="text-uppercase text-muted fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">Tabel Sudah Terisi</span>
+                                <div class="rounded-3 bg-info bg-opacity-10 text-info p-2">
+                                    <i class="bi bi-table fs-5"></i>
+                                </div>
+                            </div>
+                            <h3 class="fw-black mb-1 text-info font-mono-num">{{ $comp['filled_tables'] }} <span class="fs-6 fw-semibold text-muted">/ {{ $comp['total_tables'] }}</span></h3>
+                            <small class="text-muted">Tabel aktif di {{ $comp['total_modules'] }} modul PODES</small>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="bento-card p-3.5 h-100">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="text-uppercase text-muted fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">Tabel Lengkap (&ge; 90%)</span>
+                                <div class="rounded-3 bg-warning bg-opacity-10 text-warning p-2">
+                                    <i class="bi bi-patch-check-fill fs-5"></i>
+                                </div>
+                            </div>
+                            <h3 class="fw-black mb-1 text-warning font-mono-num">{{ $comp['complete_tables'] }} <span class="fs-6 fw-semibold text-muted">Tabel</span></h3>
+                            <small class="text-muted">Siap verifikasi &amp; publikasi portal</small>
                         </div>
                     </div>
                 </div>
 
-                @php
-                    $operatorAccountCount = $users->where('role', 'operator_desa')->count();
-                    $totalDesaCountSafe = max(1, count($flatDesaList));
-                    $operatorCoveragePct = min(100, round(($operatorAccountCount / $totalDesaCountSafe) * 100));
-                @endphp
-
-                <!-- BARIS DIAGRAM 1: PERINGKAT 15 KECAMATAN (8) + KOMPOSISI STATUS KEMANDIRIAN (4) -->
-                <div class="row g-3 mb-4">
-                    <!-- Kiri (8): Diagram Batang 15 Kecamatan Multi-Metrik -->
-                    <div class="col-xl-8">
-                        <div class="bento-card p-3.5 p-md-4 h-100 d-flex flex-column justify-content-between">
-                            <div>
-                                <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
-                                    <div>
-                                        <h6 class="fw-bold mb-0.5 text-dark">Perbandingan Kinerja Antar Kecamatan</h6>
-                                        <small class="text-muted" id="overviewKecChartSubtitle">Peringkat Skor IPD pada 15 Kecamatan (batas status Mandiri &ge; 70)</small>
-                                    </div>
-                                    <div class="kec-view-capsule flex-shrink-0" role="group" aria-label="Pilih Metrik Kecamatan">
-                                        <button type="button" id="ovKecMetric-ipd" onclick="setOverviewKecMetric('ipd')" class="btn btn-view-tab active">Skor IPD</button>
-                                        <button type="button" id="ovKecMetric-penduduk" onclick="setOverviewKecMetric('penduduk')" class="btn btn-view-tab">Penduduk</button>
-                                        <button type="button" id="ovKecMetric-imk" onclick="setOverviewKecMetric('imk')" class="btn btn-view-tab">Unit IMK</button>
-                                        <button type="button" id="ovKecMetric-bumdes" onclick="setOverviewKecMetric('bumdes')" class="btn btn-view-tab">BUMDes</button>
-                                    </div>
+                <!-- Progres Kelengkapan per Modul PODES + Daftar Tabel Belum Lengkap -->
+                <div class="row g-3">
+                    <!-- Kiri (7): Progres Kelengkapan 12 Modul PODES -->
+                    <div class="col-xl-7">
+                        <div class="bento-card p-3.5 p-md-4 h-100">
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
+                                <div>
+                                    <h6 class="fw-bold mb-0.5 text-dark">Kelengkapan Data per Modul PODES</h6>
+                                    <small class="text-muted">Persentase sel terisi pada masing-masing modul survei</small>
                                 </div>
-                                <div class="overview-chart-wrap" style="height: 270px;">
-                                    <canvas id="chartOverviewKecamatan"></canvas>
-                                </div>
+                                <button type="button" onclick="switchAdminTab('podes')" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold" style="font-size: 11.5px;">
+                                    Buka Input PODES
+                                </button>
                             </div>
 
-                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-3 mt-2 border-top" id="overviewKecLegendBar">
-                                <div class="d-flex flex-wrap align-items-center gap-3 small" style="font-size: 11.5px;">
-                                    <span class="d-inline-flex align-items-center gap-1.5 text-secondary fw-semibold">
-                                        <span class="desa-status-dot" style="width: 8px; height: 8px; background-color: #10b981;"></span>
-                                        Mandiri (&ge; 70)
-                                    </span>
-                                    <span class="d-inline-flex align-items-center gap-1.5 text-secondary fw-semibold">
-                                        <span class="desa-status-dot" style="width: 8px; height: 8px; background-color: #f59e0b;"></span>
-                                        Maju (50–69.9)
-                                    </span>
-                                    <span class="d-inline-flex align-items-center gap-1.5 text-secondary fw-semibold">
-                                        <span class="desa-status-dot" style="width: 8px; height: 8px; background-color: #0ea5e9;"></span>
-                                        Berkembang (&lt; 50)
-                                    </span>
-                                </div>
-                                <small class="text-muted font-mono-num" style="font-size: 11px;">Sumber: Master Wilayah PODES 2025</small>
+                            <div class="space-y-3">
+                                @foreach($comp['by_module'] as $mod)
+                                    @php
+                                        $barColor = $mod['pct'] >= 80 ? '#10b981' : ($mod['pct'] >= 40 ? '#f59e0b' : '#ef4444');
+                                    @endphp
+                                    <div class="p-2.5 rounded-3 bg-light border">
+                                        <div class="d-flex align-items-center justify-content-between gap-2 mb-1.5">
+                                            <div class="text-truncate">
+                                                <span class="fw-bold text-dark" style="font-size: 12.5px;">{{ $mod['label'] }}</span>
+                                                <span class="text-muted ms-1.5" style="font-size: 11px;">({{ $mod['table_count'] }} Tabel)</span>
+                                            </div>
+                                            <div class="d-flex align-items-center gap-2 flex-shrink-0 font-mono-num" style="font-size: 11.5px;">
+                                                <span class="text-muted">{{ number_format($mod['filled_cells'], 0, ',', '.') }} / {{ number_format($mod['total_cells'], 0, ',', '.') }}</span>
+                                                <span class="fw-black" style="color: {{ $barColor }};">{{ number_format($mod['pct'], 1, ',', '.') }}%</span>
+                                            </div>
+                                        </div>
+                                        <div class="w-100 rounded-pill overflow-hidden" style="height: 7px; background-color: #e2e8f0;">
+                                            <div class="h-100 rounded-pill" style="width: {{ min(100, $mod['pct']) }}%; background-color: {{ $barColor }};"></div>
+                                        </div>
+                                    </div>
+                                @endforeach
                             </div>
                         </div>
                     </div>
 
-                    <!-- Kanan (4): Diagram Donat Proporsi Status Kemandirian -->
-                    <div class="col-xl-4">
+                    <!-- Kanan (5): Tabel dengan Kelengkapan Terendah / Belum 100% -->
+                    <div class="col-xl-5">
                         <div class="bento-card p-3.5 p-md-4 h-100 d-flex flex-column justify-content-between">
                             <div>
                                 <div class="d-flex align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
                                     <div>
-                                        <h6 class="fw-bold mb-0.5 text-dark">Status Kemandirian</h6>
-                                        <small class="text-muted">Proporsi {{ $stats['total_desa'] }} Desa/Kelurahan</small>
+                                        <h6 class="fw-bold mb-0.5 text-dark">Tabel Perlu Dilengkapi</h6>
+                                        <small class="text-muted">Prioritas tabel dengan pengisian di bawah 100%</small>
                                     </div>
-                                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill font-mono-num" style="font-size: 11px;" id="overviewDoughnutTotalBadge">{{ $stats['total_desa'] }} Desa</span>
-                                </div>
-
-                                <div class="overview-doughnut-wrap my-2">
-                                    <canvas id="chartOverviewStatusDoughnut"></canvas>
-                                    <div class="position-absolute top-50 start-50 translate-middle text-center" style="pointer-events: none;">
-                                        <div class="text-uppercase text-muted fw-bold" style="font-size: 9.5px; letter-spacing: 0.5px;">Rata-rata IPD</div>
-                                        <div class="fw-black text-dark font-mono-num" style="font-size: 24px; line-height: 1.15;" id="overviewAvgIpdValue">70.0</div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="d-flex flex-column gap-2 pt-3 border-top">
-                                <div class="d-flex align-items-center justify-content-between px-2.5 py-1.5 rounded-3 bg-light border">
-                                    <span class="d-inline-flex align-items-center gap-2 small fw-semibold text-dark" style="font-size: 12px;">
-                                        <span class="desa-status-dot" style="width: 8px; height: 8px; background-color: #10b981;"></span>
-                                        Desa Mandiri
+                                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill font-mono-num" style="font-size: 11px;">
+                                        {{ count($comp['incomplete_tables']) }} Tabel
                                     </span>
-                                    <span class="font-mono-num fw-bold text-success" style="font-size: 12px;" id="overviewDoughnutMandiri">{{ $stats['mandiri_count'] }} Desa</span>
-                                </div>
-                                <div class="d-flex align-items-center justify-content-between px-2.5 py-1.5 rounded-3 bg-light border">
-                                    <span class="d-inline-flex align-items-center gap-2 small fw-semibold text-dark" style="font-size: 12px;">
-                                        <span class="desa-status-dot" style="width: 8px; height: 8px; background-color: #f59e0b;"></span>
-                                        Desa Maju
-                                    </span>
-                                    <span class="font-mono-num fw-bold text-warning" style="font-size: 12px;" id="overviewDoughnutMaju">{{ $stats['maju_count'] }} Desa</span>
-                                </div>
-                                <div class="d-flex align-items-center justify-content-between px-2.5 py-1.5 rounded-3 bg-light border">
-                                    <span class="d-inline-flex align-items-center gap-2 small fw-semibold text-dark" style="font-size: 12px;">
-                                        <span class="desa-status-dot" style="width: 8px; height: 8px; background-color: #0ea5e9;"></span>
-                                        Desa Berkembang
-                                    </span>
-                                    <span class="font-mono-num fw-bold text-info" style="font-size: 12px;" id="overviewDoughnutBerkembang">{{ $stats['berkembang_count'] }} Desa</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- BARIS DIAGRAM 2: DEMOGRAFI PENDUDUK (6) + KOMODITAS & INFRASTRUKTUR (6) -->
-                <div class="row g-3 mb-4">
-                    <!-- Kiri (6): Stacked Bar Demografi Penduduk L/P -->
-                    <div class="col-lg-6">
-                        <div class="bento-card p-3.5 p-md-4 h-100">
-                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
-                                <div>
-                                    <h6 class="fw-bold mb-0.5 text-dark">Demografi Penduduk per Kecamatan</h6>
-                                    <small class="text-muted">Komposisi penduduk laki-laki vs perempuan (PODES 2025)</small>
-                                </div>
-                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2.5 py-1 font-mono-num" style="font-size: 11px;" id="overviewTotalPendudukBadge">0 Jiwa</span>
-                            </div>
-                            <div class="overview-chart-wrap" style="height: 255px;">
-                                <canvas id="chartOverviewDemografi"></canvas>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Kanan (6): Horizontal Bar Top Komoditas / Infrastruktur -->
-                    <div class="col-lg-6">
-                        <div class="bento-card p-3.5 p-md-4 h-100">
-                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
-                                <div>
-                                    <h6 class="fw-bold mb-0.5 text-dark" id="overviewSektorChartTitle">Top Komoditas Unggulan Desa</h6>
-                                    <small class="text-muted" id="overviewSektorChartSubtitle">Sebaran sektor komoditas di {{ $stats['total_desa'] }} Desa Kolaka Utara</small>
-                                </div>
-                                <div class="kec-view-capsule flex-shrink-0" role="group" aria-label="Pilih Analitik Sektor">
-                                    <button type="button" id="ovSektorMode-komoditas" onclick="setOverviewSektorMode('komoditas')" class="btn btn-view-tab active">Komoditas</button>
-                                    <button type="button" id="ovSektorMode-infrastruktur" onclick="setOverviewSektorMode('infrastruktur')" class="btn btn-view-tab">Infrastruktur</button>
-                                </div>
-                            </div>
-                            <div class="overview-chart-wrap" style="height: 255px;">
-                                <canvas id="chartOverviewSektor"></canvas>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- BARIS 3: MONITORING PRIORITAS DESA & OPERATOR (7) + WORKSPACE PODES & AKSES CEPAT (5) -->
-                <div class="row g-3">
-                    <!-- Kiri (7): Panel Prioritas Akselerasi & Top Mandiri -->
-                    <div class="col-xl-7">
-                        <div class="bento-card overflow-hidden h-100 d-flex flex-column justify-content-between">
-                            <div>
-                                <div class="p-3.5 p-md-4 pb-3 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
-                                    <div>
-                                        <h6 class="fw-bold mb-0.5 text-dark">Monitoring Prioritas Kemandirian Desa</h6>
-                                        <small class="text-muted" id="overviewPrioritySubtitle">Desa sasaran akselerasi &amp; pendampingan IPD</small>
-                                    </div>
-                                    <div class="kec-view-capsule flex-shrink-0" role="group" aria-label="Mode Daftar Prioritas">
-                                        <button type="button" id="ovPriorityTab-prioritas" onclick="setOverviewPriorityMode('prioritas')" class="btn btn-view-tab active">Prioritas (&lt; 70)</button>
-                                        <button type="button" id="ovPriorityTab-top" onclick="setOverviewPriorityMode('top')" class="btn btn-view-tab">Top Mandiri</button>
-                                    </div>
                                 </div>
 
-                                <div class="table-responsive">
-                                    <table class="table table-hover table-modern align-middle mb-0">
-                                        <thead>
-                                            <tr>
-                                                <th class="px-3">DESA &amp; KECAMATAN</th>
-                                                <th>STATUS</th>
-                                                <th class="text-end">SKOR IPD</th>
-                                                <th>KOMODITAS</th>
-                                                <th class="text-center px-3">AKSI</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody class="small" id="overviewPriorityTbody">
-                                            <!-- Populated by JS -->
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-
-                            <div class="px-3.5 px-md-4 py-3 bg-light border-top d-flex flex-wrap align-items-center justify-content-between gap-3">
-                                <div class="flex-grow-1" style="min-width: 220px;">
-                                    <div class="d-flex align-items-center justify-content-between mb-1">
-                                        <span class="fw-bold text-dark" style="font-size: 11.5px;">
-                                            <i class="bi bi-people-fill text-success me-1"></i>Kesiapan Akun Operator Desa
-                                        </span>
-                                        <span class="font-mono-num fw-bold text-success" style="font-size: 11.5px;">{{ $operatorAccountCount }} / {{ count($flatDesaList) }} Desa ({{ $operatorCoveragePct }}%)</span>
-                                    </div>
-                                    <div class="w-100 rounded-pill overflow-hidden" style="height: 6px; background-color: #e2e8f0;">
-                                        <div class="h-100 rounded-pill bg-success" style="width: {{ $operatorCoveragePct }}%;"></div>
-                                    </div>
-                                </div>
-                                @if($admin->isAdmin())
-                                    <button type="button" onclick="switchAdminTab('users')" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold flex-shrink-0" style="font-size: 11.5px;">
-                                        Kelola Operator
-                                    </button>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Kanan (5): Workspace PODES Ringkas + Kartu Akses Cepat -->
-                    <div class="col-xl-5 d-flex flex-column gap-3">
-                        <div class="overview-podes-card p-4 shadow-2xs">
-                            <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
-                                <div class="d-flex align-items-center gap-3">
-                                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 46px; height: 46px; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.24);">
-                                        <i class="bi bi-file-earmark-spreadsheet fs-4 text-white"></i>
-                                    </div>
-                                    <div>
-                                        <span class="badge text-white mb-1 px-2 py-0.5 fw-bold" style="background: rgba(255, 255, 255, 0.18); font-size: 10px;">12 MODUL &bull; 63+ TABEL</span>
-                                        <h6 class="fw-bold mb-0 text-white">Workspace Input PODES 2025</h6>
-                                    </div>
-                                </div>
-                            </div>
-                            <p class="small mb-3" style="color: rgba(255, 255, 255, 0.78); font-size: 12px; line-height: 1.55;">
-                                Seluruh tabel survei potensi desa telah dikelompokkan per klaster dan per desa agar pengisian &amp; validasi lebih cepat.
-                            </p>
-                            <button type="button" onclick="switchAdminTab('podes')" class="btn btn-light rounded-pill px-3.5 py-2 fw-bold text-success d-inline-flex align-items-center gap-2 w-100 justify-content-center shadow-2xs" style="font-size: 12.5px;">
-                                <span>Buka Workspace PODES</span>
-                                <i class="bi bi-arrow-right"></i>
-                            </button>
-                        </div>
-
-                        <div class="bento-card p-3.5 p-md-4 flex-grow-1">
-                            <div class="d-flex align-items-center justify-content-between mb-3">
-                                <h6 class="fw-bold mb-0 text-dark" style="font-size: 13.5px;">Pintasan Pengelolaan Data</h6>
-                                <span class="text-muted font-mono-num" style="font-size: 10.5px;">Navigasi Cepat</span>
-                            </div>
-                            <div class="row g-2.5">
-                                <div class="col-6">
-                                    <button type="button" onclick="switchAdminTab('desa')" class="overview-shortcut-tile">
-                                        <div class="d-flex align-items-center gap-2 mb-1">
-                                            <span class="rounded-2 bg-success-subtle text-success p-1.5 d-inline-flex"><i class="bi bi-buildings"></i></span>
-                                            <span class="fw-bold text-dark" style="font-size: 12px;">Master Desa</span>
-                                        </div>
-                                        <div class="text-muted text-truncate" style="font-size: 11px;">{{ count($flatDesaList) }} profil &amp; IPD desa</div>
-                                    </button>
-                                </div>
-                                @if(!$admin->isOperatorDesa())
-                                    <div class="col-6">
-                                        <button type="button" onclick="switchAdminTab('kecamatan')" class="overview-shortcut-tile">
-                                            <div class="d-flex align-items-center gap-2 mb-1">
-                                                <span class="rounded-2 bg-primary-subtle text-primary p-1.5 d-inline-flex"><i class="bi bi-map"></i></span>
-                                                <span class="fw-bold text-dark" style="font-size: 12px;">Kecamatan</span>
+                                <div class="d-flex flex-column gap-2" style="max-height: 520px; overflow-y: auto;">
+                                    @forelse($comp['incomplete_tables'] as $tbl)
+                                        <div class="p-2.5 rounded-3 bg-light border d-flex align-items-center justify-content-between gap-2">
+                                            <div class="overflow-hidden">
+                                                <div class="fw-bold text-dark text-truncate" style="font-size: 12px;" title="{{ $tbl['title'] }}">
+                                                    {{ $tbl['sheet'] }} &bull; {{ $tbl['title'] }}
+                                                </div>
+                                                <div class="text-muted text-truncate" style="font-size: 10.5px;">
+                                                    {{ $tbl['module_label'] }} &bull; {{ number_format($tbl['filled_cells'], 0, ',', '.') }}/{{ number_format($tbl['total_cells'], 0, ',', '.') }} sel
+                                                </div>
                                             </div>
-                                            <div class="text-muted text-truncate" style="font-size: 11px;">{{ count($kecamatanList) }} wilayah &amp; galeri</div>
-                                        </button>
-                                    </div>
-                                @endif
-                                <div class="col-6">
-                                    <button type="button" onclick="switchAdminTab('spatial')" class="overview-shortcut-tile">
-                                        <div class="d-flex align-items-center gap-2 mb-1">
-                                            <span class="rounded-2 bg-warning-subtle text-warning p-1.5 d-inline-flex"><i class="bi bi-geo-alt"></i></span>
-                                            <span class="fw-bold text-dark" style="font-size: 12px;">Peta Spasial</span>
-                                        </div>
-                                        <div class="text-muted text-truncate" style="font-size: 11px;">Koordinat GIS wilayah</div>
-                                    </button>
-                                </div>
-                                @if($admin->isAdmin())
-                                    <div class="col-6">
-                                        <button type="button" onclick="switchAdminTab('users')" class="overview-shortcut-tile">
-                                            <div class="d-flex align-items-center gap-2 mb-1">
-                                                <span class="rounded-2 bg-info-subtle text-info p-1.5 d-inline-flex"><i class="bi bi-people"></i></span>
-                                                <span class="fw-bold text-dark" style="font-size: 12px;">Kelola Akun</span>
-                                            </div>
-                                            <div class="text-muted text-truncate" style="font-size: 11px;">{{ $users->count() }} akun terdaftar</div>
-                                        </button>
-                                    </div>
-                                @endif
-                                @if(!$admin->isOperatorDesa())
-                                    <div class="col-6">
-                                        <button type="button" onclick="switchAdminTab('galeri')" class="overview-shortcut-tile">
-                                            <div class="d-flex align-items-center gap-2 mb-1">
-                                                <span class="rounded-2 bg-danger-subtle text-danger p-1.5 d-inline-flex"><i class="bi bi-images"></i></span>
-                                                <span class="fw-bold text-dark" style="font-size: 12px;">Galeri Descan</span>
-                                            </div>
-                                            <div class="text-muted text-truncate" style="font-size: 11px;"><span id="overviewGaleriCount">{{ count($descanGaleriList ?? []) }}</span> foto publik /descan</div>
-                                        </button>
-                                    </div>
-                                    <div class="col-6">
-                                        <a href="/descan" target="_blank" class="overview-shortcut-tile text-decoration-none d-block">
-                                            <div class="d-flex align-items-center gap-2 mb-1">
-                                                <span class="rounded-2 bg-success-subtle text-success p-1.5 d-inline-flex"><i class="bi bi-stars"></i></span>
-                                                <span class="fw-bold text-dark" style="font-size: 12px;">Portal Descan</span>
-                                            </div>
-                                            <div class="text-muted text-truncate" style="font-size: 11px;">Lihat tampilan /descan <i class="bi bi-box-arrow-up-right ms-1"></i></div>
-                                        </a>
-                                    </div>
-                                @endif
-                                <div class="col-12">
-                                    <a href="/portal/agregat" target="_blank" class="overview-shortcut-tile d-flex align-items-center justify-content-between text-decoration-none">
-                                        <div class="d-flex align-items-center gap-2.5">
-                                            <span class="rounded-2 bg-dark text-white p-1.5 d-inline-flex"><i class="bi bi-globe2 text-emerald-300"></i></span>
-                                            <div>
-                                                <div class="fw-bold text-dark" style="font-size: 12px;">Pratinjau Portal Agregat Publik</div>
-                                                <div class="text-muted" style="font-size: 11px;">Lihat tampilan live pada <code>/portal/agregat</code></div>
+                                            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                                <span class="badge bg-white text-dark border font-mono-num" style="font-size: 11px;">{{ number_format($tbl['pct'], 1, ',', '.') }}%</span>
+                                                <button type="button" onclick="switchAdminTab('podes')" class="btn btn-sm btn-outline-success rounded-pill px-2.5 py-0.5 fw-bold" style="font-size: 10.5px;">Input</button>
                                             </div>
                                         </div>
-                                        <i class="bi bi-box-arrow-up-right text-success"></i>
-                                    </a>
+                                    @empty
+                                        <div class="p-4 text-center text-success fw-bold small bg-success-subtle rounded-3">
+                                            <i class="bi bi-check-circle-fill fs-4 d-block mb-1"></i>
+                                            Seluruh tabel PODES sudah 100% terisi!
+                                        </div>
+                                    @endforelse
                                 </div>
                             </div>
                         </div>
@@ -3475,12 +3272,12 @@
         }
 
         const TAB_NAMES = {
-            overview: 'Ringkasan Eksekutif',
+            overview: 'Dashboard',
             podes: 'Input PODES',
             desa: 'Master Data Desa',
             kecamatan: 'Master Kecamatan (/portal/agregat)',
             aggregate: 'Ringkasan Agregat Portal',
-            galeri: 'Galeri Desa Cantik (/descan)',
+            galeri: 'Atur Layout & Image',
             spatial: 'Pemetaan Spasial WebGIS',
             users: 'Kelola Pengguna',
             video: 'Video Microlearning BPS'

@@ -195,7 +195,7 @@
         window.PODES_PORTAL_CATALOG = @json(file_exists(database_path('data/podes_portal_catalog.json')) ? json_decode(file_get_contents(database_path('data/podes_portal_catalog.json')), true) : [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     </script>
     <script src="/data/podes_kolut_complete_2025.js?v=20261123_03"></script>
-    <script src="/js/desa_presisi_engine.js?v=20261202_01"></script>
+    <script src="/js/desa_presisi_engine.js?v=20261208_02"></script>
     <script src="/js/podes_explorer.js?v=20261201_01"></script>
 
     <style>
@@ -1715,7 +1715,6 @@
                                     <span class="text-xs font-bold text-slate-600">Ringkasan Eksekutif</span>
                                     <span id="presisiAnalisisTitle" class="text-[11px] font-extrabold text-[#3B4D3B] truncate max-w-[150px]">Kabupaten Kolaka Utara</span>
                                 </div>
-                                <p class="text-[11px] text-slate-500 mt-0.5">Tahun Pengambilan: 2025</p>
                             </div>
                             <div class="space-y-2 text-xs">
                                 <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white">
@@ -1800,7 +1799,7 @@
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-50/80 p-3.5 sm:p-4 rounded-2xl border border-slate-200/80">
                         <div>
                             <label for="portalPodesModuleSelect" class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider block mb-1">
-                                1. Topik Data PODES
+                                1. Subjek
                             </label>
                             <select id="portalPodesModuleSelect" 
                                     onchange="window.PresisiEngine.onModuleChange(this.value)" 
@@ -1810,7 +1809,7 @@
 
                         <div>
                             <label for="portalPodesSheetSelect" class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider block mb-1">
-                                2. Tabel Data (<span id="portalSheetCountBadge" class="text-emerald-700">0</span>)
+                                2. Indikator (<span id="portalSheetCountBadge" class="text-emerald-700">0</span>)
                             </label>
                             <select id="portalPodesSheetSelect" 
                                     onchange="window.PresisiEngine.selectAnalysisSheet(document.getElementById('portalPodesModuleSelect').value, this.value)" 
@@ -1871,16 +1870,12 @@
 
                     <!-- MAIN 2-COLUMN BALANCED DASHBOARD: CHART (8 COLS) + DAFTAR DESA & INSIGHT (4 COLS) -->
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-                        <!-- Left (8 Cols): Unified Chart Card with Bar / Donut Switcher -->
+                        <!-- Left (8 Cols): Unified Bar Chart Card -->
                         <div class="lg:col-span-8 bg-slate-50/60 rounded-2xl p-5 border border-slate-200/90 flex flex-col justify-between">
                             <div class="flex items-center justify-between pb-3 border-b border-slate-200/70 mb-3 flex-wrap gap-2">
                                 <h4 id="autoChartBarTitle" class="text-sm font-extrabold text-slate-800">
                                     Perbandingan Capaian Antar-Desa
                                 </h4>
-                                <div class="inline-flex rounded-xl bg-white p-1 border border-slate-200 text-[11px] font-bold">
-                                    <button type="button" id="btnChartModeBar" onclick="window.switchAnalisisChartTab('bar')" class="px-3 py-1 rounded-lg bg-[#3B4D3B] text-white transition cursor-pointer">Batang</button>
-                                    <button type="button" id="btnChartModeDonut" onclick="window.switchAnalisisChartTab('donut')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">Proporsi</button>
-                                </div>
                             </div>
 
                             <div id="analisisChartBarPane" class="space-y-3">
@@ -1895,34 +1890,24 @@
                                     <span id="autoChartFootnote" class="italic">Sumber: PODES BPS 2025</span>
                                 </div>
                             </div>
-
-                            <div id="analisisChartDonutPane" class="hidden space-y-3">
-                                <h4 id="autoChartDonutTitle" class="text-xs font-bold text-slate-500 uppercase tracking-wider">Porsi Kontribusi Wilayah</h4>
-                                <div class="relative w-full h-[260px] flex items-center justify-center">
-                                    <canvas id="autoAnalysisDonutCanvas"></canvas>
-                                </div>
-                                <div id="autoChartDonutLegend" class="text-[11px] text-slate-600 grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-2 border-t border-slate-200/70"></div>
-                            </div>
                         </div>
 
-                        <!-- Right (4 Cols): Daftar Desa & Ringkasan Insight -->
-                        <!-- Right (4 Cols): Daftar Desa (Sejajar Penuh dengan Grafik) -->
+                        <!-- Right (4 Cols): Interpretasi Data Otomatis -->
                         <div class="lg:col-span-4 flex flex-col">
-                            <div class="bg-slate-50/70 rounded-2xl p-4 sm:p-5 border border-slate-200/90 flex-1 h-full flex flex-col space-y-3">
-                                <div class="flex items-center justify-between gap-2">
-                                    <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Daftar Desa</h4>
-                                    <span id="badgeJumlahDesaWilayah" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/80">133 Wilayah</span>
+                            <div class="bg-slate-50/75 rounded-2xl p-4 sm:p-5 border border-slate-200/90 flex-1 h-full flex flex-col space-y-3">
+                                <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200/80">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-7 h-7 rounded-lg bg-[#3B4D3B] text-white flex items-center justify-center text-xs shrink-0">
+                                            <i class="bi bi-journal-text"></i>
+                                        </span>
+                                        <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Interpretasi Data</h4>
+                                    </div>
+                                    <span id="interpretasiScopeBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/80 truncate max-w-[140px]">Kecamatan</span>
                                 </div>
-                                <div class="relative">
-                                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                                    </span>
-                                    <input type="text" id="presisiVillageSearchInput" oninput="window.PresisiEngine.onVillageSearch(this.value)" placeholder="Cari desa..." class="w-full pl-9 pr-8 py-1.5 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
-                                    <button type="button" id="presisiVillageSearchClear" onclick="window.PresisiEngine.clearVillageSearch()" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-700 hidden cursor-pointer">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                                    </button>
+
+                                <div id="presisiInterpretasiBody" class="space-y-3 text-xs text-slate-700 leading-relaxed">
+                                    <p class="text-slate-500">Memuat interpretasi data sesuai wilayah dan indikator terpilih...</p>
                                 </div>
-                                <div id="presisiQuickVillageList" class="space-y-2 max-h-[380px] overflow-y-auto pr-1 text-xs scrollbar-thin scrollbar-thumb-slate-200 flex-1"></div>
                             </div>
                         </div>
                     </div>
@@ -1971,9 +1956,6 @@
                                 <h4 id="presisiDetailTableTitle" class="text-sm font-extrabold text-slate-900">
                                     Tabel Rincian Data Lengkap
                                 </h4>
-                                <span id="presisiDetailTableCount" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/80">
-                                    0 Baris
-                                </span>
                             </div>
 
                             <div class="flex items-center gap-2 flex-wrap">

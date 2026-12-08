@@ -5396,7 +5396,7 @@ window.PresisiEngine = (function() {
     const badge = document.getElementById('portalSheetCountBadge');
     if (!cat) return;
 
-    if (badge) badge.textContent = `${cat.sheets.length} Tabel`;
+    if (badge) badge.textContent = `${cat.sheets.length}`;
 
     if (selectEl) {
       selectEl.innerHTML = cat.sheets.map(st => {
@@ -6113,8 +6113,8 @@ window.PresisiEngine = (function() {
     // Render Bar Chart (Interactive Two-Way)
     renderAutoBarChart(rows, activeKec, topicMeta, isVillageActive);
 
-    // Render Donut Chart
-    renderAutoDonutChart(rows, activeKec, topicMeta, isVillageActive, activeDesaObj, totalVal);
+    // Render Right-Side Data Interpretation Card
+    renderAutoInterpretasi(rows, activeKec, topicMeta, isVillageActive, activeDesaObj, totalVal);
 
     // Render Automated Narrative
     renderAutoNarrative(rows, activeKec, topicMeta, isVillageActive, activeDesaObj, totalVal, avgVal, topRow);
@@ -6168,11 +6168,8 @@ window.PresisiEngine = (function() {
     });
 
     if (titleEl) {
-      const cleanTitle = cleanSubTableTitle(currentRealTableData.title) || currentRealTableData.title || 'Tabel Rincian Data';
-      titleEl.textContent = isAllKec ? `${cleanTitle} (Seluruh Kecamatan)` : `${cleanTitle} — Kec. ${currentKecamatan}`;
-    }
-    if (countEl) {
-      countEl.textContent = `${filtered.length} Baris`;
+      const rawTitle = String(currentRealTableData.title || 'Tabel Rincian Data');
+      titleEl.textContent = rawTitle.replace(/^(?:Tabel\s*)?[0-9]+(?:\.[0-9]+)*\s*[:.\-–]?\s*/i, '').trim() || rawTitle;
     }
 
     const isCategoryRows = filtered.length > 0 && !db.desaList.some(v =>
@@ -6334,9 +6331,91 @@ window.PresisiEngine = (function() {
 
     const chartTitle = document.getElementById('autoChartBarTitle');
     if (chartTitle) {
-      chartTitle.textContent = isVillageActive 
-        ? `Komparasi: Capaian Desa ${currentDesa} vs Desa se-Kecamatan ${activeKec}` 
-        : `Ranking Seluruh Desa di Kecamatan ${activeKec} (${topic.shortTitle})`;
+      const subSel = document.getElementById('portalPodesSubColSelect');
+      let rincianLabel = (subSel && subSel.selectedIndex >= 0 && subSel.options[subSel.selectedIndex])
+        ? subSel.options[subSel.selectedIndex].textContent.trim()
+        : '';
+      if (!rincianLabel || /^(semua|total|jumlah)$/i.test(rincianLabel)) {
+        rincianLabel = topic.shortTitle || 'Data';
+      }
+      rincianLabel = rincianLabel.replace(/^(jumlah|banyaknya)\s+/i, '');
+      chartTitle.textContent = isVillageActive
+        ? `Komparasi: Capaian Desa ${currentDesa} vs Desa se-Kecamatan ${activeKec}`
+        : `Jumlah ${rincianLabel} di Kecamatan ${activeKec}`;
+    }
+  }
+
+  function renderAutoInterpretasi(rows, activeKec, topic, isVillageActive, activeDesaObj, totalVal) {
+    const bodyEl = document.getElementById('presisiInterpretasiBody');
+    const scopeEl = document.getElementById('interpretasiScopeBadge');
+    if (!bodyEl) return;
+
+    const subSel = document.getElementById('portalPodesSubColSelect');
+    let indicatorName = (subSel && subSel.selectedIndex >= 0 && subSel.options[subSel.selectedIndex])
+      ? subSel.options[subSel.selectedIndex].textContent.trim()
+      : (topic.shortTitle || 'Indikator');
+    if (/^(semua|total|jumlah)$/i.test(indicatorName)) {
+      indicatorName = topic.shortTitle || 'Indikator';
+    }
+    indicatorName = indicatorName.replace(/^(jumlah|banyaknya)\s+/i, '');
+
+    const unit = topic.unit || 'Unit';
+    const fmt = (n) => Number(n || 0).toLocaleString('id-ID');
+    const fmtDec = (n) => Number(n || 0).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const sorted = [...(rows || [])].sort((a, b) => b.val - a.val);
+    const avgVal = sorted.length ? (totalVal / sorted.length) : 0;
+    const topRow = sorted[0] || { nama: '-', val: 0 };
+    const lowRow = sorted[sorted.length - 1] || { nama: '-', val: 0 };
+    const positiveCount = sorted.filter(r => r.val > 0).length;
+
+    if (scopeEl) {
+      scopeEl.textContent = isVillageActive && activeDesaObj ? `${activeDesaObj.nama}` : `Kec. ${activeKec}`;
+    }
+
+    if (isVillageActive && activeDesaObj) {
+      const val = Number(activeDesaObj.val || 0);
+      const sharePct = totalVal > 0 ? ((val / totalVal) * 100).toFixed(1).replace('.', ',') : '0,0';
+      const compareText = val > avgVal
+        ? `Capaian ini berada <strong class="text-emerald-800">di atas rata-rata</strong> Kecamatan ${activeKec} (${fmtDec(avgVal)} ${unit}).`
+        : (val === avgVal
+          ? `Capaian ini <strong class="text-slate-900">setara dengan rata-rata</strong> Kecamatan ${activeKec} (${fmtDec(avgVal)} ${unit}).`
+          : `Capaian ini berada di bawah rata-rata Kecamatan ${activeKec} (${fmtDec(avgVal)} ${unit}).`);
+
+      if (activeDesaObj.rawText) {
+        bodyEl.innerHTML = `
+          <div class="p-3.5 rounded-xl bg-white border border-slate-200/80 space-y-2">
+            <p>Di <strong>${activeDesaObj.nama}</strong> (Kecamatan ${activeKec}), rincian <strong>${indicatorName}</strong> tercatat sebagai <strong class="text-[#3B4D3B]">${activeDesaObj.rawText}</strong>.</p>
+            <p class="text-[11px] text-slate-500">Secara keseluruhan di Kecamatan ${activeKec}, terdapat <strong>${positiveCount} dari ${sorted.length} desa/kelurahan</strong> yang tercatat memiliki/aktif pada indikator ini.</p>
+          </div>`;
+      } else {
+        bodyEl.innerHTML = `
+          <div class="p-3.5 rounded-xl bg-white border border-slate-200/80 space-y-2">
+            <p>Di <strong>${activeDesaObj.nama}</strong> (Kecamatan ${activeKec}), terdapat <strong class="text-[#3B4D3B]">${fmt(val)} ${unit}</strong> pada indikator <strong>${indicatorName}</strong>, atau berkontribusi sebesar <strong>${sharePct}%</strong> dari total ${fmt(totalVal)} ${unit} di Kecamatan ${activeKec}.</p>
+            <p class="text-[11px] text-slate-600">${compareText}</p>
+          </div>`;
+      }
+      return;
+    }
+
+    const isCategory = sorted.length > 0 && sorted[0].isCategory;
+    if (isCategory) {
+      const topShare = totalVal > 0 ? ((topRow.val / totalVal) * 100).toFixed(1).replace('.', ',') : '0,0';
+      bodyEl.innerHTML = `
+        <div class="p-3.5 rounded-xl bg-white border border-slate-200/80 space-y-2">
+          <p>Di <strong>Kecamatan ${activeKec}</strong>, total <strong>${indicatorName}</strong> tercatat sebanyak <strong class="text-[#3B4D3B]">${fmt(totalVal)} ${unit}</strong> pada <strong>${sorted.length} kelompok</strong>.</p>
+          <p class="text-[11px] text-slate-600">Kelompok tertinggi adalah <strong>${topRow.nama}</strong> sebesar <strong>${fmt(topRow.val)} ${unit}</strong> (${topShare}%).</p>
+        </div>`;
+    } else if (totalVal === 0) {
+      bodyEl.innerHTML = `
+        <div class="p-3.5 rounded-xl bg-white border border-slate-200/80 space-y-2">
+          <p>Pada <strong>Kecamatan ${activeKec}</strong>, seluruh <strong>${sorted.length} desa/kelurahan</strong> tercatat bernilai <strong>0 ${unit}</strong> untuk indikator <strong>${indicatorName}</strong>.</p>
+        </div>`;
+    } else {
+      bodyEl.innerHTML = `
+        <div class="p-3.5 rounded-xl bg-white border border-slate-200/80 space-y-2">
+          <p>Di <strong>Kecamatan ${activeKec}</strong>, terdapat total <strong class="text-[#3B4D3B]">${fmt(totalVal)} ${unit}</strong> untuk <strong>${indicatorName}</strong> yang tersebar pada <strong>${positiveCount} dari ${sorted.length} desa/kelurahan</strong> (rata-rata <strong>${fmtDec(avgVal)} ${unit}</strong> per desa).</p>
+          <p class="text-[11px] text-slate-600">Capaian tertinggi berada di <strong>${topRow.nama}</strong> (${fmt(topRow.val)} ${unit}), sedangkan terendah di <strong>${lowRow.nama}</strong> (${fmt(lowRow.val)} ${unit}).</p>
+        </div>`;
     }
   }
 
