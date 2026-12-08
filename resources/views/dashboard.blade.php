@@ -778,13 +778,13 @@
             box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05) !important;
         }
         #headerSpacer {
-            height: 68px;
+            height: 50px;
             width: 100%;
             flex-shrink: 0;
         }
         @media (max-width: 767px) {
             #headerSpacer {
-                height: 108px;
+                height: 90px;
             }
         }
 
@@ -851,7 +851,19 @@
     </header>
 
     <!-- Header Spacer to maintain exact page layout flow with fixed navbar -->
-    <div id="headerSpacer" class="w-full shrink-0 h-[108px] md:h-[68px]"></div>
+    <div id="headerSpacer" class="w-full shrink-0 h-[90px] md:h-[50px]"></div>
+    <script>
+        (function () {
+            function syncHeaderSpacer() {
+                var h = document.getElementById('mainPortalHeader');
+                var s = document.getElementById('headerSpacer');
+                if (h && s) s.style.height = h.offsetHeight + 'px';
+            }
+            syncHeaderSpacer();
+            window.addEventListener('resize', syncHeaderSpacer);
+            document.addEventListener('DOMContentLoaded', syncHeaderSpacer);
+        })();
+    </script>
     <div id="portal-content-top"></div>
 
     <!-- MAIN PAGES CONTAINER (PISAH 5 HALAMAN) -->
@@ -861,7 +873,7 @@
         <!-- HALAMAN 1: BERANDA / OPENING (KPI RIIL 2025 + PETA SVG INTERAKTIF KOLUT) -->
         <!-- ========================================================================= -->
         <section id="portalPage1" class="portal-page {{ $curPage === 1 ? 'active' : '' }} w-full">
-    <section id="heroVideoSection" class="relative w-full min-h-[calc(100vh-64px)] overflow-hidden flex flex-col justify-between select-none bg-slate-950">
+    <section id="heroVideoSection" class="relative w-full min-h-[calc(100vh-50px)] overflow-hidden flex flex-col justify-between select-none bg-slate-950">
         
         <!-- Static Hero Photo (Ending Frame Masjid Agung Kolaka Utara) -->
         <div id="videoParallaxLayer" class="absolute inset-0 w-full h-full overflow-hidden parallax-layer">
@@ -1818,12 +1830,12 @@
                                     <span class="font-extrabold text-slate-900 tabular-nums">: <span id="execPendudukVal">142.692 jiwa</span></span>
                                 </div>
                                 <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white">
-                                    <span class="text-slate-600 font-medium">Jumlah UMKM</span>
-                                    <span class="font-extrabold text-slate-900 tabular-nums">: <span id="execUmkmVal">3.622 unit</span></span>
+                                    <span class="text-slate-600 font-medium">Kepadatan Penduduk</span>
+                                    <span class="font-extrabold text-slate-900 tabular-nums">: <span id="execKepadatanVal">48,8 jiwa/km²</span></span>
                                 </div>
                                 <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white">
                                     <span class="text-slate-600 font-medium">Luas Wilayah</span>
-                                    <span class="font-extrabold text-slate-900 tabular-nums">: <span id="execLuasVal">3.391,6 km²</span></span>
+                                    <span class="font-extrabold text-slate-900 tabular-nums">: <span id="execLuasVal">2.924,5 km²</span></span>
                                 </div>
                             </div>
                         </div>
@@ -1839,9 +1851,23 @@
                                     <i class="bi bi-layers-fill text-[#3B4D3B]"></i>
                                     <div>
                                         <span class="text-[10px] font-bold text-slate-400 uppercase block leading-none">Unit Analisis</span>
-                                        <span id="presisiMapMetricIndicator" class="font-extrabold text-slate-800">Sentra Industri Mikro Kecil (IMK)</span>
+                                        <span id="presisiMapMetricIndicator" class="font-extrabold text-slate-800">Kepadatan Penduduk</span>
                                     </div>
                                 </div>
+
+                                <div id="presisiDensityLegend" class="absolute bottom-3.5 left-3.5 z-[500] bg-white/95 backdrop-blur-md px-3 py-2.5 rounded-xl shadow-md border border-slate-200/80 text-[11px] text-slate-700 pointer-events-auto">
+                                    <div class="font-extrabold text-slate-800 text-[10px] uppercase tracking-wider mb-1.5">Kepadatan (Jiwa/km²)</div>
+                                    <div class="space-y-1">
+                                        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-xs shrink-0 border border-black/10" style="background:#064e3b"></span><span>≥ 300 (Sangat Padat)</span></div>
+                                        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-xs shrink-0 border border-black/10" style="background:#047857"></span><span>150 – 299 (Padat)</span></div>
+                                        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-xs shrink-0 border border-black/10" style="background:#10b981"></span><span>75 – 149 (Cukup Padat)</span></div>
+                                        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-xs shrink-0 border border-black/10" style="background:#34d399"></span><span>35 – 74 (Sedang)</span></div>
+                                        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-xs shrink-0 border border-black/10" style="background:#6ee7b7"></span><span>15 – 34 (Rendah)</span></div>
+                                        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-xs shrink-0 border border-black/10" style="background:#d1fae5"></span><span>&lt; 15 (Sangat Rendah)</span></div>
+                                    </div>
+                                </div>
+
+                                <div id="presisiDensityHoverTooltip" class="hidden absolute z-[650] pointer-events-none bg-white/95 backdrop-blur-md rounded-xl shadow-xl border border-slate-200/90 px-3.5 py-2.5 text-xs text-slate-800 min-w-[205px] max-w-[250px] transition-opacity duration-75"></div>
 
                                 <button type="button" onclick="window.PresisiEngine.resetMapView()" class="absolute top-3.5 right-3.5 z-[500] w-9 h-9 rounded-xl bg-white/95 hover:bg-white shadow-md border border-slate-200/80 text-slate-700 flex items-center justify-center transition cursor-pointer" title="Reset Sudut Peta">
                                     <i class="bi bi-compass text-base"></i>
@@ -3687,13 +3713,13 @@
         </div>
     </footer>
 
-    <!-- FLOATING SI-MADAN AI BUTTON -->
-    <button onclick="window.togglePusatBantuan()" id="btnFloatingHelp" title="SI-MADAN — Sistem Informasi &amp; Asisten Madani" class="fixed bottom-6 right-6 z-[9990] bg-[#3B4D3B] hover:bg-[#566B53] text-white pl-3 pr-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 font-bold text-xs transition-all hover:scale-105 cursor-pointer">
-        <img src="/images/ai_mascot_bps.png" alt="SI-MADAN" class="w-6 h-6 object-contain">
-        <span>SI-MADAN</span>
+    <!-- FLOATING NALADANI AI BUTTON -->
+    <button onclick="window.togglePusatBantuan()" id="btnFloatingHelp" title="Naladani — Asisten Data &amp; Informasi Desa Madani" class="fixed bottom-6 right-6 z-[9990] bg-[#3B4D3B] hover:bg-[#566B53] text-white pl-3 pr-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 font-bold text-xs transition-all hover:scale-105 cursor-pointer">
+        <img src="/images/ai_mascot_bps.png" alt="Naladani" class="w-6 h-6 object-contain">
+        <span>Tanya Naladani</span>
     </button>
 
-    <!-- MODAL SI-MADAN (DOCKED DI ATAS TOMBOL DENGAN GENIE TRANSITION) -->
+    <!-- MODAL NALADANI (DOCKED DI ATAS TOMBOL DENGAN GENIE TRANSITION) -->
     <style>
         .simadan-genie-panel {
             transform-origin: calc(100% - 36px) calc(100% + 26px);
@@ -3718,8 +3744,8 @@
                 <div class="flex items-center gap-3">
                     <img src="/images/ai_mascot_bps.png" alt="Logo AI Desa Madani" class="w-11 h-11 object-contain shrink-0">
                     <div>
-                        <h3 class="font-extrabold text-sm sm:text-base leading-tight tracking-tight">SI-MADAN</h3>
-                        <p class="text-[11px] text-emerald-100/85">Sistem Informasi &amp; Asisten Madani</p>
+                        <h3 class="font-extrabold text-sm sm:text-base leading-tight tracking-tight">Naladani</h3>
+                        <p class="text-[11px] text-emerald-100/85">Asisten Data &amp; Informasi Desa Madani</p>
                     </div>
                 </div>
                 <button type="button" onclick="window.togglePusatBantuan()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer" aria-label="Tutup Pusat Bantuan">
@@ -3752,7 +3778,7 @@
                     <div class="flex items-start gap-2.5">
                         <img src="/images/ai_mascot_bps.png" alt="AI" class="w-8 h-8 object-contain shrink-0 mt-0.5">
                         <div class="bg-white border border-slate-200/90 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-slate-700 shadow-2xs max-w-[88%] leading-relaxed">
-                            Halo! Saya <strong>SI-MADAN</strong> (Sistem Informasi &amp; Asisten Madani) Kabupaten Kolaka Utara. Tanyakan apa saja tentang data <strong>12 sektor PODES 2025</strong> (penduduk, pendidikan, kesehatan, ekonomi, infrastruktur, bencana, dusun, luas wilayah) atau panduan <strong>DESCAN</strong>.
+                            Halo! Saya <strong>Naladani</strong> (Asisten Data &amp; Informasi Desa Madani) Kabupaten Kolaka Utara. Tanyakan apa saja tentang data <strong>12 sektor PODES 2025</strong> (penduduk, pendidikan, kesehatan, ekonomi, infrastruktur, bencana, dusun, luas wilayah) atau panduan <strong>DESCAN</strong>.
                         </div>
                     </div>
                 </div>

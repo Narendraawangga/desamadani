@@ -275,7 +275,7 @@ class PusatBantuanAiService
         $model = (string) config('services.gemini.model', 'gemini-3.5-flash-lite');
         $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
 
-        $prompt = "Anda adalah SI-MADAN (Sistem Informasi & Asisten Madani), asisten AI resmi Portal Desa Madani Kabupaten Kolaka Utara.\n"
+        $prompt = "Anda adalah Naladani (Asisten Data & Informasi Desa Madani), asisten AI resmi Portal Desa Madani Kabupaten Kolaka Utara.\n"
             . "Aturan wajib:\n"
             . "1. Jawab HANYA berdasarkan FAKTA DATA RESMI di bawah ini. Jangan pernah mengarang angka atau nama desa.\n"
             . "2. Gunakan Bahasa Indonesia yang ramah, ringkas, jelas, dan mudah dibaca.\n"
@@ -324,7 +324,7 @@ class PusatBantuanAiService
                     'messages' => [
                         [
                             'role' => 'system',
-                            'content' => 'Anda adalah SI-MADAN (Sistem Informasi & Asisten Madani), asisten AI resmi Portal Desa Madani Kabupaten Kolaka Utara. Jawab ringkas dalam Bahasa Indonesia HANYA berdasarkan FAKTA DATA RESMI yang diberikan.',
+                            'content' => 'Anda adalah Naladani (Asisten Data & Informasi Desa Madani), asisten AI resmi Portal Desa Madani Kabupaten Kolaka Utara. Jawab ringkas dalam Bahasa Indonesia HANYA berdasarkan FAKTA DATA RESMI yang diberikan.',
                         ],
                         [
                             'role' => 'user',
