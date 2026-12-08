@@ -1046,7 +1046,7 @@
                         </div>
                     </section>
 
-                    <section id="profilAboutSplitSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16">
+                    <section id="profilAboutSplitSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
                         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                             <div class="lg:col-span-6 space-y-4">
                                 <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#1b4332]">
@@ -1059,325 +1059,96 @@
                                 <p id="profilAboutDesc" class="text-sm text-slate-600 leading-relaxed">
                                     Informasi menyeluruh mengenai karakteristik geografis, potensi ekonomi masyarakat, serta tata kelola statistik sektoral terintegrasi Kabupaten Kolaka Utara.
                                 </p>
-                                <div class="pt-1 flex flex-wrap items-center gap-3">
-                                    <button type="button" onclick="scrollToProfilSection('profilSectionStatistik')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1b4332] hover:bg-[#132a1e] text-white text-xs font-bold shadow-sm transition cursor-pointer">
-                                        <span>Lihat Data &amp; Grafik</span>
-                                        <i class="bi bi-arrow-right-circle-fill text-amber-400"></i>
-                                    </button>
-                                    <button type="button" onclick="toggleDcSidebar()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold transition cursor-pointer">
-                                        <i class="bi bi-layout-sidebar text-[#1b4332]"></i>
-                                        <span>Semua Menu Pembinaan</span>
-                                    </button>
-                                </div>
+
                             </div>
-                            <div class="lg:col-span-6">
-                                <div class="relative rounded-3xl overflow-hidden shadow-lg border border-slate-200 h-64 sm:h-72 bg-[#132a1e]">
-                                    <img id="profilAboutImg" src="/images/desa/malamala.jpg" alt="Foto Wilayah Desa" class="w-full h-full object-cover">
-                                    <div class="absolute inset-0 bg-gradient-to-t from-[#0b1f16]/90 via-transparent to-transparent"></div>
-                                    <div class="absolute bottom-4 left-4 right-4 grid grid-cols-3 gap-2 rounded-2xl bg-[#0b1f16]/80 backdrop-blur-md border border-white/15 p-3.5 text-white text-center">
-                                        <div>
-                                            <span id="profilAboutStatDusun" class="block text-lg sm:text-xl font-black text-amber-400 tabular-nums">3</span>
-                                            <span class="text-[11px] text-emerald-100/85 font-medium">Dusun Aktif</span>
+                            <div class="lg:col-span-6 space-y-3.5">
+                                <!-- Foto Pimpinan: Bupati, Wakil Bupati & Kepala Desa -->
+                                <div class="grid grid-cols-3 gap-3 sm:gap-4">
+                                    <!-- 1. Bupati -->
+                                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                                        <div class="aspect-[3/4] bg-slate-100 relative overflow-hidden flex items-center justify-center">
+                                            <img id="profilLeaderBupatiImg" src="" alt="Foto Bupati" class="hidden w-full h-full object-cover object-top">
+                                            <div id="profilLeaderBupatiPlaceholder" class="flex flex-col items-center justify-center text-slate-400 p-3 text-center">
+                                                <i class="bi bi-person-badge text-3xl text-slate-300"></i>
+                                                <span class="text-[10px] font-semibold mt-1.5 leading-tight">Foto Bupati</span>
+                                            </div>
                                         </div>
-                                        <div class="border-x border-white/15">
-                                            <span id="profilAboutStatRt" class="block text-lg sm:text-xl font-black text-white tabular-nums">8</span>
-                                            <span class="text-[11px] text-emerald-100/85 font-medium">Lingkungan RT</span>
+                                        <div class="p-2.5 text-center border-t border-slate-100 bg-white">
+                                            <div id="profilLeaderBupatiName" class="text-xs font-bold text-slate-900 truncate">Bupati Kolaka Utara</div>
+                                            <div class="text-[10px] font-semibold text-[#1b4332] mt-0.5 truncate">Bupati</div>
                                         </div>
-                                        <div>
-                                            <span id="profilAboutStatIkm" class="block text-lg sm:text-xl font-black text-emerald-300 tabular-nums">100%</span>
-                                            <span class="text-[11px] text-emerald-100/85 font-medium">Status DESCAN</span>
+                                    </div>
+
+                                    <!-- 2. Wakil Bupati -->
+                                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                                        <div class="aspect-[3/4] bg-slate-100 relative overflow-hidden flex items-center justify-center">
+                                            <img id="profilLeaderWabupImg" src="" alt="Foto Wakil Bupati" class="hidden w-full h-full object-cover object-top">
+                                            <div id="profilLeaderWabupPlaceholder" class="flex flex-col items-center justify-center text-slate-400 p-3 text-center">
+                                                <i class="bi bi-person-badge text-3xl text-slate-300"></i>
+                                                <span class="text-[10px] font-semibold mt-1.5 leading-tight">Foto Wakil Bupati</span>
+                                            </div>
+                                        </div>
+                                        <div class="p-2.5 text-center border-t border-slate-100 bg-white">
+                                            <div id="profilLeaderWabupName" class="text-xs font-bold text-slate-900 truncate">Wakil Bupati</div>
+                                            <div class="text-[10px] font-semibold text-[#1b4332] mt-0.5 truncate">Wakil Bupati</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- 3. Kepala Desa -->
+                                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                                        <div class="aspect-[3/4] bg-slate-100 relative overflow-hidden flex items-center justify-center">
+                                            <img id="profilLeaderKadesImg" src="" alt="Foto Kepala Desa" class="hidden w-full h-full object-cover object-top">
+                                            <div id="profilLeaderKadesPlaceholder" class="flex flex-col items-center justify-center text-slate-400 p-3 text-center">
+                                                <i class="bi bi-person-circle text-3xl text-slate-300"></i>
+                                                <span class="text-[10px] font-semibold mt-1.5 leading-tight">Foto Kepala Desa</span>
+                                            </div>
+                                        </div>
+                                        <div class="p-2.5 text-center border-t border-slate-100 bg-white">
+                                            <div id="profilLeaderKadesName" class="text-xs font-bold text-slate-900 truncate">Kepala Desa</div>
+                                            <div id="profilLeaderKadesRole" class="text-[10px] font-semibold text-amber-700 mt-0.5 truncate">Kepala Desa</div>
                                         </div>
                                     </div>
                                 </div>
+
                             </div>
                         </div>
                     </section>
 
-                    <!-- ========================================================= -->
-                    <!-- B. SECTION 2: DESTINASI & KEUNGGULAN DESA                 -->
-                    <!-- ========================================================= -->
-                    <section id="profilSectionPotensi" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 space-y-12">
-                        <!-- Section Header & Navigation Filter Tabs -->
-                        <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 border-b border-slate-200/80 pb-6">
-                            <div class="space-y-1.5">
-                                <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#1b4332]">
-                                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                                    <span>Potensi &amp; Pesona Wilayah</span>
-                                </span>
-                                <h2 id="profilSectionPotensiHeading" class="font-sans text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                                    Destinasi &amp; Keunggulan Desa
-                                </h2>
-                            </div>
 
-                            <!-- Interactive Category Tabs -->
-                            <div class="flex flex-wrap items-center gap-2">
-                                <button type="button" onclick="filterProfilPotensiTab('all')" data-potensi-tab="all" class="potensi-tab-btn px-4 py-2 rounded-full text-xs font-bold bg-[#1b4332] text-white shadow-xs transition cursor-pointer">
-                                    Semua
-                                </button>
-                                <button type="button" id="btnPotensiTabDestinasi" onclick="filterProfilPotensiTab('destinasi')" data-potensi-tab="destinasi" class="potensi-tab-btn px-4 py-2 rounded-full text-xs font-bold bg-white hover:bg-emerald-50 text-slate-700 border border-slate-200 transition cursor-pointer">
-                                    Destinasi Wisata
-                                </button>
-                                <button type="button" onclick="filterProfilPotensiTab('keunggulan')" data-potensi-tab="keunggulan" class="potensi-tab-btn px-4 py-2 rounded-full text-xs font-bold bg-white hover:bg-emerald-50 text-slate-700 border border-slate-200 transition cursor-pointer">
-                                    Keunggulan Desa
-                                </button>
-                                <button type="button" onclick="filterProfilPotensiTab('umkm')" data-potensi-tab="umkm" class="potensi-tab-btn px-4 py-2 rounded-full text-xs font-bold bg-white hover:bg-emerald-50 text-slate-700 border border-slate-200 transition cursor-pointer">
-                                    Potensi UMKM
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- 1. DESTINASI WISATA & IKON DESA (IMAGE CARDS) -->
-                        <div id="profilBlockDestinasi" class="space-y-5">
-                            <div class="flex items-center justify-between gap-2">
-                                <div class="flex items-center gap-2">
-                                    <i class="bi bi-compass-fill text-[#1b4332] text-lg"></i>
-                                    <h3 class="font-sans text-lg sm:text-xl font-bold text-slate-900">Destinasi Wisata &amp; Ikon Desa</h3>
+                    <!-- Lokasi Kantor Desa (Leaflet Map) -->
+                    <section id="profilOfficeMapSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-24">
+                        <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+                            <div class="px-5 sm:px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="flex items-start sm:items-center gap-3">
+                                    <div class="w-10 h-10 rounded-2xl bg-[#E8F5E9] text-[#1b4332] flex items-center justify-center text-lg shrink-0">
+                                        <i class="bi bi-geo-alt-fill"></i>
+                                    </div>
+                                    <div>
+                                        <h3 id="profilOfficeMapHeading" class="font-sans text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
+                                            Titik Lokasi Kantor Desa Kamisi
+                                        </h3>
+                                        <p id="profilOfficeMapAddress" class="text-xs text-slate-500 mt-0.5">
+                                            Kecamatan Kodeoha, Kabupaten Kolaka Utara, Sulawesi Tenggara
+                                        </p>
+                                    </div>
                                 </div>
-                                <span class="text-xs font-medium text-slate-500 hidden sm:inline">Klik kartu untuk melihat detail destinasi</span>
-                            </div>
-                            <div id="profilDestinasiCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6"></div>
-                        </div>
-
-                        <!-- 2. KEUNGGULAN DESA (4 ICON CARDS) -->
-                        <div id="profilBlockKeunggulan" class="space-y-5">
-                            <div class="flex items-center gap-2">
-                                <i class="bi bi-stars text-amber-500 text-lg"></i>
-                                <h3 class="font-sans text-lg sm:text-xl font-bold text-slate-900">Keunggulan Utama Desa</h3>
-                            </div>
-                            <div id="profilKeunggulanCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
-                        </div>
-
-                        <!-- 3. POTENSI EKONOMI / UMKM -->
-                        <div id="profilBlockUmkm" class="space-y-5">
-                            <div class="flex items-center gap-2">
-                                <i class="bi bi-shop-window text-emerald-700 text-lg"></i>
-                                <h3 class="font-sans text-lg sm:text-xl font-bold text-slate-900">Potensi Ekonomi &amp; UMKM</h3>
-                            </div>
-                            <div id="profilUmkmCards" class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6"></div>
-                        </div>
-                    </section>
-
-                    <!-- ========================================================= -->
-                    <!-- B2. ALUR PEMBINAAN DESA CANTIK (01 - 04)                  -->
-                    <!-- ========================================================= -->
-                    <section id="profilAlurPembinaanSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14 sm:pb-16 space-y-6">
-                        <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
-                            <div class="space-y-1">
-                                <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#1b4332]">
-                                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                                    <span id="profilPembinaanTagline">Tahapan Program</span>
-                                </span>
-                                <h2 id="profilPembinaanHeading" class="font-sans text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                                    Alur Pembinaan &amp; Satu Data Desa
-                                </h2>
-                            </div>
-                            <p id="profilPembinaanSubtext" class="text-xs text-slate-500 max-w-md">Klik salah satu tahapan untuk membuka modul pembinaan melalui portal atau sidebar menu.</p>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-                            <button type="button" onclick="switchNavMenu('pretest')" class="text-left bg-white rounded-2xl p-5 border border-slate-200/90 hover:border-[#1b4332] hover:shadow-md transition space-y-2.5 cursor-pointer group">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-xs font-black text-slate-400 group-hover:text-[#1b4332]">01</span>
-                                    <span class="w-8 h-8 rounded-xl bg-[#E8F5E9] text-[#1b4332] flex items-center justify-center"><i class="bi bi-clipboard2-check-fill"></i></span>
-                                </div>
-                                <h3 id="profilPembinaanTitle0" class="font-bold text-slate-900 text-sm">Pre-test Agen</h3>
-                                <p id="profilPembinaanDesc0" class="text-xs text-slate-500 leading-relaxed">Pemetaan pemahaman awal aparatur dan agen statistik desa.</p>
-                            </button>
-                            <button type="button" onclick="switchNavMenu('video')" class="text-left bg-white rounded-2xl p-5 border border-slate-200/90 hover:border-[#1b4332] hover:shadow-md transition space-y-2.5 cursor-pointer group">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-xs font-black text-slate-400 group-hover:text-[#1b4332]">02</span>
-                                    <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="bi bi-camera-video-fill"></i></span>
-                                </div>
-                                <h3 id="profilPembinaanTitle1" class="font-bold text-slate-900 text-sm">Video Mikrolearning</h3>
-                                <p id="profilPembinaanDesc1" class="text-xs text-slate-500 leading-relaxed">Pembelajaran materi statistik sektoral &amp; pengisian PODES.</p>
-                            </button>
-                            <button type="button" onclick="switchNavMenu('posttest')" class="text-left bg-white rounded-2xl p-5 border border-slate-200/90 hover:border-[#1b4332] hover:shadow-md transition space-y-2.5 cursor-pointer group">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-xs font-black text-slate-400 group-hover:text-[#1b4332]">03</span>
-                                    <span class="w-8 h-8 rounded-xl bg-[#E8F5E9] text-[#1b4332] flex items-center justify-center"><i class="bi bi-award-fill"></i></span>
-                                </div>
-                                <h3 id="profilPembinaanTitle2" class="font-bold text-slate-900 text-sm">Post-test &amp; Sertifikat</h3>
-                                <p id="profilPembinaanDesc2" class="text-xs text-slate-500 leading-relaxed">Evaluasi kelulusan agen statistik desa binaan BPS.</p>
-                            </button>
-                            <button type="button" onclick="switchNavMenu('output')" class="text-left bg-white rounded-2xl p-5 border border-slate-200/90 hover:border-[#1b4332] hover:shadow-md transition space-y-2.5 cursor-pointer group">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-xs font-black text-slate-400 group-hover:text-[#1b4332]">04</span>
-                                    <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="bi bi-folder-check"></i></span>
-                                </div>
-                                <h3 id="profilPembinaanTitle3" class="font-bold text-slate-900 text-sm">Publikasi &amp; Output</h3>
-                                <p id="profilPembinaanDesc3" class="text-xs text-slate-500 leading-relaxed">Akses monografi desa, tabel sektoral, BRS, dan leaflet resmi.</p>
-                            </button>
-                        </div>
-                    </section>
-
-                    <!-- ========================================================= -->
-                    <!-- C. SECTION 3: DATA UTAMA DESA (KPI + CHART.JS CHARTS)     -->
-                    <!-- ========================================================= -->
-                    <section id="profilSectionStatistik" class="w-full bg-white py-14 sm:py-20 border-t border-slate-200/80">
-                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-                            <!-- Section Title -->
-                            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-                                <div class="space-y-1.5">
-                                    <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#1b4332]">
-                                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                                        <span>Dashboard Statistik Desa</span>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span id="profilOfficeMapCoords" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-[11px] font-mono font-semibold border border-slate-200">
+                                        -3.4110, 121.0030
                                     </span>
-                                    <h2 class="font-sans text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                                        Data Utama &amp; Demografi Desa
-                                    </h2>
-                                </div>
-                                <button type="button" onclick="switchNavMenu('podes')" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#E8F5E9] hover:bg-emerald-100 text-[#1b4332] text-xs font-bold transition cursor-pointer self-start md:self-auto">
-                                    <i class="bi bi-table"></i>
-                                    <span>Buka Spreadsheet PODES</span>
-                                </button>
-                            </div>
-
-                            <!-- 4 KPI Stat Cards -->
-                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                                <!-- 1. Total Penduduk -->
-                                <div class="bg-[#F8FAF9] rounded-2xl p-6 border border-slate-200/80 hover:border-emerald-400 hover:shadow-md transition-all group">
-                                    <div class="flex items-center justify-between">
-                                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Penduduk</span>
-                                        <span class="w-10 h-10 rounded-xl bg-[#E8F5E9] text-[#1b4332] flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
-                                            <i class="bi bi-people-fill"></i>
-                                        </span>
-                                    </div>
-                                    <div class="mt-4 flex items-baseline gap-1.5">
-                                        <span id="statProfilPenduduk" class="text-3xl sm:text-4xl font-extrabold text-slate-900 tabular-nums">1.272</span>
-                                        <span class="text-xs font-bold text-slate-500">Jiwa</span>
-                                    </div>
-                                    <p class="text-[11px] text-emerald-700 font-medium mt-1.5">Penduduk terdata aktif</p>
-                                </div>
-
-                                <!-- 2. Jumlah Kepala Keluarga (KK) -->
-                                <div class="bg-[#F8FAF9] rounded-2xl p-6 border border-slate-200/80 hover:border-amber-400 hover:shadow-md transition-all group">
-                                    <div class="flex items-center justify-between">
-                                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Kepala Keluarga</span>
-                                        <span class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
-                                            <i class="bi bi-houses-fill"></i>
-                                        </span>
-                                    </div>
-                                    <div class="mt-4 flex items-baseline gap-1.5">
-                                        <span id="statProfilKk" class="text-3xl sm:text-4xl font-extrabold text-slate-900 tabular-nums">318</span>
-                                        <span class="text-xs font-bold text-slate-500">KK</span>
-                                    </div>
-                                    <p class="text-[11px] text-amber-700 font-medium mt-1.5">Keluarga bermukim resmi</p>
-                                </div>
-
-                                <!-- 3. Luas Wilayah -->
-                                <div class="bg-[#F8FAF9] rounded-2xl p-6 border border-slate-200/80 hover:border-emerald-400 hover:shadow-md transition-all group">
-                                    <div class="flex items-center justify-between">
-                                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Luas Wilayah</span>
-                                        <span class="w-10 h-10 rounded-xl bg-[#E8F5E9] text-[#1b4332] flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
-                                            <i class="bi bi-aspect-ratio-fill"></i>
-                                        </span>
-                                    </div>
-                                    <div class="mt-4 flex items-baseline gap-1.5">
-                                        <span id="statProfilLuas" class="text-3xl sm:text-4xl font-extrabold text-slate-900 tabular-nums">12,40</span>
-                                        <span class="text-xs font-bold text-slate-500">km²</span>
-                                    </div>
-                                    <p id="statProfilTopografiSub" class="text-[11px] text-slate-500 font-medium mt-1.5 truncate">Wilayah administratif desa</p>
-                                </div>
-
-                                <!-- 4. Jumlah Dusun / RT / RW -->
-                                <div class="bg-[#F8FAF9] rounded-2xl p-6 border border-slate-200/80 hover:border-emerald-400 hover:shadow-md transition-all group">
-                                    <div class="flex items-center justify-between">
-                                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Dusun / RT / RW</span>
-                                        <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
-                                            <i class="bi bi-diagram-3-fill"></i>
-                                        </span>
-                                    </div>
-                                    <div class="mt-4 flex items-baseline gap-1.5">
-                                        <span id="statProfilWilayah" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">3 Dusun / 8 RT</span>
-                                    </div>
-                                    <p class="text-[11px] text-slate-500 font-medium mt-1.5">Satuan Lingkungan Setempat</p>
+                                    <a id="profilOfficeMapGmapsLink" href="https://www.google.com/maps?q=-3.411,121.003" target="_blank" rel="noopener"
+                                        class="px-3.5 py-1.5 rounded-xl bg-[#1b4332] hover:bg-[#132a1e] text-white text-xs font-bold transition inline-flex items-center gap-1.5 text-decoration-none">
+                                        <i class="bi bi-map-fill"></i><span>Buka Google Maps</span>
+                                    </a>
                                 </div>
                             </div>
-
-                            <!-- 2 Interactive Chart.js Visualizations -->
-                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
-                                <!-- Chart 1: Donut Chart (Kelompok Usia / Jenis Kelamin) -->
-                                <div class="bg-[#F8FAF9] rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-2xs flex flex-col justify-between space-y-5">
-                                    <div class="flex flex-wrap items-center justify-between gap-3">
-                                        <div>
-                                            <h3 class="font-sans text-base sm:text-lg font-bold text-slate-900">Komposisi Penduduk</h3>
-                                            <p class="text-xs text-slate-500" id="profilChart1Subtitle">Distribusi berdasarkan kelompok usia</p>
-                                        </div>
-                                        <div class="inline-flex rounded-full bg-white p-1 border border-slate-200 text-[11px] font-bold">
-                                            <button type="button" onclick="switchProfilDonutMode('usia')" id="btnChart1Usia" class="px-3 py-1 rounded-full bg-[#1b4332] text-white transition cursor-pointer">Kelompok Usia</button>
-                                            <button type="button" onclick="switchProfilDonutMode('gender')" id="btnChart1Gender" class="px-3 py-1 rounded-full text-slate-600 hover:text-slate-900 transition cursor-pointer">Jenis Kelamin</button>
-                                        </div>
-                                    </div>
-                                    <div class="relative h-64 sm:h-72 w-full flex items-center justify-center">
-                                        <canvas id="profilGenderAgeDonutCanvas"></canvas>
-                                    </div>
-                                </div>
-
-                                <!-- Chart 2: Bar Chart (Mata Pencaharian / Tingkat Pendidikan) -->
-                                <div class="bg-[#F8FAF9] rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-2xs flex flex-col justify-between space-y-5">
-                                    <div class="flex flex-wrap items-center justify-between gap-3">
-                                        <div>
-                                            <h3 class="font-sans text-base sm:text-lg font-bold text-slate-900">Mata Pencaharian &amp; Pendidikan</h3>
-                                            <p class="text-xs text-slate-500" id="profilChart2Subtitle">Persentase struktur mata pencaharian utama warga</p>
-                                        </div>
-                                        <div class="inline-flex rounded-full bg-white p-1 border border-slate-200 text-[11px] font-bold">
-                                            <button type="button" onclick="switchProfilBarMode('pekerjaan')" id="btnChart2Pekerjaan" class="px-3 py-1 rounded-full bg-[#1b4332] text-white transition cursor-pointer">Pekerjaan</button>
-                                            <button type="button" onclick="switchProfilBarMode('pendidikan')" id="btnChart2Pendidikan" class="px-3 py-1 rounded-full text-slate-600 hover:text-slate-900 transition cursor-pointer">Pendidikan</button>
-                                        </div>
-                                    </div>
-                                    <div class="relative h-64 sm:h-72 w-full">
-                                        <canvas id="profilJobEduBarCanvas"></canvas>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Data Source Note -->
-                            <div class="pt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 border-t border-slate-100">
-                                <span class="italic">Sumber: Data Profil Desa Tahun 2026 • Terintegrasi PODES &amp; Satu Data BPS Kabupaten Kolaka Utara</span>
-                                <button type="button" onclick="scrollToProfilSection('profilSectionHero')" class="font-bold text-[#1b4332] hover:underline cursor-pointer">
-                                    Kembali ke Atas &uarr;
-                                </button>
-                            </div>
-                        </div>
-                    </section>
-
-                    <!-- ========================================================= -->
-                    <!-- D. FOOTER                                                 -->
-                    <!-- ========================================================= -->
-                    <!-- VIDEO PROFIL DESA (DARI ADMIN) -->
-                    <section id="publicProfileVideoSection" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
-                        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-4">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <div>
-                                    <span class="text-[11px] font-bold uppercase tracking-widest text-[#1b4332]">Dokumentasi Video</span>
-                                    <h3 id="publicProfileVideoTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">Video Profil Desa</h3>
-                                </div>
-                            </div>
-                            <div id="publicProfileVideoPlayerMount" class="w-full aspect-video rounded-2xl overflow-hidden bg-slate-950 border border-slate-200"></div>
-                        </div>
-                    </section>
-
-                    <!-- BANNER CTA BAWAH (OUTPUT & BUKU PEDOMAN) -->
-                    <section id="profilBottomCtaBanner" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
-                        <div class="relative rounded-3xl overflow-hidden bg-[#132a1e] text-white p-6 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-xl">
-                            <img id="profilBottomCtaImg" src="/images/desa/malamala.jpg" alt="Banner Output Desa" class="absolute inset-0 w-full h-full object-cover opacity-25">
-                            <div class="absolute inset-0 bg-gradient-to-r from-[#0b1f16]/95 via-[#132a1e]/85 to-[#1b4332]/75"></div>
-                            <div class="relative z-10 max-w-xl space-y-2">
-                                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-amber-300">
-                                    <i class="bi bi-journal-bookmark-fill"></i>
-                                    <span id="profilBottomCtaTagline">Satu Data Desa Cantik</span>
-                                </span>
-                                <h3 id="profilBottomCtaTitle" class="font-sans text-xl sm:text-2xl font-extrabold leading-snug">Siap Mengakses Monografi &amp; Output Statistik Desa?</h3>
-                                <p id="profilBottomCtaDesc" class="text-xs sm:text-sm text-emerald-100/85">Unduh dokumen monografi, tabel statistik sektoral, publikasi makro, dan buku pedoman desa binaan.</p>
-                            </div>
-                            <div class="relative z-10 flex flex-wrap items-center gap-3 shrink-0">
-                                <button type="button" onclick="switchNavMenu('produk', 'publikasi')" class="px-5 py-3 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg transition cursor-pointer inline-flex items-center gap-2">
-                                    <span>Buka Produk Desa</span>
-                                    <i class="bi bi-arrow-right"></i>
-                                </button>
-                                <button type="button" onclick="toggleDcSidebar()" class="px-5 py-3 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-xs sm:text-sm transition cursor-pointer">
-                                    Buka Sidebar
-                                </button>
-                            </div>
+                            <iframe id="profilOfficeLeafletMap"
+                                src="https://maps.google.com/maps?q=-3.411,121.003&hl=id&z=16&output=embed"
+                                class="w-full h-72 sm:h-80 border-0 bg-slate-100 block"
+                                loading="lazy"
+                                referrerpolicy="no-referrer-when-downgrade"
+                                allowfullscreen
+                                title="Peta Lokasi Kantor Desa"></iframe>
                         </div>
                     </section>
 
@@ -2352,79 +2123,50 @@
                         </div>
 
                         <!-- PANEL 1: PUBLIKASI -->
-                        <div id="publicProdukPanel-publikasi" class="space-y-6">
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs">
-                                <div class="text-xs text-slate-600">
-                                    Menampilkan dokumen <strong class="text-slate-900">Publikasi</strong> yang diunggah oleh <strong class="text-[#1b4332]">Master Admin BPS</strong> dan <strong class="text-amber-700">Admin Desa</strong>.
-                                </div>
-                                <div class="flex flex-wrap items-center gap-1.5" id="pubProdukFilterGroup-publikasi">
-                                    <button type="button" data-filter="all" onclick="setPublicProdukSourceFilter('publikasi', 'all')" class="pub-source-pill px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#1b4332] text-white transition cursor-pointer">Semua</button>
-                                    <button type="button" data-filter="admin_bps" onclick="setPublicProdukSourceFilter('publikasi', 'admin_bps')" class="pub-source-pill px-3 py-1.5 rounded-full text-[11px] font-bold bg-slate-100 hover:bg-emerald-50 text-slate-700 transition cursor-pointer">Master Admin BPS</button>
-                                    <button type="button" data-filter="operator_desa" onclick="setPublicProdukSourceFilter('publikasi', 'operator_desa')" class="pub-source-pill px-3 py-1.5 rounded-full text-[11px] font-bold bg-slate-100 hover:bg-amber-50 text-slate-700 transition cursor-pointer">Admin Desa</button>
+                        <div id="publicProdukPanel-publikasi" class="space-y-5">
+                            <!-- Menu Filter Publikasi -->
+                            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs">
+                                <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                                    <div class="md:col-span-5 relative">
+                                        <i class="bi bi-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                                        <input type="text" id="pubPublikasiSearchInput" oninput="renderPublicProdukViews()"
+                                            placeholder="Cari judul atau ringkasan publikasi..."
+                                            class="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-[#1b4332] focus:outline-none text-xs text-slate-800 transition">
+                                    </div>
+                                    <div class="md:col-span-3">
+                                        <select id="pubPublikasiCatFilter" onchange="renderPublicProdukViews()"
+                                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-[#1b4332] focus:outline-none text-xs font-semibold text-slate-700 transition cursor-pointer">
+                                            <option value="all">Semua Kategori</option>
+                                        </select>
+                                    </div>
+                                    <div class="md:col-span-2">
+                                        <select id="pubPublikasiYearFilter" onchange="renderPublicProdukViews()"
+                                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-[#1b4332] focus:outline-none text-xs font-semibold text-slate-700 transition cursor-pointer">
+                                            <option value="all">Semua Tahun</option>
+                                        </select>
+                                    </div>
+                                    <div class="md:col-span-2">
+                                        <button type="button" onclick="resetPublicPublikasiFilters()"
+                                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer inline-flex items-center justify-center gap-1.5">
+                                            <i class="bi bi-arrow-counterclockwise"></i><span>Reset</span>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
-                            <div id="publicProdukPublikasiCustomGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6 empty:hidden"></div>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <!-- 1. Monografi Desa -->
-                                <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs hover:shadow-md transition flex flex-col justify-between">
-                                    <div>
-                                        <div class="flex items-start justify-between gap-3 mb-4">
-                                            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl shadow-inner shrink-0">
-                                                <i class="bi bi-journal-bookmark-fill"></i>
-                                            </div>
-                                            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 text-[11px] font-black border border-emerald-200">
-                                                PODES 2025/2026
-                                            </span>
-                                        </div>
-                                        <h3 id="outputDocTitleMonografi" class="text-lg font-black text-slate-900 leading-snug">
-                                            Monografi Desa Kamisi
-                                        </h3>
-                                        <p class="text-xs text-slate-500 mt-2 leading-relaxed">
-                                            Buku komprehensif monografi statistik sektoral desa mencakup batas geografis, dinamika demografi, profil komoditas unggulan, serta infrastruktur dan kesejahteraan sosial.
-                                        </p>
-                                    </div>
-                                    <div class="pt-5 mt-5 border-t border-slate-100 grid grid-cols-2 gap-2.5">
-                                        <button type="button" onclick="openPublikasiDocModal('monografi')" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer">
-                                            <i class="bi bi-eye-fill text-emerald-600"></i>
-                                            <span>Buka Dokumen</span>
-                                        </button>
-                                        <button type="button" onclick="downloadOutputDoc('monografi')" class="w-full py-2.5 px-3 rounded-xl bg-[#1b4332] hover:bg-[#132a1e] text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">
-                                            <i class="bi bi-download"></i>
-                                            <span>Download</span>
-                                        </button>
-                                    </div>
-                                </div>
 
-                                <!-- 2. Publikasi Statistik Makro -->
-                                <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs hover:shadow-md transition flex flex-col justify-between">
-                                    <div>
-                                        <div class="flex items-start justify-between gap-3 mb-4">
-                                            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl shadow-inner shrink-0">
-                                                <i class="bi bi-bar-chart-line-fill"></i>
-                                            </div>
-                                            <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 text-[11px] font-black border border-amber-200">
-                                                BRS &amp; Indikator Makro
-                                            </span>
-                                        </div>
-                                        <h3 id="outputDocTitleStatistik" class="text-lg font-black text-slate-900 leading-snug">
-                                            Publikasi Statistik &amp; Indikator Makro Desa Kamisi
-                                        </h3>
-                                        <p class="text-xs text-slate-500 mt-2 leading-relaxed">
-                                            Publikasi ringkas analisis perkembangan indikator makro pembangunan desa, rasio kemiskinan, penurunan stunting balita, dinamika ketenagakerjaan, dan evaluasi indeks desa.
-                                        </p>
-                                    </div>
-                                    <div class="pt-5 mt-5 border-t border-slate-100 grid grid-cols-2 gap-2.5">
-                                        <button type="button" onclick="openPublikasiDocModal('statistik')" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer">
-                                            <i class="bi bi-eye-fill text-amber-600"></i>
-                                            <span>Buka Dokumen</span>
-                                        </button>
-                                        <button type="button" onclick="downloadOutputDoc('statistik')" class="w-full py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">
-                                            <i class="bi bi-download"></i>
-                                            <span>Download</span>
-                                        </button>
-                                    </div>
+                            <!-- Baris Ringkasan Jumlah & Toggle Grid/List View -->
+                            <div class="flex flex-wrap items-center justify-between gap-3 px-1">
+                                <div id="pubPublikasiCountText" class="text-xs sm:text-sm font-semibold text-slate-600">
+                                    Menampilkan 0 Publikasi
                                 </div>
+                                <button type="button" id="pubPublikasiViewToggleBtn" onclick="togglePublicPublikasiViewMode()"
+                                    class="px-4 py-2 rounded-xl bg-[#0077b6] hover:bg-[#005f92] text-white text-xs font-bold shadow-2xs transition cursor-pointer inline-flex items-center gap-2">
+                                    <i class="bi bi-grid-3x3-gap-fill"></i><span>Grid View</span>
+                                </button>
                             </div>
+
+                            <!-- Daftar Publikasi Publik (List / Grid View) -->
+                            <div id="publicProdukPublikasiList" class="space-y-4"></div>
                         </div>
 
                         <!-- PANEL 2: TABEL (DATA PER DUSUN DINAMIS) -->
@@ -2442,7 +2184,7 @@
                                 </div>
 
                                 <div class="space-y-4">
-                                    <h2 id="pubDusunTableHeading" class="font-serif text-xl sm:text-2xl font-bold text-[#132a1e] text-center pb-3 border-b-2 border-[#1b4332]/25">
+                                    <h2 id="pubDusunTableHeading" class="font-sans text-xl sm:text-2xl font-extrabold tracking-tight text-[#132a1e] text-center pb-3 border-b-2 border-[#1b4332]/25">
                                         Data Per Dusun Desa
                                     </h2>
                                     <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
@@ -2460,17 +2202,7 @@
 
                         <!-- PANEL 3: INFOGRAFIS -->
                         <div id="publicProdukPanel-infografis" class="hidden space-y-6">
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs">
-                                <div class="text-xs text-slate-600">
-                                    Koleksi visual <strong class="text-slate-900">Infografis</strong> resmi dari <strong class="text-[#1b4332]">Master Admin BPS</strong> dan <strong class="text-amber-700">Admin Desa</strong> dengan tombol unduh langsung.
-                                </div>
-                                <div class="flex flex-wrap items-center gap-1.5" id="pubProdukFilterGroup-infografis">
-                                    <button type="button" data-filter="all" onclick="setPublicProdukSourceFilter('infografis', 'all')" class="pub-source-pill px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#1b4332] text-white transition cursor-pointer">Semua</button>
-                                    <button type="button" data-filter="admin_bps" onclick="setPublicProdukSourceFilter('infografis', 'admin_bps')" class="pub-source-pill px-3 py-1.5 rounded-full text-[11px] font-bold bg-slate-100 hover:bg-emerald-50 text-slate-700 transition cursor-pointer">Master Admin BPS</button>
-                                    <button type="button" data-filter="operator_desa" onclick="setPublicProdukSourceFilter('infografis', 'operator_desa')" class="pub-source-pill px-3 py-1.5 rounded-full text-[11px] font-bold bg-slate-100 hover:bg-amber-50 text-slate-700 transition cursor-pointer">Admin Desa</button>
-                                </div>
-                            </div>
-                            <div id="publicProdukInfografisGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <div id="publicProdukInfografisGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                                 <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
                                     <div>
                                         <div class="flex items-start justify-between gap-3 mb-4">
@@ -4040,7 +3772,268 @@
         // ==============================================================
         let activePubDocType = 'monografi';
 
+        function switchPubModalReaderMode(mode, fileUrl, title) {
+            const detailPane = document.getElementById('pubModalDetailPane');
+            const readerPane = document.getElementById('pubModalFullReaderPane');
+            const readerFrame = document.getElementById('pubModalFullIframe');
+            if (!detailPane || !readerPane) return;
+            if (mode === 'reader' && fileUrl) {
+                if (readerFrame && !readerFrame.getAttribute('src')) {
+                    readerFrame.setAttribute('src', fileUrl + '#navpanes=0&view=FitH');
+                }
+                detailPane.classList.add('hidden');
+                readerPane.classList.remove('hidden');
+            } else {
+                readerPane.classList.add('hidden');
+                detailPane.classList.remove('hidden');
+            }
+        }
+
+        function buildPublikasiDetailReaderMarkup(opts) {
+            const safeTitle = escapeProdukHtml(opts.title || 'Publikasi Desa');
+            const safeSummary = escapeProdukHtml(opts.summary || '');
+            const safeCat = escapeProdukHtml(opts.category || 'Publikasi');
+            const safeDate = escapeProdukHtml(opts.releaseDate || '2026');
+            const safeAuthor = escapeProdukHtml(opts.authorLabel || 'BPS Kolaka Utara');
+            const safeReg = escapeProdukHtml(opts.regCode || 'BPS-7408-DESA-2026');
+            const safeFormat = escapeProdukHtml(opts.formatLabel || 'PDF');
+            const safeSize = escapeProdukHtml(opts.sizeLabel || 'Standar SDI');
+
+            const fileUrl = opts.fileUrl ? escapeProdukHtml(opts.fileUrl) : '';
+            const isPdf = fileUrl && /\.pdf(\?|#|$)/i.test(opts.fileUrl || '');
+            const dlName = escapeProdukHtml((opts.title || 'publikasi').toLowerCase().replace(/[^a-z0-9]+/g, '-'));
+
+            let coverHtml = '';
+            if (fileUrl && isPdf) {
+                coverHtml = `
+                    <div class="mx-auto w-full max-w-[260px] aspect-[210/297] bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden relative">
+                        <iframe src="${fileUrl}#page=1&view=FitH&toolbar=0&navpanes=0&scrollbar=0" scrolling="no"
+                            style="width: calc(100% + 22px); height: calc(100% + 14px); margin-left: -4px; margin-top: -4px;"
+                            class="border-0 pointer-events-none bg-white block" title="${safeTitle}"></iframe>
+                        <button type="button" onclick="switchPubModalReaderMode('reader', '${fileUrl}', '${safeTitle}')"
+                            aria-label="Baca ${safeTitle}" class="absolute inset-0 z-10 bg-transparent cursor-pointer"></button>
+                    </div>`;
+            } else if (fileUrl) {
+                coverHtml = `
+                    <div class="mx-auto w-full max-w-[260px] aspect-[210/297] bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden flex items-center justify-center p-2">
+                        <img src="${fileUrl}" alt="${safeTitle}" class="w-full h-full object-contain">
+                    </div>`;
+            } else {
+                const topAccent = opts.builtinKey === 'monografi' ? 'bg-[#1b4332]' : 'bg-[#006699]';
+                coverHtml = `
+                    <div class="mx-auto w-full max-w-[260px] aspect-[210/297] bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="h-2 ${topAccent}"></div>
+                            <div class="px-5 pt-4 pb-3 border-b border-slate-100 flex items-center justify-between text-[9px] font-bold tracking-wider uppercase text-slate-400">
+                                <span>BPS Kolaka Utara</span>
+                                <span>Desa Cantik</span>
+                            </div>
+                        </div>
+                        <div class="px-5 py-4 space-y-2">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-[#006699]">${safeCat}</div>
+                            <div class="text-base font-bold text-slate-900 leading-snug">${safeTitle}</div>
+                        </div>
+                        <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[9px] font-semibold text-slate-500">
+                            <span>${safeReg}</span>
+                            <span>${safeDate}</span>
+                        </div>
+                    </div>`;
+            }
+
+            const readBtnHtml = (fileUrl && isPdf)
+                ? `<button type="button" onclick="switchPubModalReaderMode('reader', '${fileUrl}', '${safeTitle}')"
+                        class="py-2.5 px-4 rounded-lg bg-[#1b4332] hover:bg-[#132a1e] text-white text-xs font-bold transition cursor-pointer inline-flex items-center justify-center gap-2">
+                        <i class="bi bi-book-half"></i><span>Baca PDF</span>
+                   </button>`
+                : '';
+
+            const actionHtml = fileUrl
+                ? `
+                    ${readBtnHtml}
+                    <a href="${fileUrl}" download="${dlName}" class="flex-1 py-2.5 px-4 rounded-lg bg-[#006699] hover:bg-[#004e75] text-white text-xs font-bold transition inline-flex items-center justify-center gap-2 text-decoration-none">
+                        <i class="bi bi-download"></i><span>Unduh Publikasi</span>
+                    </a>
+                    <a href="${fileUrl}" target="_blank" rel="noopener" class="py-2.5 px-4 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition inline-flex items-center justify-center gap-1.5 text-decoration-none">
+                        <i class="bi bi-box-arrow-up-right"></i><span>Tab Baru</span>
+                    </a>`
+                : `
+                    <button type="button" onclick="downloadOutputDoc('${opts.builtinKey || 'monografi'}')" class="py-2.5 px-5 rounded-lg bg-[#006699] hover:bg-[#004e75] text-white text-xs font-bold transition cursor-pointer inline-flex items-center justify-center gap-2">
+                        <i class="bi bi-download"></i><span>Unduh Publikasi</span>
+                    </button>`;
+
+            const builtinExtraHtml = opts.builtinPagesHtml
+                ? `<div class="pt-3 border-t border-slate-200 space-y-2">
+                        <div class="text-xs font-bold text-slate-800">Ringkasan Isi</div>
+                        ${opts.builtinPagesHtml}
+                   </div>`
+                : '';
+
+            const fullReaderPaneHtml = (fileUrl && isPdf)
+                ? `
+                    <div id="pubModalFullReaderPane" class="hidden bg-slate-100">
+                        <div class="px-5 py-3 bg-white border-b border-slate-200 flex items-center justify-between gap-3">
+                            <button type="button" onclick="switchPubModalReaderMode('detail')"
+                                class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5">
+                                <i class="bi bi-arrow-left"></i><span>Kembali ke Detail</span>
+                            </button>
+                            <div class="flex items-center gap-2">
+                                <a href="${fileUrl}" download="${dlName}" class="px-3 py-1.5 rounded-lg bg-[#006699] hover:bg-[#004e75] text-white text-xs font-bold transition inline-flex items-center gap-1.5 text-decoration-none">
+                                    <i class="bi bi-download"></i><span>Unduh</span>
+                                </a>
+                                <a href="${fileUrl}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition inline-flex items-center gap-1.5 text-decoration-none">
+                                    <i class="bi bi-box-arrow-up-right"></i><span>Tab Baru</span>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="p-3 sm:p-4">
+                            <iframe id="pubModalFullIframe" class="w-full h-[70vh] border border-slate-300 rounded-lg bg-white" title="${safeTitle}"></iframe>
+                        </div>
+                    </div>`
+                : '';
+
+            return `
+                <div id="pubModalDetailPane" class="grid grid-cols-1 md:grid-cols-12">
+                    <div class="md:col-span-4 bg-slate-50 p-5 sm:p-6 border-b md:border-b-0 md:border-r border-slate-200 flex items-center justify-center">
+                        ${coverHtml}
+                    </div>
+
+                    <div class="md:col-span-8 p-5 sm:p-7 bg-white flex flex-col justify-between space-y-5">
+                        <div class="space-y-4">
+                            <div>
+                                <div class="text-xs font-semibold text-[#006699] mb-1">${safeCat}</div>
+                                <h4 class="text-xl font-bold text-slate-900 leading-snug">${safeTitle}</h4>
+                            </div>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs">
+                                <div>
+                                    <div class="text-[11px] text-slate-400">No. Katalog</div>
+                                    <div class="font-semibold text-slate-800 mt-0.5 truncate" title="${safeReg}">${safeReg}</div>
+                                </div>
+                                <div>
+                                    <div class="text-[11px] text-slate-400">Tahun Rilis</div>
+                                    <div class="font-semibold text-slate-800 mt-0.5">${safeDate}</div>
+                                </div>
+                                <div>
+                                    <div class="text-[11px] text-slate-400">Sumber</div>
+                                    <div class="font-semibold text-slate-800 mt-0.5 truncate">${safeAuthor}</div>
+                                </div>
+                                <div>
+                                    <div class="text-[11px] text-slate-400">Format</div>
+                                    <div class="font-semibold text-slate-800 mt-0.5">${safeFormat}</div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="text-xs font-bold text-slate-800 mb-1">Abstrak</div>
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${safeSummary}</p>
+                            </div>
+
+                            ${builtinExtraHtml}
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-200 flex flex-wrap gap-2.5">
+                            ${actionHtml}
+                        </div>
+                    </div>
+                </div>
+                ${fullReaderPaneHtml}`;
+        }
+
+        function setPubModalDetailHeader(subtitle) {
+            const headerEl = document.getElementById('pubModalHeader');
+            const footerEl = document.getElementById('pubModalFooter');
+            const iconEl = document.getElementById('pubModalIcon');
+            const tagEl = document.getElementById('pubModalTag');
+            const titleEl = document.getElementById('pubModalTitle');
+            if (headerEl) {
+                headerEl.className = 'bg-white border-b border-slate-200 text-slate-900 px-5 py-3.5 flex items-center justify-between';
+            }
+            if (iconEl) {
+                iconEl.className = 'w-8 h-8 rounded-lg bg-slate-100 text-[#006699] flex items-center justify-center text-base';
+                iconEl.innerHTML = '<i class="bi bi-journal-text"></i>';
+            }
+            if (tagEl) {
+                tagEl.className = 'text-[10px] font-bold uppercase tracking-wider text-slate-400';
+                tagEl.textContent = subtitle || 'DETAIL PUBLIKASI';
+            }
+            if (titleEl) {
+                titleEl.className = 'text-sm font-bold text-slate-900';
+                titleEl.textContent = 'Detail Publikasi & Pratinjau Dokumen';
+            }
+            const closeBtn = headerEl ? headerEl.querySelector('button') : null;
+            if (closeBtn) {
+                closeBtn.className = 'w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-sm cursor-pointer';
+            }
+            if (footerEl) {
+                footerEl.classList.add('hidden');
+            }
+        }
+
+        function resetPubModalDefaultHeader() {
+            const headerEl = document.getElementById('pubModalHeader');
+            const footerEl = document.getElementById('pubModalFooter');
+            const iconEl = document.getElementById('pubModalIcon');
+            const tagEl = document.getElementById('pubModalTag');
+            const titleEl = document.getElementById('pubModalTitle');
+            if (headerEl) {
+                headerEl.className = 'bg-gradient-to-r from-[#005ea6] to-[#072448] text-white p-5 sm:p-6 flex items-center justify-between';
+            }
+            if (iconEl) {
+                iconEl.className = 'w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center text-xl';
+            }
+            if (tagEl) {
+                tagEl.className = 'text-[10px] font-black uppercase tracking-wider text-amber-300';
+            }
+            if (titleEl) {
+                titleEl.className = 'text-base sm:text-lg font-black text-white';
+            }
+            const closeBtn = headerEl ? headerEl.querySelector('button') : null;
+            if (closeBtn) {
+                closeBtn.className = 'w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-bold text-sm cursor-pointer';
+            }
+            if (footerEl) {
+                footerEl.classList.remove('hidden');
+            }
+        }
+
+        function openCustomPublikasiDetailModal(idx) {
+            const list = window._publicPublikasiRenderedItems || [];
+            const item = list[idx];
+            if (!item) return;
+
+            window._activeCustomPubItem = item;
+            activePubDocType = 'custom';
+
+            const modal = document.getElementById('publikasiDocModal');
+            const bodyEl = document.getElementById('pubModalBody');
+            if (!modal || !bodyEl) return;
+
+            const rawUrl = String(item.file_url || '');
+            const isPdf = /\.pdf(\?|#|$)/i.test(rawUrl);
+            const isBps = item.uploaded_by_role === 'admin_bps';
+
+            setPubModalDetailHeader(isBps ? 'BPS Kabupaten Kolaka Utara' : 'Portal Desa Cantik');
+
+            bodyEl.className = 'p-0 text-xs text-slate-700 max-h-[82vh] overflow-y-auto';
+            bodyEl.innerHTML = buildPublikasiDetailReaderMarkup({
+                title: item.title || 'Publikasi Desa',
+                summary: item.summary || 'Dokumen publikasi statistik resmi program Desa Cantik Kabupaten Kolaka Utara.',
+                category: item.category || 'Publikasi',
+                releaseDate: item.published_date || item.year || '2026',
+                authorLabel: item.author_label || (isBps ? 'Master Admin BPS' : 'Admin Desa'),
+                authorRole: item.uploaded_by_role || 'operator_desa',
+                regCode: item.catalog_no || `BPS-7408-DESA-${item.year || '2026'}`,
+                formatLabel: isPdf ? 'PDF' : (rawUrl ? 'Dokumen' : 'Ringkasan'),
+                sizeLabel: item.size_label || 'Standar BPS',
+                fileUrl: rawUrl
+            });
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
         function openPublikasiDocModal(docType) {
+            window._activeCustomPubItem = null;
             activePubDocType = docType;
             const modal = document.getElementById('publikasiDocModal');
             const iconEl = document.getElementById('pubModalIcon');
@@ -4053,56 +4046,42 @@
             const sData = (typeof getSectoralData === 'function') ? getSectoralData(curVillage) : (descanSectoralData[curVillage] || {});
 
             if (!modal) return;
+            resetPubModalDefaultHeader();
+            if (bodyEl) bodyEl.className = 'p-6 space-y-4 text-xs text-slate-700 max-h-[70vh] overflow-y-auto';
 
             if (docType === 'monografi') {
-                if (iconEl) iconEl.textContent = '📘';
-                if (tagEl) tagEl.textContent = 'BUKU PUBLIKASI RESMI • BPS KAB. KOLAKA UTARA';
-                if (titleEl) titleEl.textContent = `Monografi Statistik Sektoral ${vTitle} 2026`;
+                setPubModalDetailHeader('BPS Kabupaten Kolaka Utara');
                 if (bodyEl) {
                     const regCode = `BPS-7408-${(vData.kec || 'KODEOHA').toUpperCase()}-${(curVillage || 'DESA').toUpperCase()}-2026`;
                     const kkVal = sData.kpi?.kk ? sData.kpi.kk + ' KK' : (vData.kk || '321 KK');
-                    bodyEl.innerHTML = `
-                        <div class="space-y-4">
-                            <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-                                <div>
-                                    <div class="text-[10px] font-black uppercase text-blue-800">Nomor Registrasi BPS</div>
-                                    <div class="font-bold text-slate-800 text-sm">${regCode}</div>
+                    bodyEl.className = 'p-0 text-xs text-slate-700 max-h-[82vh] overflow-y-auto';
+                    bodyEl.innerHTML = buildPublikasiDetailReaderMarkup({
+                        title: `Monografi Statistik Sektoral ${vTitle} 2026`,
+                        summary: `Buku komprehensif monografi statistik sektoral ${vTitle} mencakup batas geografis, dinamika demografi (${vData.pop || '1.264 Jiwa'}, ${kkVal}), profil komoditas unggulan, serta infrastruktur dan kesejahteraan sosial.`,
+                        category: 'Monografi Desa',
+                        releaseDate: '2026',
+                        authorLabel: 'Admin Desa',
+                        authorRole: 'operator_desa',
+                        regCode: regCode,
+                        formatLabel: 'PDF',
+                        sizeLabel: '84 Hal • 4,8 MB',
+                        builtinKey: 'monografi',
+                        builtinPagesHtml: `
+                            <div class="space-y-2.5 text-xs">
+                                <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                                    <b>Bab I: Geografi &amp; Batas Wilayah</b>
+                                    <p class="text-[11px] text-slate-500 mt-1">Batas administrasi, luas ${vData.luas || '16,40 km²'}, topografi ${vData.dusunCount || 3} dusun &amp; ${vData.rtCount || 9} RT, dan peta tematik spasial WebGIS.</p>
                                 </div>
-                                <div class="flex items-center gap-2">
-                                    <span class="px-2.5 py-1 rounded-md bg-blue-600 text-white text-[10px] font-black">Format PDF</span>
-                                    <span class="px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-black">84 Halaman</span>
-                                    <span class="px-2.5 py-1 rounded-md bg-slate-200 text-slate-800 text-[10px] font-black">4,8 MB</span>
+                                <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                                    <b>Bab II: Kependudukan &amp; Piramida</b>
+                                    <p class="text-[11px] text-slate-500 mt-1">${vData.pop || '1.264 Jiwa'}, ${kkVal}, rasio jenis kelamin terstandar, dan piramida penduduk kelompok usia produktif.</p>
                                 </div>
-                            </div>
-
-                            <div class="space-y-2">
-                                <h4 class="font-black text-slate-900 text-sm">Daftar Bab & Matriks Sektoral</h4>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                                        <b>Bab I: Geografi & Batas Wilayah</b>
-                                        <p class="text-[11px] text-slate-500 mt-1">Batas administrasi, luas ${vData.luas || '16,40 km²'}, topografi ${vData.dusunCount || 3} dusun & ${vData.rtCount || 9} RT, dan peta tematik spasial WebGIS.</p>
-                                    </div>
-                                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                                        <b>Bab II: Kependudukan & Piramida</b>
-                                        <p class="text-[11px] text-slate-500 mt-1">${vData.pop || '1.264 Jiwa'}, ${kkVal}, rasio jenis kelamin terstandar, dan piramida penduduk kelompok usia produktif.</p>
-                                    </div>
-                                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                                        <b>Bab III: Komoditas & Pesisir</b>
-                                        <p class="text-[11px] text-slate-500 mt-1">Sentra ${vData.komoditas || 'Cengkeh, Kakao, Agroindustri'}, hamparan produktif ${vData.agri || 'Sentra Komoditas'}, dan akses maritim Teluk Bone.</p>
-                                    </div>
-                                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                                        <b>Bab IV: Kesejahteraan & Monografi PODES</b>
-                                        <p class="text-[11px] text-slate-500 mt-1">Klaster UMKM ${vData.umkm || '16 Unit'}, verifikasi desil P3KE, dan profil sarana prasarana desa terintegrasi PODES 2025.</p>
-                                    </div>
+                                <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                                    <b>Bab III &amp; IV: Komoditas, Kesejahteraan &amp; PODES</b>
+                                    <p class="text-[11px] text-slate-500 mt-1">Sentra ${vData.komoditas || 'Cengkeh, Kakao, Agroindustri'}, klaster UMKM ${vData.umkm || '16 Unit'}, verifikasi desil P3KE, dan sarana prasarana desa terintegrasi PODES 2025.</p>
                                 </div>
-                            </div>
-
-                            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs flex items-center gap-2">
-                                <span class="text-base">✓</span>
-                                <div><b>Terverifikasi BPS RI:</b> Data telah melalui tahapan rekonsiliasi dan memenuhi 4 Prinsip Satu Data Indonesia (SDI).</div>
-                            </div>
-                        </div>
-                    `;
+                            </div>`
+                    });
                 }
             } else if (docType === 'tabel') {
                 if (iconEl) iconEl.innerHTML = '<i class="bi bi-table text-xl text-blue-200"></i>';
@@ -4153,55 +4132,48 @@
                     `;
                 }
             } else if (docType === 'statistik' || docType === 'brs') {
-                if (iconEl) iconEl.innerHTML = '<i class="bi bi-bar-chart-line-fill text-xl text-amber-200"></i>';
-                if (tagEl) tagEl.textContent = 'PUBLIKASI STATISTIK & INDIKATOR MAKRO • BPS KOLUT';
-                if (titleEl) titleEl.textContent = `Publikasi Statistik & Indikator Makro ${vTitle} 2025`;
+                setPubModalDetailHeader('BPS Kabupaten Kolaka Utara');
                 if (bodyEl) {
-                    bodyEl.innerHTML = `
-                        <div class="space-y-4">
-                            <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-                                <div>
-                                    <div class="text-[10px] font-black uppercase text-amber-800">Nomor Publikasi Resmi</div>
-                                    <div class="font-bold text-slate-800 text-sm">BPS-7408-STAT-DESA-2025</div>
-                                </div>
-                                <div class="flex items-center gap-2">
-                                    <span class="px-2.5 py-1 rounded-md bg-amber-600 text-white text-[10px] font-black">Rilis Resmi</span>
-                                    <span class="px-2.5 py-1 rounded-md bg-slate-200 text-slate-800 text-[10px] font-black">24 Halaman</span>
-                                    <span class="px-2.5 py-1 rounded-md bg-slate-200 text-slate-800 text-[10px] font-black">2,4 MB</span>
-                                </div>
-                            </div>
-
-                            <div class="space-y-2">
-                                <h4 class="font-black text-slate-900 text-sm">Indikator Strategis Pembangunan Desa</h4>
-                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
+                    bodyEl.className = 'p-0 text-xs text-slate-700 max-h-[82vh] overflow-y-auto';
+                    bodyEl.innerHTML = buildPublikasiDetailReaderMarkup({
+                        title: `Publikasi Statistik & Indikator Makro ${vTitle} 2026`,
+                        summary: `Publikasi berkala hasil evaluasi dan pembinaan statistik memuat perkembangan indikator makro, ketenagakerjaan, nilai tukar petani, rasio kemiskinan, penurunan stunting, dan neraca komoditas ${vTitle}.`,
+                        category: 'Statistik Makro',
+                        releaseDate: '2026',
+                        authorLabel: 'Master Admin BPS',
+                        authorRole: 'admin_bps',
+                        regCode: `BPS-7408-STAT-${(curVillage || 'DESA').toUpperCase()}-2026`,
+                        formatLabel: 'PDF / Ringkasan A4',
+                        sizeLabel: '24 Halaman • 2,4 MB',
+                        builtinKey: 'statistik',
+                        coverGrad: 'from-[#0f2942] via-[#134e6f] to-sky-700',
+                        builtinPagesHtml: `
+                            <div class="space-y-2.5">
+                                <h5 class="font-black text-slate-900 text-xs">Indikator Strategis Pembangunan Desa</h5>
+                                <div class="grid grid-cols-2 gap-2 text-center text-xs">
                                     <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
                                         <div class="text-[10px] text-slate-400 font-bold">Inflasi Daerah</div>
-                                        <div class="text-lg font-black text-slate-900 mt-1">2,1%</div>
+                                        <div class="text-base font-black text-slate-900 mt-0.5">2,1%</div>
                                         <div class="text-[9px] text-emerald-600 font-bold">Terkendali</div>
                                     </div>
                                     <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
                                         <div class="text-[10px] text-slate-400 font-bold">NTP Kakao</div>
-                                        <div class="text-lg font-black text-slate-900 mt-1">112,4</div>
+                                        <div class="text-base font-black text-slate-900 mt-0.5">112,4</div>
                                         <div class="text-[9px] text-emerald-600 font-bold">Surplus</div>
                                     </div>
                                     <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
                                         <div class="text-[10px] text-slate-400 font-bold">Rasio Miskin</div>
-                                        <div class="text-lg font-black text-slate-900 mt-1">${villagesData[curVillage]?.kemiskinan || '3,1%'}</div>
+                                        <div class="text-base font-black text-slate-900 mt-0.5">${villagesData[curVillage]?.kemiskinan || '3,1%'}</div>
                                         <div class="text-[9px] text-emerald-600 font-bold">Rendah</div>
                                     </div>
                                     <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
                                         <div class="text-[10px] text-slate-400 font-bold">Kasus Stunting</div>
-                                        <div class="text-lg font-black text-slate-900 mt-1">${villagesData[curVillage]?.stunting || '2'}</div>
+                                        <div class="text-base font-black text-slate-900 mt-0.5">${villagesData[curVillage]?.stunting || '2'}</div>
                                         <div class="text-[9px] text-emerald-600 font-bold">Terkendali</div>
                                     </div>
                                 </div>
-                            </div>
-
-                            <p class="text-xs text-slate-600 leading-relaxed">
-                                Publikasi berkala hasil evaluasi dan pembinaan statistik memuat perkembangan indikator makro, ketenagakerjaan, nilai tukar petani, dan neraca komoditas desa binaan BPS Kabupaten Kolaka Utara.
-                            </p>
-                        </div>
-                    `;
+                            </div>`
+                    });
                 }
             } else if (docType === 'leaflet') {
                 if (iconEl) iconEl.innerHTML = '<i class="bi bi-file-earmark-richtext-fill text-xl text-emerald-200"></i>';
@@ -6007,6 +5979,19 @@
         }
 
 function triggerPubDownload() {
+            if (window._activeCustomPubItem && window._activeCustomPubItem.file_url) {
+                const a = document.createElement('a');
+                a.href = window._activeCustomPubItem.file_url;
+                a.download = (window._activeCustomPubItem.title || 'publikasi').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                return;
+            }
+            if (activePubDocType === 'monografi' || activePubDocType === 'statistik' || activePubDocType === 'tabel' || activePubDocType === 'leaflet') {
+                downloadOutputDoc(activePubDocType);
+                return;
+            }
             const curVillage = currentTargetVillage || 'kalukaluku';
             const vTitle = villagesData[curVillage]?.title || 'Desa Kalu Kaluku';
             let docName = 'Monografi_' + vTitle.replace(/\s+/g, '_') + '_2026.pdf';
@@ -12748,8 +12733,8 @@ Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara - Satu Data Indonesia
         </div>
     </div>
 
-    <div id="publikasiDocModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-sm overflow-y-auto">
-        <div class="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-6 animate-in fade-in zoom-in duration-200">
+    <div id="publikasiDocModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-900/70 backdrop-blur-xs overflow-y-auto">
+        <div class="relative w-full max-w-5xl bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden my-4">
             <!-- Header -->
             <div id="pubModalHeader" class="bg-gradient-to-r from-[#005ea6] to-[#072448] text-white p-5 sm:p-6 flex items-center justify-between">
                 <div class="flex items-center gap-3">
@@ -12768,7 +12753,7 @@ Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara - Satu Data Indonesia
             </div>
 
             <!-- Footer -->
-            <div class="p-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div id="pubModalFooter" class="p-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
                 <span id="pubModalFootnote" class="text-[11px] text-slate-500 font-medium">BPS Kabupaten Kolaka Utara • Terbina Satu Data Indonesia</span>
                 <div class="flex items-center gap-2">
                     <button type="button" onclick="triggerPubDownload()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5 cursor-pointer">
@@ -14040,6 +14025,34 @@ Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara - Satu Data Indonesia
             }
         }
 
+        function renderProfilOfficeMap(record) {
+            const mapEl = document.getElementById('profilOfficeLeafletMap');
+            if (!mapEl) return;
+            const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+
+            const title = (record && record.title) ? record.title : 'Desa Kamisi';
+            const kec = (record && record.kecamatan) ? record.kecamatan : 'Kodeoha';
+            const kab = (record && record.kabupaten) ? record.kabupaten : 'Kabupaten Kolaka Utara';
+            const rawLat = record?.office_lat ?? record?.stats?.lat ?? record?.map?.lat;
+            const rawLng = record?.office_lng ?? record?.stats?.lng ?? record?.map?.lng;
+            const lat = Number.isFinite(Number(rawLat)) ? Number(rawLat) : -3.411;
+            const lng = Number.isFinite(Number(rawLng)) ? Number(rawLng) : 121.003;
+
+            setText('profilOfficeMapHeading', `Titik Lokasi Kantor ${title}`);
+            setText('profilOfficeMapAddress', (record && record.footer_address) ? record.footer_address : `Kantor ${title}, Kecamatan ${kec}, ${kab}`);
+            setText('profilOfficeMapCoords', `${lat.toFixed(4)}, ${lng.toFixed(4)}`);
+
+            const gmapsEl = document.getElementById('profilOfficeMapGmapsLink');
+            if (gmapsEl) {
+                gmapsEl.href = `https://www.google.com/maps?q=${lat},${lng}`;
+            }
+
+            const targetSrc = `https://maps.google.com/maps?q=${lat},${lng}&hl=id&z=16&output=embed`;
+            if (mapEl.tagName === 'IFRAME' && mapEl.getAttribute('src') !== targetSrc) {
+                mapEl.setAttribute('src', targetSrc);
+            }
+        }
+
         function renderEditorialProfilDesa(record, allKeysOrder) {
             if (!record) return;
             window._activeEditorialProfilData = record;
@@ -14066,6 +14079,32 @@ Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara - Satu Data Indonesia
             setText('profilAboutStatDusun', stats.dusun || 3);
             setText('profilAboutStatRt', stats.rt || 8);
             setText('profilAboutStatIkm', record.about_status || stats.status || 'Mandiri');
+
+            const bindLeaderSlot = (imgId, phId, nameId, photoUrl, nameText, fallbackName) => {
+                const imgEl = document.getElementById(imgId);
+                const phEl = document.getElementById(phId);
+                const cleanUrl = String(photoUrl || '').trim();
+                if (imgEl && phEl) {
+                    if (cleanUrl) {
+                        imgEl.src = cleanUrl;
+                        imgEl.classList.remove('hidden');
+                        phEl.classList.add('hidden');
+                    } else {
+                        imgEl.removeAttribute('src');
+                        imgEl.classList.add('hidden');
+                        phEl.classList.remove('hidden');
+                    }
+                }
+                setText(nameId, String(nameText || '').trim() || fallbackName);
+            };
+            bindLeaderSlot('profilLeaderBupatiImg', 'profilLeaderBupatiPlaceholder', 'profilLeaderBupatiName', record.bupati_photo, record.bupati_name, 'Bupati Kolaka Utara');
+            bindLeaderSlot('profilLeaderWabupImg', 'profilLeaderWabupPlaceholder', 'profilLeaderWabupName', record.wabup_photo, record.wabup_name, 'Wakil Bupati');
+            bindLeaderSlot('profilLeaderKadesImg', 'profilLeaderKadesPlaceholder', 'profilLeaderKadesName', record.kades_photo, record.kades_name, 'Kepala ' + (record.title || 'Desa'));
+            setText('profilLeaderKadesRole', 'Kepala ' + (record.title || 'Desa'));
+
+            if (typeof renderProfilOfficeMap === 'function') {
+                renderProfilOfficeMap(record);
+            }
 
             setText('profilPembinaanTagline', record.pembinaan_tagline || 'Tahapan Program');
             setText('profilPembinaanHeading', record.pembinaan_heading || 'Alur Pembinaan & Satu Data Desa');
@@ -14243,6 +14282,9 @@ Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara - Satu Data Indonesia
             if (typeof renderPublicDusunTablesList === 'function') {
                 renderPublicDusunTablesList();
             }
+            if (typeof renderPublicProdukViews === 'function') {
+                renderPublicProdukViews(window._descanAdminPublicContent || { global: {}, village: {} });
+            }
         }
 
         async function loadDescanProfilFromBackend(villageKey) {
@@ -14306,9 +14348,75 @@ Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara - Satu Data Indonesia
             }
         }
 
+        window._publicPublikasiViewMode = window._publicPublikasiViewMode || 'list';
+
+        function togglePublicPublikasiViewMode() {
+            window._publicPublikasiViewMode = window._publicPublikasiViewMode === 'grid' ? 'list' : 'grid';
+            const btn = document.getElementById('pubPublikasiViewToggleBtn');
+            if (btn) {
+                if (window._publicPublikasiViewMode === 'grid') {
+                    btn.innerHTML = '<i class="bi bi-list-ul"></i><span>List View</span>';
+                } else {
+                    btn.innerHTML = '<i class="bi bi-grid-3x3-gap-fill"></i><span>Grid View</span>';
+                }
+            }
+            renderPublicProdukViews(window._descanAdminPublicContent || { global: {}, village: {} });
+        }
+
+        function resetPublicPublikasiFilters() {
+            const searchEl = document.getElementById('pubPublikasiSearchInput');
+            const catEl = document.getElementById('pubPublikasiCatFilter');
+            const yearEl = document.getElementById('pubPublikasiYearFilter');
+            if (searchEl) searchEl.value = '';
+            if (catEl) catEl.value = 'all';
+            if (yearEl) yearEl.value = 'all';
+            setPublicProdukSourceFilter('publikasi', 'all');
+        }
+
+        function buildPublikasiCoverMarkup(item, safeTitle, safeFileUrl, isPdf) {
+            if (safeFileUrl && isPdf) {
+                return `
+                    <div class="w-full h-full relative bg-slate-50">
+                        <iframe src="${safeFileUrl}#page=1&view=FitH&toolbar=0&navpanes=0&scrollbar=0" scrolling="no"
+                            style="width: calc(100% + 22px); height: calc(100% + 14px); margin-left: -4px; margin-top: -4px;"
+                            class="border-0 pointer-events-none bg-white block" loading="lazy" title="${safeTitle}"></iframe>
+                        <span class="absolute inset-0 z-10 bg-transparent"></span>
+                    </div>`;
+            }
+            if (safeFileUrl) {
+                return `<img src="${safeFileUrl}" alt="${safeTitle}" class="w-full h-full object-cover">`;
+            }
+            const isMonografi = item.builtin_key === 'monografi';
+            const gradCls = isMonografi
+                ? 'from-[#132a1e] via-[#1b4332] to-emerald-700'
+                : 'from-[#0f2942] via-[#134e6f] to-sky-700';
+            const accentText = isMonografi ? 'text-emerald-200' : 'text-sky-200';
+            const iconCls = isMonografi ? 'bi-journal-bookmark-fill' : 'bi-bar-chart-line-fill';
+            const badgeText = isMonografi ? 'PODES 2025/2026' : 'BRS & INDIKATOR MAKRO';
+            return `
+                <div class="w-full h-full bg-gradient-to-br ${gradCls} p-3 flex flex-col justify-between text-white select-none relative overflow-hidden">
+                    <div class="absolute -right-5 -bottom-5 text-white/10 text-7xl pointer-events-none">
+                        <i class="bi ${iconCls}"></i>
+                    </div>
+                    <div>
+                        <div class="text-[8px] font-black tracking-widest uppercase ${accentText} border-b border-white/20 pb-1">
+                            DESA CANTIK • BPS
+                        </div>
+                        <div class="mt-2 text-[9px] font-bold px-1.5 py-0.5 rounded bg-white/15 inline-block">
+                            ${badgeText}
+                        </div>
+                    </div>
+                    <div>
+                        <div class="text-[11px] font-black leading-tight line-clamp-4">${safeTitle}</div>
+                        <div class="mt-1.5 text-[9px] font-semibold ${accentText}">${escapeProdukHtml(item.year || '2026')}</div>
+                    </div>
+                </div>`;
+        }
+
         function renderPublicProdukViews(contentPayload) {
-            const vOut = (contentPayload && contentPayload.village && contentPayload.village.output) ? contentPayload.village.output : {};
-            const gOut = (contentPayload && contentPayload.global && contentPayload.global.output_global) ? contentPayload.global.output_global : {};
+            const payload = contentPayload || window._descanAdminPublicContent || { global: {}, village: {} };
+            const vOut = (payload && payload.village && payload.village.output) ? payload.village.output : {};
+            const gOut = (payload && payload.global && payload.global.output_global) ? payload.global.output_global : {};
 
             const tagItems = (arr, fallbackRole) => (Array.isArray(arr) ? arr : []).map(it => ({
                 ...it,
@@ -14316,53 +14424,176 @@ Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara - Satu Data Indonesia
                 author_label: it.author_label || (fallbackRole === 'admin_bps' ? 'Master Admin BPS' : 'Admin Desa')
             }));
 
-            // Merge global BPS items + village items
             const allPubItems = [
                 ...tagItems(gOut.publikasi_items, 'admin_bps'),
                 ...tagItems(vOut.publikasi_items, 'operator_desa')
             ];
-            const pubFilter = (window._publicProdukSourceFilters && window._publicProdukSourceFilters.publikasi) || 'all';
-            const filteredPub = pubFilter === 'all'
-                ? allPubItems
-                : allPubItems.filter(it => (it.uploaded_by_role || 'operator_desa') === pubFilter);
 
-            const pubGrid = document.getElementById('publicProdukPublikasiCustomGrid');
-            if (pubGrid) {
-                if (!filteredPub.length && allPubItems.length > 0) {
-                    pubGrid.innerHTML = `<div class="md:col-span-2 p-5 rounded-2xl bg-white border border-dashed border-slate-300 text-center text-xs text-slate-500">Belum ada dokumen Publikasi dari filter <strong>${pubFilter === 'admin_bps' ? 'Master Admin BPS' : 'Admin Desa'}</strong>.</div>`;
+            const catEl = document.getElementById('pubPublikasiCatFilter');
+            if (catEl) {
+                const prevCat = catEl.value || 'all';
+                const cats = Array.from(new Set(allPubItems.map(it => String(it.category || 'Publikasi').trim()).filter(Boolean)));
+                catEl.innerHTML = '<option value="all">Semua Kategori</option>' +
+                    cats.map(c => `<option value="${escapeProdukHtml(c)}">${escapeProdukHtml(c)}</option>`).join('');
+                if (prevCat === 'all' || cats.includes(prevCat)) {
+                    catEl.value = prevCat;
+                }
+            }
+            const yearEl = document.getElementById('pubPublikasiYearFilter');
+            if (yearEl) {
+                const prevYear = yearEl.value || 'all';
+                const years = Array.from(new Set(allPubItems.map(it => String(it.year || '2026').trim()).filter(Boolean)))
+                    .sort((a, b) => b.localeCompare(a));
+                yearEl.innerHTML = '<option value="all">Semua Tahun</option>' +
+                    years.map(y => `<option value="${escapeProdukHtml(y)}">${escapeProdukHtml(y)}</option>`).join('');
+                if (prevYear === 'all' || years.includes(prevYear)) {
+                    yearEl.value = prevYear;
+                }
+            }
+
+            const pubFilter = (window._publicProdukSourceFilters && window._publicProdukSourceFilters.publikasi) || 'all';
+            const searchQuery = String((document.getElementById('pubPublikasiSearchInput') || {}).value || '').trim().toLowerCase();
+            const catFilter = (catEl && catEl.value) || 'all';
+            const yearFilter = (yearEl && yearEl.value) || 'all';
+
+            const filteredPub = allPubItems.filter(it => {
+                if (pubFilter !== 'all' && (it.uploaded_by_role || 'operator_desa') !== pubFilter) return false;
+                if (catFilter !== 'all' && String(it.category || 'Publikasi').trim() !== catFilter) return false;
+                if (yearFilter !== 'all' && String(it.year || '2026').trim() !== yearFilter) return false;
+                if (searchQuery) {
+                    const hay = `${it.title || ''} ${it.summary || ''} ${it.category || ''} ${it.author_label || ''}`.toLowerCase();
+                    if (!hay.includes(searchQuery)) return false;
+                }
+                return true;
+            });
+
+            const countEl = document.getElementById('pubPublikasiCountText');
+            if (countEl) {
+                if (filteredPub.length === 0) {
+                    countEl.textContent = `Menampilkan 0 dari ${allPubItems.length} Publikasi`;
                 } else {
-                    pubGrid.innerHTML = filteredPub.map(item => {
+                    countEl.textContent = `Menampilkan 1-${filteredPub.length} dari ${allPubItems.length} Publikasi`;
+                }
+            }
+
+            const pubListEl = document.getElementById('publicProdukPublikasiList');
+            if (pubListEl) {
+                const viewMode = window._publicPublikasiViewMode || 'list';
+                pubListEl.className = viewMode === 'grid'
+                    ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5'
+                    : 'space-y-4';
+
+                if (!filteredPub.length) {
+                    pubListEl.innerHTML = allPubItems.length === 0
+                        ? `<div class="col-span-full p-8 rounded-2xl bg-white border border-dashed border-slate-300 text-center space-y-2">
+                            <i class="bi bi-journal-text text-3xl text-slate-300 block"></i>
+                            <div class="text-sm font-bold text-slate-700">Belum ada publikasi yang diunggah</div>
+                            <p class="text-xs text-slate-500">Publikasi yang diunggah oleh Master Admin BPS atau Admin Desa akan tampil di sini.</p>
+                        </div>`
+                        : `<div class="col-span-full p-8 rounded-2xl bg-white border border-dashed border-slate-300 text-center space-y-2">
+                            <i class="bi bi-journal-x text-3xl text-slate-300 block"></i>
+                            <div class="text-sm font-bold text-slate-700">Tidak ada publikasi yang sesuai filter</div>
+                            <p class="text-xs text-slate-500">Coba ubah kata kunci pencarian, kategori, atau tahun.</p>
+                        </div>`;
+                } else {
+                    window._publicPublikasiRenderedItems = filteredPub;
+                    pubListEl.innerHTML = filteredPub.map((item, idx) => {
                         const isBps = item.uploaded_by_role === 'admin_bps';
                         const badgeCls = isBps
                             ? 'bg-emerald-50 text-[#1b4332] border-emerald-200'
                             : 'bg-amber-50 text-amber-800 border-amber-200';
-                        const fileUrl = escapeProdukHtml(item.file_url || '');
+                        const rawUrl = String(item.file_url || '');
+                        const fileUrl = escapeProdukHtml(rawUrl);
+                        const isPdf = /\.pdf(\?|#|$)/i.test(rawUrl);
+                        const safeTitle = escapeProdukHtml(item.title || '');
+                        const safeSummary = escapeProdukHtml(item.summary || '');
+                        const safeCat = escapeProdukHtml(item.category || 'Publikasi');
+                        const safeDate = escapeProdukHtml(item.published_date || item.year || '2026');
+                        const safeAuthor = escapeProdukHtml(item.author_label || (isBps ? 'Master Admin BPS' : 'Admin Desa'));
                         const dlName = escapeProdukHtml((item.title || 'publikasi').toLowerCase().replace(/[^a-z0-9]+/g, '-'));
-                        return `
-                        <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs hover:shadow-md transition flex flex-col justify-between">
-                            <div>
-                                <div class="flex items-start justify-between gap-2 mb-4 flex-wrap">
-                                    <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl shrink-0">
-                                        <i class="bi bi-journal-bookmark-fill"></i>
-                                    </div>
-                                    <div class="flex flex-wrap items-center gap-1.5 justify-end">
-                                        <span class="px-2.5 py-1 rounded-full border text-[10px] font-black ${badgeCls}">${escapeProdukHtml(item.author_label || (isBps ? 'Master Admin BPS' : 'Admin Desa'))}</span>
-                                        <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold border border-slate-200">${escapeProdukHtml(item.category || 'Publikasi')} • ${escapeProdukHtml(item.year || '2026')}</span>
-                                    </div>
-                                </div>
-                                <h3 class="text-lg font-black text-slate-900 leading-snug">${escapeProdukHtml(item.title || '')}</h3>
-                                ${item.summary ? `<p class="text-xs text-slate-500 mt-2 leading-relaxed">${escapeProdukHtml(item.summary)}</p>` : ''}
-                            </div>
-                            ${fileUrl ? `
-                                <div class="pt-5 mt-5 border-t border-slate-100 grid grid-cols-2 gap-2.5">
-                                    <a href="${fileUrl}" target="_blank" rel="noopener" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 text-decoration-none">
+                        const titleIdAttr = item.title_id ? `id="${item.title_id}"` : '';
+                        const coverHtml = buildPublikasiCoverMarkup(item, safeTitle, fileUrl, isPdf);
+
+                        let titleHtml = `<h3 ${titleIdAttr} class="text-base sm:text-lg font-extrabold text-[#006699] leading-snug">${safeTitle}</h3>`;
+                        let actionsHtml = '';
+                        if (item.builtin_key) {
+                            titleHtml = `
+                                <button type="button" onclick="openPublikasiDocModal('${item.builtin_key}')" class="text-left cursor-pointer group">
+                                    <h3 ${titleIdAttr} class="text-base sm:text-lg font-extrabold text-[#006699] group-hover:text-[#1b4332] group-hover:underline leading-snug transition">${safeTitle}</h3>
+                                </button>`;
+                            actionsHtml = `
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button type="button" onclick="openPublikasiDocModal('${item.builtin_key}')"
+                                        class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5">
+                                        <i class="bi bi-eye-fill text-emerald-700"></i><span>Buka Dokumen</span>
+                                    </button>
+                                    <button type="button" onclick="downloadOutputDoc('${item.builtin_key}')"
+                                        class="px-3.5 py-2 rounded-xl bg-[#1b4332] hover:bg-[#132a1e] text-white text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5">
+                                        <i class="bi bi-download"></i><span>Download</span>
+                                    </button>
+                                </div>`;
+                        } else if (fileUrl) {
+                            titleHtml = `
+                                <button type="button" onclick="openCustomPublikasiDetailModal(${idx})" class="text-left cursor-pointer group block">
+                                    <h3 ${titleIdAttr} class="text-base sm:text-lg font-extrabold text-[#006699] group-hover:text-[#1b4332] group-hover:underline leading-snug transition">${safeTitle}</h3>
+                                </button>`;
+                            actionsHtml = `
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button type="button" onclick="openCustomPublikasiDetailModal(${idx})"
+                                        class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5">
                                         <i class="bi bi-eye-fill text-emerald-700"></i><span>Lihat</span>
-                                    </a>
-                                    <a href="${fileUrl}" download="${dlName}" class="py-2.5 px-3 rounded-xl bg-[#1b4332] hover:bg-[#132a1e] text-white text-xs font-bold transition flex items-center justify-center gap-1.5 text-decoration-none">
+                                    </button>
+                                    <a href="${fileUrl}" download="${dlName}"
+                                        class="px-3.5 py-2 rounded-xl bg-[#1b4332] hover:bg-[#132a1e] text-white text-xs font-bold transition inline-flex items-center gap-1.5 text-decoration-none">
                                         <i class="bi bi-download"></i><span>Download</span>
                                     </a>
+                                </div>`;
+                        }
+
+                        if (viewMode === 'grid') {
+                            return `
+                            <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs hover:shadow-md transition flex flex-col justify-between gap-4">
+                                <div>
+                                    <div class="w-36 mx-auto aspect-[210/297] rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shadow-2xs mb-4">
+                                        ${coverHtml}
+                                    </div>
+                                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 mb-1.5">
+                                        <span class="inline-flex items-center gap-1"><i class="bi bi-calendar3"></i><span>${safeDate}</span></span>
+                                        <span class="px-2 py-0.5 rounded-full border text-[10px] font-black ${badgeCls}">${safeAuthor}</span>
+                                    </div>
+                                    ${titleHtml}
+                                    ${safeSummary ? `<p class="text-xs text-slate-600 mt-2 leading-relaxed line-clamp-3">${safeSummary}</p>` : ''}
                                 </div>
-                            ` : ''}
+                                <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                                    <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+                                        <i class="bi bi-tag text-slate-400"></i><span>${safeCat}</span>
+                                    </div>
+                                    ${actionsHtml}
+                                </div>
+                            </div>`;
+                        }
+
+                        return `
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs hover:shadow-md transition flex flex-col sm:flex-row gap-5 items-start">
+                            <div class="w-28 sm:w-32 aspect-[210/297] shrink-0 rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shadow-2xs">
+                                ${coverHtml}
+                            </div>
+                            <div class="flex-1 min-w-0 flex flex-col justify-between self-stretch">
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mb-1.5">
+                                        <span class="inline-flex items-center gap-1.5"><i class="bi bi-calendar3"></i><span>${safeDate}</span></span>
+                                        <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-black ${badgeCls}">${safeAuthor}</span>
+                                    </div>
+                                    ${titleHtml}
+                                    ${safeSummary ? `<p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed line-clamp-3">${safeSummary}</p>` : ''}
+                                </div>
+                                <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                                    <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+                                        <i class="bi bi-tag text-slate-400"></i><span>${safeCat}</span>
+                                    </div>
+                                    ${actionsHtml}
+                                </div>
+                            </div>
                         </div>`;
                     }).join('');
                 }
@@ -14397,45 +14628,45 @@ Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara - Satu Data Indonesia
                 }).join('');
             }
 
-            // Infografis cards (merge global + village)
+            // Infografis cards (merge global + village, ukuran A4)
             const allInfoItems = [
                 ...tagItems(gOut.infografis_items, 'admin_bps'),
                 ...tagItems(vOut.infografis_items, 'operator_desa')
             ];
-            const infoFilter = (window._publicProdukSourceFilters && window._publicProdukSourceFilters.infografis) || 'all';
-            const filteredInfo = infoFilter === 'all'
-                ? allInfoItems
-                : allInfoItems.filter(it => (it.uploaded_by_role || 'operator_desa') === infoFilter);
-
             const infoGrid = document.getElementById('publicProdukInfografisGrid');
             if (infoGrid) {
-                if (allInfoItems.length > 0 && !filteredInfo.length) {
-                    infoGrid.innerHTML = `<div class="sm:col-span-2 lg:col-span-3 p-6 rounded-2xl bg-white border border-dashed border-slate-300 text-center text-xs text-slate-500">Belum ada Infografis untuk filter <strong>${infoFilter === 'admin_bps' ? 'Master Admin BPS' : 'Admin Desa'}</strong>.</div>`;
-                } else if (filteredInfo.length > 0) {
-                    infoGrid.innerHTML = filteredInfo.map(item => {
+                if (allInfoItems.length > 0) {
+                    infoGrid.innerHTML = allInfoItems.map(item => {
                         const isBps = item.uploaded_by_role === 'admin_bps';
                         const badgeCls = isBps
                             ? 'bg-emerald-50 text-[#1b4332] border-emerald-200'
                             : 'bg-amber-50 text-amber-800 border-amber-200';
-                        const previewSrc = escapeProdukHtml(item.image_url || item.file_url || '/images/desa/kamisi.jpg');
+                        const rawPreview = item.image_url || item.file_url || '/images/desa/kamisi.jpg';
+                        const previewSrc = escapeProdukHtml(rawPreview);
                         const downloadHref = escapeProdukHtml(item.file_url || item.image_url || '#');
                         const dlName = escapeProdukHtml((item.title || 'infografis').toLowerCase().replace(/[^a-z0-9]+/g, '-'));
+                        const isPdfPreview = /\.pdf(\?|#|$)/i.test(String(rawPreview));
+                        const mediaMarkup = isPdfPreview
+                            ? `<iframe src="${previewSrc}#page=1&view=FitH&toolbar=0&navpanes=0&scrollbar=0" scrolling="no" style="width: calc(100% + 22px); height: calc(100% + 14px); margin-left: -4px; margin-top: -4px;" class="border-0 pointer-events-none bg-white block" loading="lazy" title="${escapeProdukHtml(item.title || 'Infografis PDF')}"></iframe>`
+                            : `<img src="${previewSrc}" alt="${escapeProdukHtml(item.title || 'Infografis')}" class="w-full h-full object-contain">`;
                         return `
-                        <div class="bg-white rounded-3xl overflow-hidden border border-slate-200/90 shadow-2xs hover:shadow-md transition flex flex-col justify-between">
+                        <div class="bg-white rounded-2xl overflow-hidden border border-slate-200/90 shadow-2xs hover:shadow-md transition flex flex-col justify-between">
                             <div>
-                                <div class="h-60 bg-slate-50 flex items-center justify-center p-2 border-b border-slate-100">
-                                    <img src="${previewSrc}" alt="${escapeProdukHtml(item.title || 'Infografis')}" class="max-w-full max-h-full w-auto h-auto object-contain rounded-xl">
-                                </div>
-                                <div class="p-5 space-y-2">
-                                    <div class="flex flex-wrap items-center gap-1.5">
-                                        <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-black ${badgeCls}">${escapeProdukHtml(item.author_label || (isBps ? 'Master Admin BPS' : 'Admin Desa'))}</span>
-                                        <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-black">${escapeProdukHtml(item.category || 'Infografis')}</span>
+                                <div class="h-60 bg-slate-50 flex items-center justify-center p-3 border-b border-slate-100">
+                                    <div class="h-full aspect-[210/297] rounded-lg overflow-hidden border border-slate-200 bg-white shadow-2xs">
+                                        ${mediaMarkup}
                                     </div>
-                                    <h3 class="text-base font-black text-slate-900 leading-snug">${escapeProdukHtml(item.title || '')}</h3>
-                                    ${item.summary ? `<p class="text-xs text-slate-500 leading-relaxed">${escapeProdukHtml(item.summary)}</p>` : ''}
+                                </div>
+                                <div class="p-4 space-y-1.5">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span class="px-2 py-0.5 rounded-full border text-[10px] font-black ${badgeCls}">${escapeProdukHtml(item.author_label || (isBps ? 'Master Admin BPS' : 'Admin Desa'))}</span>
+                                        <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-black">${escapeProdukHtml(item.category || 'Infografis')}</span>
+                                    </div>
+                                    <h3 class="text-sm font-black text-slate-900 leading-snug line-clamp-2">${escapeProdukHtml(item.title || '')}</h3>
+                                    ${item.summary ? `<p class="text-xs text-slate-500 leading-relaxed line-clamp-2">${escapeProdukHtml(item.summary)}</p>` : ''}
                                 </div>
                             </div>
-                            <div class="px-5 pb-5 grid grid-cols-2 gap-2.5">
+                            <div class="px-4 pb-4 grid grid-cols-2 gap-2">
                                 <a href="${downloadHref}" target="_blank" rel="noopener" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 text-decoration-none">
                                     <i class="bi bi-arrows-fullscreen text-[#1b4332]"></i><span>Lihat Penuh</span>
                                 </a>
@@ -14448,7 +14679,6 @@ Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara - Satu Data Indonesia
                 }
             }
         }
-
         function applyAdminPublicContentOverrides(villageKey, contentPayload) {
             if (!contentPayload) return;
             const vBucket = contentPayload.village || {};

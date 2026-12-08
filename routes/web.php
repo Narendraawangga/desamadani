@@ -37,6 +37,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/portal-agregat/summary', [AdminController::class, 'getPortalAggregateSummaryJson'])->name('admin.portal-agregat.summary');
     Route::get('/admin/descan/data', [AdminController::class, 'getDescanMonografi'])->name('admin.descan.data');
     Route::post('/admin/descan/save', [AdminController::class, 'saveDescanMonografi'])->name('admin.descan.save');
+    Route::post('/admin/descan/resolve-maps-url', [AdminController::class, 'resolveDescanMapsUrl'])->name('admin.descan.resolve-maps-url');
     Route::get('/api/descan/users', [AdminController::class, 'getDescanVillageUsers'])->name('api.descan.users.index');
     Route::post('/api/descan/users/save', [AdminController::class, 'saveDescanVillageUser'])->name('api.descan.users.save');
     Route::delete('/api/descan/users/{user}', [AdminController::class, 'deleteDescanVillageUser'])->name('api.descan.users.delete');
@@ -63,6 +64,8 @@ Route::post('/api/descan/content/save', [AdminController::class, 'saveDescanPubl
 Route::post('/api/descan/upload-image', [AdminController::class, 'uploadDescanImage'])->middleware('auth')->name('descan.api.upload_image');
 Route::post('/api/descan/produk/upload-file', [AdminController::class, 'uploadDescanProdukFile'])->middleware('auth')->name('descan.api.produk.upload_file');
 Route::post('/api/descan/dusun-table/export-excel', [AdminController::class, 'exportDescanDusunTableExcel'])->name('descan.api.dusun_table.export_excel');
+Route::post('/api/descan/dusun-table/preview-excel', [AdminController::class, 'previewDescanDusunExcel'])->middleware('auth')->name('descan.api.dusun_table.preview_excel');
+Route::post('/api/descan/dusun-table/upload-template', [AdminController::class, 'uploadDescanDusunTemplate'])->middleware('auth')->name('descan.api.dusun_table.upload_template');
 Route::post('/api/descan/learning/submit', [AdminController::class, 'submitDescanLearningProgress'])->middleware('auth')->name('descan.api.learning.submit');
 Route::post('/api/descan/learning/upload-material', [AdminController::class, 'uploadDescanMaterialFile'])->middleware('auth')->name('descan.api.learning.upload_material');
 Route::get('/api/descan/galeri', [AdminController::class, 'getDescanGaleriApi'])->name('descan.api.galeri');

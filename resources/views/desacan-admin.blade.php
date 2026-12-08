@@ -310,6 +310,8 @@
             scrollbar-width: none;
         }
     </style>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
 <body class="text-slate-800 min-h-screen antialiased bg-[#F8FBFF]">
 
@@ -390,7 +392,17 @@
                     <span class="nav-ico"><i class="bi bi-folder-check"></i></span>
                     <div class="truncate">
                         <div class="leading-tight">Produk</div>
-                        <div class="text-[10px] opacity-75 font-normal truncate">Publikasi, Tabel PODES &amp; Infografis</div>
+                        <div class="text-[10px] opacity-75 font-normal truncate">Publikasi, Tabel &amp; Infografis</div>
+                    </div>
+                </div>
+            </button>
+
+            <button type="button" onclick="switchDescanMasterTab('lke')" id="masterTabBtn-lke" class="sidebar-nav-btn">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="nav-ico"><i class="bi bi-clipboard2-check-fill"></i></span>
+                    <div class="truncate">
+                        <div class="leading-tight">LKE Desa Cantik</div>
+                        <div class="text-[10px] opacity-75 font-normal truncate">Evaluasi Blok I – Blok V</div>
                     </div>
                 </div>
             </button>
@@ -610,15 +622,6 @@
                             ? 'Pantau capaian microlearning (Pretest, Video, Materi) serta kelengkapan data publik desa Anda secara langsung.'
                             : 'Pantau progres microlearning admin desa, kelengkapan data 6 desa binaan, agen statistik, dan akun operator secara terpusat.' }}
                     </p>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 shrink-0">
-                    <span id="monLastUpdatedBadge" class="px-3 py-1.5 rounded-xl bg-[#F1F6FA] border border-[#BFDBFE] text-[11px] font-bold text-slate-600">
-                        Siap memantau
-                    </span>
-                    <button type="button" onclick="refreshDescanMonitoringDashboard()" class="px-4 py-2 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold text-xs cursor-pointer inline-flex items-center gap-1.5 shadow-xs transition">
-                        <i class="bi bi-arrow-clockwise"></i>
-                        <span>Muat Ulang Data</span>
-                    </button>
                 </div>
             </div>
 
@@ -1405,6 +1408,78 @@
                                 <div class="md:col-span-3">
                                     <label class="block font-bold text-slate-700 mb-1">Deskripsi Tentang Desa Binaan (Terpisah dari Hero)</label>
                                     <textarea id="admProfAboutDesc" rows="2" placeholder="Tuliskan profil lengkap atau gambaran khusus desa binaan..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-medium"></textarea>
+                                </div>
+                                <!-- Foto & Nama Pimpinan (Bupati, Wakil Bupati, Kepala Desa) -->
+                                <div class="md:col-span-3 pt-2 border-t border-[#BFDBFE]/70">
+                                    <div class="font-bold text-slate-800 mb-2">Foto Pimpinan Daerah &amp; Kepala Desa (Tampil di Bagian Tentang Desa Binaan)</div>
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                        <!-- 1. Bupati -->
+                                        <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2">
+                                            <div class="font-bold text-[#1A75BB] text-[11px] uppercase tracking-wider">1. Bupati</div>
+                                            <div class="h-28 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center overflow-hidden p-1">
+                                                <img id="admProfBupatiPhotoPreview" src="/images/desa/kamisi.jpg" alt="Foto Bupati" class="max-h-full max-w-full object-contain rounded">
+                                            </div>
+                                            <input type="text" id="admProfBupatiName" placeholder="Nama Bupati" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-semibold">
+                                            <input type="hidden" id="admProfBupatiPhoto">
+                                            <label class="w-full py-2 px-3 rounded-lg bg-[#1A75BB] hover:bg-[#125488] text-white font-bold cursor-pointer inline-flex items-center justify-center gap-1.5 transition">
+                                                <i class="bi bi-upload"></i><span>Unggah Foto Bupati</span>
+                                                <input type="file" accept="image/*" class="hidden" onchange="uploadDescanAdminImage(this, 'admProfBupatiPhoto', 'admProfBupatiPhotoPreview')">
+                                            </label>
+                                        </div>
+                                        <!-- 2. Wakil Bupati -->
+                                        <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2">
+                                            <div class="font-bold text-[#1A75BB] text-[11px] uppercase tracking-wider">2. Wakil Bupati</div>
+                                            <div class="h-28 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center overflow-hidden p-1">
+                                                <img id="admProfWabupPhotoPreview" src="/images/desa/kamisi.jpg" alt="Foto Wakil Bupati" class="max-h-full max-w-full object-contain rounded">
+                                            </div>
+                                            <input type="text" id="admProfWabupName" placeholder="Nama Wakil Bupati" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-semibold">
+                                            <input type="hidden" id="admProfWabupPhoto">
+                                            <label class="w-full py-2 px-3 rounded-lg bg-[#1A75BB] hover:bg-[#125488] text-white font-bold cursor-pointer inline-flex items-center justify-center gap-1.5 transition">
+                                                <i class="bi bi-upload"></i><span>Unggah Foto Wakil Bupati</span>
+                                                <input type="file" accept="image/*" class="hidden" onchange="uploadDescanAdminImage(this, 'admProfWabupPhoto', 'admProfWabupPhotoPreview')">
+                                            </label>
+                                        </div>
+                                        <!-- 3. Kepala Desa -->
+                                        <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2">
+                                            <div class="font-bold text-[#1b4332] text-[11px] uppercase tracking-wider">3. Kepala Desa</div>
+                                            <div class="h-28 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center overflow-hidden p-1">
+                                                <img id="admProfKadesPhotoPreview" src="/images/desa/kamisi.jpg" alt="Foto Kepala Desa" class="max-h-full max-w-full object-contain rounded">
+                                            </div>
+                                            <input type="text" id="admProfKadesName" placeholder="Nama Kepala Desa" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-semibold">
+                                            <input type="hidden" id="admProfKadesPhoto">
+                                            <label class="w-full py-2 px-3 rounded-lg bg-[#1b4332] hover:bg-[#132a1e] text-white font-bold cursor-pointer inline-flex items-center justify-center gap-1.5 transition">
+                                                <i class="bi bi-upload"></i><span>Unggah Foto Kepala Desa</span>
+                                                <input type="file" accept="image/*" class="hidden" onchange="uploadDescanAdminImage(this, 'admProfKadesPhoto', 'admProfKadesPhotoPreview')">
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Titik Lokasi Kantor Desa (Google Maps) -->
+                                <div class="md:col-span-3 pt-3 border-t border-[#BFDBFE]/70 space-y-2.5">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <div class="font-bold text-slate-800">Titik Lokasi Kantor Desa (Google Maps)</div>
+                                        <a id="admProfOfficeMapsCheckLink" href="https://www.google.com/maps?q=-3.411,121.003" target="_blank" rel="noopener"
+                                            class="text-[11px] font-bold text-[#1A75BB] hover:underline inline-flex items-center gap-1">
+                                            <i class="bi bi-geo-alt-fill"></i><span>Cek Titik di Google Maps</span>
+                                        </a>
+                                    </div>
+                                    <div>
+                                        <label class="block font-bold text-slate-700 mb-1">Tempel Link Google Maps / Koordinat (Tekan Enter)</label>
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <input type="text" id="admProfOfficeMapsPaste"
+                                                oninput="parseAdminOfficeMapsInput(this.value)"
+                                                onkeydown="if(event.key==='Enter'){ event.preventDefault(); parseAdminOfficeMapsInput(this.value); }"
+                                                placeholder="Tempel link Google Maps (maps.app.goo.gl/...), DMS, atau -3.411, 121.003 lalu tekan Enter"
+                                                class="flex-1 min-w-[220px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-mono text-xs">
+                                            <button type="button" onclick="clearAdminOfficeMapsInput()"
+                                                class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 shrink-0 transition">
+                                                <i class="bi bi-trash3"></i><span>Hapus</span>
+                                            </button>
+                                        </div>
+                                        <p id="admProfOfficeMapsStatus" class="text-[11px] text-slate-500 mt-1"></p>
+                                        <input type="hidden" id="admProfOfficeLat">
+                                        <input type="hidden" id="admProfOfficeLng">
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -2215,8 +2290,8 @@
                             <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#156EB6] font-extrabold text-[10px] uppercase tracking-wider mb-1">
                                 <i class="bi bi-database-check"></i> Dapat Diinput oleh Master Admin BPS &amp; Admin Desa
                             </div>
-                            <h3 class="text-lg font-black text-slate-900">4. Produk Desa (Publikasi, Tabel PODES &amp; Infografis)</h3>
-                            <p class="text-xs text-slate-500">Kelola <strong>Publikasi</strong>, input langsung <strong>Data Tabel PODES</strong> per desa, dan unggah <strong>Infografis</strong> agar tampil di dropdown menu <strong>Produk</strong>.</p>
+                            <h3 class="text-lg font-black text-slate-900">4. Produk Desa (Publikasi, Tabel &amp; Infografis)</h3>
+                            <p class="text-xs text-slate-500">Kelola <strong>Publikasi</strong>, input langsung <strong>Tabel Data Per Dusun</strong> per desa, dan unggah <strong>Infografis</strong> agar tampil di dropdown menu <strong>Produk</strong>.</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
                             @if(!$isVillageOperator)
@@ -2278,9 +2353,10 @@
                                 </div>
                             </div>
                             <div class="md:col-span-2">
-                                <label class="block font-bold text-slate-700 mb-1">File Dokumen Publikasi (PDF / Word / Link)</label>
+                                <label class="block font-bold text-slate-700 mb-1">File Dokumen Publikasi (PDF / Word)</label>
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <input type="text" id="admPubFileUrl" placeholder="/uploads/descan_produk/... atau URL dokumen" class="flex-1 min-w-[220px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-mono">
+                                    <input type="hidden" id="admPubFileUrl">
+                                    <div id="admPubFileStatus" class="flex-1 min-w-[220px] px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-500 font-medium">Belum ada file dipilih</div>
                                     <label class="px-3.5 py-2.5 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold cursor-pointer inline-flex items-center gap-1.5 shrink-0 transition">
                                         <i class="bi bi-cloud-upload-fill"></i>
                                         <span>Unggah File PDF/Dokumen</span>
@@ -2303,14 +2379,27 @@
 
                     <!-- SUB-PANEL 2: TABEL (DATA PER DUSUN DINAMIS + LAMPIRAN FILE) -->
                     <div id="admProdukSubPanel-tabel" class="hidden space-y-5 text-xs">
-                        <form onsubmit="saveAdminDusunTableForm(event)" class="bg-[#F1F6FA] p-5 rounded-2xl border border-[#BFDBFE] space-y-4">
+                        <div class="space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h5 class="font-extrabold text-slate-800 text-sm">Daftar Tabel Data Per Dusun Tersimpan</h5>
+                                    <p class="text-[11px] text-slate-500">Klik <strong>+ Tambah Tabel Baru</strong> untuk membuat tabel baru, atau klik <strong>Edit</strong> pada salah satu kartu untuk mengubahnya tanpa menimpa data lain.</p>
+                                </div>
+                                <button type="button" onclick="openAdminDusunCreateForm()" class="px-4 py-2 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold shadow-xs cursor-pointer inline-flex items-center gap-1.5">
+                                    <i class="bi bi-plus-circle-fill"></i><span>+ Tambah Tabel Baru</span>
+                                </button>
+                            </div>
+                            <div id="admProdukDusunTablesList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                        </div>
+
+                        <form id="admDusunFormCard" onsubmit="saveAdminDusunTableForm(event)" class="hidden bg-[#F1F6FA] p-5 rounded-2xl border-2 border-[#BFDBFE] space-y-4">
                             <input type="hidden" id="admDusunEditIdx" value="">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div>
                                     <span id="admDusunFormModeLabel" class="text-sm font-black text-[#156EB6]">Tambah Tabel Data Per Dusun Baru</span>
                                     <p class="text-[11px] text-slate-600 mt-0.5">Buat judul tabel, atur nama/jumlah kolom Dusun, isi data tiap kategori baris, dan total dihitung otomatis untuk tampilan publik <strong>Produk &rarr; Tabel</strong>.</p>
                                 </div>
-                                <button type="button" id="admDusunCancelEditBtn" onclick="resetAdminDusunTableForm()" class="hidden px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold cursor-pointer">Batal Edit</button>
+                                <button type="button" id="admDusunCancelEditBtn" onclick="resetAdminDusunTableForm()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-bold cursor-pointer">Tutup / Batal</button>
                             </div>
 
                             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -2372,25 +2461,79 @@
                             </div>
                         </form>
 
-                        <div class="space-y-2">
-                            <h5 class="font-extrabold text-slate-800">Daftar Tabel Data Per Dusun Tersimpan</h5>
-                            <div id="admProdukDusunTablesList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-                        </div>
-
                         <div class="bg-[#FAFCFF] p-4 rounded-2xl border border-[#BFDBFE] space-y-3">
-                            <h5 class="font-extrabold text-slate-800">Lampiran File Tabel Tambahan (Excel / CSV / PDF - Opsional)</h5>
-                            <form onsubmit="saveAdminProdukTabelFileForm(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                                <input type="text" id="admTabTitle" required placeholder="Judul File Tabel (cth: Rekap Data Per Dusun 2026)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
-                                <div class="md:col-span-2 flex flex-wrap items-center gap-2">
-                                    <input type="text" id="admTabFileUrl" required placeholder="/uploads/descan_produk/... atau URL Excel/CSV" class="flex-1 min-w-[180px] px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono">
-                                    <label class="px-3 py-2 rounded-xl bg-white border border-[#BFDBFE] text-[#1A75BB] font-bold cursor-pointer inline-flex items-center gap-1 shrink-0">
-                                        <i class="bi bi-upload"></i><span>Unggah Excel/CSV</span>
-                                        <input type="file" accept=".xls,.xlsx,.csv,.pdf" class="hidden" onchange="uploadDescanProdukAsset(this, 'admTabFileUrl')">
-                                    </label>
-                                    <button type="submit" class="px-4 py-2 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold cursor-pointer shrink-0">+ Tambah Lampiran Tabel</button>
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h5 class="font-extrabold text-slate-800">Baca Dokumen Excel (.xlsx / .csv) &amp; Pilih Kolom</h5>
+                                    <p class="text-[11px] text-slate-500">Unggah template Anda sendiri lewat <strong>Unggah Template</strong>, unduh lewat <strong>Download Template</strong>, atau unggah Excel terisi lewat <strong>Baca File Excel</strong> untuk memilih/mengurangi kolom sebelum masuk ke tabel.</p>
+                                    <div id="admDusunTemplateStatusPill" class="mt-1.5 text-[11px] font-semibold text-slate-600">Template aktif: Bawaan Sistem</div>
                                 </div>
-                            </form>
-                            <div id="admProdukTabelFilesList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                    <label class="px-3.5 py-2 rounded-xl bg-white hover:bg-[#EFF6FF] text-[#1A75BB] border border-[#BFDBFE] font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-2xs">
+                                        <i class="bi bi-cloud-arrow-up"></i>
+                                        <span>Unggah Template</span>
+                                        <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="uploadDescanDusunTemplateFile(this)">
+                                    </label>
+                                    <button type="button" onclick="downloadDescanDusunTemplateExcel()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-[#EFF6FF] text-[#1A75BB] border border-[#BFDBFE] font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-2xs">
+                                        <i class="bi bi-download"></i>
+                                        <span>Download Template (.xlsx)</span>
+                                    </button>
+                                    <label class="px-4 py-2 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-2xs">
+                                        <i class="bi bi-file-earmark-spreadsheet"></i>
+                                        <span>Baca File Excel (.xlsx / .csv)</span>
+                                        <input type="file" accept=".xlsx,.csv" class="hidden" onchange="uploadAndPreviewDescanExcel(this)">
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div id="admDusunExcelReaderBox" class="hidden bg-white p-4 rounded-2xl border border-[#BFDBFE] space-y-4">
+                                <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                                    <div>
+                                        <span class="px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#156EB6] text-[10px] font-extrabold uppercase">Pratinjau Dokumen</span>
+                                        <div id="admDusunExcelFilename" class="font-black text-slate-900 text-sm mt-1">Dokumen.xlsx</div>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <select id="admDusunExcelSheetSelect" onchange="switchDescanExcelPreviewSheet()" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 font-bold text-slate-800"></select>
+                                        <button type="button" onclick="closeDescanExcelReader()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">Tutup</button>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+                                    <div>
+                                        <label class="block font-bold text-slate-700 mb-1">Kolom Kategori (Baris)</label>
+                                        <select id="admDusunExcelKeyCol" onchange="renderDescanExcelColumnCheckboxes(); renderDescanExcelPreviewTable();" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold"></select>
+                                    </div>
+                                    <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-2 pb-1">
+                                        <label class="inline-flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+                                            <input type="checkbox" id="admDusunExcelSkipTotalRow" checked onchange="renderDescanExcelPreviewTable()" class="rounded border-slate-300 text-[#1A75BB]">
+                                            <span>Abaikan baris "Total / Jumlah" dari Excel (total dihitung ulang otomatis)</span>
+                                        </label>
+                                        <div class="flex items-center gap-1.5">
+                                            <button type="button" onclick="toggleAllDescanExcelCols(true)" class="px-2.5 py-1 rounded-lg bg-[#EFF6FF] text-[#1A75BB] font-bold cursor-pointer">Pilih Semua</button>
+                                            <button type="button" onclick="toggleAllDescanExcelCols(false)" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-bold cursor-pointer">Hapus Centang</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-1.5">
+                                    <div class="font-bold text-slate-700">Pilih Kolom Nilai yang Akan Diambil (hapus centang untuk mengurangi kolom):</div>
+                                    <div id="admDusunExcelColCheckboxes" class="flex flex-wrap gap-2"></div>
+                                </div>
+
+                                <div class="overflow-x-auto rounded-xl border border-slate-200 max-h-72 overflow-y-auto">
+                                    <table class="w-full text-left text-xs border-collapse">
+                                        <thead id="admDusunExcelPreviewHead" class="bg-slate-800 text-white text-[11px] font-bold sticky top-0"></thead>
+                                        <tbody id="admDusunExcelPreviewBody" class="divide-y divide-slate-100"></tbody>
+                                    </table>
+                                </div>
+
+                                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                                    <span id="admDusunExcelPreviewInfo" class="text-[11px] text-slate-500 font-semibold"></span>
+                                    <button type="button" onclick="applyDescanExcelPreviewToBuilder()" class="px-5 py-2.5 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold shadow cursor-pointer inline-flex items-center gap-1.5">
+                                        <i class="bi bi-check2-circle"></i><span>Terapkan Kolom Terpilih ke Editor Tabel</span>
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -2415,26 +2558,25 @@
                                     <option value="Infografis PODES">Infografis PODES</option>
                                 </select>
                             </div>
-                            <div class="space-y-2">
-                                <label class="block font-bold text-slate-700">Gambar Pratinjau Infografis (PNG/JPG)</label>
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <input type="text" id="admInfoImgUrl" oninput="document.getElementById('admInfoImgPreview').src = this.value || '/images/desa/kamisi.jpg'" placeholder="/uploads/descan/... atau URL gambar" class="flex-1 min-w-[180px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-mono">
-                                    <label class="px-3.5 py-2.5 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold cursor-pointer inline-flex items-center gap-1.5 shrink-0">
-                                        <i class="bi bi-images"></i><span>Unggah Gambar</span>
-                                        <input type="file" accept="image/*" class="hidden" onchange="uploadDescanAdminImage(this, 'admInfoImgUrl', 'admInfoImgPreview')">
-                                    </label>
-                                </div>
-                                <label class="block font-bold text-slate-700 pt-1">File Unduhan Resolusi Tinggi (PDF/PNG - Opsional)</label>
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <input type="text" id="admInfoFileUrl" placeholder="/uploads/descan_produk/... (opsional)" class="flex-1 min-w-[180px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-mono">
-                                    <label class="px-3 py-2 rounded-xl bg-white border border-[#BFDBFE] text-[#1A75BB] font-bold cursor-pointer inline-flex items-center gap-1 shrink-0">
-                                        <i class="bi bi-file-earmark-arrow-up"></i><span>Unggah PDF/HD</span>
-                                        <input type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" class="hidden" onchange="uploadDescanProdukAsset(this, 'admInfoFileUrl')">
+                            <div class="space-y-2 flex flex-col justify-center">
+                                <label class="block font-bold text-slate-700">File Infografis (Gambar PNG/JPG/WEBP atau PDF)</label>
+                                <p class="text-[11px] text-slate-500">Pilih 1 file saja berupa gambar (PNG/JPG/WEBP) atau dokumen PDF.</p>
+                                <div class="flex flex-wrap items-center gap-2 pt-1">
+                                    <input type="hidden" id="admInfoImgUrl">
+                                    <input type="hidden" id="admInfoFileUrl">
+                                    <div id="admInfoUnifiedStatus" class="flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-500 font-medium truncate">Belum ada file dipilih</div>
+                                    <button type="button" id="admInfoClearBtn" onclick="clearInfografisUpload()" class="hidden px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold cursor-pointer shrink-0">Hapus</button>
+                                    <label class="px-4 py-2.5 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold cursor-pointer inline-flex items-center gap-1.5 shrink-0">
+                                        <i class="bi bi-cloud-upload-fill"></i><span>Unggah Gambar / PDF</span>
+                                        <input type="file" id="admInfoUnifiedFileInput" accept=".png,.jpg,.jpeg,.webp,.pdf,image/*,application/pdf" class="hidden" onchange="uploadInfografisUnifiedAsset(this)">
                                     </label>
                                 </div>
                             </div>
-                            <div class="h-44 rounded-xl overflow-hidden border border-[#BFDBFE] bg-white flex items-center justify-center p-2">
-                                <img id="admInfoImgPreview" src="/images/desa/kamisi.jpg" alt="Preview Infografis" class="max-w-full max-h-full w-auto h-auto object-contain rounded-lg">
+                            <div class="rounded-xl border border-[#BFDBFE] bg-slate-50/70 flex items-center justify-center p-3">
+                                <div class="aspect-[210/297] h-64 rounded-lg overflow-hidden border border-slate-200 bg-white flex items-center justify-center p-1.5 shadow-2xs">
+                                    <img id="admInfoImgPreview" src="/images/desa/kamisi.jpg" alt="Preview Infografis" class="w-full h-full object-contain rounded">
+                                    <iframe id="admInfoPdfPreview" src="about:blank" title="Pratinjau PDF Infografis" class="hidden w-full h-full border-0 rounded bg-white"></iframe>
+                                </div>
                             </div>
                             <div class="md:col-span-2">
                                 <label class="block font-bold text-slate-700 mb-1">Deskripsi Infografis</label>
@@ -2543,6 +2685,8 @@
             </div>
             @endif
 
+            @include('partials.descan-lke')
+
         </main>
 
         <!-- ========================================================================= -->
@@ -2619,9 +2763,10 @@
             'galeri': '2. Berita & Dokumentasi Desa',
             'berita': '2. Berita & Dokumentasi Desa',
             'mikrolearning': '3. Microlearning (Pretest, Video & Materi)',
-            'output': '4. Produk Desa (Publikasi, Tabel PODES & Infografis)',
-            'produk': '4. Produk Desa (Publikasi, Tabel PODES & Infografis)',
-            'users': '5. Manajemen Pengguna Desa',
+            'output': '4. Produk Desa (Publikasi, Tabel & Infografis)',
+            'produk': '4. Produk Desa (Publikasi, Tabel & Infografis)',
+            'lke': '5. Lembar Kerja Evaluasi (LKE) Desa Cantik',
+            'users': '6. Manajemen Pengguna Desa',
             'desa': 'Supervisi 6 Desa Binaan',
             'podes': 'Verifikasi Data Monografi & PODES',
             'agen': 'Manajemen 24 Agen & Sertifikat',
@@ -2647,7 +2792,7 @@
                     setTimeout(() => switchBpsMikroSubTab(sub), 0);
                 }
             }
-            const tabs = ['dashboard', 'profile', 'galeri', 'mikrolearning', 'output', 'users', 'desa', 'podes', 'agen', 'video', 'log'];
+            const tabs = ['dashboard', 'profile', 'galeri', 'mikrolearning', 'output', 'lke', 'users', 'desa', 'podes', 'agen', 'video', 'log'];
             tabs.forEach(t => {
                 const btn = document.getElementById('masterTabBtn-' + t);
                 const content = document.getElementById('masterTabContent-' + t);
@@ -2678,6 +2823,9 @@
             }
             if (tabKey === 'users') {
                 loadDescanVillageUsers();
+            }
+            if (tabKey === 'lke' && window.lucide) {
+                setTimeout(() => window.lucide.createIcons(), 30);
             }
 
             // Close mobile sidebar if open
@@ -2879,6 +3027,101 @@
         let activeAdminOutputSub = 'publikasi';
         let adminPublicContentCache = { global: {}, village: {} };
 
+        function syncAdminOfficeMapsLink() {
+            const lat = parseFloat(document.getElementById('admProfOfficeLat')?.value || '');
+            const lng = parseFloat(document.getElementById('admProfOfficeLng')?.value || '');
+            const link = document.getElementById('admProfOfficeMapsCheckLink');
+            if (link && Number.isFinite(lat) && Number.isFinite(lng)) {
+                link.href = `https://www.google.com/maps?q=${lat},${lng}`;
+            }
+        }
+
+        let _adminMapsResolveTimer = null;
+
+        function setAdminOfficeMapsStatus(msg, isError) {
+            const st = document.getElementById('admProfOfficeMapsStatus');
+            if (!st) return;
+            st.textContent = msg || '';
+            st.className = 'text-[11px] mt-1 ' + (isError ? 'text-rose-600 font-semibold' : 'text-emerald-700 font-semibold');
+        }
+
+        function clearAdminOfficeMapsInput() {
+            const pasteEl = document.getElementById('admProfOfficeMapsPaste');
+            const latEl = document.getElementById('admProfOfficeLat');
+            const lngEl = document.getElementById('admProfOfficeLng');
+            if (pasteEl) pasteEl.value = '';
+            if (latEl) latEl.value = '';
+            if (lngEl) lngEl.value = '';
+            setAdminOfficeMapsStatus('Titik lokasi kustom dihapus (akan memakai titik default desa).', false);
+        }
+
+        async function parseAdminOfficeMapsInput(raw) {
+            const text = String(raw || '').trim();
+            if (!text) {
+                setAdminOfficeMapsStatus('', false);
+                return;
+            }
+            const applyCoords = (lat, lng, note) => {
+                const latEl = document.getElementById('admProfOfficeLat');
+                const lngEl = document.getElementById('admProfOfficeLng');
+                if (latEl) latEl.value = Number(lat).toFixed(6);
+                if (lngEl) lngEl.value = Number(lng).toFixed(6);
+                syncAdminOfficeMapsLink();
+                setAdminOfficeMapsStatus(note || `✓ Koordinat terbaca: ${Number(lat).toFixed(6)}, ${Number(lng).toFixed(6)}`, false);
+            };
+
+            // 1. Google Maps !3dLAT!4dLNG (exact pin)
+            const exactPin = text.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/);
+            if (exactPin) {
+                applyCoords(exactPin[1], exactPin[2]);
+                return;
+            }
+            // 2. Decimal coordinates: @lat,lng or q=lat,lng or plain "lat, lng"
+            const decMatch = text.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
+            if (decMatch) {
+                applyCoords(decMatch[1], decMatch[2]);
+                return;
+            }
+            // 3. DMS coordinates: e.g. 3°24'39.6"S 121°00'10.8"E
+            const dmsRegex = /(\d{1,3})°\s*(\d{1,2})['′]\s*(\d{1,2}(?:\.\d+)?)["″]?\s*([NSns])\s*,?\s*(\d{1,3})°\s*(\d{1,2})['′]\s*(\d{1,2}(?:\.\d+)?)["″]?\s*([EWew])/;
+            const dmsMatch = text.match(dmsRegex);
+            if (dmsMatch) {
+                let lat = parseFloat(dmsMatch[1]) + parseFloat(dmsMatch[2]) / 60 + parseFloat(dmsMatch[3]) / 3600;
+                if (dmsMatch[4].toUpperCase() === 'S') lat = -lat;
+                let lng = parseFloat(dmsMatch[5]) + parseFloat(dmsMatch[6]) / 60 + parseFloat(dmsMatch[7]) / 3600;
+                if (dmsMatch[8].toUpperCase() === 'W') lng = -lng;
+                applyCoords(lat, lng);
+                return;
+            }
+            // 4. Short URL (maps.app.goo.gl / goo.gl/maps / google.com/maps)
+            if (/^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(?:www\.|maps\.)?google\.(?:com|co\.id)\/maps)/i.test(text)) {
+                setAdminOfficeMapsStatus('⏳ Mengambil koordinat dari tautan Google Maps...', false);
+                clearTimeout(_adminMapsResolveTimer);
+                _adminMapsResolveTimer = setTimeout(async () => {
+                    try {
+                        const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+                        const res = await fetch('/admin/descan/resolve-maps-url', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': csrf
+                            },
+                            body: JSON.stringify({ url: text })
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.success && Number.isFinite(Number(data.lat)) && Number.isFinite(Number(data.lng))) {
+                            applyCoords(data.lat, data.lng);
+                        } else {
+                            setAdminOfficeMapsStatus(data.message || 'Koordinat tidak ditemukan pada tautan ini.', true);
+                        }
+                    } catch (e) {
+                        setAdminOfficeMapsStatus('Gagal mengurai tautan Google Maps.', true);
+                    }
+                }, 250);
+            }
+        }
+
         const DESCAN_VILLAGE_META = {
             kamisi: { desa: 'KAMISI', kecamatan: 'KODEOHA', label: 'Desa Kamisi' },
             koroha: { desa: 'KOROHA', kecamatan: 'KODEOHA', label: 'Desa Koroha' },
@@ -2953,6 +3196,24 @@
                     const aboutPrev = document.getElementById('admProfAboutImgPreview');
                     if (aboutPrev) aboutPrev.src = v.about_image || v.hero_image || `/images/desa/${activeAdminEditorDesa}.jpg`;
                     setVal('admProfAboutDesc', v.about_desc || v.intro || '');
+                    setVal('admProfBupatiName', v.bupati_name || '');
+                    setVal('admProfBupatiPhoto', v.bupati_photo || '');
+                    const bupatiPrev = document.getElementById('admProfBupatiPhotoPreview');
+                    if (bupatiPrev) bupatiPrev.src = v.bupati_photo || '/images/desa/kamisi.jpg';
+                    setVal('admProfWabupName', v.wabup_name || '');
+                    setVal('admProfWabupPhoto', v.wabup_photo || '');
+                    const wabupPrev = document.getElementById('admProfWabupPhotoPreview');
+                    if (wabupPrev) wabupPrev.src = v.wabup_photo || '/images/desa/kamisi.jpg';
+                    setVal('admProfKadesName', v.kades_name || '');
+                    setVal('admProfKadesPhoto', v.kades_photo || '');
+                    const kadesPrev = document.getElementById('admProfKadesPhotoPreview');
+                    if (kadesPrev) kadesPrev.src = v.kades_photo || '/images/desa/kamisi.jpg';
+                    const latVal = v.office_lat ?? v.map?.lat ?? -3.411;
+                    const lngVal = v.office_lng ?? v.map?.lng ?? 121.003;
+                    setVal('admProfOfficeLat', latVal);
+                    setVal('admProfOfficeLng', lngVal);
+                    setVal('admProfOfficeMapsPaste', '');
+                    if (typeof syncAdminOfficeMapsLink === 'function') syncAdminOfficeMapsLink();
 
                     setVal('admProfPembinaanTagline', v.pembinaan_tagline || 'Tahapan Program');
                     setVal('admProfPembinaanHeading', v.pembinaan_heading || 'Alur Pembinaan & Satu Data Desa');
@@ -3006,6 +3267,13 @@
                 if (contRes.ok) {
                     const cJson = await contRes.json();
                     adminPublicContentCache = { global: cJson.global || {}, village: cJson.village || {} };
+                    window.dispatchEvent(new CustomEvent('descan-lke-sync', {
+                        detail: {
+                            desaKey: activeAdminEditorDesa,
+                            isMasterBps: !window.LOCKED_ADMIN_DESA,
+                            lkeData: adminPublicContentCache.village?.lke || null
+                        }
+                    }));
                     adminLearningProgressCache = cJson.learning_progress || {};
                     adminAllLearningProgressCache = cJson.all_learning_progress || {};
                     renderAdminGaleriList();
@@ -3053,10 +3321,20 @@
                     alert(data.message || 'Gagal mengunggah gambar.');
                     return;
                 }
+                if (targetInputId === 'admInfoImgUrl') {
+                    if (document.getElementById('admInfoFileUrl')?.value) {
+                        alert('Anda sudah mengunggah File PDF. Hapus File PDF terlebih dahulu jika ingin mengganti dengan Gambar.');
+                        return;
+                    }
+                }
                 const targetEl = document.getElementById(targetInputId);
                 if (targetEl) targetEl.value = data.url;
                 const prevEl = document.getElementById(previewImgId);
                 if (prevEl) prevEl.src = data.url;
+                if (targetInputId === 'admInfoImgUrl') {
+                    updateAdminProdukFileLabel('admInfoImgStatus', data.url, file.name, 'Belum ada gambar dipilih');
+                    syncInfografisUploadMutualExclusion();
+                }
             } catch (err) {
                 alert('Terjadi kesalahan saat mengunggah gambar.');
             } finally {
@@ -3545,6 +3823,14 @@
                 about_status: document.getElementById('admProfAboutStatus')?.value.trim() || '',
                 about_image: document.getElementById('admProfAboutImg')?.value.trim() || '',
                 about_desc: document.getElementById('admProfAboutDesc')?.value.trim() || '',
+                bupati_name: document.getElementById('admProfBupatiName')?.value.trim() || '',
+                bupati_photo: document.getElementById('admProfBupatiPhoto')?.value.trim() || '',
+                wabup_name: document.getElementById('admProfWabupName')?.value.trim() || '',
+                wabup_photo: document.getElementById('admProfWabupPhoto')?.value.trim() || '',
+                kades_name: document.getElementById('admProfKadesName')?.value.trim() || '',
+                kades_photo: document.getElementById('admProfKadesPhoto')?.value.trim() || '',
+                office_lat: parseFloat(document.getElementById('admProfOfficeLat')?.value || '') || null,
+                office_lng: parseFloat(document.getElementById('admProfOfficeLng')?.value || '') || null,
                 pembinaan_tagline: document.getElementById('admProfPembinaanTagline')?.value.trim() || '',
                 pembinaan_heading: document.getElementById('admProfPembinaanHeading')?.value.trim() || '',
                 pembinaan_subtext: document.getElementById('admProfPembinaanSubtext')?.value.trim() || '',
@@ -4303,7 +4589,7 @@
                         <div class="md:col-span-2">
                             <label class="block font-bold mb-1">Tautan Unduhan / Unggah Dokumen (PDF, Word, PPT, Excel)</label>
                             <div class="flex flex-wrap items-center gap-2">
-                                <input type="text" id="admMatUrl_${idx}" value="${escapeDescanHtml(m.file_url || '')}" oninput="bpsMikroState.materials[${idx}].file_url = this.value" class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono" placeholder="/uploads/descan_materials/...">
+                                <input type="text" id="admMatUrl_${idx}" value="${escapeDescanHtml(m.file_url || '')}" oninput="bpsMikroState.materials[${idx}].file_url = this.value" class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono" placeholder="Tautan atau nama file materi...">
                                 <input type="file" id="admMatFile_${idx}" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx" class="hidden" onchange="uploadBpsMaterialDocument(this, ${idx})">
                                 <button type="button" onclick="document.getElementById('admMatFile_${idx}')?.click()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold cursor-pointer inline-flex items-center gap-1">
                                     <i class="bi bi-upload"></i><span>Unggah File Materi</span>
@@ -4920,8 +5206,18 @@
                     alert(json.message || 'Gagal mengunggah file produk.');
                     return;
                 }
+                if (targetUrlId === 'admInfoFileUrl' && document.getElementById('admInfoImgUrl')?.value) {
+                    alert('Anda sudah mengunggah Gambar. Hapus Gambar terlebih dahulu jika ingin mengganti dengan File PDF.');
+                    return;
+                }
                 const targetInput = document.getElementById(targetUrlId);
                 if (targetInput && json.url) targetInput.value = json.url;
+                if (targetUrlId === 'admPubFileUrl') {
+                    updateAdminProdukFileLabel('admPubFileStatus', json.url, json.original_name || file.name, 'Belum ada file dipilih');
+                } else if (targetUrlId === 'admInfoFileUrl') {
+                    updateAdminProdukFileLabel('admInfoFileStatus', json.url, json.original_name || file.name, 'Belum ada file PDF dipilih');
+                    syncInfografisUploadMutualExclusion();
+                }
                 alert('✓ File berhasil diunggah!');
             } catch (err) {
                 alert('Koneksi terputus saat mengunggah file produk.');
@@ -4933,6 +5229,7 @@
         function renderAdminProdukLists() {
             const state = getAdminOutputState();
             const isOperator = Boolean(window.LOCKED_ADMIN_DESA);
+            renderAdminDusunTemplateStatus();
 
             const pubListEl = document.getElementById('admProdukPublikasiList');
             if (pubListEl) {
@@ -5003,21 +5300,6 @@
                     : '<div class="col-span-full p-4 rounded-2xl border border-dashed border-slate-300 text-center text-slate-400">Belum ada tabel Data Per Dusun tersimpan di cakupan ini. Buat tabel baru di form di atas.</div>';
             }
 
-            const tabListEl = document.getElementById('admProdukTabelFilesList');
-            if (tabListEl) {
-                tabListEl.innerHTML = state.tabel_items.length
-                    ? state.tabel_items.map((item, idx) => `
-                        <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                            <div class="min-w-0">
-                                <div class="font-bold text-slate-800 truncate">${escapeDescanHtml(item.title || 'Tabel Statistik')}</div>
-                                ${item.file_url ? `<a href="${escapeDescanHtml(item.file_url)}" download class="text-[11px] text-[#1A75BB] font-semibold hover:underline truncate inline-flex items-center gap-1"><i class="bi bi-download"></i> Download File</a>` : ''}
-                            </div>
-                            <button type="button" onclick="deleteAdminProdukItem('tabel_items', ${idx})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold cursor-pointer shrink-0">Hapus</button>
-                        </div>
-                    `).join('')
-                    : '<div class="col-span-full text-[11px] text-slate-400">Belum ada file tabel tambahan diunggah.</div>';
-            }
-
             const infoListEl = document.getElementById('admProdukInfografisList');
             if (infoListEl) {
                 infoListEl.innerHTML = state.infografis_items.length
@@ -5026,12 +5308,17 @@
                         const canEdit = !isOperator || !isBpsAuth;
                         const authorBadge = escapeDescanHtml(item.author_label || (isBpsAuth ? 'Master Admin BPS' : 'Admin Desa'));
                         const dlUrl = item.file_url || item.image_url || '#';
+                        const hasImage = Boolean(item.image_url) || /\.(png|jpe?g|webp|gif|svg)(\?.*)?$/i.test(dlUrl);
                         return `
                         <div class="rounded-2xl border border-[#BFDBFE] bg-white overflow-hidden flex flex-col justify-between shadow-2xs">
                             <div>
-                                <div class="relative h-44 bg-slate-50 flex items-center justify-center p-2 border-b border-slate-100">
-                                    <img src="${escapeDescanHtml(item.image_url || '/images/desa/kamisi.jpg')}" alt="${escapeDescanHtml(item.title || '')}" class="max-w-full max-h-full w-auto h-auto object-contain rounded-lg">
-                                    <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full ${isBpsAuth ? 'bg-[#156EB6] text-white' : 'bg-emerald-600 text-white'} text-[10px] font-bold">${authorBadge}</span>
+                                <div class="relative bg-slate-100/75 p-3.5 flex items-center justify-center border-b border-slate-100">
+                                    <div class="aspect-[210/297] w-full max-w-[205px] bg-white rounded-xl overflow-hidden shadow-sm border border-slate-200/80 flex items-center justify-center">
+                                        ${hasImage
+                                            ? `<img src="${escapeDescanHtml(item.image_url || item.file_url)}" alt="${escapeDescanHtml(item.title || '')}" class="w-full h-full object-contain bg-white">`
+                                            : `<iframe src="${escapeDescanHtml(dlUrl)}#page=1&view=FitH&toolbar=0&navpanes=0&scrollbar=0" title="${escapeDescanHtml(item.title || 'Infografis PDF')}" class="w-full h-full border-0 bg-white pointer-events-none" loading="lazy"></iframe>`}
+                                    </div>
+                                    <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full ${isBpsAuth ? 'bg-[#156EB6] text-white' : 'bg-emerald-600 text-white'} text-[10px] font-bold shadow-xs">${authorBadge}</span>
                                 </div>
                                 <div class="p-3.5 space-y-1">
                                     <span class="px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#156EB6] text-[10px] font-bold">${escapeDescanHtml(item.category || 'Infografis')}</span>
@@ -5055,12 +5342,26 @@
             }
         }
 
+        function updateAdminProdukFileLabel(statusId, urlVal, friendlyName, emptyText) {
+            const el = document.getElementById(statusId);
+            if (!el) return;
+            if (!urlVal) {
+                el.textContent = emptyText;
+                el.className = 'flex-1 min-w-[180px] px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-500 font-medium truncate';
+                return;
+            }
+            const label = friendlyName || 'File tersimpan';
+            el.textContent = '✓ ' + label;
+            el.className = 'flex-1 min-w-[180px] px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 font-bold truncate';
+        }
+
         function resetAdminProdukPublikasiForm() {
             document.getElementById('admPubEditIdx').value = '';
             document.getElementById('admPubTitle').value = '';
             document.getElementById('admPubCategory').value = 'Monografi Desa';
             document.getElementById('admPubYear').value = '2026';
             document.getElementById('admPubFileUrl').value = '';
+            updateAdminProdukFileLabel('admPubFileStatus', '', '', 'Belum ada file dipilih');
             document.getElementById('admPubSummary').value = '';
             document.getElementById('admPubFormModeLabel').textContent = 'Tambah Dokumen Publikasi Baru';
             document.getElementById('admPubCancelEditBtn').classList.add('hidden');
@@ -5075,6 +5376,7 @@
             document.getElementById('admPubCategory').value = item.category || 'Monografi Desa';
             document.getElementById('admPubYear').value = item.year || '2026';
             document.getElementById('admPubFileUrl').value = item.file_url || '';
+            updateAdminProdukFileLabel('admPubFileStatus', item.file_url || '', item.title || 'Dokumen tersimpan', 'Belum ada file dipilih');
             document.getElementById('admPubSummary').value = item.summary || '';
             document.getElementById('admPubFormModeLabel').textContent = 'Edit Publikasi #' + (idx + 1);
             document.getElementById('admPubCancelEditBtn').classList.remove('hidden');
@@ -5108,19 +5410,114 @@
             }
         }
 
-        async function saveAdminProdukTabelFileForm(e) {
-            e.preventDefault();
-            const state = getAdminOutputState();
-            state.tabel_items.unshift({
-                id: 'tbl_' + Date.now(),
-                title: document.getElementById('admTabTitle').value.trim(),
-                file_url: document.getElementById('admTabFileUrl').value.trim()
-            });
-            if (await postAdminPublicContent(getActiveProdukSaveSection(), state)) {
-                document.getElementById('admTabTitle').value = '';
-                document.getElementById('admTabFileUrl').value = '';
-                renderAdminProdukLists();
+        async function uploadInfografisUnifiedAsset(inputEl) {
+            const file = inputEl?.files?.[0];
+            if (!file) return;
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const isPdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf';
+
+            try {
+                if (isPdf) {
+                    const fd = new FormData();
+                    fd.append('produk_file', file);
+                    const res = await fetch('/api/descan/produk/upload-file', {
+                        method: 'POST',
+                        headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                        body: fd
+                    });
+                    if (handleDescanUnauthenticatedResponse(res)) return;
+                    const json = await res.json();
+                    if (!res.ok || !json.success || !json.url) {
+                        alert(json.message || 'Gagal mengunggah file PDF.');
+                        return;
+                    }
+                    document.getElementById('admInfoImgUrl').value = '';
+                    document.getElementById('admInfoFileUrl').value = json.url;
+                    syncInfografisUnifiedPreview('✓ PDF: ' + (json.original_name || file.name));
+                    alert('✓ File PDF berhasil diunggah!');
+                } else {
+                    const fd = new FormData();
+                    fd.append('image', file);
+                    fd.append('desa_key', activeAdminEditorDesa || 'kamisi');
+                    const res = await fetch('/api/descan/upload-image', {
+                        method: 'POST',
+                        headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                        body: fd
+                    });
+                    if (handleDescanUnauthenticatedResponse(res)) return;
+                    const data = await res.json();
+                    if (!res.ok || !data.success || !data.url) {
+                        alert(data.message || 'Gagal mengunggah gambar.');
+                        return;
+                    }
+                    document.getElementById('admInfoFileUrl').value = '';
+                    document.getElementById('admInfoImgUrl').value = data.url;
+                    syncInfografisUnifiedPreview('✓ Gambar: ' + file.name);
+                    alert('✓ Gambar berhasil diunggah!');
+                }
+            } catch (_) {
+                alert('Terjadi kesalahan koneksi saat mengunggah file.');
+            } finally {
+                inputEl.value = '';
             }
+        }
+
+        function syncInfografisUnifiedPreview(customLabel = '') {
+            const imgUrl = document.getElementById('admInfoImgUrl')?.value.trim() || '';
+            const fileUrl = document.getElementById('admInfoFileUrl')?.value.trim() || '';
+            const statusEl = document.getElementById('admInfoUnifiedStatus');
+            const clearBtn = document.getElementById('admInfoClearBtn');
+            const imgPrev = document.getElementById('admInfoImgPreview');
+            const pdfPrev = document.getElementById('admInfoPdfPreview');
+
+            const hasAny = Boolean(imgUrl || fileUrl);
+            if (clearBtn) clearBtn.classList.toggle('hidden', !hasAny);
+
+            if (fileUrl && !imgUrl) {
+                if (imgPrev) imgPrev.classList.add('hidden');
+                if (pdfPrev) {
+                    pdfPrev.src = fileUrl + '#page=1&view=FitH&toolbar=0&navpanes=0&scrollbar=0';
+                    pdfPrev.classList.remove('hidden');
+                }
+                if (statusEl) {
+                    statusEl.textContent = customLabel || '✓ File PDF terpasang';
+                    statusEl.className = 'flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 font-bold truncate';
+                }
+            } else if (imgUrl) {
+                if (imgPrev) {
+                    imgPrev.src = imgUrl;
+                    imgPrev.classList.remove('hidden');
+                }
+                if (pdfPrev) {
+                    pdfPrev.src = 'about:blank';
+                    pdfPrev.classList.add('hidden');
+                }
+                if (statusEl) {
+                    statusEl.textContent = customLabel || '✓ Gambar terpasang';
+                    statusEl.className = 'flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 font-bold truncate';
+                }
+            } else {
+                if (imgPrev) {
+                    imgPrev.src = `/images/desa/${activeAdminEditorDesa}.jpg`;
+                    imgPrev.classList.remove('hidden');
+                }
+                if (pdfPrev) {
+                    pdfPrev.src = 'about:blank';
+                    pdfPrev.classList.add('hidden');
+                }
+                if (statusEl) {
+                    statusEl.textContent = 'Belum ada file dipilih';
+                    statusEl.className = 'flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-500 font-medium truncate';
+                }
+            }
+        }
+
+        function clearInfografisUpload() {
+            const imgEl = document.getElementById('admInfoImgUrl');
+            const fileEl = document.getElementById('admInfoFileUrl');
+            if (imgEl) imgEl.value = '';
+            if (fileEl) fileEl.value = '';
+            syncInfografisUnifiedPreview('');
         }
 
         function resetAdminProdukInfografisForm() {
@@ -5129,8 +5526,8 @@
             document.getElementById('admInfoCategory').value = 'Leaflet Lipat Tiga';
             document.getElementById('admInfoImgUrl').value = '';
             document.getElementById('admInfoFileUrl').value = '';
+            syncInfografisUnifiedPreview('');
             document.getElementById('admInfoSummary').value = '';
-            document.getElementById('admInfoImgPreview').src = `/images/desa/${activeAdminEditorDesa}.jpg`;
             document.getElementById('admInfoFormModeLabel').textContent = 'Tambah Infografis Baru';
             document.getElementById('admInfoCancelEditBtn').classList.add('hidden');
             document.getElementById('admInfoSubmitBtn').textContent = '+ Simpan Infografis ke Database';
@@ -5144,8 +5541,8 @@
             document.getElementById('admInfoCategory').value = item.category || 'Leaflet Lipat Tiga';
             document.getElementById('admInfoImgUrl').value = item.image_url || '';
             document.getElementById('admInfoFileUrl').value = item.file_url || '';
+            syncInfografisUnifiedPreview(item.file_url ? '✓ File PDF terpasang' : (item.image_url ? '✓ Gambar terpasang' : ''));
             document.getElementById('admInfoSummary').value = item.summary || '';
-            document.getElementById('admInfoImgPreview').src = item.image_url || `/images/desa/${activeAdminEditorDesa}.jpg`;
             document.getElementById('admInfoFormModeLabel').textContent = 'Edit Infografis #' + (idx + 1);
             document.getElementById('admInfoCancelEditBtn').classList.remove('hidden');
             document.getElementById('admInfoSubmitBtn').textContent = 'Simpan Perubahan Infografis';
@@ -5153,14 +5550,24 @@
 
         async function saveAdminProdukInfografisForm(e) {
             e.preventDefault();
+            const imgUrl = document.getElementById('admInfoImgUrl').value.trim();
+            const fileUrl = document.getElementById('admInfoFileUrl').value.trim();
+            if (!imgUrl && !fileUrl) {
+                alert('Silakan unggah salah satu terlebih dahulu: Gambar (PNG/JPG) atau File PDF.');
+                return;
+            }
+            if (imgUrl && fileUrl) {
+                alert('Pilih salah satu saja: Gambar (PNG/JPG) atau File PDF, tidak bisa keduanya.');
+                return;
+            }
             const state = getAdminOutputState();
             const editIdxRaw = document.getElementById('admInfoEditIdx').value;
             const entry = {
                 id: 'info_' + Date.now(),
                 title: document.getElementById('admInfoTitle').value.trim(),
                 category: document.getElementById('admInfoCategory').value,
-                image_url: document.getElementById('admInfoImgUrl').value.trim() || `/images/desa/${activeAdminEditorDesa}.jpg`,
-                file_url: document.getElementById('admInfoFileUrl').value.trim(),
+                image_url: imgUrl,
+                file_url: fileUrl,
                 summary: document.getElementById('admInfoSummary').value.trim()
             };
             if (editIdxRaw !== '' && state.infografis_items[parseInt(editIdxRaw, 10)]) {
@@ -5309,25 +5716,35 @@
             renderAdminDusunBuilderMatrix();
         }
 
-        function resetAdminDusunTableForm() {
+        function openAdminDusunCreateForm() {
+            resetAdminDusunTableForm(true);
+            const card = document.getElementById('admDusunFormCard');
+            if (card) {
+                card.classList.remove('hidden', 'border-amber-400', 'bg-amber-50/40');
+                card.classList.add('border-[#BFDBFE]', 'bg-[#F1F6FA]');
+                card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function resetAdminDusunTableForm(keepOpen = false) {
             document.getElementById('admDusunEditIdx').value = '';
             document.getElementById('admDusunTitle').value = '';
             document.getElementById('admDusunShortTitle').value = '';
-            document.getElementById('admDusunRowHeader').value = 'Jenis Pekerjaan';
+            document.getElementById('admDusunRowHeader').value = 'Kategori';
             document.getElementById('admDusunYear').value = '2026';
             document.getElementById('admDusunFormModeLabel').textContent = 'Tambah Tabel Data Per Dusun Baru';
-            document.getElementById('admDusunCancelEditBtn').classList.add('hidden');
             document.getElementById('admDusunSubmitBtn').innerHTML = '<i class="bi bi-save"></i><span>+ Simpan Tabel Data Per Dusun</span>';
             adminDusunTableDraft = {
-                columns: ['Dusun 1', 'Dusun 2', 'Dusun 3', 'Dusun 4'],
+                columns: ['Dusun 1', 'Dusun 2', 'Dusun 3'],
                 rows: [
-                    { label: 'Nelayan', values: [0, 0, 0, 0] },
-                    { label: 'Petani', values: [0, 0, 0, 0] },
-                    { label: 'Pedagang', values: [0, 0, 0, 0] },
-                    { label: 'ASN', values: [0, 0, 0, 0] }
+                    { label: '', values: [0, 0, 0] }
                 ]
             };
             renderAdminDusunBuilderMatrix();
+            const card = document.getElementById('admDusunFormCard');
+            if (card && !keepOpen) {
+                card.classList.add('hidden');
+            }
         }
 
         function editAdminDusunTable(idx) {
@@ -5338,8 +5755,7 @@
             document.getElementById('admDusunShortTitle').value = tbl.short_title || tbl.title || '';
             document.getElementById('admDusunRowHeader').value = tbl.row_header || 'Kategori';
             document.getElementById('admDusunYear').value = tbl.year || '2026';
-            document.getElementById('admDusunFormModeLabel').textContent = 'Edit Tabel Data Per Dusun #' + (idx + 1);
-            document.getElementById('admDusunCancelEditBtn').classList.remove('hidden');
+            document.getElementById('admDusunFormModeLabel').textContent = 'Mode Edit Tabel: ' + (tbl.short_title || tbl.title || ('#' + (idx + 1)));
             document.getElementById('admDusunSubmitBtn').innerHTML = '<i class="bi bi-save"></i><span>Simpan Perubahan Tabel</span>';
 
             const cols = Array.isArray(tbl.dusun_columns) && tbl.dusun_columns.length ? [...tbl.dusun_columns] : ['Dusun 1', 'Dusun 2', 'Dusun 3'];
@@ -5352,6 +5768,12 @@
 
             adminDusunTableDraft = { columns: cols, rows };
             renderAdminDusunBuilderMatrix();
+            const card = document.getElementById('admDusunFormCard');
+            if (card) {
+                card.classList.remove('hidden', 'border-[#BFDBFE]', 'bg-[#F1F6FA]');
+                card.classList.add('border-amber-400', 'bg-amber-50/40');
+                card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
         }
 
         async function saveAdminDusunTableForm(e) {
@@ -5442,6 +5864,290 @@
         function downloadSavedDusunTableExcel(idx) {
             const tbl = getAdminOutputState().dusun_tables[idx];
             if (tbl) exportDusunTableObjectToExcel(tbl);
+        }
+
+        function renderAdminDusunTemplateStatus() {
+            const pillEl = document.getElementById('admDusunTemplateStatusPill');
+            if (!pillEl) return;
+            const tpl = adminPublicContentCache?.global?.dusun_template;
+            if (tpl && tpl.url) {
+                pillEl.innerHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold"><i class="bi bi-check-circle-fill"></i> Template aktif: ${escapeDescanHtml(tpl.original_name || 'Template Excel')}</span> <button type="button" onclick="resetDescanDusunTemplateFile()" class="ml-1.5 text-[11px] font-bold text-rose-600 hover:underline cursor-pointer">Reset ke bawaan</button>`;
+            } else {
+                pillEl.textContent = 'Template aktif: Bawaan Sistem';
+            }
+        }
+
+        async function uploadDescanDusunTemplateFile(inputEl) {
+            const file = inputEl?.files?.[0];
+            if (!file) return;
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const fd = new FormData();
+            fd.append('template_file', file);
+            try {
+                const res = await fetch('/api/descan/dusun-table/upload-template', {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                    body: fd
+                });
+                if (handleDescanUnauthenticatedResponse(res)) return;
+                const json = await res.json();
+                if (!res.ok || !json.success) {
+                    alert(json.message || 'Gagal mengunggah file template.');
+                    return;
+                }
+                if (!adminPublicContentCache.global) adminPublicContentCache.global = {};
+                adminPublicContentCache.global.dusun_template = json.template || null;
+                renderAdminDusunTemplateStatus();
+                alert('✓ ' + (json.message || 'Template berhasil diunggah!'));
+            } catch (_) {
+                alert('Terjadi kesalahan koneksi saat mengunggah template.');
+            } finally {
+                inputEl.value = '';
+            }
+        }
+
+        async function resetDescanDusunTemplateFile() {
+            if (!confirm('Kembalikan template ke format bawaan sistem?')) return;
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            try {
+                const res = await fetch('/api/descan/dusun-table/upload-template', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                    body: JSON.stringify({ reset: true })
+                });
+                if (handleDescanUnauthenticatedResponse(res)) return;
+                const json = await res.json();
+                if (res.ok && json.success) {
+                    if (!adminPublicContentCache.global) adminPublicContentCache.global = {};
+                    adminPublicContentCache.global.dusun_template = null;
+                    renderAdminDusunTemplateStatus();
+                }
+            } catch (_) {}
+        }
+
+        function downloadDescanDusunTemplateExcel() {
+            const customTpl = adminPublicContentCache?.global?.dusun_template;
+            if (customTpl && customTpl.url) {
+                const a = document.createElement('a');
+                a.href = customTpl.url;
+                a.download = customTpl.original_name || 'template-data-per-dusun.xlsx';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                return;
+            }
+            const desaKey = window.LOCKED_ADMIN_DESA || activeAdminEditorDesa || 'kamisi';
+            const desaLabel = (DESCAN_VILLAGE_META[desaKey]?.label) || 'Desa Binaan';
+            exportDusunTableObjectToExcel({
+                title: `Jumlah Penduduk Menurut Jenis Pekerjaan di ${desaLabel}, 2026`,
+                short_title: 'template-data-per-dusun',
+                row_header: 'Jenis Pekerjaan',
+                dusun_columns: ['Dusun 1', 'Dusun 2', 'Dusun 3', 'Dusun 4'],
+                rows: [
+                    { label: 'Nelayan', values: [0, 0, 0, 0] },
+                    { label: 'Petani', values: [0, 0, 0, 0] },
+                    { label: 'Pedagang', values: [0, 0, 0, 0] },
+                    { label: 'ASN', values: [0, 0, 0, 0] }
+                ]
+            });
+        }
+
+        let admDusunExcelPreviewState = null;
+
+        async function uploadAndPreviewDescanExcel(inputEl) {
+            const file = inputEl?.files?.[0];
+            if (!file) return;
+            const fd = new FormData();
+            fd.append('excel_file', file);
+            await requestDescanExcelPreview(fd);
+            inputEl.value = '';
+        }
+
+        async function previewUploadedDescanExcelByUrl(fileUrl) {
+            if (!fileUrl) return;
+            const fd = new FormData();
+            fd.append('file_url', fileUrl);
+            await requestDescanExcelPreview(fd);
+        }
+
+        async function switchDescanExcelPreviewSheet() {
+            if (!admDusunExcelPreviewState?.upload_token) return;
+            const sheet = document.getElementById('admDusunExcelSheetSelect')?.value || '';
+            const fd = new FormData();
+            fd.append('upload_token', admDusunExcelPreviewState.upload_token);
+            fd.append('filename', admDusunExcelPreviewState.filename || 'Dokumen.xlsx');
+            fd.append('sheet', sheet);
+            await requestDescanExcelPreview(fd);
+        }
+
+        async function requestDescanExcelPreview(formData) {
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            try {
+                const res = await fetch('/api/descan/dusun-table/preview-excel', {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                    body: formData
+                });
+                if (handleDescanUnauthenticatedResponse(res)) return;
+                const json = await res.json();
+                if (!res.ok || !json.success) {
+                    alert(json.message || 'Gagal membaca dokumen Excel.');
+                    return;
+                }
+                admDusunExcelPreviewState = json;
+                renderDescanExcelReaderUI();
+            } catch (_) {
+                alert('Terjadi kesalahan koneksi saat membaca dokumen Excel.');
+            }
+        }
+
+        function closeDescanExcelReader() {
+            admDusunExcelPreviewState = null;
+            document.getElementById('admDusunExcelReaderBox')?.classList.add('hidden');
+        }
+
+        function renderDescanExcelReaderUI() {
+            const st = admDusunExcelPreviewState;
+            const box = document.getElementById('admDusunExcelReaderBox');
+            if (!st || !box) return;
+            box.classList.remove('hidden');
+
+            const fnEl = document.getElementById('admDusunExcelFilename');
+            if (fnEl) fnEl.textContent = st.filename || 'Dokumen.xlsx';
+
+            const sheetSel = document.getElementById('admDusunExcelSheetSelect');
+            if (sheetSel) {
+                const sheets = Array.isArray(st.sheets) ? st.sheets : [];
+                sheetSel.innerHTML = sheets.map(s => `<option value="${escapeDescanHtml(s.name)}" ${s.name === st.selected_sheet ? 'selected' : ''}>Sheet: ${escapeDescanHtml(s.name)}</option>`).join('');
+                sheetSel.classList.toggle('hidden', sheets.length <= 1);
+            }
+
+            const cols = Array.isArray(st.columns) ? st.columns : [];
+            const keySel = document.getElementById('admDusunExcelKeyCol');
+            if (keySel) {
+                keySel.innerHTML = cols.map(c => `<option value="${escapeDescanHtml(c.col)}">${escapeDescanHtml(c.col + ' — ' + c.label)}</option>`).join('');
+                if (cols.length) keySel.value = cols[0].col;
+            }
+
+            renderDescanExcelColumnCheckboxes();
+            renderDescanExcelPreviewTable();
+            box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function renderDescanExcelColumnCheckboxes() {
+            const cont = document.getElementById('admDusunExcelColCheckboxes');
+            const keyCol = document.getElementById('admDusunExcelKeyCol')?.value || '';
+            const cols = Array.isArray(admDusunExcelPreviewState?.columns) ? admDusunExcelPreviewState.columns : [];
+            if (!cont) return;
+
+            cont.innerHTML = cols.filter(c => c.col !== keyCol).map(c => {
+                const isTotalCol = /^(total|jumlah)$/i.test(String(c.label || '').trim());
+                return `
+                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border ${isTotalCol ? 'border-amber-200 bg-amber-50/70' : 'border-[#BFDBFE] bg-[#F1F6FA]'} cursor-pointer text-xs font-bold text-slate-800">
+                    <input type="checkbox" class="adm-excel-col-check rounded border-slate-300 text-[#1A75BB]" value="${escapeDescanHtml(c.col)}" ${isTotalCol ? '' : 'checked'} onchange="renderDescanExcelPreviewTable()">
+                    <span>${escapeDescanHtml(c.label || ('Kolom ' + c.col))}</span>
+                    ${isTotalCol ? '<span class="text-[9px] font-extrabold text-amber-700">(auto total)</span>' : ''}
+                </label>`;
+            }).join('');
+        }
+
+        function toggleAllDescanExcelCols(checked) {
+            document.querySelectorAll('.adm-excel-col-check').forEach(cb => {
+                cb.checked = Boolean(checked);
+            });
+            renderDescanExcelPreviewTable();
+        }
+
+        function getSelectedDescanExcelCols() {
+            const cols = Array.isArray(admDusunExcelPreviewState?.columns) ? admDusunExcelPreviewState.columns : [];
+            const selectedSet = new Set(Array.from(document.querySelectorAll('.adm-excel-col-check:checked')).map(cb => cb.value));
+            return cols.filter(c => selectedSet.has(c.col));
+        }
+
+        function renderDescanExcelPreviewTable() {
+            const st = admDusunExcelPreviewState;
+            const headEl = document.getElementById('admDusunExcelPreviewHead');
+            const bodyEl = document.getElementById('admDusunExcelPreviewBody');
+            const infoEl = document.getElementById('admDusunExcelPreviewInfo');
+            if (!st || !headEl || !bodyEl) return;
+
+            const keyCol = document.getElementById('admDusunExcelKeyCol')?.value || (st.columns?.[0]?.col || 'A');
+            const keyMeta = (st.columns || []).find(c => c.col === keyCol) || { col: keyCol, label: 'Kategori' };
+            const selectedCols = getSelectedDescanExcelCols();
+            const skipTotal = Boolean(document.getElementById('admDusunExcelSkipTotalRow')?.checked);
+
+            headEl.innerHTML = `<tr>
+                <th class="p-2.5 whitespace-nowrap">${escapeDescanHtml(keyMeta.label || 'Kategori')}</th>
+                ${selectedCols.map(c => `<th class="p-2.5 whitespace-nowrap text-center">${escapeDescanHtml(c.label)}</th>`).join('')}
+            </tr>`;
+
+            const rawRows = Array.isArray(st.preview_rows) ? st.preview_rows : [];
+            const filteredRows = rawRows.filter(r => {
+                const label = String(r.values?.[keyCol] ?? '').trim();
+                if (!label) return false;
+                if (skipTotal && /^(total|jumlah|grand\s*total)$/i.test(label)) return false;
+                return true;
+            });
+
+            bodyEl.innerHTML = filteredRows.slice(0, 30).map(r => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-2.5 font-semibold text-slate-900 whitespace-nowrap">${escapeDescanHtml(r.values?.[keyCol] ?? '')}</td>
+                    ${selectedCols.map(c => `<td class="p-2.5 text-center">${escapeDescanHtml(r.values?.[c.col] ?? '')}</td>`).join('')}
+                </tr>
+            `).join('') || '<tr><td colspan="10" class="p-4 text-center text-slate-400">Pilih minimal 1 kolom nilai di atas.</td></tr>';
+
+            if (infoEl) {
+                infoEl.textContent = `Menampilkan ${Math.min(30, filteredRows.length)} dari ${filteredRows.length} baris • ${selectedCols.length} kolom dipilih`;
+            }
+        }
+
+        function applyDescanExcelPreviewToBuilder() {
+            const st = admDusunExcelPreviewState;
+            if (!st) return;
+            const keyCol = document.getElementById('admDusunExcelKeyCol')?.value || (st.columns?.[0]?.col || 'A');
+            const keyMeta = (st.columns || []).find(c => c.col === keyCol) || { col: keyCol, label: 'Kategori' };
+            const selectedCols = getSelectedDescanExcelCols();
+            if (!selectedCols.length) {
+                alert('Pilih minimal 1 kolom nilai untuk diterapkan ke tabel.');
+                return;
+            }
+
+            const skipTotal = Boolean(document.getElementById('admDusunExcelSkipTotalRow')?.checked);
+            const rawRows = Array.isArray(st.preview_rows) ? st.preview_rows : [];
+            const parsedRows = [];
+
+            rawRows.forEach(r => {
+                const label = String(r.values?.[keyCol] ?? '').trim();
+                if (!label) return;
+                if (skipTotal && /^(total|jumlah|grand\s*total)$/i.test(label)) return;
+                const vals = selectedCols.map(c => {
+                    const rawVal = String(r.values?.[c.col] ?? '').replace(/\s+/g, '').replace(/,/g, '');
+                    const num = Number(rawVal);
+                    return Number.isFinite(num) ? num : 0;
+                });
+                parsedRows.push({ label, values: vals });
+            });
+
+            if (!parsedRows.length) {
+                alert('Tidak ada baris data yang valid dari kolom yang dipilih.');
+                return;
+            }
+
+            const titleInput = document.getElementById('admDusunTitle');
+            const shortInput = document.getElementById('admDusunShortTitle');
+            const headerInput = document.getElementById('admDusunRowHeader');
+            const cleanTitle = (st.title || '').trim() || (st.filename || 'Data Per Dusun').replace(/\.(xlsx|csv)$/i, '');
+            if (titleInput && !titleInput.value.trim()) titleInput.value = cleanTitle;
+            if (shortInput && !shortInput.value.trim()) shortInput.value = cleanTitle;
+            if (headerInput) headerInput.value = keyMeta.label || 'Kategori';
+
+            adminDusunTableDraft = {
+                columns: selectedCols.map(c => c.label || ('Kolom ' + c.col)),
+                rows: parsedRows
+            };
+            renderAdminDusunBuilderMatrix();
+            closeDescanExcelReader();
+            document.getElementById('admDusunMatrixHead')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
 
         // =========================================================================

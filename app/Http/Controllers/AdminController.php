@@ -2922,6 +2922,249 @@ JS;
     }
 
     /**
+     * Read and preview an uploaded .xlsx or .csv file for Data Per Dusun column selection.
+     */
+    public function previewDescanDusunExcel(Request $request): JsonResponse
+    {
+        $authUser = Auth::user();
+        if (!($authUser instanceof User)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Silakan login sebagai Admin terlebih dahulu.',
+            ], 401);
+        }
+
+        $tmpDir = storage_path('app/podes_tmp');
+        if (!is_dir($tmpDir)) {
+            mkdir($tmpDir, 0755, true);
+        }
+        $this->pruneExpiredTmpExcelFiles($tmpDir);
+
+        $uploadToken = preg_replace('/[^A-Za-z0-9_-]/', '', (string) $request->input('upload_token', ''));
+        $filename = trim((string) $request->input('filename', ''));
+        $targetPath = '';
+        $ext = 'xlsx';
+
+        if ($request->hasFile('excel_file')) {
+            $request->validate([
+                'excel_file' => ['required', 'file', 'extensions:xlsx,csv,txt', 'max:20480'],
+            ], [
+                'excel_file.required' => 'Silakan pilih file Excel (.xlsx) atau CSV terlebih dahulu.',
+                'excel_file.extensions' => 'Format file harus berupa .xlsx atau .csv.',
+                'excel_file.max' => 'Ukuran file maksimal 20 MB.',
+            ]);
+
+            $file = $request->file('excel_file');
+            $ext = strtolower($file->getClientOriginalExtension() ?: 'xlsx');
+            $uploadToken = Str::random(24);
+            $filename = basename($file->getClientOriginalName());
+            $targetPath = $tmpDir . DIRECTORY_SEPARATOR . $uploadToken . '.' . $ext;
+            $file->move($tmpDir, $uploadToken . '.' . $ext);
+        } elseif (is_string($request->input('file_url')) && trim((string) $request->input('file_url')) !== '') {
+            $rawUrl = trim((string) $request->input('file_url'));
+            $basename = basename(parse_url($rawUrl, PHP_URL_PATH) ?: '');
+            $safePath = public_path('uploads/descan_produk/' . $basename);
+            if ($basename === '' || !file_exists($safePath) || !is_file($safePath)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'File lampiran Excel/CSV tidak ditemukan di server.',
+                ], 404);
+            }
+            $ext = strtolower(pathinfo($safePath, PATHINFO_EXTENSION) ?: 'xlsx');
+            if (!in_array($ext, ['xlsx', 'csv', 'txt'], true)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Hanya file berformat .xlsx atau .csv yang dapat dibaca langsung.',
+                ], 422);
+            }
+            $uploadToken = Str::random(24);
+            $filename = $basename;
+            $targetPath = $tmpDir . DIRECTORY_SEPARATOR . $uploadToken . '.' . $ext;
+            copy($safePath, $targetPath);
+        } elseif ($uploadToken !== '') {
+            foreach (['xlsx', 'csv', 'txt'] as $candExt) {
+                $candPath = $tmpDir . DIRECTORY_SEPARATOR . $uploadToken . '.' . $candExt;
+                if (file_exists($candPath)) {
+                    $targetPath = $candPath;
+                    $ext = $candExt;
+                    break;
+                }
+            }
+        }
+
+        if ($targetPath === '' || !file_exists($targetPath)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Sesi baca file Excel tidak ditemukan. Silakan pilih file kembali.',
+            ], 404);
+        }
+
+        if ($ext === 'csv' || $ext === 'txt') {
+            $parsed = $this->parseCsvForDusunPreview($targetPath, $filename !== '' ? $filename : 'Dokumen.csv');
+        } else {
+            if (!$this->isValidXlsxWorkbook($targetPath)) {
+                @unlink($targetPath);
+                return response()->json([
+                    'success' => false,
+                    'message' => 'File tidak terbaca sebagai workbook .xlsx yang valid.',
+                ], 422);
+            }
+            $requestedSheet = $request->input('sheet');
+            $parsed = $this->parseXlsxWorkbookForPreview($targetPath, is_string($requestedSheet) ? $requestedSheet : null);
+        }
+
+        if (empty($parsed['success'])) {
+            return response()->json($parsed, 422);
+        }
+
+        return response()->json([
+            'success' => true,
+            'upload_token' => $uploadToken,
+            'filename' => $filename !== '' ? $filename : 'Dokumen.' . $ext,
+            'sheets' => $parsed['sheets'] ?? [['name' => 'CSV']],
+            'selected_sheet' => $parsed['selected_sheet'] ?? 'CSV',
+            'title' => $parsed['title'] ?? '',
+            'columns' => $parsed['columns'] ?? [],
+            'preview_rows' => $parsed['rows'] ?? [],
+            'total_rows' => count($parsed['rows'] ?? []),
+        ]);
+    }
+
+    /**
+     * Upload (or reset) the official Data Per Dusun Excel template file.
+     */
+    public function uploadDescanDusunTemplate(Request $request): JsonResponse
+    {
+        $authUser = Auth::user();
+        if (!($authUser instanceof User)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Silakan login sebagai Admin terlebih dahulu.',
+            ], 401);
+        }
+
+        if ($request->boolean('reset')) {
+            $this->upsertDescanContentRecord('global', 'global', 'dusun_template', [], $authUser->id);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Template dikembalikan ke template bawaan sistem.',
+                'template' => null,
+            ]);
+        }
+
+        $request->validate([
+            'template_file' => ['required', 'file', 'extensions:xlsx,xls,csv', 'max:20480'],
+        ], [
+            'template_file.required' => 'Pilih file template Excel (.xlsx, .xls, atau .csv) terlebih dahulu.',
+            'template_file.extensions' => 'Format template harus berupa Excel (.xlsx/.xls) atau .csv.',
+            'template_file.max' => 'Ukuran file template maksimal 20 MB.',
+        ]);
+
+        $file = $request->file('template_file');
+        $ext = strtolower($file->getClientOriginalExtension() ?: 'xlsx');
+        $originalName = basename($file->getClientOriginalName());
+        $filename = 'template_dusun_' . time() . '_' . Str::random(6) . '.' . $ext;
+
+        $destDir = public_path('uploads/descan_produk');
+        if (!is_dir($destDir)) {
+            mkdir($destDir, 0755, true);
+        }
+
+        $file->move($destDir, $filename);
+
+        $tplData = [
+            'url' => '/uploads/descan_produk/' . $filename,
+            'original_name' => $originalName,
+            'ext' => $ext,
+            'uploaded_by' => $authUser->name,
+            'updated_at' => now()->toIso8601String(),
+        ];
+
+        $this->upsertDescanContentRecord('global', 'global', 'dusun_template', $tplData, $authUser->id);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Template Excel berhasil diunggah!',
+            'template' => $tplData,
+        ]);
+    }
+
+    /**
+     * Parse a CSV file into the same preview structure as parseXlsxWorkbookForPreview.
+     *
+     * @return array<string, mixed>
+     */
+    private function parseCsvForDusunPreview(string $path, string $filename): array
+    {
+        $raw = @file_get_contents($path);
+        if ($raw === false || trim($raw) === '') {
+            return ['success' => false, 'message' => 'File CSV kosong atau tidak dapat dibaca.'];
+        }
+
+        $raw = preg_replace('/^\xEF\xBB\xBF/', '', $raw) ?? $raw;
+        $lines = preg_split('/\r\n|\r|\n/', trim($raw)) ?: [];
+        $firstLine = $lines[0] ?? '';
+        $delimiter = substr_count($firstLine, ';') > substr_count($firstLine, ',') ? ';' : ',';
+
+        $parsedRows = [];
+        foreach ($lines as $line) {
+            if (trim($line) === '') {
+                continue;
+            }
+            $cells = str_getcsv($line, $delimiter);
+            if (!empty(array_filter($cells, static fn ($v) => trim((string) $v) !== ''))) {
+                $parsedRows[] = $cells;
+            }
+        }
+
+        if (empty($parsedRows)) {
+            return ['success' => false, 'message' => 'Tidak ada baris data pada file CSV ini.'];
+        }
+
+        $headerIdx = (count($parsedRows) > 1 && count($parsedRows[0]) === 1 && count($parsedRows[1]) > 1) ? 1 : 0;
+        $title = $headerIdx === 1 ? trim((string) $parsedRows[0][0]) : pathinfo($filename, PATHINFO_FILENAME);
+        $headerCells = $parsedRows[$headerIdx];
+        $dataSlice = array_slice($parsedRows, $headerIdx + 1);
+
+        $columns = [];
+        foreach ($headerCells as $cIdx => $label) {
+            $colLetter = $this->indexToExcelColumn($cIdx + 1);
+            $cleanLabel = trim((string) $label) ?: ('Kolom ' . $colLetter);
+            $sample = '';
+            foreach ($dataSlice as $dr) {
+                $sv = trim((string) ($dr[$cIdx] ?? ''));
+                if ($sv !== '') {
+                    $sample = $sv;
+                    break;
+                }
+            }
+            $columns[] = ['col' => $colLetter, 'label' => $cleanLabel, 'sample' => $sample];
+        }
+
+        $formattedRows = [];
+        foreach ($dataSlice as $rIdx => $dr) {
+            $rowVals = [];
+            foreach ($columns as $cIdx => $colDef) {
+                $rowVals[$colDef['col']] = trim((string) ($dr[$cIdx] ?? ''));
+            }
+            $formattedRows[] = [
+                'row_number' => $headerIdx + $rIdx + 2,
+                'values' => $rowVals,
+            ];
+        }
+
+        return [
+            'success' => true,
+            'sheets' => [['name' => 'CSV']],
+            'selected_sheet' => 'CSV',
+            'title' => $title,
+            'columns' => $columns,
+            'rows' => $formattedRows,
+        ];
+    }
+
+    /**
      * Build a formatted single-sheet OOXML (.xlsx) workbook for a Data Per Dusun table.
      *
      * @param array{title: string, short_title: string, row_header: string, dusun_columns: array<int, string>, rows: array<int, array{label: string, values: array<int, int|float>}>} $table
@@ -3907,6 +4150,18 @@ JS;
             'about_desc' => $aboutDesc,
             'about_image' => $aboutImage,
             'about_status' => $aboutStatus,
+            'bupati_name' => trim((string) ($profileOverride['bupati_name'] ?? '')),
+            'bupati_photo' => trim((string) ($profileOverride['bupati_photo'] ?? '')),
+            'wabup_name' => trim((string) ($profileOverride['wabup_name'] ?? '')),
+            'wabup_photo' => trim((string) ($profileOverride['wabup_photo'] ?? '')),
+            'kades_name' => trim((string) ($profileOverride['kades_name'] ?? '')),
+            'kades_photo' => trim((string) ($profileOverride['kades_photo'] ?? '')),
+            'office_lat' => isset($profileOverride['office_lat']) && is_numeric($profileOverride['office_lat'])
+                ? (float) $profileOverride['office_lat']
+                : (float) ($master['lat'] ?? $base['lat']),
+            'office_lng' => isset($profileOverride['office_lng']) && is_numeric($profileOverride['office_lng'])
+                ? (float) $profileOverride['office_lng']
+                : (float) ($master['lng'] ?? $base['lng']),
             'quick_strips' => $resolvedQuickStrips,
             'pembinaan_tagline' => trim((string) ($profileOverride['pembinaan_tagline'] ?? '')) ?: 'Tahapan Program',
             'pembinaan_heading' => trim((string) ($profileOverride['pembinaan_heading'] ?? '')) ?: 'Alur Pembinaan & Satu Data Desa',
@@ -3969,8 +4224,12 @@ JS;
                 'pendidikan' => $eduTotal,
                 'kesehatan' => $healthTotal,
                 'sinyal' => $sinyal,
-                'lat' => (float) ($master['lat'] ?? $base['lat']),
-                'lng' => (float) ($master['lng'] ?? $base['lng']),
+                'lat' => isset($profileOverride['office_lat']) && is_numeric($profileOverride['office_lat'])
+                    ? (float) $profileOverride['office_lat']
+                    : (float) ($master['lat'] ?? $base['lat']),
+                'lng' => isset($profileOverride['office_lng']) && is_numeric($profileOverride['office_lng'])
+                    ? (float) $profileOverride['office_lng']
+                    : (float) ($master['lng'] ?? $base['lng']),
             ],
         ];
     }
@@ -4439,6 +4698,7 @@ JS;
             'infografis_items' => is_array($savedOutputGlobal['infografis_items'] ?? null) ? array_values($savedOutputGlobal['infografis_items']) : [],
             'dusun_tables' => is_array($savedOutputGlobal['dusun_tables'] ?? null) ? array_values($savedOutputGlobal['dusun_tables']) : [],
         ];
+        $global['dusun_template'] = is_array($global['dusun_template'] ?? null) ? $global['dusun_template'] : null;
 
         return [
             'global' => $global,
@@ -4900,7 +5160,7 @@ JS;
 
         $validated = $request->validate([
             'desa_key' => ['nullable', 'string', 'max:40'],
-            'section' => ['required', 'string', Rule::in(['profile', 'galeri', 'mikrolearning', 'pretest', 'buku_pedoman', 'mikrolearning_module', 'output', 'output_global'])],
+            'section' => ['required', 'string', Rule::in(['profile', 'galeri', 'mikrolearning', 'pretest', 'buku_pedoman', 'mikrolearning_module', 'output', 'output_global', 'lke'])],
             'payload' => ['required', 'array'],
         ]);
 
@@ -4948,11 +5208,17 @@ JS;
         } elseif (in_array($section, ['mikrolearning', 'pretest', 'buku_pedoman'], true)) {
             $this->upsertDescanContentRecord('global', 'global', $section, $validated['payload'], $authUser->id);
         } elseif ($section === 'output_global') {
+            if ($err = $this->validateInfografisItemsExclusivity($validated['payload'])) {
+                return response()->json(['success' => false, 'message' => $err], 422);
+            }
             $normalizedOutput = $this->normalizeDescanOutputPayload($validated['payload'], $authUser, []);
             $this->upsertDescanContentRecord('global', 'global', 'output_global', $normalizedOutput, $authUser->id);
         } else {
             $payloadToSave = $validated['payload'];
             if ($section === 'output') {
+                if ($err = $this->validateInfografisItemsExclusivity($payloadToSave)) {
+                    return response()->json(['success' => false, 'message' => $err], 422);
+                }
                 $existingOutputRecord = DescanPublicContent::where('scope_type', 'village')
                     ->where('scope_key', $desaKey)
                     ->where('section', 'output')
@@ -5016,6 +5282,39 @@ JS;
             'global' => $content['global'],
             'village' => $content['villages'][$desaKey] ?? [],
         ]);
+    }
+
+    /**
+     * Ensure each Infografis item uses either an image or a PDF/HD file, never both.
+     *
+     * @param array<string, mixed> $payload
+     */
+    private function validateInfografisItemsExclusivity(array $payload): ?string
+    {
+        if (!array_key_exists('infografis_items', $payload) || !is_array($payload['infografis_items'])) {
+            return null;
+        }
+
+        foreach ($payload['infografis_items'] as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $title = trim((string) ($item['title'] ?? ''));
+            if ($title === '') {
+                continue;
+            }
+            $hasImg = trim((string) ($item['image_url'] ?? '')) !== '';
+            $hasFile = trim((string) ($item['file_url'] ?? '')) !== '';
+
+            if (!$hasImg && !$hasFile) {
+                return "Infografis \"{$title}\" wajib mengunggah salah satu: Gambar (PNG/JPG) atau File PDF.";
+            }
+            if ($hasImg && $hasFile) {
+                return "Infografis \"{$title}\" hanya boleh mengunggah salah satu saja (Gambar atau File PDF), tidak bisa keduanya.";
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -6350,5 +6649,90 @@ JS;
             mkdir($dir, 0755, true);
         }
         file_put_contents($galeriFile, json_encode(array_values($items), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    }
+
+    /**
+     * Resolve a Google Maps URL (including maps.app.goo.gl short links) into decimal lat/lng.
+     */
+    public function resolveDescanMapsUrl(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'url' => ['required', 'url', 'max:1000'],
+        ]);
+
+        $rawUrl = trim((string) $validated['url']);
+        $host = strtolower((string) parse_url($rawUrl, PHP_URL_HOST));
+        $allowedHosts = [
+            'maps.app.goo.gl',
+            'goo.gl',
+            'google.com',
+            'www.google.com',
+            'maps.google.com',
+            'google.co.id',
+            'www.google.co.id',
+        ];
+        if (!in_array($host, $allowedHosts, true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya tautan Google Maps resmi yang didukung.',
+            ], 422);
+        }
+
+        $extractCoords = static function (string $text): ?array {
+            if (preg_match('/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/', $text, $m)) {
+                return [(float) $m[1], (float) $m[2]];
+            }
+            if (preg_match('/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/', $text, $m)) {
+                return [(float) $m[1], (float) $m[2]];
+            }
+            if (preg_match('/[?&](?:q|ll|query)=(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/', $text, $m)) {
+                return [(float) $m[1], (float) $m[2]];
+            }
+            if (preg_match('/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/', $text, $m)) {
+                return [(float) $m[1], (float) $m[2]];
+            }
+            return null;
+        };
+
+        $direct = $extractCoords($rawUrl);
+        if ($direct !== null) {
+            return response()->json([
+                'success' => true,
+                'lat' => $direct[0],
+                'lng' => $direct[1],
+                'resolved_url' => $rawUrl,
+            ]);
+        }
+
+        try {
+            $resp = \Illuminate\Support\Facades\Http::timeout(6)
+                ->withHeaders(['User-Agent' => 'Mozilla/5.0'])
+                ->withOptions(['allow_redirects' => ['max' => 6, 'track_redirects' => true]])
+                ->get($rawUrl);
+
+            $effectiveUrl = (string) ($resp->effectiveUri() ?? $rawUrl);
+            $history = $resp->header('X-Guzzle-Redirect-History');
+            $candidates = trim($effectiveUrl . "\n" . (is_string($history) ? $history : '') . "\n" . substr($resp->body(), 0, 20000));
+
+            $coords = $extractCoords($candidates);
+            if ($coords !== null) {
+                return response()->json([
+                    'success' => true,
+                    'lat' => $coords[0],
+                    'lng' => $coords[1],
+                    'resolved_url' => $effectiveUrl,
+                ]);
+            }
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal mengurai tautan Google Maps: ' . $e->getMessage(),
+            ], 422);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Koordinat tidak ditemukan pada tautan tersebut. Silakan salin koordinat (contoh: -3.411, 121.003).',
+        ], 422);
     }
 }

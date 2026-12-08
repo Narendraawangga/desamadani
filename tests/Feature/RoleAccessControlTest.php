@@ -134,6 +134,10 @@ class RoleAccessControlTest extends TestCase
             ->assertSee('<div class="leading-tight">Produk</div>', false)
             ->assertSee('1. Publikasi', false)
             ->assertSee('2. Tabel (Data Per Dusun)', false)
+            ->assertSee('Unggah Template', false)
+            ->assertSee('Download Template (.xlsx)', false)
+            ->assertSee('Baca File Excel (.xlsx / .csv)', false)
+            ->assertDontSee('Lampiran File Tabel Tambahan', false)
             ->assertSee('3. Infografis', false)
             ->assertSee('<div class="leading-tight">Pengguna Desa</div>', false);
     }
@@ -593,8 +597,8 @@ class RoleAccessControlTest extends TestCase
             ->assertSee('saveAdminTourismChangeSilently', false);
 
         $this->get('/descan/menu?desa=malamala')->assertOk()
-            ->assertSee('id="btnPotensiTabDestinasi"', false)
-            ->assertSee('id="profilSectionPotensiHeading"', false);
+            ->assertSee('id="profilLeaderBupatiImg"', false)
+            ->assertDontSee('id="profilSectionPotensiHeading"', false);
     }
 
     public function test_bps_admin_and_desa_admin_can_upload_galeri_images_by_subheading_to_database(): void
@@ -1181,7 +1185,7 @@ class RoleAccessControlTest extends TestCase
                             'category' => 'Infografis',
                             'summary' => 'Ringkasan visual BPS.',
                             'image_url' => $bpsFileUrl,
-                            'file_url' => $bpsFileUrl,
+                            'file_url' => '',
                         ],
                     ],
                     'dusun_tables' => [
@@ -1247,8 +1251,8 @@ class RoleAccessControlTest extends TestCase
                             'title' => 'Infografis Potensi Kakao Kamisi',
                             'category' => 'Infografis',
                             'summary' => 'Infografis desa binaan.',
-                            'image_url' => $bpsFileUrl,
-                            'file_url' => $bpsFileUrl,
+                            'image_url' => '',
+                            'file_url' => $desaFileUrl,
                         ],
                     ],
                     'dusun_tables' => [
@@ -1268,6 +1272,23 @@ class RoleAccessControlTest extends TestCase
                 ],
             ])->assertOk()
                 ->assertJsonPath('success', true);
+
+            // 3B. Submitting BOTH image_url and file_url on Infografis must fail with 422
+            $this->postJson('/api/descan/content/save', [
+                'desa_key' => 'kamisi',
+                'section' => 'output',
+                'payload' => [
+                    'infografis_items' => [
+                        [
+                            'id' => 'info_both_invalid',
+                            'title' => 'Infografis Ganda',
+                            'category' => 'Infografis',
+                            'image_url' => $bpsFileUrl,
+                            'file_url' => $desaFileUrl,
+                        ],
+                    ],
+                ],
+            ])->assertStatus(422);
 
             // 4. GET /api/descan/content/kamisi merges global BPS + village outputs with author labels
             $this->getJson('/api/descan/content/kamisi')
@@ -1372,5 +1393,103 @@ class RoleAccessControlTest extends TestCase
                 @unlink($tmpVerify);
             }
         }
+    }
+
+    public function test_village_admin_can_preview_uploaded_excel_and_select_columns(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->postJson('/login', [
+            'login' => 'admin.kamisi@descan.bps.go.id',
+            'password' => 'Kamisi2026!',
+        ])->assertOk();
+
+        // Build a real .xlsx file using the export endpoint
+        $exportRes = $this->post('/api/descan/dusun-table/export-excel', [
+            'title' => 'Data Pekerjaan Desa Kamisi, 2026',
+            'short_title' => 'Pekerjaan Kamisi',
+            'row_header' => 'Jenis Pekerjaan',
+            'dusun_columns' => ['Dusun 1', 'Dusun 2', 'Dusun 3'],
+            'rows' => [
+                ['label' => 'Nelayan', 'values' => [10, 20, 30]],
+                ['label' => 'Petani', 'values' => [40, 50, 60]],
+            ],
+        ])->assertOk();
+
+        $binary = $exportRes->baseResponse instanceof \Symfony\Component\HttpFoundation\BinaryFileResponse
+            ? file_get_contents($exportRes->baseResponse->getFile()->getPathname())
+            : $exportRes->getContent();
+
+        $previewRes = $this->post('/api/descan/dusun-table/preview-excel', [
+            'excel_file' => UploadedFile::fake()->createWithContent('kamisi-pekerjaan.xlsx', (string) $binary),
+        ], ['Accept' => 'application/json'])->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('columns.0.label', 'Jenis Pekerjaan')
+            ->assertJsonPath('columns.1.label', 'Dusun 1')
+            ->assertJsonPath('columns.2.label', 'Dusun 2')
+            ->assertJsonPath('columns.3.label', 'Dusun 3')
+            ->assertJsonPath('preview_rows.0.values.A', 'Nelayan')
+            ->assertJsonPath('preview_rows.0.values.B', '10');
+
+        $token = (string) $previewRes->json('upload_token');
+        $tmpFile = storage_path('app/podes_tmp/' . $token . '.xlsx');
+        if (file_exists($tmpFile)) {
+            @unlink($tmpFile);
+        }
+
+        // Upload a custom template and verify it is exposed via /api/descan/content/kamisi
+        $tplRes = $this->post('/api/descan/dusun-table/upload-template', [
+            'template_file' => UploadedFile::fake()->createWithContent('template-resmi-kamisi.xlsx', (string) $binary),
+        ], ['Accept' => 'application/json'])->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('template.original_name', 'template-resmi-kamisi.xlsx');
+
+        $tplUrl = (string) $tplRes->json('template.url');
+        $this->assertNotEmpty($tplUrl);
+
+        $this->getJson('/api/descan/content/kamisi')
+            ->assertOk()
+            ->assertJsonPath('global.dusun_template.original_name', 'template-resmi-kamisi.xlsx')
+            ->assertJsonPath('global.dusun_template.url', $tplUrl);
+
+        $tplDiskPath = public_path(ltrim($tplUrl, '/'));
+        if (file_exists($tplDiskPath)) {
+            @unlink($tplDiskPath);
+        }
+    }
+
+    public function test_descan_lke_menu_renders_and_persists_to_database(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->postJson('/login', [
+            'login' => 'admin.kamisi@descan.bps.go.id',
+            'password' => 'Kamisi2026!',
+        ])->assertOk();
+
+        $this->get('/descan/admin?desa=kamisi')
+            ->assertOk()
+            ->assertSee('id="masterTabBtn-lke"', false)
+            ->assertSee('id="masterTabContent-lke"', false)
+            ->assertSee('Lembar Kerja Evaluasi (LKE)', false)
+            ->assertSee('descanLkeApp', false);
+
+        $this->postJson('/api/descan/content/save', [
+            'desa_key' => 'kamisi',
+            'section' => 'lke',
+            'payload' => [
+                'status' => 'draft',
+                'b2_1a' => 1,
+                'b2_2a' => 2,
+                'b2_2b' => ['Desa Kamisi', 'Desa Koroha'],
+                'b2_2c' => 1,
+                'summary_scores' => ['blok3' => 12, 'blok4' => 5, 'total' => 17, 'percent' => 21],
+            ],
+        ])->assertOk()->assertJsonPath('success', true);
+
+        $this->getJson('/api/descan/content/kamisi')
+            ->assertOk()
+            ->assertJsonPath('village.lke.status', 'draft')
+            ->assertJsonPath('village.lke.summary_scores.total', 17);
     }
 }
