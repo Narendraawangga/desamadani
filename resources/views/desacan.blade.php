@@ -845,73 +845,49 @@
                     </h2>
                 </div>
 
-                <!-- 4 Tall Elegant Metric Cards (Desa Madani × DESCAN Edition) -->
-                <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-7 showcase-scroll-reveal" data-stagger="90">
+                <!-- 2 Horizontal Metric Cards (1 di atas, 1 di bawah) -->
+                <div class="max-w-3xl mx-auto grid grid-cols-1 gap-5 showcase-scroll-reveal" data-stagger="90">
                     <!-- Card 1: Total Binaan -->
-                    <div class="group relative overflow-hidden rounded-[30px] bg-white border border-slate-200/80 px-7 py-10 min-h-[360px] sm:min-h-[410px] flex flex-col items-center justify-center text-center shadow-[0_14px_38px_-16px_rgba(15,42,68,0.12)] hover:-translate-y-1.5 hover:border-[#93C5FD] hover:shadow-[0_24px_48px_-14px_rgba(26,117,187,0.20)] transition-all duration-300">
+                    <div class="group relative overflow-hidden rounded-3xl bg-white border border-slate-200/80 px-6 sm:px-8 py-5 sm:py-6 shadow-[0_14px_38px_-16px_rgba(15,42,68,0.12)] hover:-translate-y-1 hover:border-[#93C5FD] hover:shadow-[0_24px_48px_-14px_rgba(26,117,187,0.20)] transition-all duration-300">
                         <div class="absolute inset-x-8 top-0 h-[3px] rounded-b-full bg-gradient-to-r from-[#1A75BB]/0 via-[#1A75BB]/75 to-[#1A75BB]/0 opacity-60 group-hover:opacity-100 transition-opacity"></div>
-                        <div class="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-[#EFF6FF] opacity-70 group-hover:scale-110 transition-transform duration-500"></div>
-                        <div class="absolute -bottom-12 -left-12 w-28 h-28 rounded-full bg-emerald-50/70 opacity-70 group-hover:scale-110 transition-transform duration-500"></div>
+                        <div class="absolute -top-12 -right-12 w-28 h-28 rounded-full bg-[#EFF6FF] opacity-70 group-hover:scale-110 transition-transform duration-500"></div>
 
-                        <div class="relative z-10 flex flex-col items-center">
-                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#EFF6FF] to-[#DBEAFE] border border-[#BFDBFE]/70 shadow-xs flex items-center justify-center text-[#1A75BB] mb-7 group-hover:scale-105 transition-transform duration-300">
-                                <i class="bi bi-houses-fill text-3xl"></i>
+                        <div class="relative z-10 flex items-center justify-between gap-4 sm:gap-6">
+                            <div class="flex items-center gap-4 sm:gap-5 min-w-0">
+                                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#EFF6FF] to-[#DBEAFE] border border-[#BFDBFE]/70 shadow-xs flex items-center justify-center text-[#1A75BB] shrink-0 group-hover:scale-105 transition-transform duration-300">
+                                    <i class="bi bi-houses-fill text-2xl"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="block text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-400">Total Binaan</span>
+                                    <span class="block text-xs sm:text-sm text-slate-600 font-medium mt-1 truncate">Desa Cantik</span>
+                                </div>
                             </div>
-                            <span class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-400">Total Binaan</span>
-                            <span class="text-4xl sm:text-[42px] font-black text-[#0F172A] tracking-tight mt-2.5 tabular-nums">{{ count($binaanVillages ?? []) ?: 10 }} Desa</span>
-                            <span class="text-xs sm:text-sm text-slate-500 font-medium mt-2">Percontohan Desa Cantik</span>
-                            <span class="w-10 h-1 rounded-full bg-gradient-to-r from-[#1A75BB] to-[#60A5FA] mt-7 opacity-75 group-hover:w-16 transition-all duration-300"></span>
+                            <div class="text-right shrink-0 flex flex-col items-end">
+                                <span class="text-3xl sm:text-4xl font-black text-[#0F172A] tracking-tight tabular-nums">{{ count($binaanVillages ?? []) ?: 10 }} Desa</span>
+                                <span class="w-10 h-1 rounded-full bg-gradient-to-r from-[#1A75BB] to-[#60A5FA] mt-2 opacity-75 group-hover:w-14 transition-all duration-300"></span>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Card 2: Kecamatan -->
-                    <div class="group relative overflow-hidden rounded-[30px] bg-white border border-slate-200/80 px-7 py-10 min-h-[360px] sm:min-h-[410px] flex flex-col items-center justify-center text-center shadow-[0_14px_38px_-16px_rgba(15,42,68,0.12)] hover:-translate-y-1.5 hover:border-emerald-300 hover:shadow-[0_24px_48px_-14px_rgba(13,110,91,0.18)] transition-all duration-300">
+                    <div class="group relative overflow-hidden rounded-3xl bg-white border border-slate-200/80 px-6 sm:px-8 py-5 sm:py-6 shadow-[0_14px_38px_-16px_rgba(15,42,68,0.12)] hover:-translate-y-1 hover:border-emerald-300 hover:shadow-[0_24px_48px_-14px_rgba(13,110,91,0.18)] transition-all duration-300">
                         <div class="absolute inset-x-8 top-0 h-[3px] rounded-b-full bg-gradient-to-r from-[#0D6E5B]/0 via-[#0D6E5B]/75 to-[#0D6E5B]/0 opacity-60 group-hover:opacity-100 transition-opacity"></div>
-                        <div class="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-emerald-50/80 opacity-70 group-hover:scale-110 transition-transform duration-500"></div>
-                        <div class="absolute -bottom-12 -left-12 w-28 h-28 rounded-full bg-[#EFF6FF]/80 opacity-70 group-hover:scale-110 transition-transform duration-500"></div>
+                        <div class="absolute -top-12 -right-12 w-28 h-28 rounded-full bg-emerald-50/80 opacity-70 group-hover:scale-110 transition-transform duration-500"></div>
 
-                        <div class="relative z-10 flex flex-col items-center">
-                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-100/80 border border-emerald-200/70 shadow-xs flex items-center justify-center text-[#0D6E5B] mb-7 group-hover:scale-105 transition-transform duration-300">
-                                <i class="bi bi-geo-alt-fill text-3xl"></i>
+                        <div class="relative z-10 flex items-center justify-between gap-4 sm:gap-6">
+                            <div class="flex items-center gap-4 sm:gap-5 min-w-0">
+                                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-100/80 border border-emerald-200/70 shadow-xs flex items-center justify-center text-[#0D6E5B] shrink-0 group-hover:scale-105 transition-transform duration-300">
+                                    <i class="bi bi-geo-alt-fill text-2xl"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="block text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-400">Kecamatan</span>
+                                    <span class="block text-xs sm:text-sm text-slate-600 font-medium mt-1 truncate">Daftar Desa dan Kelurahan</span>
+                                </div>
                             </div>
-                            <span class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-400">Kecamatan</span>
-                            <span class="text-4xl sm:text-[42px] font-black text-[#0F172A] tracking-tight mt-2.5 tabular-nums">2 Wilayah</span>
-                            <span class="text-xs sm:text-sm text-slate-500 font-medium mt-2">Kec. Kodeoha &amp; Kec. Tiwu</span>
-                            <span class="w-10 h-1 rounded-full bg-gradient-to-r from-[#0D6E5B] to-emerald-400 mt-7 opacity-75 group-hover:w-16 transition-all duration-300"></span>
-                        </div>
-                    </div>
-
-                    <!-- Card 3: Total Penduduk -->
-                    <div class="group relative overflow-hidden rounded-[30px] bg-white border border-slate-200/80 px-7 py-10 min-h-[360px] sm:min-h-[410px] flex flex-col items-center justify-center text-center shadow-[0_14px_38px_-16px_rgba(15,42,68,0.12)] hover:-translate-y-1.5 hover:border-[#93C5FD] hover:shadow-[0_24px_48px_-14px_rgba(18,84,136,0.18)] transition-all duration-300">
-                        <div class="absolute inset-x-8 top-0 h-[3px] rounded-b-full bg-gradient-to-r from-[#125488]/0 via-[#125488]/75 to-[#125488]/0 opacity-60 group-hover:opacity-100 transition-opacity"></div>
-                        <div class="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-sky-50/80 opacity-70 group-hover:scale-110 transition-transform duration-500"></div>
-                        <div class="absolute -bottom-12 -left-12 w-28 h-28 rounded-full bg-emerald-50/70 opacity-70 group-hover:scale-110 transition-transform duration-500"></div>
-
-                        <div class="relative z-10 flex flex-col items-center">
-                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-50 to-[#E0F2FE] border border-sky-200/70 shadow-xs flex items-center justify-center text-[#125488] mb-7 group-hover:scale-105 transition-transform duration-300">
-                                <i class="bi bi-people-fill text-3xl"></i>
+                            <div class="text-right shrink-0 flex flex-col items-end">
+                                <span class="text-3xl sm:text-4xl font-black text-[#0F172A] tracking-tight tabular-nums">2 Wilayah</span>
+                                <span class="w-10 h-1 rounded-full bg-gradient-to-r from-[#0D6E5B] to-emerald-400 mt-2 opacity-75 group-hover:w-14 transition-all duration-300"></span>
                             </div>
-                            <span class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-400">Total Penduduk</span>
-                            <span class="text-4xl sm:text-[42px] font-black text-[#0F172A] tracking-tight mt-2.5 tabular-nums">8.734 Jiwa</span>
-                            <span class="text-xs sm:text-sm text-slate-500 font-medium mt-2">Cakupan 6 Desa Binaan</span>
-                            <span class="w-10 h-1 rounded-full bg-gradient-to-r from-[#125488] to-[#38BDF8] mt-7 opacity-75 group-hover:w-16 transition-all duration-300"></span>
-                        </div>
-                    </div>
-
-                    <!-- Card 4: Rata Capaian -->
-                    <div class="group relative overflow-hidden rounded-[30px] bg-gradient-to-b from-white via-white to-[#F4F9FF] border border-[#BFDBFE]/80 px-7 py-10 min-h-[360px] sm:min-h-[410px] flex flex-col items-center justify-center text-center shadow-[0_14px_38px_-16px_rgba(26,117,187,0.16)] hover:-translate-y-1.5 hover:border-[#1A75BB]/60 hover:shadow-[0_24px_48px_-14px_rgba(26,117,187,0.24)] transition-all duration-300">
-                        <div class="absolute inset-x-8 top-0 h-[3px] rounded-b-full bg-gradient-to-r from-[#1A75BB]/0 via-[#1A75BB] to-[#0D6E5B]/0 opacity-80 group-hover:opacity-100 transition-opacity"></div>
-                        <div class="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-[#DBEAFE]/60 opacity-80 group-hover:scale-110 transition-transform duration-500"></div>
-                        <div class="absolute -bottom-12 -left-12 w-28 h-28 rounded-full bg-emerald-100/50 opacity-70 group-hover:scale-110 transition-transform duration-500"></div>
-
-                        <div class="relative z-10 flex flex-col items-center">
-                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#1A75BB] to-[#0D6E5B] shadow-md shadow-[#1A75BB]/20 flex items-center justify-center text-white mb-7 group-hover:scale-105 transition-transform duration-300">
-                                <i class="bi bi-award-fill text-3xl"></i>
-                            </div>
-                            <span class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#1A75BB]">Rata Capaian</span>
-                            <span class="text-4xl sm:text-[42px] font-black text-[#1A75BB] tracking-tight mt-2.5 tabular-nums">84,0%</span>
-                            <span class="text-xs sm:text-sm text-[#125488]/80 font-semibold mt-2">44 Indikator Desa Cantik</span>
-                            <span class="w-10 h-1 rounded-full bg-gradient-to-r from-[#1A75BB] to-[#10B981] mt-7 opacity-85 group-hover:w-16 transition-all duration-300"></span>
                         </div>
                     </div>
                 </div>
@@ -994,9 +970,6 @@
                         </div>
                     </div>
                 </div>
-
-                <!-- Quick Village Pill Switcher -->
-                <div id="showcasePillsWrap" class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 max-w-4xl mx-auto pt-1 showcase-scroll-reveal" data-stagger="220"></div>
 
             </div>
         </section>
