@@ -1163,10 +1163,9 @@ window.PresisiEngine = (function() {
       }
     });
 
-    // Update Header Badges & Indicators
-    const cfg = CATEGORY_CONFIG[catKey];
+    // Update Header Badges & Indicators (Peta tetap menampilkan Unit Analisis Kepadatan Penduduk)
     const metricInd = document.getElementById('presisiMapMetricIndicator');
-    if (metricInd) metricInd.textContent = `Metrik: ${cfg.metricLabel}`;
+    if (metricInd) metricInd.textContent = 'Kepadatan Penduduk';
 
     // Update Analisis Header & Panels immediately
     updateAnalisisHeader(catKey);
@@ -1383,18 +1382,22 @@ window.PresisiEngine = (function() {
     return kecArea;
   }
 
-  function updateExecutiveSummaryCard(dusun, kk, jiwa, umkm, luas) {
+  function updateExecutiveSummaryCard(dusun, kk, jiwa, luas, kepadatanOverride) {
     const elDusun = document.getElementById('execDusunVal');
     const elKk = document.getElementById('execKeluargaVal');
     const elJiwa = document.getElementById('execPendudukVal');
-    const elUmkm = document.getElementById('execUmkmVal');
+    const elKepadatan = document.getElementById('execKepadatanVal');
     const elLuas = document.getElementById('execLuasVal');
     const fmtInt = (v) => Number(v || 0).toLocaleString('id-ID');
     const fmtDec = (v) => Number(v || 0).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+    const parsedOverride = parseFloat(String(kepadatanOverride ?? '').replace(',', '.'));
+    const kepadatan = (parsedOverride > 0)
+      ? parsedOverride
+      : (Number(luas) > 0 ? (Number(jiwa || 0) / Number(luas)) : 0);
     if (elDusun) elDusun.textContent = fmtInt(dusun);
     if (elKk) elKk.textContent = `${fmtInt(kk)} keluarga`;
     if (elJiwa) elJiwa.textContent = `${fmtInt(jiwa)} jiwa`;
-    if (elUmkm) elUmkm.textContent = `${fmtInt(umkm)} unit`;
+    if (elKepadatan) elKepadatan.textContent = `${fmtDec(kepadatan)} jiwa/km²`;
     if (elLuas) elLuas.textContent = `${fmtDec(luas)} km²`;
   }
 
@@ -1405,11 +1408,10 @@ window.PresisiEngine = (function() {
 
     if (!kecName || kecName === 'ALL') {
       const kabDusun = Object.keys(PODES_DUSUN_BY_DESA).reduce((s, k) => s + getOfficialDusunCount(k, 'ALL'), 0) || 593;
-      const kabUmkm = allDesa.reduce((s, d) => s + (Number(d.ekonomi?.ikm) || 0), 0) || 3622;
       const kabLuas = getOfficialAreaKm2('ALL', 'ALL');
       const kabJiwa = Number(db?.kabupatenOverview?.penduduk_total) || 142692;
       const kabKk = allDesa.reduce((s, d) => s + (d.lingkungan ? ((d.lingkungan.pln || 0) + (d.lingkungan.nonPln || 0) + (d.lingkungan.bukanListrik || 0)) : 0), 0) || 41613;
-      updateExecutiveSummaryCard(kabDusun, kabKk, kabJiwa, kabUmkm, kabLuas);
+      updateExecutiveSummaryCard(kabDusun, kabKk, kabJiwa, kabLuas);
       if (elJiwa) elJiwa.textContent = kabJiwa.toLocaleString('id-ID');
       if (elKeluarga) elKeluarga.textContent = kabKk.toLocaleString('id-ID');
       return;
@@ -1431,9 +1433,9 @@ window.PresisiEngine = (function() {
           ? ((d.lingkungan.pln || 0) + (d.lingkungan.nonPln || 0) + (d.lingkungan.bukanListrik || 0))
           : ((d.lingkungan && d.lingkungan.pln_kk) ? (d.lingkungan.pln_kk + (d.lingkungan.non_pln_kk || 0)) : (d.kk || Math.round(jiwaCount / 3.7)));
         const dusunCount = getOfficialDusunCount(kecName, desaName) || Number(d.pemerintah?.kadus) || 0;
-        const umkmCount = Number(d.ekonomi?.ikm) || 0;
         const luasCount = getOfficialAreaKm2(kecName, desaName);
-        updateExecutiveSummaryCard(dusunCount, kkCount, jiwaCount, umkmCount, luasCount);
+        const podesKepadatan = parseFloat(String(d.demografi?.kepadatan_km2 ?? '').replace(',', '.')) || 0;
+        updateExecutiveSummaryCard(dusunCount, kkCount, jiwaCount, luasCount, podesKepadatan);
         if (elJiwa) elJiwa.textContent = jiwaCount ? jiwaCount.toLocaleString('id-ID') : '-';
         if (elKeluarga) elKeluarga.textContent = kkCount ? kkCount.toLocaleString('id-ID') : '-';
         return;
@@ -1442,7 +1444,6 @@ window.PresisiEngine = (function() {
 
     const vList = allDesa.filter(x => x.kecamatan.replace(/\s+/g, '').toLowerCase() === cleanKec);
     const kecDusun = getOfficialDusunCount(kecName, 'ALL') || vList.reduce((s, d) => s + (Number(d.pemerintah?.kadus) || 0), 0);
-    const kecUmkm = vList.reduce((s, d) => s + (Number(d.ekonomi?.ikm) || 0), 0);
     const kecLuas = getOfficialAreaKm2(kecName, 'ALL');
     const j = KECAMATAN_DEMOGRAPHY[cleanKec]
       ? KECAMATAN_DEMOGRAPHY[cleanKec].jiwa
@@ -1450,7 +1451,9 @@ window.PresisiEngine = (function() {
     const k = KECAMATAN_DEMOGRAPHY[cleanKec]
       ? KECAMATAN_DEMOGRAPHY[cleanKec].kk
       : vList.reduce((acc, v) => acc + ((v.lingkungan && (v.lingkungan.pln || v.lingkungan.pln_kk)) || v.kk || 0), 0);
-    updateExecutiveSummaryCard(kecDusun, k, j, kecUmkm, kecLuas);
+    const kecObj = (db.kecamatanList || []).find(kx => (kx.nama || '').replace(/\s+/g, '').toLowerCase() === cleanKec);
+    const podesKecKepadatan = parseFloat(String(kecObj?.demografi?.kepadatan_km2 ?? '').replace(',', '.')) || 0;
+    updateExecutiveSummaryCard(kecDusun, k, j, kecLuas, podesKecKepadatan);
     if (elJiwa) elJiwa.textContent = j ? j.toLocaleString('id-ID') : '-';
     if (elKeluarga) elKeluarga.textContent = k ? k.toLocaleString('id-ID') : '-';
   }
@@ -1698,24 +1701,123 @@ window.PresisiEngine = (function() {
     }
   }
 
+  function findDesaRecord(kecName, desaName) {
+    const cleanKec = (kecName || '').replace(/\s+/g, '').toLowerCase();
+    const cleanDesa = (desaName || '').replace(/^(desa|kel\.?|kelurahan)\s+/i, '').replace(/\s+/g, '').toLowerCase();
+    const matchIn = (arr) => Array.isArray(arr) ? arr.find(d => {
+      const dKec = (d.kecamatan || '').replace(/\s+/g, '').toLowerCase();
+      const dNama = (d.nama || '').replace(/^(desa|kel\.?|kelurahan)\s+/i, '').replace(/\s+/g, '').toLowerCase();
+      return (cleanKec === 'all' || !cleanKec || dKec === cleanKec) && dNama === cleanDesa;
+    }) : null;
+    return matchIn(db && db.desa) || matchIn(db && db.desaList) || null;
+  }
+
+  function getPopulationDensityInfo(kecName, desaName) {
+    const cleanKec = (kecName || '').replace(/\s+/g, '').toLowerCase();
+    const areaKm2 = getOfficialAreaKm2(kecName, desaName);
+    let penduduk = 0;
+    let podesKepadatan = 0;
+
+    if (desaName) {
+      const desaObj = findDesaRecord(kecName, desaName);
+      penduduk = desaObj ? ((desaObj.demografi && desaObj.demografi.penduduk_total) || desaObj.penduduk || 0) : 0;
+      podesKepadatan = desaObj ? (parseFloat(String(desaObj.demografi?.kepadatan_km2 ?? '').replace(',', '.')) || 0) : 0;
+    } else {
+      const sourceList = (db && Array.isArray(db.desa) && db.desa.length > 0)
+        ? db.desa
+        : ((db && Array.isArray(db.desaList)) ? db.desaList : []);
+      const vList = sourceList.filter(d => (d.kecamatan || '').replace(/\s+/g, '').toLowerCase() === cleanKec);
+      penduduk = KECAMATAN_DEMOGRAPHY[cleanKec]
+        ? KECAMATAN_DEMOGRAPHY[cleanKec].jiwa
+        : vList.reduce((acc, v) => acc + ((v.demografi && v.demografi.penduduk_total) || v.penduduk || 0), 0);
+      const kecArr = (db && Array.isArray(db.kecamatanList))
+        ? db.kecamatanList
+        : ((db && Array.isArray(db.kecamatan)) ? db.kecamatan : []);
+      const kecObj = kecArr.find(kx => (kx.nama || '').replace(/\s+/g, '').toLowerCase() === cleanKec);
+      podesKepadatan = kecObj ? (parseFloat(String(kecObj.demografi?.kepadatan_km2 ?? '').replace(',', '.')) || 0) : 0;
+    }
+
+    const density = podesKepadatan > 0 ? podesKepadatan : (areaKm2 > 0 ? (penduduk / areaKm2) : 0);
+    return { penduduk, areaKm2, density };
+  }
+
+  function getDensityBand(density) {
+    if (density >= 300) return { color: '#064e3b', label: 'Sangat Padat' };
+    if (density >= 150) return { color: '#047857', label: 'Padat' };
+    if (density >= 75) return { color: '#10b981', label: 'Cukup Padat' };
+    if (density >= 35) return { color: '#34d399', label: 'Sedang' };
+    if (density >= 15) return { color: '#6ee7b7', label: 'Rendah' };
+    return { color: '#d1fae5', label: 'Sangat Rendah' };
+  }
+
+  function positionDensityHoverTooltip(e, el) {
+    const mapEl = document.getElementById('mapPresisi');
+    if (!mapEl || !e || !e.containerPoint) return;
+    const w = mapEl.clientWidth || 600;
+    const h = mapEl.clientHeight || 500;
+    const tipW = el.offsetWidth || 220;
+    const tipH = el.offsetHeight || 110;
+    let left = e.containerPoint.x + 16;
+    let top = e.containerPoint.y - 16;
+    if (left + tipW > w - 12) left = Math.max(12, e.containerPoint.x - tipW - 16);
+    if (top + tipH > h - 12) top = Math.max(12, h - tipH - 12);
+    if (top < 12) top = 12;
+    el.style.left = `${left}px`;
+    el.style.top = `${top}px`;
+  }
+
+  function showDensityHoverTooltip(e, title, subtitle, info) {
+    const el = document.getElementById('presisiDensityHoverTooltip');
+    if (!el) return;
+    const band = getDensityBand(info.density);
+    const densityText = info.density.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+    const pendudukText = Number(info.penduduk || 0).toLocaleString('id-ID');
+    const luasText = info.areaKm2.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+
+    el.innerHTML = `
+      <div class="flex items-start justify-between gap-2 mb-1.5">
+        <div>
+          <div class="font-extrabold text-slate-900 text-xs leading-tight">${title}</div>
+          <div class="text-[10px] font-medium text-slate-500">${subtitle}</div>
+        </div>
+        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700 shrink-0">
+          <span class="w-2 h-2 rounded-full" style="background:${band.color}"></span>${band.label}
+        </span>
+      </div>
+      <div class="pt-1.5 border-t border-slate-100 space-y-1">
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-[11px] text-slate-500">Kepadatan</span>
+          <span class="font-extrabold text-emerald-800 tabular-nums">${densityText} jiwa/km²</span>
+        </div>
+        <div class="flex items-center justify-between gap-3 text-[11px]">
+          <span class="text-slate-500">Penduduk</span>
+          <span class="font-semibold text-slate-700 tabular-nums">${pendudukText} jiwa</span>
+        </div>
+        <div class="flex items-center justify-between gap-3 text-[11px]">
+          <span class="text-slate-500">Luas Wilayah</span>
+          <span class="font-semibold text-slate-700 tabular-nums">${luasText} km²</span>
+        </div>
+      </div>
+    `;
+    el.classList.remove('hidden');
+    positionDensityHoverTooltip(e, el);
+  }
+
+  function hideDensityHoverTooltip() {
+    const el = document.getElementById('presisiDensityHoverTooltip');
+    if (el) el.classList.add('hidden');
+  }
+
   function styleFeature(feature) {
     const props = feature.properties || {};
     const kecNama = props.nama || props.kecamatan || props.WADMKC || '';
     const cleanKec = kecNama.replace(/\s+/g, '').toLowerCase();
-
-    // In macro view, assign distinct vibrant palette color (matching desapresisi.id reference Image 1)
-    const color = KECAMATAN_PALETTE[cleanKec] || '#3B4D3B';
+    const color = getDensityBand(getPopulationDensityInfo(kecNama).density).color;
 
     if (currentKecamatan !== 'ALL') {
       const isTarget = cleanKec === currentKecamatan.replace(/\s+/g, '').toLowerCase();
       if (isTarget) {
         return {
-    setComparatorTab: setComparatorTab,
-    setComparatorKec1: setComparatorKec1,
-    setComparatorKec2: setComparatorKec2,
-    swapComparatorKec: swapComparatorKec,
-    setLeaderboardMetric: setLeaderboardMetric,
-
           fillColor: color,
           weight: 2.5,
           opacity: 0.95,
@@ -1724,12 +1826,6 @@ window.PresisiEngine = (function() {
         };
       } else {
         return {
-    setComparatorTab: setComparatorTab,
-    setComparatorKec1: setComparatorKec1,
-    setComparatorKec2: setComparatorKec2,
-    swapComparatorKec: swapComparatorKec,
-    setLeaderboardMetric: setLeaderboardMetric,
-
           fillColor: color,
           weight: 1,
           opacity: 0.35,
@@ -1740,18 +1836,12 @@ window.PresisiEngine = (function() {
     }
 
     return {
-    setComparatorTab: setComparatorTab,
-    setComparatorKec1: setComparatorKec1,
-    setComparatorKec2: setComparatorKec2,
-    swapComparatorKec: swapComparatorKec,
-    setLeaderboardMetric: setLeaderboardMetric,
-
       fillColor: color,
       weight: 2,
       opacity: 1,
       color: '#ffffff',
       dashArray: '',
-      fillOpacity: 0.74
+      fillOpacity: 0.78
     };
   }
 
@@ -1772,12 +1862,21 @@ window.PresisiEngine = (function() {
       mouseover: function(e) {
         if (currentKecamatan === 'ALL') {
           e.target.setStyle({ weight: 3.5, color: '#f59e0b', fillOpacity: 0.92 });
+          showDensityHoverTooltip(e, `Kec. ${kecNama}`, 'Kabupaten Kolaka Utara', getPopulationDensityInfo(kecNama));
+        }
+      },
+      mousemove: function(e) {
+        if (currentKecamatan === 'ALL') {
+          const el = document.getElementById('presisiDensityHoverTooltip');
+          if (el && !el.classList.contains('hidden')) positionDensityHoverTooltip(e, el);
         }
       },
       mouseout: function(e) {
         if (geojsonLayer) geojsonLayer.resetStyle(e.target);
+        hideDensityHoverTooltip();
       },
       click: function() {
+        hideDensityHoverTooltip();
         onKecamatanChange(kData ? kData.nama : kecNama);
       }
     });
@@ -1838,14 +1937,16 @@ window.PresisiEngine = (function() {
 
       desaGeojsonLayer = L.geoJSON({ type: "FeatureCollection", features: filteredFeatures }, {
         style: function(feature) {
+          const vName = feature.properties.nama;
           const isSelected = currentDesa !== 'ALL' &&
-            feature.properties.nama.toLowerCase() === currentDesa.toLowerCase();
+            vName.toLowerCase() === currentDesa.toLowerCase();
+          const densityColor = getDensityBand(getPopulationDensityInfo(kecName, vName).density).color;
           return {
-            fillColor: feature.properties.color || '#10b981',
+            fillColor: densityColor,
             weight: isSelected ? 4 : 2,
             opacity: 1,
             color: isSelected ? '#f59e0b' : '#ffffff',
-            fillOpacity: isSelected ? 0.95 : 0.78
+            fillOpacity: isSelected ? 0.95 : 0.80
           };
         },
         onEachFeature: function(feature, layer) {
@@ -1863,11 +1964,18 @@ window.PresisiEngine = (function() {
               if (!isSelected) {
                 e.target.setStyle({ weight: 3.5, color: '#f59e0b', fillOpacity: 0.95 });
               }
+              showDensityHoverTooltip(e, vName, `Kec. ${kecName}`, getPopulationDensityInfo(kecName, vName));
+            },
+            mousemove: function(e) {
+              const el = document.getElementById('presisiDensityHoverTooltip');
+              if (el && !el.classList.contains('hidden')) positionDensityHoverTooltip(e, el);
             },
             mouseout: function(e) {
               if (desaGeojsonLayer) desaGeojsonLayer.resetStyle(e.target);
+              hideDensityHoverTooltip();
             },
             click: function() {
+              hideDensityHoverTooltip();
               onDesaChange(vName);
             }
           });
@@ -5260,6 +5368,12 @@ window.PresisiEngine = (function() {
     // Render Level 2: Sheet pills without the word "Tabel"
     renderSheetPills(currentAnalysisModule);
     selectAnalysisSheet(currentAnalysisModule, currentAnalysisSheet, false);
+
+    if (paramDesa && paramDesa !== 'ALL') {
+      setTimeout(() => { onDesaChange(paramDesa); }, 180);
+    } else if (paramKec && paramKec !== 'ALL') {
+      setTimeout(() => { onKecamatanChange(paramKec); }, 180);
+    }
   }
 
   function onModuleChange(modFile) {

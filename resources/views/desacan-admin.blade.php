@@ -954,6 +954,73 @@
                 @endforeach
             </div>
 
+            <!-- KELOLA DIREKTORI DESA BINAAN PER TAHUN (2024, 2025, 2026, dst.) -->
+            <div class="bg-[#FAFCFF] rounded-2xl border border-[#BFDBFE] shadow-xs p-5 sm:p-6 space-y-5 mt-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200/80">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                            <i class="bi bi-calendar2-week-fill text-[#1A75BB]"></i>
+                            <span>Kelola Desa Binaan per Tahun (Halaman Publik /descan)</span>
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            Tambah, ubah, atau hapus daftar desa binaan berdasarkan tahun pembinaan (mis. 2024, 2025, 2026).
+                        </p>
+                    </div>
+                    <div id="adminBinaanYearTabs" class="flex flex-wrap items-center gap-1.5"></div>
+                </div>
+
+                <!-- Form Tambah / Edit Desa Binaan -->
+                <form onsubmit="submitAdminBinaanForm(event)" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
+                    <input type="hidden" id="adminBinaanId" value="">
+                    <div class="flex items-center justify-between">
+                        <span id="adminBinaanFormTitle" class="text-xs font-extrabold uppercase tracking-wider text-[#1A75BB]">Tambah / Edit Desa Binaan</span>
+                        <button type="button" onclick="resetAdminBinaanForm()" class="text-[11px] font-bold text-slate-500 hover:text-slate-800 cursor-pointer">Reset Form</button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                        <div>
+                            <label class="block font-bold text-slate-600 mb-1">Tahun Pembinaan *</label>
+                            <input type="number" id="adminBinaanYear" required min="2020" max="2035" value="2026" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-600 mb-1">Nama Desa / Kelurahan *</label>
+                            <input type="text" id="adminBinaanName" required placeholder="mis. Desa Woitombo" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-600 mb-1">Kecamatan *</label>
+                            <input type="text" id="adminBinaanKec" required placeholder="mis. Kec. Lambai" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-600 mb-1">Pilar / Tagline</label>
+                            <input type="text" id="adminBinaanPillar" placeholder="mis. Portal Digital Desa" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                        </div>
+                        <div class="lg:col-span-2">
+                            <label class="block font-bold text-slate-600 mb-1">Link Portal Utama *</label>
+                            <input type="text" id="adminBinaanUrl" required placeholder="https://www.woipedia.site/ atau /descan/menu?desa=..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-600 mb-1">Link Tambahan (Opsional)</label>
+                            <input type="text" id="adminBinaanSecondaryUrl" placeholder="https://woitombo.digitaldesa.id/" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-600 mb-1">URL / Path Foto</label>
+                            <input type="text" id="adminBinaanPhoto" placeholder="/images/desa/woitombo.jpg" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                        </div>
+                        <div class="sm:col-span-2 lg:col-span-4">
+                            <label class="block font-bold text-slate-600 mb-1">Penjelasan Singkat Desa</label>
+                            <textarea id="adminBinaanDesc" rows="2" placeholder="Deskripsi singkat desa binaan..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"></textarea>
+                        </div>
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white text-xs font-extrabold transition shadow-xs cursor-pointer">
+                            Simpan Desa Binaan
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Daftar Desa Binaan -->
+                <div id="adminBinaanList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+
         </section>
 
         <!-- ===================================================================== -->
@@ -4259,6 +4326,157 @@
 
         let adminLearningProgressCache = {};
         let adminAllLearningProgressCache = {};
+
+        let adminBinaanCache = [];
+        let activeAdminBinaanYear = 'all';
+
+        async function loadAdminBinaanVillages() {
+            try {
+                const res = await fetch('/api/descan/binaan', { headers: { 'Accept': 'application/json' }, cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                adminBinaanCache = Array.isArray(data.items) ? data.items : [];
+                renderAdminBinaanManager();
+            } catch (e) {}
+        }
+
+        function setAdminBinaanYear(yearKey) {
+            activeAdminBinaanYear = yearKey;
+            renderAdminBinaanManager();
+        }
+
+        function renderAdminBinaanManager() {
+            const tabs = document.getElementById('adminBinaanYearTabs');
+            const list = document.getElementById('adminBinaanList');
+            if (!tabs || !list) return;
+
+            const years = Array.from(new Set(adminBinaanCache.map(v => String(v.year || 2026)))).sort((a, b) => Number(b) - Number(a));
+            const yearItems = [{ key: 'all', label: `Semua (${adminBinaanCache.length})` }, ...years.map(y => ({
+                key: y,
+                label: `${y} (${adminBinaanCache.filter(v => String(v.year || 2026) === y).length})`
+            }))];
+
+            tabs.innerHTML = yearItems.map(it => {
+                const act = String(activeAdminBinaanYear) === String(it.key);
+                return `<button type="button" onclick="setAdminBinaanYear('${it.key}')" class="px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ${act ? 'bg-[#1A75BB] text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-600 hover:border-[#93C5FD]'}">${it.label}</button>`;
+            }).join('');
+
+            const filtered = activeAdminBinaanYear === 'all'
+                ? adminBinaanCache
+                : adminBinaanCache.filter(v => String(v.year || 2026) === String(activeAdminBinaanYear));
+
+            if (!filtered.length) {
+                list.innerHTML = '<div class="col-span-full p-5 rounded-2xl bg-white border border-dashed border-slate-300 text-center text-xs text-slate-500">Belum ada desa binaan pada tahun ini.</div>';
+                return;
+            }
+
+            list.innerHTML = filtered.map(item => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between gap-3 shadow-2xs">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full bg-[#1A75BB] text-white text-[10.5px] font-extrabold">Tahun ${escapeDescanHtml(String(item.year || 2026))}</span>
+                            <span class="text-[11px] font-bold text-slate-500">${escapeDescanHtml(item.kec || '')}</span>
+                        </div>
+                        <h4 class="text-sm font-black text-slate-900">${escapeDescanHtml(item.name || '')}</h4>
+                        <p class="text-[11px] text-slate-500 line-clamp-2">${escapeDescanHtml(item.desc || '')}</p>
+                        <div class="text-[11px] text-[#1A75BB] font-semibold truncate">${escapeDescanHtml(item.url || '')}</div>
+                        ${item.secondary_url ? `<div class="text-[11px] text-emerald-700 font-semibold truncate">${escapeDescanHtml(item.secondary_url)}</div>` : ''}
+                    </div>
+                    <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+                        <button type="button" onclick="editAdminBinaanItem('${escapeDescanHtml(item.id || '')}')" class="flex-1 py-1.5 px-3 rounded-xl bg-slate-100 hover:bg-[#EFF6FF] text-[#125488] text-xs font-bold transition cursor-pointer">Edit</button>
+                        <button type="button" onclick="deleteAdminBinaanItem('${escapeDescanHtml(item.id || '')}')" class="py-1.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition cursor-pointer">Hapus</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function resetAdminBinaanForm() {
+            document.getElementById('adminBinaanId').value = '';
+            document.getElementById('adminBinaanYear').value = '2026';
+            document.getElementById('adminBinaanName').value = '';
+            document.getElementById('adminBinaanKec').value = '';
+            document.getElementById('adminBinaanPillar').value = '';
+            document.getElementById('adminBinaanUrl').value = '';
+            document.getElementById('adminBinaanSecondaryUrl').value = '';
+            document.getElementById('adminBinaanPhoto').value = '';
+            document.getElementById('adminBinaanDesc').value = '';
+            document.getElementById('adminBinaanFormTitle').textContent = 'Tambah / Edit Desa Binaan';
+        }
+
+        function editAdminBinaanItem(id) {
+            const item = adminBinaanCache.find(x => x.id === id);
+            if (!item) return;
+            document.getElementById('adminBinaanId').value = item.id || '';
+            document.getElementById('adminBinaanYear').value = item.year || 2026;
+            document.getElementById('adminBinaanName').value = item.name || '';
+            document.getElementById('adminBinaanKec').value = item.kec || '';
+            document.getElementById('adminBinaanPillar').value = item.pillar || '';
+            document.getElementById('adminBinaanUrl').value = item.url || '';
+            document.getElementById('adminBinaanSecondaryUrl').value = item.secondary_url || '';
+            document.getElementById('adminBinaanPhoto').value = item.photo || '';
+            document.getElementById('adminBinaanDesc').value = item.desc || '';
+            document.getElementById('adminBinaanFormTitle').textContent = 'Mengedit: ' + (item.name || '');
+            document.getElementById('adminBinaanName').focus();
+        }
+
+        async function submitAdminBinaanForm(e) {
+            e.preventDefault();
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const payload = {
+                id: document.getElementById('adminBinaanId').value.trim(),
+                year: Number(document.getElementById('adminBinaanYear').value || 2026),
+                name: document.getElementById('adminBinaanName').value.trim(),
+                kec: document.getElementById('adminBinaanKec').value.trim(),
+                pillar: document.getElementById('adminBinaanPillar').value.trim(),
+                url: document.getElementById('adminBinaanUrl').value.trim(),
+                secondary_url: document.getElementById('adminBinaanSecondaryUrl').value.trim(),
+                photo: document.getElementById('adminBinaanPhoto').value.trim(),
+                desc: document.getElementById('adminBinaanDesc').value.trim(),
+            };
+            try {
+                const res = await fetch('/api/descan/binaan/save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                    body: JSON.stringify(payload),
+                });
+                if (handleDescanUnauthenticatedResponse(res)) return;
+                const json = await res.json();
+                if (!res.ok || !json.success) {
+                    alert(json.message || 'Gagal menyimpan desa binaan.');
+                    return;
+                }
+                adminBinaanCache = Array.isArray(json.items) ? json.items : [];
+                renderAdminBinaanManager();
+                resetAdminBinaanForm();
+                alert('✓ ' + (json.message || 'Desa binaan berhasil disimpan!'));
+            } catch (err) {
+                alert('Terjadi kesalahan koneksi saat menyimpan.');
+            }
+        }
+
+        async function deleteAdminBinaanItem(id) {
+            if (!confirm('Hapus desa binaan ini dari daftar tahunan?')) return;
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            try {
+                const res = await fetch(`/api/descan/binaan/${encodeURIComponent(id)}`, {
+                    method: 'DELETE',
+                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                });
+                if (handleDescanUnauthenticatedResponse(res)) return;
+                const json = await res.json();
+                if (!res.ok || !json.success) {
+                    alert(json.message || 'Gagal menghapus desa binaan.');
+                    return;
+                }
+                adminBinaanCache = Array.isArray(json.items) ? json.items : [];
+                renderAdminBinaanManager();
+                alert('✓ ' + (json.message || 'Desa binaan dihapus.'));
+            } catch (err) {
+                alert('Terjadi kesalahan koneksi saat menghapus.');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadAdminBinaanVillages);
         let bpsMikroState = {
             pretest_title: 'Evaluasi Pretest Kompetensi Agen Statistik Desa Cantik 2026',
             passing_grade: 70,

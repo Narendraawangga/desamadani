@@ -6735,4 +6735,281 @@ JS;
             'message' => 'Koordinat tidak ditemukan pada tautan tersebut. Silakan salin koordinat (contoh: -3.411, 121.003).',
         ], 422);
     }
+
+    /**
+     * Default seeded Desa Binaan list grouped across years (2024, 2025, 2026).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function getDescanBinaanDefaults(): array
+    {
+        return [
+            [
+                'id' => 'bin-2026-kamisi',
+                'key' => 'kamisi',
+                'year' => 2026,
+                'name' => 'Desa Kamisi',
+                'kec' => 'Kec. Kodeoha',
+                'pillar' => 'Bahari Mandiri • Perikanan Pesisir',
+                'desc' => 'Sentra perikanan tangkap teri terpadu Teluk Bone serta perkebunan kakao dan kelapa rakyat dengan kepatuhan data statistik tertinggi.',
+                'photo' => '/images/desa/kamisi.jpg',
+                'fallback' => 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80',
+                'url' => '/descan/menu?desa=kamisi&menu=tentang',
+                'secondary_url' => '',
+            ],
+            [
+                'id' => 'bin-2026-malamala',
+                'key' => 'malamala',
+                'year' => 2026,
+                'name' => 'Kelurahan Mala-Mala',
+                'kec' => 'Kec. Kodeoha',
+                'pillar' => 'Pusat Kecamatan • Layanan Publik',
+                'desc' => 'Pusat perdagangan pesisir dan sentra tata kelola administrasi digital kecamatan dengan standar percontohan Satu Data Indonesia.',
+                'photo' => '/images/desa/malamala.jpg',
+                'fallback' => 'https://images.unsplash.com/photo-1577495508048-b635879837f1?auto=format&fit=crop&w=900&q=80',
+                'url' => '/descan/menu?desa=malamala&menu=tentang',
+                'secondary_url' => '',
+            ],
+            [
+                'id' => 'bin-2026-lapolu',
+                'key' => 'lapolu',
+                'year' => 2026,
+                'name' => 'Desa Lapolu',
+                'kec' => 'Kec. Tiwu',
+                'pillar' => 'Sentra Atsiri • Agrowisata Cengkeh',
+                'desc' => 'Sentra perkebunan cengkeh dataran tinggi dan penyulingan minyak nilam komoditas ekspor dengan integritas metadata PODES yang solid.',
+                'photo' => '/images/desa/lapolu.jpg',
+                'fallback' => 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80',
+                'url' => '/descan/menu?desa=lapolu&menu=tentang',
+                'secondary_url' => '',
+            ],
+            [
+                'id' => 'bin-2026-tanggeawo',
+                'key' => 'tanggeawo',
+                'year' => 2026,
+                'name' => 'Desa Tanggeawo',
+                'kec' => 'Kec. Tiwu',
+                'pillar' => 'Ketahanan Pangan • Hortikultura',
+                'desc' => 'Lumbung pangan hortikultura organik dan agrikultur kakao terpadu dengan pendataan potensi ketahanan pangan desa yang aktif.',
+                'photo' => '/images/desa/tanggeawo.jpg',
+                'fallback' => 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=900&q=80',
+                'url' => '/descan/menu?desa=tanggeawo&menu=tentang',
+                'secondary_url' => '',
+            ],
+            [
+                'id' => 'bin-2026-mattirobulu',
+                'key' => 'mattirobulu',
+                'year' => 2026,
+                'name' => 'Desa Mattiro Bulu',
+                'kec' => 'Kec. Tiwu',
+                'pillar' => 'Minyak Nilam • Agroindustri & Ternak',
+                'desc' => 'Sentra penyulingan minyak nilam rakyat dan peternakan dataran tinggi dengan penguatan rantai nilai komoditas ekspor ke Satu Data.',
+                'photo' => '/images/desa/mattirobulu.jpg',
+                'fallback' => 'https://images.unsplash.com/photo-1516253593875-bd7ba052fbc5?auto=format&fit=crop&w=900&q=80',
+                'url' => '/descan/menu?desa=mattirobulu&menu=tentang',
+                'secondary_url' => '',
+            ],
+            [
+                'id' => 'bin-2026-koroha',
+                'key' => 'koroha',
+                'year' => 2026,
+                'name' => 'Desa Koroha',
+                'kec' => 'Kec. Kodeoha',
+                'pillar' => 'Maritim Pesisir • Kakao Unggulan',
+                'desc' => 'Kawasan pesisir maritim Teluk Bone yang berpadu dengan sentra perkebunan kakao sambung pucuk dan kelapa binaan BPS Kolaka Utara.',
+                'photo' => '/images/desa/koroha.jpg',
+                'fallback' => 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=80',
+                'url' => '/descan/menu?desa=koroha&menu=tentang',
+                'secondary_url' => '',
+            ],
+            [
+                'id' => 'bin-2025-woitombo',
+                'key' => 'woitombo',
+                'year' => 2025,
+                'name' => 'Desa Woitombo',
+                'kec' => 'Kec. Lambai',
+                'pillar' => 'Desa Binaan 2025 • Portal Digital Desa',
+                'desc' => 'Desa binaan Program Desa Cantik Tahun 2025 di Kecamatan Lambai dengan portal digital terintegrasi Woipedia & DigitalDesa.',
+                'photo' => '/images/desa/woitombo.jpg',
+                'fallback' => 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80',
+                'url' => 'https://www.woipedia.site/',
+                'secondary_url' => 'https://woitombo.digitaldesa.id/',
+            ],
+            [
+                'id' => 'bin-2024-katoi',
+                'key' => 'katoi',
+                'year' => 2024,
+                'name' => 'Desa Katoi',
+                'kec' => 'Kec. Katoi',
+                'pillar' => 'Desa Binaan • Portal Mandiri Desa',
+                'desc' => 'Desa binaan Program Desa Cantik dengan portal informasi desa terintegrasi katoi.site.',
+                'photo' => '/images/desa/katoi.jpg',
+                'fallback' => 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=900&q=80',
+                'url' => 'https://www.katoi.site/',
+                'secondary_url' => '',
+            ],
+            [
+                'id' => 'bin-2024-maruge',
+                'key' => 'maruge',
+                'year' => 2024,
+                'name' => 'Desa Maruge',
+                'kec' => 'Kec. Katoi',
+                'pillar' => 'Desa Binaan • Portal Mandiri Desa',
+                'desc' => 'Desa binaan Program Desa Cantik dengan portal informasi desa terintegrasi maruge.site.',
+                'photo' => '/images/desa/maruge.jpg',
+                'fallback' => 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=900&q=80',
+                'url' => 'https://www.maruge.site/',
+                'secondary_url' => '',
+            ],
+            [
+                'id' => 'bin-2024-lanipanipa',
+                'key' => 'lanipanipa',
+                'year' => 2024,
+                'name' => 'Desa Lanipa-nipa',
+                'kec' => 'Kec. Katoi',
+                'pillar' => 'Desa Binaan • Portal Mandiri Desa',
+                'desc' => 'Desa binaan Program Desa Cantik dengan portal informasi desa terintegrasi lanipa-nipa.site.',
+                'photo' => '/images/desa/lanipanipa.jpg',
+                'fallback' => 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80',
+                'url' => 'https://www.lanipa-nipa.site/',
+                'secondary_url' => '',
+            ],
+        ];
+    }
+
+    /**
+     * Load persisted Desa Binaan list across years from database/data/descan_binaan_years.json.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function getDescanBinaanVillages(): array
+    {
+        $file = database_path('data/descan_binaan_years.json');
+        if (file_exists($file)) {
+            $decoded = json_decode((string) file_get_contents($file), true);
+            if (is_array($decoded) && !empty($decoded)) {
+                return array_values($decoded);
+            }
+        }
+
+        return self::getDescanBinaanDefaults();
+    }
+
+    /**
+     * Persist Desa Binaan list into database/data/descan_binaan_years.json.
+     *
+     * @param  array<int, array<string, mixed>>  $items
+     */
+    private function writeDescanBinaanFile(array $items): void
+    {
+        $file = database_path('data/descan_binaan_years.json');
+        $dir = dirname($file);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+        file_put_contents($file, json_encode(array_values($items), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    }
+
+    /**
+     * Public API returning Desa Binaan list across years.
+     */
+    public function getDescanBinaanApi(): JsonResponse
+    {
+        $items = self::getDescanBinaanVillages();
+
+        return response()->json([
+            'success' => true,
+            'total' => count($items),
+            'items' => $items,
+        ]);
+    }
+
+    /**
+     * Create or update a Desa Binaan entry by year (Admin only).
+     */
+    public function saveDescanBinaan(Request $request): JsonResponse
+    {
+        $authUser = Auth::user();
+        if (!($authUser instanceof User)) {
+            return response()->json(['success' => false, 'message' => 'Silakan login terlebih dahulu.'], 401);
+        }
+
+        $validated = $request->validate([
+            'id' => 'nullable|string|max:100',
+            'year' => 'required|integer|min:2020|max:2035',
+            'name' => 'required|string|max:120',
+            'kec' => 'required|string|max:120',
+            'pillar' => 'nullable|string|max:160',
+            'desc' => 'nullable|string|max:600',
+            'photo' => 'nullable|string|max:300',
+            'url' => 'required|string|max:300',
+            'secondary_url' => 'nullable|string|max:300',
+        ]);
+
+        $items = self::getDescanBinaanVillages();
+        $id = trim((string) ($validated['id'] ?? ''));
+        $slug = preg_replace('/[^a-z0-9]+/', '', strtolower((string) $validated['name'])) ?: 'desa';
+
+        $entry = [
+            'id' => $id !== '' ? $id : ('bin-' . $validated['year'] . '-' . $slug . '-' . substr((string) time(), -4)),
+            'key' => $slug,
+            'year' => (int) $validated['year'],
+            'name' => trim((string) $validated['name']),
+            'kec' => trim((string) $validated['kec']),
+            'pillar' => trim((string) ($validated['pillar'] ?? '')) ?: ('Desa Binaan ' . $validated['year']),
+            'desc' => trim((string) ($validated['desc'] ?? '')) ?: ('Desa binaan Program Desa Cantik Tahun ' . $validated['year'] . '.'),
+            'photo' => trim((string) ($validated['photo'] ?? '')) ?: '/images/desa-cantik-hero.jpg',
+            'fallback' => 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80',
+            'url' => trim((string) $validated['url']),
+            'secondary_url' => trim((string) ($validated['secondary_url'] ?? '')),
+        ];
+
+        $updated = false;
+        foreach ($items as $idx => $existing) {
+            if (($existing['id'] ?? '') === $entry['id']) {
+                $entry['fallback'] = $existing['fallback'] ?? $entry['fallback'];
+                $items[$idx] = $entry;
+                $updated = true;
+                break;
+            }
+        }
+
+        if (!$updated) {
+            array_unshift($items, $entry);
+        }
+
+        usort($items, fn (array $a, array $b) => ((int) ($b['year'] ?? 0)) <=> ((int) ($a['year'] ?? 0)));
+        $this->writeDescanBinaanFile($items);
+
+        return response()->json([
+            'success' => true,
+            'item' => $entry,
+            'items' => $items,
+            'message' => $updated ? 'Data desa binaan berhasil diperbarui.' : 'Desa binaan baru berhasil ditambahkan.',
+        ]);
+    }
+
+    /**
+     * Delete a Desa Binaan entry (Admin only).
+     */
+    public function deleteDescanBinaan(string $id): JsonResponse
+    {
+        $authUser = Auth::user();
+        if (!($authUser instanceof User)) {
+            return response()->json(['success' => false, 'message' => 'Silakan login terlebih dahulu.'], 401);
+        }
+
+        $items = array_values(array_filter(
+            self::getDescanBinaanVillages(),
+            fn (array $item) => ($item['id'] ?? '') !== $id
+        ));
+
+        $this->writeDescanBinaanFile($items);
+
+        return response()->json([
+            'success' => true,
+            'items' => $items,
+            'message' => 'Desa binaan berhasil dihapus.',
+        ]);
+    }
 }

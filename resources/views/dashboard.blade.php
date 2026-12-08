@@ -50,7 +50,7 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cinzel:wght@400;500;600;700&family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cinzel:wght@400;500;600;700&family=Montserrat:wght@700;800;900&family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     
     <!-- Local Batangas Display Font -->
     <style>
@@ -778,13 +778,13 @@
             box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05) !important;
         }
         #headerSpacer {
-            height: 68px;
+            height: 50px;
             width: 100%;
             flex-shrink: 0;
         }
         @media (max-width: 767px) {
             #headerSpacer {
-                height: 108px;
+                height: 90px;
             }
         }
 
@@ -851,7 +851,19 @@
     </header>
 
     <!-- Header Spacer to maintain exact page layout flow with fixed navbar -->
-    <div id="headerSpacer" class="w-full shrink-0 h-[108px] md:h-[68px]"></div>
+    <div id="headerSpacer" class="w-full shrink-0 h-[90px] md:h-[50px]"></div>
+    <script>
+        (function () {
+            function syncHeaderSpacer() {
+                var h = document.getElementById('mainPortalHeader');
+                var s = document.getElementById('headerSpacer');
+                if (h && s) s.style.height = h.offsetHeight + 'px';
+            }
+            syncHeaderSpacer();
+            window.addEventListener('resize', syncHeaderSpacer);
+            document.addEventListener('DOMContentLoaded', syncHeaderSpacer);
+        })();
+    </script>
     <div id="portal-content-top"></div>
 
     <!-- MAIN PAGES CONTAINER (PISAH 5 HALAMAN) -->
@@ -861,7 +873,7 @@
         <!-- HALAMAN 1: BERANDA / OPENING (KPI RIIL 2025 + PETA SVG INTERAKTIF KOLUT) -->
         <!-- ========================================================================= -->
         <section id="portalPage1" class="portal-page {{ $curPage === 1 ? 'active' : '' }} w-full">
-    <section id="heroVideoSection" class="relative w-full min-h-[calc(100vh-64px)] overflow-hidden flex flex-col justify-between select-none bg-slate-950">
+    <section id="heroVideoSection" class="relative w-full min-h-[calc(100vh-50px)] overflow-hidden flex flex-col justify-between select-none bg-slate-950">
         
         <!-- Static Hero Photo (Ending Frame Masjid Agung Kolaka Utara) -->
         <div id="videoParallaxLayer" class="absolute inset-0 w-full h-full overflow-hidden parallax-layer">
@@ -871,24 +883,23 @@
                 alt="Masjid Agung Kolaka Utara"
                 class="absolute inset-0 w-full h-full object-cover z-0 transition-transform duration-1000 ease-out">
             
-            <!-- Soft Ambient Light & Vignette Overlay (Left-weighted scrim so right-side landmark stays clear) -->
-            <div id="videoBackdropOverlay" class="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/45 to-black/20 z-10 opacity-100 transition-opacity duration-1000 pointer-events-none"></div>
-            <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/35 z-10 pointer-events-none"></div>
-
-            <!-- Soft Floating Ambient Glow Orbs for Parallax Depth -->
-            <div id="orb1" class="absolute -top-28 -left-28 w-[420px] h-[420px] bg-emerald-400/20 rounded-full blur-3xl pointer-events-none animate-aura z-10"></div>
-            <div id="orb2" class="absolute -bottom-28 -right-28 w-[420px] h-[420px] bg-teal-300/20 rounded-full blur-3xl pointer-events-none animate-aura z-10" style="animation-delay: 2.5s;"></div>
+            <!-- Subtle Left-Weighted Scrim (Keeps sunset sky & landmark bright and clear) -->
+            <div id="videoBackdropOverlay" class="absolute inset-0 bg-gradient-to-r from-black/50 via-black/15 to-transparent z-10 opacity-100 transition-opacity duration-1000 pointer-events-none"></div>
         </div>
 
         <!-- Elegant Left-Aligned Editorial Hero Card -->
         <div id="heroCardWrapper" class="relative z-30 w-full max-w-7xl mx-auto px-4 sm:px-8 my-auto transition-all duration-700 ease-out">
-            <div id="heroCard" class="max-w-xl flex flex-col items-start text-left space-y-4 sm:space-y-5 pointer-events-auto">
-                <div class="space-y-1.5 select-none">
-                    <h1 id="heroTitle" class="font-batangas text-4xl sm:text-6xl lg:text-[64px] font-black text-white tracking-tight uppercase leading-[1.04] drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
-                        DESA <span class="text-[#e6c28b]">MADANI</span>
+            <div id="heroCard" class="max-w-3xl flex flex-col items-start text-left space-y-4 sm:space-y-5 pointer-events-auto">
+                <div class="space-y-2.5 select-none">
+                    <h1 id="heroTitle" style="font-family: 'Montserrat', 'Plus Jakarta Sans', sans-serif;" class="text-4xl sm:text-6xl lg:text-[72px] xl:text-[80px] font-black text-white tracking-tight uppercase leading-[1.03] drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
+                        DESA
+                        <span class="block text-[#e6c28b]">MADANI</span>
                     </h1>
-                    <p class="text-base sm:text-xl font-semibold text-emerald-300 tracking-wide drop-shadow-sm">
+                    <p class="text-base sm:text-xl font-semibold text-white/95 tracking-wide drop-shadow-sm">
                         Kabupaten Kolaka Utara
+                    </p>
+                    <p class="pt-2.5 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-white/80 drop-shadow-sm">
+                        SULAWESI TENGGARA INDONESIA
                     </p>
                 </div>
             </div>
@@ -897,8 +908,8 @@
         <!-- Bottom Spacer -->
         <div id="videoBottomHud" class="relative z-30 w-full pb-6 sm:pb-8 px-4 sm:px-8"></div>
 
-        <!-- Seamless Soft Gradient Transition uniting top video section into bottom section (#F7F7F5) -->
-        <div class="absolute -bottom-1 left-0 right-0 h-20 sm:h-28 bg-gradient-to-t from-[#F7F7F5] via-[#F7F7F5]/40 to-transparent pointer-events-none z-20"></div>
+        <!-- Seamless Soft Gradient Transition uniting hero section into bottom section (#F7F7F5) -->
+        <div class="absolute -bottom-1 left-0 right-0 h-24 sm:h-32 bg-gradient-to-t from-[#F7F7F5] via-[#F7F7F5]/50 to-transparent pointer-events-none z-20"></div>
 
     </section>
 
@@ -916,7 +927,6 @@
 
                     <div class="space-y-3">
                         <div class="flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-[#0D6E5B]"></span>
                             <span class="text-xs font-extrabold uppercase tracking-widest text-[#0D6E5B]">Portal Satu Data Desa</span>
                         </div>
 
@@ -1354,16 +1364,17 @@
 
             <!-- Vertical Storytelling with Organic Zig-Zag Flow & Route Trail -->
             <div class="relative">
-                <!-- Garis Jalur Rute (Curved SVG Line) Berkelanjutan dari Item 1 hingga 4 di Desktop -->
+                <!-- Garis Jalur Rute (Curved SVG Line) Berkelanjutan dari Item 1 hingga 5 (Selatan ke Utara) di Desktop -->
                 <svg class="hidden lg:block absolute inset-0 w-full h-full pointer-events-none z-0" 
                      viewBox="0 0 1000 1000" 
                      preserveAspectRatio="none" 
                      fill="none">
                     <!-- Curved Path Berwarna Abu-Abu Tua -->
-                    <path d="M 680 115 
-                             C 680 235, 320 235, 320 370 
-                             C 320 500, 680 500, 680 635 
-                             C 680 770, 320 770, 320 890" 
+                    <path d="M 680 95 
+                             C 680 195, 320 195, 320 295 
+                             C 320 395, 680 395, 680 495 
+                             C 680 595, 320 595, 320 695 
+                             C 320 795, 680 795, 680 895" 
                           stroke="#475569" 
                           stroke-width="1.75" 
                           stroke-dasharray="5 5" 
@@ -1371,32 +1382,33 @@
                           opacity="0.65" />
                     
                     <!-- Titik Merah Kecil (Waypoint Dots pada Jalur SVG) -->
-                    <circle cx="680" cy="115" r="4.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
-                    <circle cx="320" cy="370" r="4.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
-                    <circle cx="680" cy="635" r="4.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
-                    <circle cx="320" cy="890" r="4.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
+                    <circle cx="680" cy="95" r="4.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
+                    <circle cx="320" cy="295" r="4.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
+                    <circle cx="680" cy="495" r="4.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
+                    <circle cx="320" cy="695" r="4.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
+                    <circle cx="680" cy="895" r="4.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
                 </svg>
 
                 <!-- Mobile Vertical Route Line -->
                 <div class="lg:hidden absolute left-4 sm:left-6 top-8 bottom-8 w-0.5 border-l-2 border-dashed border-slate-300 pointer-events-none z-0"></div>
 
-                <!-- 4 Baris Storytelling Vertikal (Selang-Seling Zig-Zag) -->
+                <!-- 5 Baris Storytelling Vertikal Rute Selatan ke Utara (Selang-Seling Zig-Zag) -->
                 <div class="relative z-10 space-y-24 sm:space-y-32 lg:space-y-36">
 
                     <!-- ==========================================
                          BARIS 1 (GANJIL): FOTO KIRI, TEKS KANAN
-                         DESA PITULUA (PANTAI BEROVA)
+                         DESA WALASIHO (DANAU BIRU) - SELATAN
                          ========================================== -->
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
                         <!-- Foto Organik (Feathered Edge Masking) - Kolom Kiri -->
                         <div class="lg:col-span-6 order-1 scroll-anim">
                             <div class="relative flex items-center justify-center">
                                 <!-- Ambient Watercolor Glow (Behind Photo) -->
-                                <div class="absolute inset-4 bg-teal-100/40 rounded-full blur-3xl pointer-events-none -z-10"></div>
+                                <div class="absolute inset-4 bg-emerald-100/40 rounded-full blur-3xl pointer-events-none -z-10"></div>
                                 <!-- Organic Masked Photo (No card border/shadow) -->
                                 <div class="relative w-full max-w-lg mx-auto aspect-[4/3] overflow-hidden feathered-organic-mask-1 group">
-                                    <img src="/images/jadesta/pantai_berova_pitulua.webp" 
-                                         alt="Desa Pitulua (Pantai Berova)" 
+                                    <img src="/images/jadesta/danau_biru_walasiho.jpg" 
+                                         alt="Desa Walasiho (Danau Biru)" 
                                          class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
                                          loading="lazy">
                                 </div>
@@ -1405,46 +1417,20 @@
 
                         <!-- Teks Informasi - Kolom Kanan -->
                         <div class="lg:col-span-6 order-2 space-y-4 scroll-anim delay-75 pl-6 lg:pl-0">
-                            <!-- Waypoint Dot (Titik Merah Kecil) -->
-                            <div class="inline-flex items-center gap-2.5 px-3.5 py-1 rounded-full bg-slate-100/90 border border-slate-200/80 text-slate-700 text-xs font-bold uppercase tracking-wider">
-                                <span class="relative flex h-2.5 w-2.5 flex-shrink-0">
-                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-600 ring-2 ring-white"></span>
-                                </span>
-                                <span>Waypoint 01 • Kec. Lasusua</span>
-                            </div>
-
                             <!-- Tipografi & Aksen Watermark Handwriting Dekoratif -->
                             <div class="relative pt-3 sm:pt-5 pb-1">
                                 <span class="absolute -top-3 sm:-top-4 left-0 select-none pointer-events-none font-handwriting text-5xl sm:text-6xl lg:text-7xl text-slate-300/35 tracking-wider whitespace-nowrap z-0 -rotate-2">
-                                    Kecamatan Lasusua
+                                    Kecamatan Wawo
                                 </span>
                                 <h3 class="relative z-10 font-condensed text-2xl sm:text-3xl lg:text-4xl font-black uppercase tracking-tight text-slate-900 leading-tight">
-                                    Desa Pitulua (Pantai Berova)
+                                    Desa Walasiho (Danau Biru)
                                 </h3>
-                            </div>
-
-                            <!-- Status Desa -->
-                            <div class="flex items-center gap-3 pt-1 flex-wrap">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                    <span>Desa Mandiri</span>
-                                </span>
                             </div>
 
                             <!-- Deskripsi Desa -->
                             <p class="text-slate-600 text-sm sm:text-base leading-relaxed pt-1">
-                                Sentra Wisata Bahari Pantai Berova, BUMDes pengelola tiket &amp; kios kuliner, perikanan tangkap, dan perkebunan kakao.
+                                Danau alami air jernih biru toska, tebing karst megah, hutan lindung tropis, dan perkebunan kakao rakyat.
                             </p>
-
-                            <!-- Tombol Link Bergaris Bawah -->
-                            <div class="pt-3">
-                                <a href="/portal#sectionPeta" 
-                                   class="group/link inline-flex items-center gap-2 text-xs sm:text-sm font-black tracking-widest text-[#0D6E5B] uppercase underline underline-offset-8 decoration-2 decoration-[#0D6E5B] hover:text-[#095244] hover:decoration-[#095244] transition-all">
-                                    <span>LIHAT DI PETA</span>
-                                    <svg class="w-4 h-4 transform group-hover/link:translate-x-1.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                                </a>
-                            </div>
                         </div>
                     </div>
 
@@ -1455,15 +1441,6 @@
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
                         <!-- Teks Informasi - Kolom Kiri -->
                         <div class="lg:col-span-6 order-2 lg:order-1 space-y-4 scroll-anim pl-6 lg:pl-0">
-                            <!-- Waypoint Dot (Titik Merah Kecil) -->
-                            <div class="inline-flex items-center gap-2.5 px-3.5 py-1 rounded-full bg-slate-100/90 border border-slate-200/80 text-slate-700 text-xs font-bold uppercase tracking-wider">
-                                <span class="relative flex h-2.5 w-2.5 flex-shrink-0">
-                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-600 ring-2 ring-white"></span>
-                                </span>
-                                <span>Rute 02 • Kec. Lasusua</span>
-                            </div>
-
                             <!-- Tipografi & Aksen Watermark Handwriting Dekoratif -->
                             <div class="relative pt-3 sm:pt-5 pb-1">
                                 <span class="absolute -top-3 sm:-top-4 left-0 select-none pointer-events-none font-handwriting text-5xl sm:text-6xl lg:text-7xl text-slate-300/35 tracking-wider whitespace-nowrap z-0 -rotate-2">
@@ -1476,8 +1453,7 @@
 
                             <!-- Status Desa -->
                             <div class="flex items-center gap-3 pt-1 flex-wrap">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                                <span class="inline-flex items-center text-blue-800 text-xs font-bold">
                                     <span>Ibukota Kabupaten</span>
                                 </span>
                             </div>
@@ -1486,15 +1462,6 @@
                             <p class="text-slate-600 text-sm sm:text-base leading-relaxed pt-1">
                                 Pusat perkantoran Pemkab, layanan RSUD Djafar Harun, perbankan, sentra kuliner olahan cokelat, dan perdagangan.
                             </p>
-
-                            <!-- Tombol Link Bergaris Bawah -->
-                            <div class="pt-3">
-                                <a href="/portal#sectionPeta" 
-                                   class="group/link inline-flex items-center gap-2 text-xs sm:text-sm font-black tracking-widest text-[#0D6E5B] uppercase underline underline-offset-8 decoration-2 decoration-[#0D6E5B] hover:text-[#095244] hover:decoration-[#095244] transition-all">
-                                    <span>LIHAT DI PETA</span>
-                                    <svg class="w-4 h-4 transform group-hover/link:translate-x-1.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                                </a>
-                            </div>
                         </div>
 
                         <!-- Foto Organik (Feathered Edge Masking) - Kolom Kanan -->
@@ -1515,18 +1482,18 @@
 
                     <!-- ==========================================
                          BARIS 3 (GANJIL): FOTO KIRI, TEKS KANAN
-                         DESA WALASIHO (DANAU BIRU)
+                         DESA PITULUA (PANTAI BEROVA)
                          ========================================== -->
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
                         <!-- Foto Organik (Feathered Edge Masking) - Kolom Kiri -->
                         <div class="lg:col-span-6 order-1 scroll-anim">
                             <div class="relative flex items-center justify-center">
                                 <!-- Ambient Watercolor Glow (Behind Photo) -->
-                                <div class="absolute inset-4 bg-emerald-100/40 rounded-full blur-3xl pointer-events-none -z-10"></div>
+                                <div class="absolute inset-4 bg-teal-100/40 rounded-full blur-3xl pointer-events-none -z-10"></div>
                                 <!-- Organic Masked Photo (No card border/shadow) -->
                                 <div class="relative w-full max-w-lg mx-auto aspect-[4/3] overflow-hidden feathered-organic-mask-3 group">
-                                    <img src="/images/jadesta/danau_biru_walasiho.jpg" 
-                                         alt="Desa Walasiho (Danau Biru)" 
+                                    <img src="/images/jadesta/pantai_berova_pitulua.webp" 
+                                         alt="Desa Pitulua (Pantai Berova)" 
                                          class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
                                          loading="lazy">
                                 </div>
@@ -1535,96 +1502,44 @@
 
                         <!-- Teks Informasi - Kolom Kanan -->
                         <div class="lg:col-span-6 order-2 space-y-4 scroll-anim delay-75 pl-6 lg:pl-0">
-                            <!-- Waypoint Dot (Titik Merah Kecil) -->
-                            <div class="inline-flex items-center gap-2.5 px-3.5 py-1 rounded-full bg-slate-100/90 border border-slate-200/80 text-slate-700 text-xs font-bold uppercase tracking-wider">
-                                <span class="relative flex h-2.5 w-2.5 flex-shrink-0">
-                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-600 ring-2 ring-white"></span>
-                                </span>
-                                <span>Rute 03 • Kec. Wawo</span>
-                            </div>
-
                             <!-- Tipografi & Aksen Watermark Handwriting Dekoratif -->
                             <div class="relative pt-3 sm:pt-5 pb-1">
                                 <span class="absolute -top-3 sm:-top-4 left-0 select-none pointer-events-none font-handwriting text-5xl sm:text-6xl lg:text-7xl text-slate-300/35 tracking-wider whitespace-nowrap z-0 -rotate-2">
-                                    Kecamatan Wawo
+                                    Kecamatan Lasusua
                                 </span>
                                 <h3 class="relative z-10 font-condensed text-2xl sm:text-3xl lg:text-4xl font-black uppercase tracking-tight text-slate-900 leading-tight">
-                                    Desa Walasiho (Danau Biru)
+                                    Desa Pitulua (Pantai Berova)
                                 </h3>
-                            </div>
-
-                            <!-- Status Desa -->
-                            <div class="flex items-center gap-3 pt-1 flex-wrap">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>
-                                    <span>Desa Maju</span>
-                                </span>
                             </div>
 
                             <!-- Deskripsi Desa -->
                             <p class="text-slate-600 text-sm sm:text-base leading-relaxed pt-1">
-                                Danau alami air jernih biru toska, tebing karst megah, hutan lindung tropis, dan perkebunan kakao rakyat.
+                                Sentra Wisata Bahari Pantai Berova, BUMDes pengelola tiket &amp; kios kuliner, perikanan tangkap, dan perkebunan kakao.
                             </p>
-
-                            <!-- Tombol Link Bergaris Bawah -->
-                            <div class="pt-3">
-                                <a href="/portal#sectionPeta" 
-                                   class="group/link inline-flex items-center gap-2 text-xs sm:text-sm font-black tracking-widest text-[#0D6E5B] uppercase underline underline-offset-8 decoration-2 decoration-[#0D6E5B] hover:text-[#095244] hover:decoration-[#095244] transition-all">
-                                    <span>LIHAT DI PETA</span>
-                                    <svg class="w-4 h-4 transform group-hover/link:translate-x-1.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                                </a>
-                            </div>
                         </div>
                     </div>
 
                     <!-- ==========================================
                          BARIS 4 (GENAP): TEKS KIRI, FOTO KANAN
-                         DESA TOTALLANG
+                         KELURAHAN MALA-MALA (AYAM TIUP-TIUP) - KODEOHA
                          ========================================== -->
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
                         <!-- Teks Informasi - Kolom Kiri -->
                         <div class="lg:col-span-6 order-2 lg:order-1 space-y-4 scroll-anim pl-6 lg:pl-0">
-                            <!-- Waypoint Dot (Titik Merah Kecil) -->
-                            <div class="inline-flex items-center gap-2.5 px-3.5 py-1 rounded-full bg-slate-100/90 border border-slate-200/80 text-slate-700 text-xs font-bold uppercase tracking-wider">
-                                <span class="relative flex h-2.5 w-2.5 flex-shrink-0">
-                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-600 ring-2 ring-white"></span>
-                                </span>
-                                <span>Rute 04 • Kec. Lasusua</span>
-                            </div>
-
                             <!-- Tipografi & Aksen Watermark Handwriting Dekoratif -->
                             <div class="relative pt-3 sm:pt-5 pb-1">
                                 <span class="absolute -top-3 sm:-top-4 left-0 select-none pointer-events-none font-handwriting text-5xl sm:text-6xl lg:text-7xl text-slate-300/35 tracking-wider whitespace-nowrap z-0 -rotate-2">
-                                    Sentra Kakao &amp; Nilam
+                                    Kecamatan Kodeoha
                                 </span>
                                 <h3 class="relative z-10 font-condensed text-2xl sm:text-3xl lg:text-4xl font-black uppercase tracking-tight text-slate-900 leading-tight">
-                                    Desa Totallang
+                                    Kelurahan Mala-Mala (Ayam Tiup-Tiup)
                                 </h3>
-                            </div>
-
-                            <!-- Status Desa -->
-                            <div class="flex items-center gap-3 pt-1 flex-wrap">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                                    <span>Sentra Kakao &amp; Nilam</span>
-                                </span>
                             </div>
 
                             <!-- Deskripsi Desa -->
                             <p class="text-slate-600 text-sm sm:text-base leading-relaxed pt-1">
-                                Perkebunan kakao berkelanjutan, penyulingan minyak atsiri nilam, dan tanaman cengkeh bernilai ekspor tinggi.
+                                Destinasi kuliner populer Ayam Bakar Tiup-Tiup (RM Rauk Bambu) di jalur lintas Trans-Sulawesi, sentra perkebunan kakao, dan pesisir Teluk Bone.
                             </p>
-
-                            <!-- Tombol Link Bergaris Bawah -->
-                            <div class="pt-3">
-                                <a href="/portal#sectionPeta" 
-                                   class="group/link inline-flex items-center gap-2 text-xs sm:text-sm font-black tracking-widest text-[#0D6E5B] uppercase underline underline-offset-8 decoration-2 decoration-[#0D6E5B] hover:text-[#095244] hover:decoration-[#095244] transition-all">
-                                    <span>LIHAT DI PETA</span>
-                                    <svg class="w-4 h-4 transform group-hover/link:translate-x-1.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                                </a>
-                            </div>
                         </div>
 
                         <!-- Foto Organik (Feathered Edge Masking) - Kolom Kanan -->
@@ -1634,12 +1549,51 @@
                                 <div class="absolute inset-4 bg-amber-100/40 rounded-full blur-3xl pointer-events-none -z-10"></div>
                                 <!-- Organic Masked Photo (No card border/shadow) -->
                                 <div class="relative w-full max-w-lg mx-auto aspect-[4/3] overflow-hidden feathered-organic-mask-4 group">
-                                    <img src="/images/jadesta/kebun_kakao_totallang.jpg" 
-                                         alt="Desa Totallang" 
+                                    <img src="/images/jadesta/ayam_tiup_kodeoha.jpg" 
+                                         alt="Kelurahan Mala-Mala (Ayam Tiup-Tiup)" 
                                          class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
                                          loading="lazy">
                                 </div>
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- ==========================================
+                         BARIS 5 (GANJIL): FOTO KIRI, TEKS KANAN
+                         DESA TINUNA (AIR TERJUN PELANGI) - POREHU (UTARA)
+                         ========================================== -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
+                        <!-- Foto Organik (Feathered Edge Masking) - Kolom Kiri -->
+                        <div class="lg:col-span-6 order-1 scroll-anim">
+                            <div class="relative flex items-center justify-center">
+                                <!-- Ambient Watercolor Glow (Behind Photo) -->
+                                <div class="absolute inset-4 bg-cyan-100/40 rounded-full blur-3xl pointer-events-none -z-10"></div>
+                                <!-- Organic Masked Photo (No card border/shadow) -->
+                                <div class="relative w-full max-w-lg mx-auto aspect-[4/3] overflow-hidden feathered-organic-mask-1 group">
+                                    <img src="/images/jadesta/air_terjun_pelangi_porehu.jpg" 
+                                         alt="Desa Tinuna (Air Terjun Pelangi)" 
+                                         class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
+                                         loading="lazy">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Teks Informasi - Kolom Kanan -->
+                        <div class="lg:col-span-6 order-2 space-y-4 scroll-anim delay-75 pl-6 lg:pl-0">
+                            <!-- Tipografi & Aksen Watermark Handwriting Dekoratif -->
+                            <div class="relative pt-3 sm:pt-5 pb-1">
+                                <span class="absolute -top-3 sm:-top-4 left-0 select-none pointer-events-none font-handwriting text-5xl sm:text-6xl lg:text-7xl text-slate-300/35 tracking-wider whitespace-nowrap z-0 -rotate-2">
+                                    Kecamatan Porehu
+                                </span>
+                                <h3 class="relative z-10 font-condensed text-2xl sm:text-3xl lg:text-4xl font-black uppercase tracking-tight text-slate-900 leading-tight">
+                                    Desa Tinuna (Air Terjun Pelangi)
+                                </h3>
+                            </div>
+
+                            <!-- Deskripsi Desa -->
+                            <p class="text-slate-600 text-sm sm:text-base leading-relaxed pt-1">
+                                Pesona Air Terjun Pelangi (Air Terjun Tinuna) bertingkat di tengah hutan tropis asri, ekowisata pegunungan, dan sentra cengkeh-kakao.
+                            </p>
                         </div>
                     </div>
 
@@ -1648,24 +1602,24 @@
         </div>
     </section>
 <!-- SECTION 5: GATEWAY CALL-TO-ACTION (AKSES KE WEB UTAMA DESA MADANI) -->
-    <section class="py-16 bg-gradient-to-br from-[#061a33] via-[#0b2545] to-[#043328] text-white relative overflow-hidden">
+    <section class="py-16 bg-gradient-to-b from-white via-[#eef3f8] to-[#dbe6f0] text-slate-900 relative overflow-hidden">
         <!-- Parallax Ambient Blobs -->
-        <div data-parallax-speed="0.2" class="parallax-float absolute -top-24 -left-24 w-96 h-96 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
-        <div data-parallax-speed="-0.16" class="parallax-float absolute -bottom-24 -right-24 w-96 h-96 bg-amber-400/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div data-parallax-speed="0.2" class="parallax-float absolute -top-24 -left-24 w-96 h-96 bg-white/60 rounded-full blur-3xl pointer-events-none"></div>
+        <div data-parallax-speed="-0.16" class="parallax-float absolute -bottom-24 -right-24 w-96 h-96 bg-sky-200/35 rounded-full blur-3xl pointer-events-none"></div>
 
         <div class="max-w-7xl mx-auto px-4 sm:px-8 relative z-10 text-center space-y-6">
-            <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight max-w-3xl mx-auto leading-tight font-heading scroll-anim delay-75">
+            <h2 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight max-w-3xl mx-auto leading-tight font-heading scroll-anim delay-75">
                 Siap Menjelajahi Seluruh Potensi Desa Madani Kolaka Utara?
             </h2>
 
-            <p class="text-emerald-100/90 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed scroll-anim delay-150">
+            <p class="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed scroll-anim delay-150">
                 Kunjungi Web Utama untuk melihat Peta Interaktif WebGIS 15 Kecamatan, analisis 5 dimensi karakteristik kemandirian desa (Diagram Radar), statistik Podes BPS 2024–2025, dan kelola master data desa.
             </p>
 
             <div class="flex items-center justify-center gap-4 flex-wrap pt-4 scroll-anim delay-225">
-                <a href="/portal/peta" onclick="window.onNavClick(event, 3, '/portal/peta')" class="px-8 py-3.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow-xl transition transform hover:-translate-y-1 flex items-center gap-2.5">
-                    <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
-                    <span>Masuk ke Web Utama & Peta WebGIS</span>
+                <a href="/portal/peta" onclick="window.onNavClick(event, 3, '/portal/peta')" class="px-8 py-3.5 rounded-full bg-[#15803d] hover:bg-[#166534] text-white font-black text-sm shadow-xl transition transform hover:-translate-y-1 flex items-center gap-2.5">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                    <span>Portal Data</span>
                 </a>
             </div>
         </div>
@@ -1777,12 +1731,12 @@
                                     <span class="font-extrabold text-slate-900 tabular-nums">: <span id="execPendudukVal">142.692 jiwa</span></span>
                                 </div>
                                 <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white">
-                                    <span class="text-slate-600 font-medium">Jumlah UMKM</span>
-                                    <span class="font-extrabold text-slate-900 tabular-nums">: <span id="execUmkmVal">3.622 unit</span></span>
+                                    <span class="text-slate-600 font-medium">Kepadatan Penduduk</span>
+                                    <span class="font-extrabold text-slate-900 tabular-nums">: <span id="execKepadatanVal">48,8 jiwa/km²</span></span>
                                 </div>
                                 <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white">
                                     <span class="text-slate-600 font-medium">Luas Wilayah</span>
-                                    <span class="font-extrabold text-slate-900 tabular-nums">: <span id="execLuasVal">3.391,6 km²</span></span>
+                                    <span class="font-extrabold text-slate-900 tabular-nums">: <span id="execLuasVal">2.924,5 km²</span></span>
                                 </div>
                             </div>
                         </div>
@@ -1798,9 +1752,23 @@
                                     <i class="bi bi-layers-fill text-[#3B4D3B]"></i>
                                     <div>
                                         <span class="text-[10px] font-bold text-slate-400 uppercase block leading-none">Unit Analisis</span>
-                                        <span id="presisiMapMetricIndicator" class="font-extrabold text-slate-800">Sentra Industri Mikro Kecil (IMK)</span>
+                                        <span id="presisiMapMetricIndicator" class="font-extrabold text-slate-800">Kepadatan Penduduk</span>
                                     </div>
                                 </div>
+
+                                <div id="presisiDensityLegend" class="absolute bottom-3.5 left-3.5 z-[500] bg-white/95 backdrop-blur-md px-3 py-2.5 rounded-xl shadow-md border border-slate-200/80 text-[11px] text-slate-700 pointer-events-auto">
+                                    <div class="font-extrabold text-slate-800 text-[10px] uppercase tracking-wider mb-1.5">Kepadatan (Jiwa/km²)</div>
+                                    <div class="space-y-1">
+                                        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-xs shrink-0 border border-black/10" style="background:#064e3b"></span><span>≥ 300 (Sangat Padat)</span></div>
+                                        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-xs shrink-0 border border-black/10" style="background:#047857"></span><span>150 – 299 (Padat)</span></div>
+                                        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-xs shrink-0 border border-black/10" style="background:#10b981"></span><span>75 – 149 (Cukup Padat)</span></div>
+                                        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-xs shrink-0 border border-black/10" style="background:#34d399"></span><span>35 – 74 (Sedang)</span></div>
+                                        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-xs shrink-0 border border-black/10" style="background:#6ee7b7"></span><span>15 – 34 (Rendah)</span></div>
+                                        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-xs shrink-0 border border-black/10" style="background:#d1fae5"></span><span>&lt; 15 (Sangat Rendah)</span></div>
+                                    </div>
+                                </div>
+
+                                <div id="presisiDensityHoverTooltip" class="hidden absolute z-[650] pointer-events-none bg-white/95 backdrop-blur-md rounded-xl shadow-xl border border-slate-200/90 px-3.5 py-2.5 text-xs text-slate-800 min-w-[205px] max-w-[250px] transition-opacity duration-75"></div>
 
                                 <button type="button" onclick="window.PresisiEngine.resetMapView()" class="absolute top-3.5 right-3.5 z-[500] w-9 h-9 rounded-xl bg-white/95 hover:bg-white shadow-md border border-slate-200/80 text-slate-700 flex items-center justify-center transition cursor-pointer" title="Reset Sudut Peta">
                                     <i class="bi bi-compass text-base"></i>
@@ -2036,13 +2004,6 @@
                             </table>
                         </div>
                     </div>
-                <!-- Bottom Navigation Buttons for Page 3 -->
-                <div class="flex items-center justify-end pr-36 sm:pr-44 pt-4 border-t border-slate-200">
-                    <a href="/descan" class="px-6 py-2.5 rounded-xl bg-[#3B4D3B] hover:bg-[#566B53] text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center gap-2 cursor-pointer">
-                        <span>Menuju Desa Cantik (DESCAN)</span>
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                    </a>
-                </div>
             </div>
         </section>
 
@@ -3653,6 +3614,202 @@
         </div>
     </footer>
 
+    <!-- FLOATING NALADANI AI BUTTON -->
+    <button onclick="window.togglePusatBantuan()" id="btnFloatingHelp" title="Naladani — Asisten Data &amp; Informasi Desa Madani" class="fixed bottom-6 right-6 z-[9990] bg-[#3B4D3B] hover:bg-[#566B53] text-white pl-3 pr-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 font-bold text-xs transition-all hover:scale-105 cursor-pointer">
+        <img src="/images/ai_mascot_bps.png" alt="Naladani" class="w-6 h-6 object-contain">
+        <span>Tanya Naladani</span>
+    </button>
+
+    <!-- MODAL NALADANI (DOCKED DI ATAS TOMBOL DENGAN GENIE TRANSITION) -->
+    <style>
+        .simadan-genie-panel {
+            transform-origin: calc(100% - 36px) calc(100% + 26px);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translate(16px, 34px) scale(0.08, 0.03) skewX(-12deg);
+            transition: transform 360ms cubic-bezier(0.55, 0, 0.85, 0.2), opacity 220ms ease, visibility 360ms;
+            will-change: transform, opacity;
+        }
+        .simadan-genie-panel[data-open="true"] {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translate(0, 0) scale(1, 1) skewX(0deg);
+            transition: transform 420ms cubic-bezier(0.22, 1.24, 0.36, 1), opacity 240ms ease, visibility 0ms;
+        }
+    </style>
+    <div id="modalPusatBantuan" data-open="false" class="simadan-genie-panel fixed bottom-20 right-4 sm:right-6 z-[10000] w-[calc(100vw-2rem)] sm:w-[410px] max-h-[76vh] bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+            <!-- Header -->
+            <div class="px-5 py-4 bg-gradient-to-r from-[#2D3E2D] via-[#3B4D3B] to-[#2D3E2D] text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-3">
+                    <img src="/images/ai_mascot_bps.png" alt="Logo AI Desa Madani" class="w-11 h-11 object-contain shrink-0">
+                    <div>
+                        <h3 class="font-extrabold text-sm sm:text-base leading-tight tracking-tight">Naladani</h3>
+                        <p class="text-[11px] text-emerald-100/85">Asisten Data &amp; Informasi Desa Madani</p>
+                    </div>
+                </div>
+                <button type="button" onclick="window.togglePusatBantuan()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer" aria-label="Tutup Pusat Bantuan">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Tab Switcher -->
+            <div class="px-5 pt-3 pb-2 border-b border-slate-200 bg-slate-50/70 flex items-center gap-2 shrink-0">
+                <button type="button" id="tabHelpAiBtn" onclick="window.switchPusatBantuanTab('ai')" class="px-3.5 py-1.5 rounded-xl bg-[#3B4D3B] text-white text-xs font-bold transition cursor-pointer">
+                    Tanya AI Data
+                </button>
+                <button type="button" id="tabHelpGuideBtn" onclick="window.switchPusatBantuanTab('guide')" class="px-3.5 py-1.5 rounded-xl bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 text-xs font-bold transition cursor-pointer">
+                    Kontak &amp; Panduan
+                </button>
+            </div>
+
+            <!-- Tab 1: Tanya AI Data -->
+            <div id="tabHelpAiPane" class="flex-1 flex flex-col min-h-0">
+                <!-- Quick Prompts -->
+                <div class="px-5 py-2.5 border-b border-slate-100 bg-white flex items-center gap-1.5 overflow-x-auto scrollbar-none shrink-0">
+                    <button type="button" onclick="window.askPusatBantuanPreset('Berapa jumlah penduduk Desa Sulaho?')" class="px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-[#3B4D3B] border border-emerald-200/80 text-[10.5px] font-bold whitespace-nowrap cursor-pointer transition">Penduduk Sulaho</button>
+                    <button type="button" onclick="window.askPusatBantuanPreset('Desa mana di Lasusua yang punya SMA?')" class="px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-[#3B4D3B] border border-emerald-200/80 text-[10.5px] font-bold whitespace-nowrap cursor-pointer transition">SMA di Lasusua</button>
+                    <button type="button" onclick="window.askPusatBantuanPreset('Berapa luas wilayah dan jumlah dusun Kecamatan Wawo?')" class="px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-[#3B4D3B] border border-emerald-200/80 text-[10.5px] font-bold whitespace-nowrap cursor-pointer transition">Luas &amp; Dusun Wawo</button>
+                    <button type="button" onclick="window.askPusatBantuanPreset('Bagaimana alur pretest dan sertifikat DESCAN?')" class="px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-[#3B4D3B] border border-emerald-200/80 text-[10.5px] font-bold whitespace-nowrap cursor-pointer transition">Alur DESCAN</button>
+                </div>
+
+                <!-- Messages Container -->
+                <div id="pusatBantuanChatList" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 bg-slate-50/50 text-xs">
+                    <div class="flex items-start gap-2.5">
+                        <img src="/images/ai_mascot_bps.png" alt="AI" class="w-8 h-8 object-contain shrink-0 mt-0.5">
+                        <div class="bg-white border border-slate-200/90 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-slate-700 shadow-2xs max-w-[88%] leading-relaxed">
+                            Halo! Saya <strong>Naladani</strong> (Asisten Data &amp; Informasi Desa Madani) Kabupaten Kolaka Utara. Tanyakan apa saja tentang data <strong>12 sektor PODES 2025</strong> (penduduk, pendidikan, kesehatan, ekonomi, infrastruktur, bencana, dusun, luas wilayah) atau panduan <strong>DESCAN</strong>.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Input -->
+                <form onsubmit="window.submitPusatBantuanAi(event)" class="p-3.5 sm:p-4 bg-white border-t border-slate-200 flex items-center gap-2 shrink-0">
+                    <input type="text" id="pusatBantuanAiInput" maxlength="500" placeholder="Tulis pertanyaan (mis. jumlah UMKM di Porehu)..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#3B4D3B]/20 focus:border-[#3B4D3B]">
+                    <button type="submit" id="pusatBantuanAiSendBtn" class="px-4 py-2.5 rounded-xl bg-[#3B4D3B] hover:bg-[#566B53] text-white font-bold text-xs transition flex items-center gap-1.5 cursor-pointer shrink-0">
+                        <span>Kirim</span>
+                        <i class="bi bi-send-fill text-[11px]"></i>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Tab 2: Kontak & Panduan -->
+            <div id="tabHelpGuidePane" class="hidden p-5 sm:p-6 space-y-3 text-xs text-slate-600 overflow-y-auto">
+                <p>Silakan hubungi tim sekretariat Satu Data BPS Kolaka Utara jika Anda membutuhkan asistensi pengisian kuesioner atau integrasi dataset desa:</p>
+                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1.5">
+                    <div class="flex justify-between"><span class="font-semibold text-slate-700">Email:</span><span>bps7408@bps.go.id</span></div>
+                    <div class="flex justify-between"><span class="font-semibold text-slate-700">Alamat:</span><span>Lasusua, Kab. Kolaka Utara</span></div>
+                    <div class="flex justify-between"><span class="font-semibold text-slate-700">Layanan:</span><span>Senin - Jumat (08.00 - 16.00 WITA)</span></div>
+                </div>
+                <div class="pt-2">
+                    <button type="button" onclick="window.togglePusatBantuan()" class="w-full py-2.5 rounded-xl bg-[#3B4D3B] text-white font-bold text-xs hover:bg-[#566B53] transition-all cursor-pointer">Tutup</button>
+                </div>
+            </div>
+    </div>
+
+    <script>
+    (function () {
+        window.switchPusatBantuanTab = function (tab) {
+            const aiBtn = document.getElementById('tabHelpAiBtn');
+            const guideBtn = document.getElementById('tabHelpGuideBtn');
+            const aiPane = document.getElementById('tabHelpAiPane');
+            const guidePane = document.getElementById('tabHelpGuidePane');
+            const activeCls = 'px-3.5 py-1.5 rounded-xl bg-[#3B4D3B] text-white text-xs font-bold transition cursor-pointer';
+            const idleCls = 'px-3.5 py-1.5 rounded-xl bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 text-xs font-bold transition cursor-pointer';
+            if (tab === 'guide') {
+                if (aiPane) aiPane.classList.add('hidden');
+                if (guidePane) guidePane.classList.remove('hidden');
+                if (aiBtn) aiBtn.className = idleCls;
+                if (guideBtn) guideBtn.className = activeCls;
+            } else {
+                if (guidePane) guidePane.classList.add('hidden');
+                if (aiPane) aiPane.classList.remove('hidden');
+                if (aiBtn) aiBtn.className = activeCls;
+                if (guideBtn) guideBtn.className = idleCls;
+            }
+        };
+
+        function escapeHelpHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.+?)\*/g, '<em>$1</em>')
+                .replace(/\n/g, '<br>');
+        }
+
+        function appendHelpMessage(role, text, metaLabel) {
+            const list = document.getElementById('pusatBantuanChatList');
+            if (!list) return null;
+            const row = document.createElement('div');
+            if (role === 'user') {
+                row.className = 'flex justify-end';
+                row.innerHTML = `<div class="bg-[#3B4D3B] text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 max-w-[85%] shadow-2xs leading-relaxed">${escapeHelpHtml(text)}</div>`;
+            } else {
+                row.className = 'flex items-start gap-2.5';
+                const badge = metaLabel ? `<div class="mt-2 pt-1.5 border-t border-slate-100 text-[10px] font-bold text-emerald-700">${escapeHelpHtml(metaLabel)}</div>` : '';
+                row.innerHTML = `
+                    <img src="/images/ai_mascot_bps.png" alt="AI" class="w-8 h-8 object-contain shrink-0 mt-0.5">
+                    <div class="bg-white border border-slate-200/90 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-slate-700 shadow-2xs max-w-[88%] leading-relaxed">${escapeHelpHtml(text)}${badge}</div>
+                `;
+            }
+            list.appendChild(row);
+            list.scrollTop = list.scrollHeight;
+            return row;
+        }
+
+        window.askPusatBantuanPreset = function (questionText) {
+            const input = document.getElementById('pusatBantuanAiInput');
+            if (input) input.value = questionText;
+            window.submitPusatBantuanAi();
+        };
+
+        window.submitPusatBantuanAi = async function (e) {
+            if (e) e.preventDefault();
+            const input = document.getElementById('pusatBantuanAiInput');
+            const sendBtn = document.getElementById('pusatBantuanAiSendBtn');
+            const list = document.getElementById('pusatBantuanChatList');
+            if (!input || !list) return;
+            const question = input.value.trim();
+            if (question.length < 2) return;
+
+            input.value = '';
+            appendHelpMessage('user', question);
+            const loadingRow = appendHelpMessage('ai', 'Mencari data terbaru...');
+            if (sendBtn) sendBtn.disabled = true;
+
+            try {
+                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+                const res = await fetch('/api/pusat-bantuan/ask', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken
+                    },
+                    body: JSON.stringify({ question })
+                });
+                const data = await res.json();
+                if (loadingRow) loadingRow.remove();
+                if (res.ok && data.success) {
+                    appendHelpMessage('ai', data.answer, data.provider || 'Local Data Engine (Live)');
+                } else {
+                    appendHelpMessage('ai', data.message || 'Maaf, terjadi kendala saat memproses pertanyaan.');
+                }
+            } catch (_) {
+                if (loadingRow) loadingRow.remove();
+                appendHelpMessage('ai', 'Maaf, koneksi terputus. Silakan coba kembali.');
+            } finally {
+                if (sendBtn) sendBtn.disabled = false;
+                input.focus();
+            }
+        };
+    })();
+    </script>
+
     <!-- MODAL 15 KECAMATAN -->
     <div id="modalKecamatanList" class="fixed inset-0 z-[10000] bg-black/40 backdrop-blur-xs hidden items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 relative">
@@ -3851,6 +4008,18 @@
                 if (window.PresisiEngine) {
                     if (typeof window.PresisiEngine.init === 'function') window.PresisiEngine.init();
                     if (typeof window.PresisiEngine.invalidateMapSize === 'function') window.PresisiEngine.invalidateMapSize();
+                    const params = new URLSearchParams(window.location.search);
+                    const targetDesa = params.get('desa');
+                    const targetKec = params.get('kecamatan');
+                    if (targetDesa && typeof window.PresisiEngine.onDesaChange === 'function') {
+                        setTimeout(function() {
+                            window.PresisiEngine.onDesaChange(targetDesa);
+                        }, 120);
+                    } else if (targetKec && typeof window.PresisiEngine.onKecamatanChange === 'function') {
+                        setTimeout(function() {
+                            window.PresisiEngine.onKecamatanChange(targetKec);
+                        }, 120);
+                    }
                 }
             }, 150);
         }
@@ -4385,11 +4554,28 @@
         }
     };
 
-    // 7. Modals: Pusat Bantuan & 15 Kecamatan
+    // 7. Modals: SI-MADAN Genie Panel & 15 Kecamatan
     window.togglePusatBantuan = function() {
         const modal = document.getElementById('modalPusatBantuan');
-        if (modal) modal.classList.toggle('hidden');
+        if (!modal) return;
+        const isOpen = modal.getAttribute('data-open') === 'true';
+        modal.setAttribute('data-open', isOpen ? 'false' : 'true');
+        if (!isOpen) {
+            setTimeout(function() {
+                const inp = document.getElementById('pusatBantuanAiInput');
+                if (inp) inp.focus();
+            }, 260);
+        }
     };
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            const modal = document.getElementById('modalPusatBantuan');
+            if (modal && modal.getAttribute('data-open') === 'true') {
+                modal.setAttribute('data-open', 'false');
+            }
+        }
+    });
 
     window.toggleKecamatanModal = function() {
         const modal = document.getElementById('modalKecamatanList');

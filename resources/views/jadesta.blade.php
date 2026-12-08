@@ -525,7 +525,6 @@
 
                     <div class="space-y-3">
                         <div class="flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-[#0D6E5B]"></span>
                             <span class="text-xs font-extrabold uppercase tracking-widest text-[#0D6E5B]">Portal Satu Data Desa</span>
                         </div>
 
@@ -1072,16 +1071,17 @@
 
             <!-- Vertical Storytelling with Organic Zig-Zag Flow & Route Trail -->
             <div class="relative">
-                <!-- Garis Jalur Rute (Curved SVG Line) Berkelanjutan dari Item 1 hingga 4 di Desktop -->
+                <!-- Garis Jalur Rute (Curved SVG Line) Berkelanjutan dari Item 1 hingga 5 (Selatan ke Utara) di Desktop -->
                 <svg class="hidden lg:block absolute inset-0 w-full h-full pointer-events-none z-0" 
                      viewBox="0 0 1000 1000" 
                      preserveAspectRatio="none" 
                      fill="none">
                     <!-- Curved Path Berwarna Abu-Abu Tua -->
-                    <path d="M 680 115 
-                             C 680 235, 320 235, 320 370 
-                             C 320 500, 680 500, 680 635 
-                             C 680 770, 320 770, 320 890" 
+                    <path d="M 680 95 
+                             C 680 195, 320 195, 320 295 
+                             C 320 395, 680 395, 680 495 
+                             C 680 595, 320 595, 320 695 
+                             C 320 795, 680 795, 680 895" 
                           stroke="#475569" 
                           stroke-width="1.75" 
                           stroke-dasharray="5 5" 
@@ -1089,32 +1089,33 @@
                           opacity="0.65" />
                     
                     <!-- Titik Merah Kecil (Waypoint Dots pada Jalur SVG) -->
-                    <circle cx="680" cy="115" r="4.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
-                    <circle cx="320" cy="370" r="4.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
-                    <circle cx="680" cy="635" r="4.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
-                    <circle cx="320" cy="890" r="4.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
+                    <circle cx="680" cy="95" r="4.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
+                    <circle cx="320" cy="295" r="4.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
+                    <circle cx="680" cy="495" r="4.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
+                    <circle cx="320" cy="695" r="4.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
+                    <circle cx="680" cy="895" r="4.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
                 </svg>
 
                 <!-- Mobile Vertical Route Line -->
                 <div class="lg:hidden absolute left-4 sm:left-6 top-8 bottom-8 w-0.5 border-l-2 border-dashed border-slate-300 pointer-events-none z-0"></div>
 
-                <!-- 4 Baris Storytelling Vertikal (Selang-Seling Zig-Zag) -->
+                <!-- 5 Baris Storytelling Vertikal Rute Selatan ke Utara (Selang-Seling Zig-Zag) -->
                 <div class="relative z-10 space-y-24 sm:space-y-32 lg:space-y-36">
 
                     <!-- ==========================================
                          BARIS 1 (GANJIL): FOTO KIRI, TEKS KANAN
-                         DESA PITULUA (PANTAI BEROVA)
+                         DESA WALASIHO (DANAU BIRU) - SELATAN
                          ========================================== -->
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
                         <!-- Foto Organik (Feathered Edge Masking) - Kolom Kiri -->
                         <div class="lg:col-span-6 order-1 scroll-anim">
                             <div class="relative flex items-center justify-center">
                                 <!-- Ambient Watercolor Glow (Behind Photo) -->
-                                <div class="absolute inset-4 bg-teal-100/40 rounded-full blur-3xl pointer-events-none -z-10"></div>
+                                <div class="absolute inset-4 bg-emerald-100/40 rounded-full blur-3xl pointer-events-none -z-10"></div>
                                 <!-- Organic Masked Photo (No card border/shadow) -->
                                 <div class="relative w-full max-w-lg mx-auto aspect-[4/3] overflow-hidden feathered-organic-mask-1 group">
-                                    <img src="/images/jadesta/pantai_berova_pitulua.webp" 
-                                         alt="Desa Pitulua (Pantai Berova)" 
+                                    <img src="/images/jadesta/danau_biru_walasiho.jpg" 
+                                         alt="Desa Walasiho (Danau Biru)" 
                                          class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
                                          loading="lazy">
                                 </div>
@@ -1123,49 +1124,20 @@
 
                         <!-- Teks Informasi - Kolom Kanan -->
                         <div class="lg:col-span-6 order-2 space-y-4 scroll-anim delay-75 pl-6 lg:pl-0">
-                            <!-- Waypoint Dot (Titik Merah Kecil) -->
-                            <div class="inline-flex items-center gap-2.5 px-3.5 py-1 rounded-full bg-slate-100/90 border border-slate-200/80 text-slate-700 text-xs font-bold uppercase tracking-wider">
-                                <span class="relative flex h-2.5 w-2.5 flex-shrink-0">
-                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-600 ring-2 ring-white"></span>
-                                </span>
-                                <span>Waypoint 01 • Kec. Lasusua</span>
-                            </div>
-
                             <!-- Tipografi & Aksen Watermark Handwriting Dekoratif -->
                             <div class="relative pt-3 sm:pt-5 pb-1">
                                 <span class="absolute -top-3 sm:-top-4 left-0 select-none pointer-events-none font-handwriting text-5xl sm:text-6xl lg:text-7xl text-slate-300/35 tracking-wider whitespace-nowrap z-0 -rotate-2">
-                                    Kecamatan Lasusua
+                                    Kecamatan Wawo
                                 </span>
                                 <h3 class="relative z-10 font-condensed text-2xl sm:text-3xl lg:text-4xl font-black uppercase tracking-tight text-slate-900 leading-tight">
-                                    Desa Pitulua (Pantai Berova)
+                                    Desa Walasiho (Danau Biru)
                                 </h3>
-                            </div>
-
-                            <!-- Status & IPD Chips -->
-                            <div class="flex items-center gap-3 pt-1 flex-wrap">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                    <span>Desa Mandiri</span>
-                                </span>
-                                <span class="font-mono text-xs font-black text-emerald-800 bg-emerald-500/15 px-2.5 py-0.5 rounded-full border border-emerald-500/25">
-                                    IPD: 86.4
-                                </span>
                             </div>
 
                             <!-- Deskripsi Desa -->
                             <p class="text-slate-600 text-sm sm:text-base leading-relaxed pt-1">
-                                Sentra Wisata Bahari Pantai Berova, BUMDes pengelola tiket &amp; kios kuliner, perikanan tangkap, dan perkebunan kakao.
+                                Danau alami air jernih biru toska, tebing karst megah, hutan lindung tropis, dan perkebunan kakao rakyat.
                             </p>
-
-                            <!-- Tombol Link Bergaris Bawah -->
-                            <div class="pt-3">
-                                <a href="/portal#sectionPeta" 
-                                   class="group/link inline-flex items-center gap-2 text-xs sm:text-sm font-black tracking-widest text-[#0D6E5B] uppercase underline underline-offset-8 decoration-2 decoration-[#0D6E5B] hover:text-[#095244] hover:decoration-[#095244] transition-all">
-                                    <span>LIHAT DI PETA</span>
-                                    <svg class="w-4 h-4 transform group-hover/link:translate-x-1.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                                </a>
-                            </div>
                         </div>
                     </div>
 
@@ -1176,15 +1148,6 @@
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
                         <!-- Teks Informasi - Kolom Kiri -->
                         <div class="lg:col-span-6 order-2 lg:order-1 space-y-4 scroll-anim pl-6 lg:pl-0">
-                            <!-- Waypoint Dot (Titik Merah Kecil) -->
-                            <div class="inline-flex items-center gap-2.5 px-3.5 py-1 rounded-full bg-slate-100/90 border border-slate-200/80 text-slate-700 text-xs font-bold uppercase tracking-wider">
-                                <span class="relative flex h-2.5 w-2.5 flex-shrink-0">
-                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-600 ring-2 ring-white"></span>
-                                </span>
-                                <span>Rute 02 • Kec. Lasusua</span>
-                            </div>
-
                             <!-- Tipografi & Aksen Watermark Handwriting Dekoratif -->
                             <div class="relative pt-3 sm:pt-5 pb-1">
                                 <span class="absolute -top-3 sm:-top-4 left-0 select-none pointer-events-none font-handwriting text-5xl sm:text-6xl lg:text-7xl text-slate-300/35 tracking-wider whitespace-nowrap z-0 -rotate-2">
@@ -1197,8 +1160,7 @@
 
                             <!-- Status & IPD Chips -->
                             <div class="flex items-center gap-3 pt-1 flex-wrap">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                                <span class="inline-flex items-center text-blue-800 text-xs font-bold">
                                     <span>Ibukota Kabupaten</span>
                                 </span>
                                 <span class="font-mono text-xs font-black text-blue-800 bg-blue-500/15 px-2.5 py-0.5 rounded-full border border-blue-500/25">
@@ -1210,15 +1172,6 @@
                             <p class="text-slate-600 text-sm sm:text-base leading-relaxed pt-1">
                                 Pusat perkantoran Pemkab, layanan RSUD Djafar Harun, perbankan, sentra kuliner olahan cokelat, dan perdagangan.
                             </p>
-
-                            <!-- Tombol Link Bergaris Bawah -->
-                            <div class="pt-3">
-                                <a href="/portal#sectionPeta" 
-                                   class="group/link inline-flex items-center gap-2 text-xs sm:text-sm font-black tracking-widest text-[#0D6E5B] uppercase underline underline-offset-8 decoration-2 decoration-[#0D6E5B] hover:text-[#095244] hover:decoration-[#095244] transition-all">
-                                    <span>LIHAT DI PETA</span>
-                                    <svg class="w-4 h-4 transform group-hover/link:translate-x-1.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                                </a>
-                            </div>
                         </div>
 
                         <!-- Foto Organik (Feathered Edge Masking) - Kolom Kanan -->
@@ -1239,18 +1192,18 @@
 
                     <!-- ==========================================
                          BARIS 3 (GANJIL): FOTO KIRI, TEKS KANAN
-                         DESA WALASIHO (DANAU BIRU)
+                         DESA PITULUA (PANTAI BEROVA)
                          ========================================== -->
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
                         <!-- Foto Organik (Feathered Edge Masking) - Kolom Kiri -->
                         <div class="lg:col-span-6 order-1 scroll-anim">
                             <div class="relative flex items-center justify-center">
                                 <!-- Ambient Watercolor Glow (Behind Photo) -->
-                                <div class="absolute inset-4 bg-emerald-100/40 rounded-full blur-3xl pointer-events-none -z-10"></div>
+                                <div class="absolute inset-4 bg-teal-100/40 rounded-full blur-3xl pointer-events-none -z-10"></div>
                                 <!-- Organic Masked Photo (No card border/shadow) -->
                                 <div class="relative w-full max-w-lg mx-auto aspect-[4/3] overflow-hidden feathered-organic-mask-3 group">
-                                    <img src="/images/jadesta/danau_biru_walasiho.jpg" 
-                                         alt="Desa Walasiho (Danau Biru)" 
+                                    <img src="/images/jadesta/pantai_berova_pitulua.webp" 
+                                         alt="Desa Pitulua (Pantai Berova)" 
                                          class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
                                          loading="lazy">
                                 </div>
@@ -1259,102 +1212,44 @@
 
                         <!-- Teks Informasi - Kolom Kanan -->
                         <div class="lg:col-span-6 order-2 space-y-4 scroll-anim delay-75 pl-6 lg:pl-0">
-                            <!-- Waypoint Dot (Titik Merah Kecil) -->
-                            <div class="inline-flex items-center gap-2.5 px-3.5 py-1 rounded-full bg-slate-100/90 border border-slate-200/80 text-slate-700 text-xs font-bold uppercase tracking-wider">
-                                <span class="relative flex h-2.5 w-2.5 flex-shrink-0">
-                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-600 ring-2 ring-white"></span>
-                                </span>
-                                <span>Rute 03 • Kec. Wawo</span>
-                            </div>
-
                             <!-- Tipografi & Aksen Watermark Handwriting Dekoratif -->
                             <div class="relative pt-3 sm:pt-5 pb-1">
                                 <span class="absolute -top-3 sm:-top-4 left-0 select-none pointer-events-none font-handwriting text-5xl sm:text-6xl lg:text-7xl text-slate-300/35 tracking-wider whitespace-nowrap z-0 -rotate-2">
-                                    Kecamatan Wawo
+                                    Kecamatan Lasusua
                                 </span>
                                 <h3 class="relative z-10 font-condensed text-2xl sm:text-3xl lg:text-4xl font-black uppercase tracking-tight text-slate-900 leading-tight">
-                                    Desa Walasiho (Danau Biru)
+                                    Desa Pitulua (Pantai Berova)
                                 </h3>
-                            </div>
-
-                            <!-- Status & IPD Chips -->
-                            <div class="flex items-center gap-3 pt-1 flex-wrap">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>
-                                    <span>Desa Maju</span>
-                                </span>
-                                <span class="font-mono text-xs font-black text-teal-800 bg-teal-500/15 px-2.5 py-0.5 rounded-full border border-teal-500/25">
-                                    IPD: 77.8
-                                </span>
                             </div>
 
                             <!-- Deskripsi Desa -->
                             <p class="text-slate-600 text-sm sm:text-base leading-relaxed pt-1">
-                                Danau alami air jernih biru toska, tebing karst megah, hutan lindung tropis, dan perkebunan kakao rakyat.
+                                Sentra Wisata Bahari Pantai Berova, BUMDes pengelola tiket &amp; kios kuliner, perikanan tangkap, dan perkebunan kakao.
                             </p>
-
-                            <!-- Tombol Link Bergaris Bawah -->
-                            <div class="pt-3">
-                                <a href="/portal#sectionPeta" 
-                                   class="group/link inline-flex items-center gap-2 text-xs sm:text-sm font-black tracking-widest text-[#0D6E5B] uppercase underline underline-offset-8 decoration-2 decoration-[#0D6E5B] hover:text-[#095244] hover:decoration-[#095244] transition-all">
-                                    <span>LIHAT DI PETA</span>
-                                    <svg class="w-4 h-4 transform group-hover/link:translate-x-1.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                                </a>
-                            </div>
                         </div>
                     </div>
 
                     <!-- ==========================================
                          BARIS 4 (GENAP): TEKS KIRI, FOTO KANAN
-                         DESA TOTALLANG
+                         KELURAHAN MALA-MALA (AYAM TIUP-TIUP) - KODEOHA
                          ========================================== -->
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
                         <!-- Teks Informasi - Kolom Kiri -->
                         <div class="lg:col-span-6 order-2 lg:order-1 space-y-4 scroll-anim pl-6 lg:pl-0">
-                            <!-- Waypoint Dot (Titik Merah Kecil) -->
-                            <div class="inline-flex items-center gap-2.5 px-3.5 py-1 rounded-full bg-slate-100/90 border border-slate-200/80 text-slate-700 text-xs font-bold uppercase tracking-wider">
-                                <span class="relative flex h-2.5 w-2.5 flex-shrink-0">
-                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-600 ring-2 ring-white"></span>
-                                </span>
-                                <span>Rute 04 • Kec. Lasusua</span>
-                            </div>
-
                             <!-- Tipografi & Aksen Watermark Handwriting Dekoratif -->
                             <div class="relative pt-3 sm:pt-5 pb-1">
                                 <span class="absolute -top-3 sm:-top-4 left-0 select-none pointer-events-none font-handwriting text-5xl sm:text-6xl lg:text-7xl text-slate-300/35 tracking-wider whitespace-nowrap z-0 -rotate-2">
-                                    Sentra Kakao &amp; Nilam
+                                    Kecamatan Kodeoha
                                 </span>
                                 <h3 class="relative z-10 font-condensed text-2xl sm:text-3xl lg:text-4xl font-black uppercase tracking-tight text-slate-900 leading-tight">
-                                    Desa Totallang
+                                    Kelurahan Mala-Mala (Ayam Tiup-Tiup)
                                 </h3>
-                            </div>
-
-                            <!-- Status & IPD Chips -->
-                            <div class="flex items-center gap-3 pt-1 flex-wrap">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                                    <span>Sentra Kakao &amp; Nilam</span>
-                                </span>
-                                <span class="font-mono text-xs font-black text-amber-800 bg-amber-500/15 px-2.5 py-0.5 rounded-full border border-amber-500/25">
-                                    IPD: 78.1
-                                </span>
                             </div>
 
                             <!-- Deskripsi Desa -->
                             <p class="text-slate-600 text-sm sm:text-base leading-relaxed pt-1">
-                                Perkebunan kakao berkelanjutan, penyulingan minyak atsiri nilam, dan tanaman cengkeh bernilai ekspor tinggi.
+                                Destinasi kuliner populer Ayam Bakar Tiup-Tiup (RM Rauk Bambu) di jalur lintas Trans-Sulawesi, sentra perkebunan kakao, dan pesisir Teluk Bone.
                             </p>
-
-                            <!-- Tombol Link Bergaris Bawah -->
-                            <div class="pt-3">
-                                <a href="/portal#sectionPeta" 
-                                   class="group/link inline-flex items-center gap-2 text-xs sm:text-sm font-black tracking-widest text-[#0D6E5B] uppercase underline underline-offset-8 decoration-2 decoration-[#0D6E5B] hover:text-[#095244] hover:decoration-[#095244] transition-all">
-                                    <span>LIHAT DI PETA</span>
-                                    <svg class="w-4 h-4 transform group-hover/link:translate-x-1.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                                </a>
-                            </div>
                         </div>
 
                         <!-- Foto Organik (Feathered Edge Masking) - Kolom Kanan -->
@@ -1364,12 +1259,51 @@
                                 <div class="absolute inset-4 bg-amber-100/40 rounded-full blur-3xl pointer-events-none -z-10"></div>
                                 <!-- Organic Masked Photo (No card border/shadow) -->
                                 <div class="relative w-full max-w-lg mx-auto aspect-[4/3] overflow-hidden feathered-organic-mask-4 group">
-                                    <img src="/images/jadesta/kebun_kakao_totallang.jpg" 
-                                         alt="Desa Totallang" 
+                                    <img src="/images/jadesta/ayam_tiup_kodeoha.jpg" 
+                                         alt="Kelurahan Mala-Mala (Ayam Tiup-Tiup)" 
                                          class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
                                          loading="lazy">
                                 </div>
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- ==========================================
+                         BARIS 5 (GANJIL): FOTO KIRI, TEKS KANAN
+                         DESA TINUNA (AIR TERJUN PELANGI) - POREHU (UTARA)
+                         ========================================== -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
+                        <!-- Foto Organik (Feathered Edge Masking) - Kolom Kiri -->
+                        <div class="lg:col-span-6 order-1 scroll-anim">
+                            <div class="relative flex items-center justify-center">
+                                <!-- Ambient Watercolor Glow (Behind Photo) -->
+                                <div class="absolute inset-4 bg-cyan-100/40 rounded-full blur-3xl pointer-events-none -z-10"></div>
+                                <!-- Organic Masked Photo (No card border/shadow) -->
+                                <div class="relative w-full max-w-lg mx-auto aspect-[4/3] overflow-hidden feathered-organic-mask-1 group">
+                                    <img src="/images/jadesta/air_terjun_pelangi_porehu.jpg" 
+                                         alt="Desa Tinuna (Air Terjun Pelangi)" 
+                                         class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
+                                         loading="lazy">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Teks Informasi - Kolom Kanan -->
+                        <div class="lg:col-span-6 order-2 space-y-4 scroll-anim delay-75 pl-6 lg:pl-0">
+                            <!-- Tipografi & Aksen Watermark Handwriting Dekoratif -->
+                            <div class="relative pt-3 sm:pt-5 pb-1">
+                                <span class="absolute -top-3 sm:-top-4 left-0 select-none pointer-events-none font-handwriting text-5xl sm:text-6xl lg:text-7xl text-slate-300/35 tracking-wider whitespace-nowrap z-0 -rotate-2">
+                                    Kecamatan Porehu
+                                </span>
+                                <h3 class="relative z-10 font-condensed text-2xl sm:text-3xl lg:text-4xl font-black uppercase tracking-tight text-slate-900 leading-tight">
+                                    Desa Tinuna (Air Terjun Pelangi)
+                                </h3>
+                            </div>
+
+                            <!-- Deskripsi Desa -->
+                            <p class="text-slate-600 text-sm sm:text-base leading-relaxed pt-1">
+                                Pesona Air Terjun Pelangi (Air Terjun Tinuna) bertingkat di tengah hutan tropis asri, ekowisata pegunungan, dan sentra cengkeh-kakao.
+                            </p>
                         </div>
                     </div>
 
@@ -1642,24 +1576,24 @@
         </div>
     </section>
 <!-- SECTION 5: GATEWAY CALL-TO-ACTION (AKSES KE WEB UTAMA DESA MADANI) -->
-    <section class="py-16 bg-gradient-to-br from-[#061a33] via-[#0b2545] to-[#043328] text-white relative overflow-hidden">
+    <section class="py-16 bg-gradient-to-b from-white via-[#eef3f8] to-[#dbe6f0] text-slate-900 relative overflow-hidden">
         <!-- Parallax Ambient Blobs -->
-        <div data-parallax-speed="0.2" class="parallax-float absolute -top-24 -left-24 w-96 h-96 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
-        <div data-parallax-speed="-0.16" class="parallax-float absolute -bottom-24 -right-24 w-96 h-96 bg-amber-400/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div data-parallax-speed="0.2" class="parallax-float absolute -top-24 -left-24 w-96 h-96 bg-white/60 rounded-full blur-3xl pointer-events-none"></div>
+        <div data-parallax-speed="-0.16" class="parallax-float absolute -bottom-24 -right-24 w-96 h-96 bg-sky-200/35 rounded-full blur-3xl pointer-events-none"></div>
 
         <div class="max-w-7xl mx-auto px-4 sm:px-8 relative z-10 text-center space-y-6">
-            <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight max-w-3xl mx-auto leading-tight font-heading scroll-anim delay-75">
+            <h2 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight max-w-3xl mx-auto leading-tight font-heading scroll-anim delay-75">
                 Siap Menjelajahi Seluruh Potensi Desa Madani Kolaka Utara?
             </h2>
 
-            <p class="text-emerald-100/90 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed scroll-anim delay-150">
+            <p class="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed scroll-anim delay-150">
                 Kunjungi Web Utama untuk melihat Peta Interaktif WebGIS 15 Kecamatan, analisis 5 dimensi karakteristik kemandirian desa (Diagram Radar), statistik Podes BPS 2024–2025, dan kelola master data desa.
             </p>
 
             <div class="flex items-center justify-center gap-4 flex-wrap pt-4 scroll-anim delay-225">
-                <a href="/portal" class="px-8 py-3.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow-xl transition transform hover:-translate-y-1 flex items-center gap-2.5">
-                    <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
-                    <span>Masuk ke Web Utama & Peta WebGIS</span>
+                <a href="/portal" class="px-8 py-3.5 rounded-full bg-[#15803d] hover:bg-[#166534] text-white font-black text-sm shadow-xl transition transform hover:-translate-y-1 flex items-center gap-2.5">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                    <span>Portal Data</span>
                 </a>
             </div>
         </div>

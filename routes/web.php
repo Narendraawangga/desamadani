@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\PusatBantuanController;
 use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 
@@ -58,6 +59,7 @@ Route::get('/home', function () {
 // Public PODES API Routes (Integrated with Portal & Admin)
 Route::get('/portal/podes/table-data', [AdminController::class, 'getPodesTableData'])->name('portal.podes.table-data');
 Route::get('/portal/podes/catalog', [AdminController::class, 'getPodesCatalog'])->name('portal.podes.catalog');
+Route::post('/api/pusat-bantuan/ask', [PusatBantuanController::class, 'ask'])->name('portal.pusat-bantuan.ask');
 Route::get('/api/descan/profil/{desaKey?}', [AdminController::class, 'getDescanProfil'])->name('descan.api.profil');
 Route::get('/api/descan/content/{desaKey?}', [AdminController::class, 'getDescanPublicContent'])->name('descan.api.content');
 Route::post('/api/descan/content/save', [AdminController::class, 'saveDescanPublicContent'])->middleware('auth')->name('descan.api.content.save');
@@ -71,6 +73,9 @@ Route::post('/api/descan/learning/upload-material', [AdminController::class, 'up
 Route::get('/api/descan/galeri', [AdminController::class, 'getDescanGaleriApi'])->name('descan.api.galeri');
 Route::post('/api/descan/galeri/save', [AdminController::class, 'saveDescanPortalGaleri'])->middleware('auth')->name('descan.api.galeri.save');
 Route::delete('/api/descan/galeri/{id}', [AdminController::class, 'deleteDescanPortalGaleri'])->middleware('auth')->name('descan.api.galeri.delete');
+Route::get('/api/descan/binaan', [AdminController::class, 'getDescanBinaanApi'])->name('descan.api.binaan');
+Route::post('/api/descan/binaan/save', [AdminController::class, 'saveDescanBinaan'])->middleware('auth')->name('descan.api.binaan.save');
+Route::delete('/api/descan/binaan/{id}', [AdminController::class, 'deleteDescanBinaan'])->middleware('auth')->name('descan.api.binaan.delete');
 
 // Web Utama: Portal Satu Data, WebGIS & Analitik Kemandirian Desa Madani Kolaka Utara (5 Halaman Modular)
 Route::get('/portal', function () {
@@ -111,15 +116,40 @@ Route::get('/se2026', function () {
 
 // Dashboard Menu Utama DESCAN (Desa Cantik - 6 Desa Binaan)
 Route::get('/descan', function () {
-    return view('desacan');
+    return view('desacan', [
+        'binaanVillages' => \App\Http\Controllers\AdminController::getDescanBinaanVillages(),
+    ]);
 });
 
 Route::get('/desacan', function () {
-    return view('desacan');
+    return view('desacan', [
+        'binaanVillages' => \App\Http\Controllers\AdminController::getDescanBinaanVillages(),
+    ]);
 });
 
 Route::get('/desa-cantik', function () {
-    return view('desacan');
+    return view('desacan', [
+        'binaanVillages' => \App\Http\Controllers\AdminController::getDescanBinaanVillages(),
+    ]);
+});
+
+Route::get('/descan/galeri', function () {
+    return view('descan-kegiatan', [
+        'items' => \App\Http\Controllers\AdminController::getDescanGalleryItems(),
+        'categories' => \App\Http\Controllers\AdminController::DESCAN_GALERI_CATEGORIES,
+    ]);
+});
+
+Route::get('/desacan/galeri', function () {
+    return redirect('/descan/galeri');
+});
+
+Route::get('/descan/kegiatan', function () {
+    return redirect('/descan/galeri');
+});
+
+Route::get('/desacan/kegiatan', function () {
+    return redirect('/descan/galeri');
 });
 
 // Halaman Publik Khusus Output Program Resmi Desa Cantik (Tersendiri & Warna Hijau Desa Madani)
