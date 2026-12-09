@@ -6900,58 +6900,7 @@ JS;
      */
     public static function getPortalShowcaseDefaults(): array
     {
-        return [
-            [
-                'id' => 'showcase-1',
-                'watermark' => 'Kecamatan Wawo',
-                'title' => 'Desa Walasiho (Danau Biru)',
-                'badge' => '',
-                'desc' => 'Danau alami air jernih biru toska, tebing karst megah, hutan lindung tropis, dan perkebunan kakao rakyat.',
-                'img' => '/images/jadesta/danau_biru_walasiho.jpg',
-                'glow' => 'emerald',
-                'mask' => '1',
-            ],
-            [
-                'id' => 'showcase-2',
-                'watermark' => 'Ibukota Kabupaten',
-                'title' => 'Kelurahan Lasusua',
-                'badge' => 'Ibukota Kabupaten',
-                'desc' => 'Pusat perkantoran Pemkab, layanan RSUD Djafar Harun, perbankan, sentra kuliner olahan cokelat, dan perdagangan.',
-                'img' => '/images/jadesta/kelurahan_lasusua.jpg',
-                'glow' => 'blue',
-                'mask' => '2',
-            ],
-            [
-                'id' => 'showcase-3',
-                'watermark' => 'Kecamatan Lasusua',
-                'title' => 'Desa Pitulua (Pantai Berova)',
-                'badge' => '',
-                'desc' => 'Sentra Wisata Bahari Pantai Berova, BUMDes pengelola tiket & kios kuliner, perikanan tangkap, dan perkebunan kakao.',
-                'img' => '/images/jadesta/pantai_berova_pitulua.webp',
-                'glow' => 'teal',
-                'mask' => '3',
-            ],
-            [
-                'id' => 'showcase-4',
-                'watermark' => 'Kecamatan Kodeoha',
-                'title' => 'Kelurahan Mala-Mala (Ayam Tiup-Tiup)',
-                'badge' => '',
-                'desc' => 'Destinasi kuliner populer Ayam Bakar Tiup-Tiup (RM Rauk Bambu) di jalur lintas Trans-Sulawesi, sentra perkebunan kakao, dan pesisir Teluk Bone.',
-                'img' => '/images/jadesta/ayam_tiup_kodeoha.jpg',
-                'glow' => 'amber',
-                'mask' => '4',
-            ],
-            [
-                'id' => 'showcase-5',
-                'watermark' => 'Kecamatan Porehu',
-                'title' => 'Desa Tinuna (Air Terjun Pelangi)',
-                'badge' => '',
-                'desc' => 'Pesona Air Terjun Pelangi (Air Terjun Tinuna) bertingkat di tengah hutan tropis asri, ekowisata pegunungan, dan sentra cengkeh-kakao.',
-                'img' => '/images/jadesta/air_terjun_pelangi_porehu.jpg',
-                'glow' => 'cyan',
-                'mask' => '1',
-            ],
-        ];
+        return app(\App\Services\PortalShowcaseService::class)->getDefaults();
     }
 
     /**
@@ -6961,15 +6910,7 @@ JS;
      */
     public static function getPortalShowcaseItems(): array
     {
-        $file = database_path('data/portal_beranda_showcase.json');
-        if (file_exists($file)) {
-            $decoded = json_decode(file_get_contents($file), true);
-            if (is_array($decoded)) {
-                return array_values($decoded);
-            }
-        }
-
-        return self::getPortalShowcaseDefaults();
+        return app(\App\Services\PortalShowcaseService::class)->getItems();
     }
 
     /**
@@ -7002,12 +6943,6 @@ JS;
             'img_file.max' => 'Ukuran gambar maksimal 4 MB.',
         ]);
 
-        $title = trim($validated['title']);
-        $watermark = trim((string) ($validated['watermark'] ?? ''));
-        $badge = trim((string) ($validated['badge'] ?? ''));
-        $desc = trim($validated['desc']);
-        $glow = trim((string) ($validated['glow'] ?? 'emerald')) ?: 'emerald';
-
         $imgInput = trim((string) ($validated['img'] ?? ''));
         if ($imgInput !== '' && !preg_match('#^(https?://|/)#i', $imgInput)) {
             return response()->json([
@@ -7016,93 +6951,30 @@ JS;
             ], 422);
         }
 
-        $items = self::getPortalShowcaseItems();
-        $targetId = trim((string) ($validated['id'] ?? ''));
-        $isEdit = $targetId !== '';
-        $editIndex = null;
-
-        if ($isEdit) {
-            foreach ($items as $idx => $entry) {
-                if ((string) ($entry['id'] ?? '') === $targetId) {
-                    $editIndex = $idx;
-                    break;
-                }
-            }
-            if ($editIndex === null) {
-                return response()->json([
-                    'success' => false,
-                    'message' => "Item section dengan ID {$targetId} tidak ditemukan.",
-                ], 404);
-            }
+        try {
+            $result = app(\App\Services\PortalShowcaseService::class)->saveItem([
+                'id' => trim((string) ($validated['id'] ?? '')),
+                'title' => trim($validated['title']),
+                'watermark' => trim((string) ($validated['watermark'] ?? '')),
+                'badge' => trim((string) ($validated['badge'] ?? '')),
+                'desc' => trim($validated['desc']),
+                'glow' => trim((string) ($validated['glow'] ?? 'emerald')) ?: 'emerald',
+                'img' => $imgInput,
+            ], $request->file('img_file'));
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+        } catch (\RuntimeException $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 404);
         }
 
-        $uploadedImgUrl = null;
-        if ($request->hasFile('img_file')) {
-            $file = $request->file('img_file');
-            $targetDir = public_path('images/showcase');
-            if (!is_dir($targetDir)) {
-                mkdir($targetDir, 0755, true);
-            }
-            $slug = Str::slug($title) ?: 'showcase';
-            $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
-            $filename = $slug . '-' . time() . '-' . Str::lower(Str::random(4)) . '.' . $ext;
-            $file->move($targetDir, $filename);
-            $uploadedImgUrl = '/images/showcase/' . $filename;
-        }
-
-        if ($isEdit) {
-            $existingImg = (string) ($items[$editIndex]['img'] ?? '');
-            $finalImg = $uploadedImgUrl ?? ($imgInput !== '' ? $imgInput : $existingImg);
-            if ($finalImg === '') {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Foto atau URL gambar wajib diisi.',
-                ], 422);
-            }
-
-            $savedItem = [
-                'id' => $targetId,
-                'watermark' => $watermark,
-                'title' => $title,
-                'badge' => $badge,
-                'desc' => $desc,
-                'img' => $finalImg,
-                'glow' => $glow,
-                'mask' => (string) ($items[$editIndex]['mask'] ?? (($editIndex % 4) + 1)),
-            ];
-            $items[$editIndex] = $savedItem;
-        } else {
-            $finalImg = $uploadedImgUrl ?? $imgInput;
-            if ($finalImg === '') {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Silakan unggah foto atau isi URL gambar terlebih dahulu.',
-                ], 422);
-            }
-
-            $newId = 'showcase-' . time() . '-' . Str::lower(Str::random(4));
-            $savedItem = [
-                'id' => $newId,
-                'watermark' => $watermark,
-                'title' => $title,
-                'badge' => $badge,
-                'desc' => $desc,
-                'img' => $finalImg,
-                'glow' => $glow,
-                'mask' => (string) ((count($items) % 4) + 1),
-            ];
-            $items[] = $savedItem;
-        }
-
-        $storageFile = database_path('data/portal_beranda_showcase.json');
-        file_put_contents($storageFile, json_encode(array_values($items), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        $title = $result['item']['title'];
 
         return response()->json([
             'success' => true,
-            'item' => $savedItem,
-            'items' => array_values($items),
-            'total' => count($items),
-            'message' => $isEdit
+            'item' => $result['item'],
+            'items' => $result['items'],
+            'total' => count($result['items']),
+            'message' => $result['is_edit']
                 ? "Section \"{$title}\" berhasil diperbarui & langsung tampil di Beranda (/portal)."
                 : "Section baru \"{$title}\" berhasil ditambahkan ke Beranda (/portal).",
         ]);
@@ -7121,32 +6993,17 @@ JS;
             ], 403);
         }
 
-        $items = self::getPortalShowcaseItems();
-        $filtered = [];
-        $deletedTitle = null;
-        foreach ($items as $entry) {
-            if ((string) ($entry['id'] ?? '') === $id) {
-                $deletedTitle = (string) ($entry['title'] ?? $id);
-                continue;
-            }
-            $filtered[] = $entry;
+        try {
+            $result = app(\App\Services\PortalShowcaseService::class)->deleteItem($id);
+        } catch (\RuntimeException $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 404);
         }
-
-        if ($deletedTitle === null) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Item section tidak ditemukan.',
-            ], 404);
-        }
-
-        $storageFile = database_path('data/portal_beranda_showcase.json');
-        file_put_contents($storageFile, json_encode(array_values($filtered), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
         return response()->json([
             'success' => true,
-            'items' => array_values($filtered),
-            'total' => count($filtered),
-            'message' => "Section \"{$deletedTitle}\" berhasil dihapus dari Beranda (/portal).",
+            'items' => $result['items'],
+            'total' => count($result['items']),
+            'message' => "Section \"{$result['deleted_title']}\" berhasil dihapus dari Beranda (/portal).",
         ]);
     }
 
@@ -7163,12 +7020,7 @@ JS;
             ], 403);
         }
 
-        $storageFile = database_path('data/portal_beranda_showcase.json');
-        if (file_exists($storageFile)) {
-            @unlink($storageFile);
-        }
-
-        $defaults = self::getPortalShowcaseDefaults();
+        $defaults = app(\App\Services\PortalShowcaseService::class)->reset();
 
         return response()->json([
             'success' => true,

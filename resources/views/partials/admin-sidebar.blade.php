@@ -41,7 +41,7 @@
         <button type="button" onclick="switchAdminTab('galeri')" id="tabBtnGaleri" class="sidebar-nav-link w-100 text-start">
             <span class="d-flex align-items-center gap-2.5">
                 <i class="bi bi-images fs-6"></i>
-                <span>Atur Layout &amp; Image</span>
+                <span>Manajemen Konten &amp; Media</span>
             </span>
         </button>
     </div>

@@ -276,6 +276,56 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
+        /* Scroll Reveal Transitions untuk Setiap Section Beranda */
+        .scroll-anim,
+        .scroll-anim-left,
+        .scroll-anim-right,
+        .scroll-anim-zoom-in,
+        .scroll-anim-zoom-out {
+            opacity: 0;
+            transition: opacity 720ms cubic-bezier(0.22, 1, 0.36, 1), transform 780ms cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity, transform;
+        }
+        .scroll-anim {
+            transform: translate3d(0, 32px, 0);
+        }
+        .scroll-anim-left {
+            transform: translate3d(-44px, 0, 0);
+        }
+        .scroll-anim-right {
+            transform: translate3d(44px, 0, 0);
+        }
+        .scroll-anim-zoom-in {
+            transform: scale(0.90) translate3d(0, 16px, 0);
+        }
+        .scroll-anim-zoom-out {
+            transform: scale(1.07);
+        }
+        .scroll-anim.in-view,
+        .scroll-anim-left.in-view,
+        .scroll-anim-right.in-view,
+        .scroll-anim-zoom-in.in-view,
+        .scroll-anim-zoom-out.in-view {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+        .delay-75 { transition-delay: 75ms; }
+        .delay-150 { transition-delay: 150ms; }
+        .delay-225 { transition-delay: 225ms; }
+        .delay-300 { transition-delay: 300ms; }
+        .delay-375 { transition-delay: 375ms; }
+        @media (prefers-reduced-motion: reduce) {
+            .scroll-anim,
+            .scroll-anim-left,
+            .scroll-anim-right,
+            .scroll-anim-zoom-in,
+            .scroll-anim-zoom-out {
+                opacity: 1 !important;
+                transform: none !important;
+                transition: none !important;
+            }
+        }
+
         ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
@@ -889,7 +939,7 @@
 
         <!-- Elegant Left-Aligned Editorial Hero Card -->
         <div id="heroCardWrapper" class="relative z-30 w-full max-w-7xl mx-auto px-4 sm:px-8 my-auto transition-all duration-700 ease-out">
-            <div id="heroCard" class="max-w-3xl flex flex-col items-start text-left space-y-4 sm:space-y-5 pointer-events-auto">
+            <div id="heroCard" class="max-w-3xl flex flex-col items-start text-left space-y-4 sm:space-y-5 pointer-events-auto scroll-anim-left">
                 <div class="space-y-2.5 select-none">
                     <h1 id="heroTitle" style="font-family: 'Montserrat', 'Plus Jakarta Sans', sans-serif;" class="text-4xl sm:text-6xl lg:text-[72px] xl:text-[80px] font-black text-white tracking-tight uppercase leading-[1.03] drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
                         DESA
@@ -920,7 +970,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
                 
                 <!-- SISI KIRI: TEKS PENJELASAN EDITORIAL DENGAN AKSEN DASH #0D6E5B -->
-                <div class="lg:col-span-5 space-y-6">
+                <div class="lg:col-span-5 space-y-6 scroll-anim-left">
                     
                     <!-- Short horizontal accent dash above title (Aturan 2 & 3) -->
                     <div class="w-10 h-1 bg-[#0D6E5B] rounded-full"></div>
@@ -948,7 +998,7 @@
                 </div>
 
                 <!-- SISI KANAN: PETA VEKTOR ILUSTRATIF (STYLING MIKE KUS: STIPPLE HALFTONE, KONSENTRIS PIN, PILL LABELS) -->
-                <div class="lg:col-span-7">
+                <div class="lg:col-span-7 scroll-anim-zoom-in delay-150">
                     <div class="relative w-full rounded-3xl p-3 sm:p-5 transition-all duration-300">
                         
                         <svg viewBox="0 0 460 580" class="w-full h-auto max-h-[620px] filter drop-shadow-xs" xmlns="http://www.w3.org/2000/svg">
@@ -1168,7 +1218,7 @@
             <!-- 5 Primary PODES Data Cards Grid -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 pilar-cards-grid">
                 <!-- 01: Wilayah Administrasi -->
-                <div class="scroll-anim delay-75 h-full">
+                <div class="scroll-anim-zoom-in delay-75 h-full">
                     <div class="pilar-card-col h-full flex flex-col">
                         <a href="/portal/peta" onclick="window.onNavClick(event, 3, '/portal/peta')" data-parallax-speed="-0.03" class="parallax-float pilar-card-inner bg-[#FDFDFB] hover:bg-white rounded-3xl p-6 border border-[#5A6B65]/20 hover:border-[#0D6E5B] shadow-[0_4px_20px_rgba(13,110,91,0.04)] hover:shadow-[0_12px_30px_rgba(13,110,91,0.1)] transition-all duration-300 group h-full flex flex-col justify-between relative overflow-hidden cursor-pointer">
                             <div class="space-y-4">
@@ -1194,7 +1244,7 @@
                 </div>
 
                 <!-- 02: Kependudukan -->
-                <div class="scroll-anim delay-150 h-full">
+                <div class="scroll-anim-zoom-in delay-150 h-full">
                     <div class="pilar-card-col h-full flex flex-col">
                         <a href="/portal/peta" onclick="window.onNavClick(event, 3, '/portal/peta')" data-parallax-speed="0.03" class="parallax-float pilar-card-inner bg-[#FDFDFB] hover:bg-white rounded-3xl p-6 border border-[#5A6B65]/20 hover:border-[#0D6E5B] shadow-[0_4px_20px_rgba(13,110,91,0.04)] hover:shadow-[0_12px_30px_rgba(13,110,91,0.1)] transition-all duration-300 group h-full flex flex-col justify-between relative overflow-hidden cursor-pointer">
                             <div class="space-y-4">
@@ -1220,7 +1270,7 @@
                 </div>
 
                 <!-- 03: Ekonomi & IMK -->
-                <div class="scroll-anim delay-225 h-full">
+                <div class="scroll-anim-zoom-in delay-225 h-full">
                     <div class="pilar-card-col h-full flex flex-col">
                         <a href="/portal/peta" onclick="window.onNavClick(event, 3, '/portal/peta')" data-parallax-speed="-0.04" class="parallax-float pilar-card-inner bg-[#FDFDFB] hover:bg-white rounded-3xl p-6 border border-[#5A6B65]/20 hover:border-[#0D6E5B] shadow-[0_4px_20px_rgba(13,110,91,0.04)] hover:shadow-[0_12px_30px_rgba(13,110,91,0.1)] transition-all duration-300 group h-full flex flex-col justify-between relative overflow-hidden cursor-pointer">
                             <div class="space-y-4">
@@ -1246,7 +1296,7 @@
                 </div>
 
                 <!-- 04: Pendidikan & Kesehatan -->
-                <div class="scroll-anim delay-300 h-full">
+                <div class="scroll-anim-zoom-in delay-300 h-full">
                     <div class="pilar-card-col h-full flex flex-col">
                         <a href="/portal/peta" onclick="window.onNavClick(event, 3, '/portal/peta')" data-parallax-speed="0.02" class="parallax-float pilar-card-inner bg-[#FDFDFB] hover:bg-white rounded-3xl p-6 border border-[#5A6B65]/20 hover:border-[#0D6E5B] shadow-[0_4px_20px_rgba(13,110,91,0.04)] hover:shadow-[0_12px_30px_rgba(13,110,91,0.1)] transition-all duration-300 group h-full flex flex-col justify-between relative overflow-hidden cursor-pointer">
                             <div class="space-y-4">
@@ -1272,7 +1322,7 @@
                 </div>
 
                 <!-- 05: Elektrifikasi PLN -->
-                <div class="scroll-anim delay-375 h-full">
+                <div class="scroll-anim-zoom-in delay-375 h-full">
                     <div class="pilar-card-col h-full flex flex-col">
                         <a href="/portal/peta" onclick="window.onNavClick(event, 3, '/portal/peta')" data-parallax-speed="-0.03" class="parallax-float pilar-card-inner bg-[#FDFDFB] hover:bg-white rounded-3xl p-6 border border-[#5A6B65]/20 hover:border-[#0D6E5B] shadow-[0_4px_20px_rgba(13,110,91,0.04)] hover:shadow-[0_12px_30px_rgba(13,110,91,0.1)] transition-all duration-300 group h-full flex flex-col justify-between relative overflow-hidden cursor-pointer">
                             <div class="space-y-4">
@@ -1382,7 +1432,7 @@
                         @endphp
                         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
                             <!-- Foto Organik (Feathered Edge Masking) -->
-                            <div class="lg:col-span-6 {{ $isOddRow ? 'order-1' : 'order-1 lg:order-2' }} scroll-anim {{ $isOddRow ? '' : 'delay-75' }}">
+                            <div class="lg:col-span-6 {{ $isOddRow ? 'order-1 scroll-anim-left' : 'order-1 lg:order-2 scroll-anim-right' }} {{ $isOddRow ? '' : 'delay-75' }}">
                                 <div class="relative flex items-center justify-center">
                                     <div class="absolute inset-4 {{ $glowClass }} rounded-full blur-3xl pointer-events-none -z-10"></div>
                                     <div class="relative w-full max-w-lg mx-auto aspect-[4/3] overflow-hidden feathered-organic-mask-{{ $maskNum }} group">
@@ -1395,7 +1445,7 @@
                             </div>
 
                             <!-- Teks Informasi -->
-                            <div class="lg:col-span-6 {{ $isOddRow ? 'order-2 delay-75' : 'order-2 lg:order-1' }} space-y-4 scroll-anim pl-6 lg:pl-0">
+                            <div class="lg:col-span-6 {{ $isOddRow ? 'order-2 scroll-anim-right delay-75' : 'order-2 lg:order-1 scroll-anim-left' }} space-y-4 pl-6 lg:pl-0">
                                 <div class="relative pt-3 sm:pt-5 pb-1">
                                     @if(!empty($item['watermark']))
                                         <span class="absolute -top-3 sm:-top-4 left-0 select-none pointer-events-none font-handwriting text-5xl sm:text-6xl lg:text-7xl text-slate-300/35 tracking-wider whitespace-nowrap z-0 -rotate-2">
@@ -1432,15 +1482,15 @@
         <div data-parallax-speed="-0.16" class="parallax-float absolute -bottom-24 -right-24 w-96 h-96 bg-sky-200/35 rounded-full blur-3xl pointer-events-none"></div>
 
         <div class="max-w-7xl mx-auto px-4 sm:px-8 relative z-10 text-center space-y-6">
-            <h2 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight max-w-3xl mx-auto leading-tight font-heading scroll-anim delay-75">
-                Siap Menjelajahi Seluruh Potensi Desa Madani Kolaka Utara?
+            <h2 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight max-w-3xl mx-auto leading-tight font-heading scroll-anim-zoom-out delay-75">
+                Akses Terpadu Data Potensi Desa Kabupaten Kolaka Utara
             </h2>
 
             <p class="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed scroll-anim delay-150">
-                Kunjungi Web Utama untuk melihat Peta Interaktif WebGIS 15 Kecamatan, analisis 5 dimensi karakteristik kemandirian desa (Diagram Radar), statistik Podes BPS 2024–2025, dan kelola master data desa.
+                Akses Portal Data untuk meninjau peta tematik interaktif 15 kecamatan, analisis komparatif indikator pembangunan wilayah, serta statistik resmi Pendataan Potensi Desa (PODES) BPS Kabupaten Kolaka Utara.
             </p>
 
-            <div class="flex items-center justify-center gap-4 flex-wrap pt-4 scroll-anim delay-225">
+            <div class="flex items-center justify-center gap-4 flex-wrap pt-4 scroll-anim-zoom-in delay-225">
                 <a href="/portal/peta" onclick="window.onNavClick(event, 3, '/portal/peta')" class="px-8 py-3.5 rounded-full bg-[#15803d] hover:bg-[#166534] text-white font-black text-sm shadow-xl transition transform hover:-translate-y-1 flex items-center gap-2.5">
                     <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
                     <span>Portal Data</span>
@@ -3420,201 +3470,7 @@
         </div>
     </footer>
 
-    <!-- FLOATING NALADANI AI BUTTON -->
-    <button onclick="window.togglePusatBantuan()" id="btnFloatingHelp" title="Naladani — Asisten Data &amp; Informasi Desa Madani" class="fixed bottom-6 right-6 z-[9990] bg-[#3B4D3B] hover:bg-[#566B53] text-white pl-3 pr-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 font-bold text-xs transition-all hover:scale-105 cursor-pointer">
-        <img src="/images/ai_mascot_bps.png" alt="Naladani" class="w-6 h-6 object-contain">
-        <span>Tanya Naladani</span>
-    </button>
-
-    <!-- MODAL NALADANI (DOCKED DI ATAS TOMBOL DENGAN GENIE TRANSITION) -->
-    <style>
-        .simadan-genie-panel {
-            transform-origin: calc(100% - 36px) calc(100% + 26px);
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-            transform: translate(16px, 34px) scale(0.08, 0.03) skewX(-12deg);
-            transition: transform 360ms cubic-bezier(0.55, 0, 0.85, 0.2), opacity 220ms ease, visibility 360ms;
-            will-change: transform, opacity;
-        }
-        .simadan-genie-panel[data-open="true"] {
-            opacity: 1;
-            visibility: visible;
-            pointer-events: auto;
-            transform: translate(0, 0) scale(1, 1) skewX(0deg);
-            transition: transform 420ms cubic-bezier(0.22, 1.24, 0.36, 1), opacity 240ms ease, visibility 0ms;
-        }
-    </style>
-    <div id="modalPusatBantuan" data-open="false" class="simadan-genie-panel fixed bottom-20 right-4 sm:right-6 z-[10000] w-[calc(100vw-2rem)] sm:w-[410px] max-h-[76vh] bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
-            <!-- Header -->
-            <div class="px-5 py-4 bg-gradient-to-r from-[#2D3E2D] via-[#3B4D3B] to-[#2D3E2D] text-white flex items-center justify-between shrink-0">
-                <div class="flex items-center gap-3">
-                    <img src="/images/ai_mascot_bps.png" alt="Logo AI Desa Madani" class="w-11 h-11 object-contain shrink-0">
-                    <div>
-                        <h3 class="font-extrabold text-sm sm:text-base leading-tight tracking-tight">Naladani</h3>
-                        <p class="text-[11px] text-emerald-100/85">Asisten Data &amp; Informasi Desa Madani</p>
-                    </div>
-                </div>
-                <button type="button" onclick="window.togglePusatBantuan()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer" aria-label="Tutup Pusat Bantuan">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
-
-            <!-- Tab Switcher -->
-            <div class="px-5 pt-3 pb-2 border-b border-slate-200 bg-slate-50/70 flex items-center gap-2 shrink-0">
-                <button type="button" id="tabHelpAiBtn" onclick="window.switchPusatBantuanTab('ai')" class="px-3.5 py-1.5 rounded-xl bg-[#3B4D3B] text-white text-xs font-bold transition cursor-pointer">
-                    Tanya AI Data
-                </button>
-                <button type="button" id="tabHelpGuideBtn" onclick="window.switchPusatBantuanTab('guide')" class="px-3.5 py-1.5 rounded-xl bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 text-xs font-bold transition cursor-pointer">
-                    Kontak &amp; Panduan
-                </button>
-            </div>
-
-            <!-- Tab 1: Tanya AI Data -->
-            <div id="tabHelpAiPane" class="flex-1 flex flex-col min-h-0">
-                <!-- Quick Prompts -->
-                <div class="px-5 py-2.5 border-b border-slate-100 bg-white flex items-center gap-1.5 overflow-x-auto scrollbar-none shrink-0">
-                    <button type="button" onclick="window.askPusatBantuanPreset('Berapa jumlah penduduk Desa Sulaho?')" class="px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-[#3B4D3B] border border-emerald-200/80 text-[10.5px] font-bold whitespace-nowrap cursor-pointer transition">Penduduk Sulaho</button>
-                    <button type="button" onclick="window.askPusatBantuanPreset('Desa mana di Lasusua yang punya SMA?')" class="px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-[#3B4D3B] border border-emerald-200/80 text-[10.5px] font-bold whitespace-nowrap cursor-pointer transition">SMA di Lasusua</button>
-                    <button type="button" onclick="window.askPusatBantuanPreset('Berapa luas wilayah dan jumlah dusun Kecamatan Wawo?')" class="px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-[#3B4D3B] border border-emerald-200/80 text-[10.5px] font-bold whitespace-nowrap cursor-pointer transition">Luas &amp; Dusun Wawo</button>
-                    <button type="button" onclick="window.askPusatBantuanPreset('Bagaimana alur pretest dan sertifikat DESCAN?')" class="px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-[#3B4D3B] border border-emerald-200/80 text-[10.5px] font-bold whitespace-nowrap cursor-pointer transition">Alur DESCAN</button>
-                </div>
-
-                <!-- Messages Container -->
-                <div id="pusatBantuanChatList" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 bg-slate-50/50 text-xs">
-                    <div class="flex items-start gap-2.5">
-                        <img src="/images/ai_mascot_bps.png" alt="AI" class="w-8 h-8 object-contain shrink-0 mt-0.5">
-                        <div class="bg-white border border-slate-200/90 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-slate-700 shadow-2xs max-w-[88%] leading-relaxed">
-                            Halo! Saya <strong>Naladani</strong> (Asisten Data &amp; Informasi Desa Madani) Kabupaten Kolaka Utara. Tanyakan apa saja tentang data <strong>12 sektor PODES 2025</strong> (penduduk, pendidikan, kesehatan, ekonomi, infrastruktur, bencana, dusun, luas wilayah) atau panduan <strong>DESCAN</strong>.
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Chat Input -->
-                <form onsubmit="window.submitPusatBantuanAi(event)" class="p-3.5 sm:p-4 bg-white border-t border-slate-200 flex items-center gap-2 shrink-0">
-                    <input type="text" id="pusatBantuanAiInput" maxlength="500" placeholder="Tulis pertanyaan (mis. jumlah UMKM di Porehu)..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#3B4D3B]/20 focus:border-[#3B4D3B]">
-                    <button type="submit" id="pusatBantuanAiSendBtn" class="px-4 py-2.5 rounded-xl bg-[#3B4D3B] hover:bg-[#566B53] text-white font-bold text-xs transition flex items-center gap-1.5 cursor-pointer shrink-0">
-                        <span>Kirim</span>
-                        <i class="bi bi-send-fill text-[11px]"></i>
-                    </button>
-                </form>
-            </div>
-
-            <!-- Tab 2: Kontak & Panduan -->
-            <div id="tabHelpGuidePane" class="hidden p-5 sm:p-6 space-y-3 text-xs text-slate-600 overflow-y-auto">
-                <p>Silakan hubungi tim sekretariat Satu Data BPS Kolaka Utara jika Anda membutuhkan asistensi pengisian kuesioner atau integrasi dataset desa:</p>
-                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1.5">
-                    <div class="flex justify-between"><span class="font-semibold text-slate-700">Email:</span><span>bps7408@bps.go.id</span></div>
-                    <div class="flex justify-between"><span class="font-semibold text-slate-700">Alamat:</span><span>Lasusua, Kab. Kolaka Utara</span></div>
-                    <div class="flex justify-between"><span class="font-semibold text-slate-700">Layanan:</span><span>Senin - Jumat (08.00 - 16.00 WITA)</span></div>
-                </div>
-                <div class="pt-2">
-                    <button type="button" onclick="window.togglePusatBantuan()" class="w-full py-2.5 rounded-xl bg-[#3B4D3B] text-white font-bold text-xs hover:bg-[#566B53] transition-all cursor-pointer">Tutup</button>
-                </div>
-            </div>
-    </div>
-
-    <script>
-    (function () {
-        window.switchPusatBantuanTab = function (tab) {
-            const aiBtn = document.getElementById('tabHelpAiBtn');
-            const guideBtn = document.getElementById('tabHelpGuideBtn');
-            const aiPane = document.getElementById('tabHelpAiPane');
-            const guidePane = document.getElementById('tabHelpGuidePane');
-            const activeCls = 'px-3.5 py-1.5 rounded-xl bg-[#3B4D3B] text-white text-xs font-bold transition cursor-pointer';
-            const idleCls = 'px-3.5 py-1.5 rounded-xl bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 text-xs font-bold transition cursor-pointer';
-            if (tab === 'guide') {
-                if (aiPane) aiPane.classList.add('hidden');
-                if (guidePane) guidePane.classList.remove('hidden');
-                if (aiBtn) aiBtn.className = idleCls;
-                if (guideBtn) guideBtn.className = activeCls;
-            } else {
-                if (guidePane) guidePane.classList.add('hidden');
-                if (aiPane) aiPane.classList.remove('hidden');
-                if (aiBtn) aiBtn.className = activeCls;
-                if (guideBtn) guideBtn.className = idleCls;
-            }
-        };
-
-        function escapeHelpHtml(str) {
-            return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-                .replace(/\*(.+?)\*/g, '<em>$1</em>')
-                .replace(/\n/g, '<br>');
-        }
-
-        function appendHelpMessage(role, text, metaLabel) {
-            const list = document.getElementById('pusatBantuanChatList');
-            if (!list) return null;
-            const row = document.createElement('div');
-            if (role === 'user') {
-                row.className = 'flex justify-end';
-                row.innerHTML = `<div class="bg-[#3B4D3B] text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 max-w-[85%] shadow-2xs leading-relaxed">${escapeHelpHtml(text)}</div>`;
-            } else {
-                row.className = 'flex items-start gap-2.5';
-                const badge = metaLabel ? `<div class="mt-2 pt-1.5 border-t border-slate-100 text-[10px] font-bold text-emerald-700">${escapeHelpHtml(metaLabel)}</div>` : '';
-                row.innerHTML = `
-                    <img src="/images/ai_mascot_bps.png" alt="AI" class="w-8 h-8 object-contain shrink-0 mt-0.5">
-                    <div class="bg-white border border-slate-200/90 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-slate-700 shadow-2xs max-w-[88%] leading-relaxed">${escapeHelpHtml(text)}${badge}</div>
-                `;
-            }
-            list.appendChild(row);
-            list.scrollTop = list.scrollHeight;
-            return row;
-        }
-
-        window.askPusatBantuanPreset = function (questionText) {
-            const input = document.getElementById('pusatBantuanAiInput');
-            if (input) input.value = questionText;
-            window.submitPusatBantuanAi();
-        };
-
-        window.submitPusatBantuanAi = async function (e) {
-            if (e) e.preventDefault();
-            const input = document.getElementById('pusatBantuanAiInput');
-            const sendBtn = document.getElementById('pusatBantuanAiSendBtn');
-            const list = document.getElementById('pusatBantuanChatList');
-            if (!input || !list) return;
-            const question = input.value.trim();
-            if (question.length < 2) return;
-
-            input.value = '';
-            appendHelpMessage('user', question);
-            const loadingRow = appendHelpMessage('ai', 'Mencari data terbaru...');
-            if (sendBtn) sendBtn.disabled = true;
-
-            try {
-                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-                const res = await fetch('/api/pusat-bantuan/ask', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': csrfToken
-                    },
-                    body: JSON.stringify({ question })
-                });
-                const data = await res.json();
-                if (loadingRow) loadingRow.remove();
-                if (res.ok && data.success) {
-                    appendHelpMessage('ai', data.answer, data.provider || 'Local Data Engine (Live)');
-                } else {
-                    appendHelpMessage('ai', data.message || 'Maaf, terjadi kendala saat memproses pertanyaan.');
-                }
-            } catch (_) {
-                if (loadingRow) loadingRow.remove();
-                appendHelpMessage('ai', 'Maaf, koneksi terputus. Silakan coba kembali.');
-            } finally {
-                if (sendBtn) sendBtn.disabled = false;
-                input.focus();
-            }
-        };
-    })();
-    </script>
+    @include('partials.portal.floating-naladani')
 
     <!-- MODAL 15 KECAMATAN -->
     <div id="modalKecamatanList" class="fixed inset-0 z-[10000] bg-black/40 backdrop-blur-xs hidden items-center justify-center p-4">
@@ -4360,11 +4216,52 @@
         }
     };
 
-    // 7. Modals: SI-MADAN Genie Panel & 15 Kecamatan
+    // 7. Modals: SI-MADAN Genie Panel & 15 Kecamatan (AssistiveTouch Draggable)
+    window.positionNaladaniPanel = function() {
+        const btn = document.getElementById('btnFloatingHelp');
+        const modal = document.getElementById('modalPusatBantuan');
+        if (!btn || !modal) return;
+
+        const rect = btn.getBoundingClientRect();
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const isRightHalf = (rect.left + rect.width / 2) >= (vw / 2);
+        const spaceAbove = rect.top;
+        const spaceBelow = vh - rect.bottom;
+        const openAbove = spaceAbove >= 300 || spaceAbove >= spaceBelow;
+
+        if (isRightHalf) {
+            const rightPx = Math.max(12, Math.round(vw - rect.right));
+            modal.style.left = 'auto';
+            modal.style.right = rightPx + 'px';
+        } else {
+            const leftPx = Math.max(12, Math.round(rect.left));
+            modal.style.right = 'auto';
+            modal.style.left = leftPx + 'px';
+        }
+
+        if (openAbove) {
+            const bottomPx = Math.max(12, Math.round(vh - rect.top + 12));
+            modal.style.top = 'auto';
+            modal.style.bottom = bottomPx + 'px';
+            modal.style.maxHeight = Math.max(240, Math.min(560, Math.round(spaceAbove - 24))) + 'px';
+            modal.style.transformOrigin = isRightHalf ? 'calc(100% - 36px) calc(100% + 24px)' : '36px calc(100% + 24px)';
+        } else {
+            const topPx = Math.max(12, Math.round(rect.bottom + 12));
+            modal.style.bottom = 'auto';
+            modal.style.top = topPx + 'px';
+            modal.style.maxHeight = Math.max(240, Math.min(560, Math.round(spaceBelow - 24))) + 'px';
+            modal.style.transformOrigin = isRightHalf ? 'calc(100% - 36px) -24px' : '36px -24px';
+        }
+    };
+
     window.togglePusatBantuan = function() {
         const modal = document.getElementById('modalPusatBantuan');
         if (!modal) return;
         const isOpen = modal.getAttribute('data-open') === 'true';
+        if (!isOpen) {
+            window.positionNaladaniPanel();
+        }
         modal.setAttribute('data-open', isOpen ? 'false' : 'true');
         if (!isOpen) {
             setTimeout(function() {
@@ -4373,6 +4270,139 @@
             }, 260);
         }
     };
+
+    (function initDraggableNaladaniButton() {
+        const btn = document.getElementById('btnFloatingHelp');
+        if (!btn) return;
+
+        const STORAGE_KEY = 'naladani_assistive_pos_v1';
+        const EDGE_PAD = 16;
+
+        function applyButtonPos(side, topPx, animate) {
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+            const bw = btn.offsetWidth || 150;
+            const bh = btn.offsetHeight || 42;
+            const clampedTop = Math.max(12, Math.min(vh - bh - 12, topPx));
+            const targetLeft = side === 'left' ? EDGE_PAD : Math.max(EDGE_PAD, vw - bw - EDGE_PAD);
+
+            btn.style.right = 'auto';
+            btn.style.bottom = 'auto';
+            btn.style.transition = animate
+                ? 'left 320ms cubic-bezier(0.22, 1, 0.36, 1), top 320ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms ease'
+                : 'none';
+            btn.style.left = Math.round(targetLeft) + 'px';
+            btn.style.top = Math.round(clampedTop) + 'px';
+        }
+
+        // Restore saved position if any
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                const saved = JSON.parse(raw);
+                if (saved && (saved.side === 'left' || saved.side === 'right') && typeof saved.top === 'number') {
+                    applyButtonPos(saved.side, saved.top, false);
+                }
+            }
+        } catch (e) {}
+
+        let dragging = false;
+        let hasDragged = false;
+        let startX = 0;
+        let startY = 0;
+        let originLeft = 0;
+        let originTop = 0;
+        let activePointerId = null;
+
+        btn.addEventListener('pointerdown', function(e) {
+            if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+            const rect = btn.getBoundingClientRect();
+            dragging = true;
+            hasDragged = false;
+            activePointerId = e.pointerId;
+            startX = e.clientX;
+            startY = e.clientY;
+            originLeft = rect.left;
+            originTop = rect.top;
+
+            btn.style.right = 'auto';
+            btn.style.bottom = 'auto';
+            btn.style.left = Math.round(originLeft) + 'px';
+            btn.style.top = Math.round(originTop) + 'px';
+            btn.style.transition = 'none';
+
+            if (btn.setPointerCapture) {
+                try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+            }
+        });
+
+        btn.addEventListener('pointermove', function(e) {
+            if (!dragging || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+            const dx = e.clientX - startX;
+            const dy = e.clientY - startY;
+            if (!hasDragged && Math.hypot(dx, dy) > 6) {
+                hasDragged = true;
+            }
+            if (!hasDragged) return;
+
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+            const bw = btn.offsetWidth || 150;
+            const bh = btn.offsetHeight || 42;
+
+            const nextLeft = Math.max(8, Math.min(vw - bw - 8, originLeft + dx));
+            const nextTop = Math.max(8, Math.min(vh - bh - 8, originTop + dy));
+            btn.style.left = Math.round(nextLeft) + 'px';
+            btn.style.top = Math.round(nextTop) + 'px';
+
+            const modal = document.getElementById('modalPusatBantuan');
+            if (modal && modal.getAttribute('data-open') === 'true') {
+                window.positionNaladaniPanel();
+            }
+        });
+
+        function endDrag(e) {
+            if (!dragging || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+            dragging = false;
+            activePointerId = null;
+
+            if (!hasDragged) {
+                window.togglePusatBantuan();
+                return;
+            }
+
+            const rect = btn.getBoundingClientRect();
+            const vw = window.innerWidth;
+            const side = (rect.left + rect.width / 2) < (vw / 2) ? 'left' : 'right';
+            applyButtonPos(side, rect.top, true);
+
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({ side: side, top: Math.round(rect.top) }));
+            } catch (err) {}
+
+            setTimeout(function() {
+                const modal = document.getElementById('modalPusatBantuan');
+                if (modal && modal.getAttribute('data-open') === 'true') {
+                    window.positionNaladaniPanel();
+                }
+            }, 330);
+        }
+
+        btn.addEventListener('pointerup', endDrag);
+        btn.addEventListener('pointercancel', endDrag);
+
+        window.addEventListener('resize', function() {
+            if (btn.style.left && btn.style.left !== 'auto') {
+                const rect = btn.getBoundingClientRect();
+                const side = (rect.left + rect.width / 2) < (window.innerWidth / 2) ? 'left' : 'right';
+                applyButtonPos(side, rect.top, false);
+            }
+            const modal = document.getElementById('modalPusatBantuan');
+            if (modal && modal.getAttribute('data-open') === 'true') {
+                window.positionNaladaniPanel();
+            }
+        });
+    })();
 
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
@@ -4535,6 +4565,33 @@
                 if (btnDonut) btnDonut.className = idleCls;
             }
         };
+
+        // Scroll Reveal Observer untuk semua section di Beranda
+        (function initBerandaScrollAnimations() {
+            const selector = '.scroll-anim, .scroll-anim-left, .scroll-anim-right, .scroll-anim-zoom-in, .scroll-anim-zoom-out';
+            const els = document.querySelectorAll(selector);
+            if (!els.length) return;
+
+            if (!('IntersectionObserver' in window)) {
+                els.forEach(el => el.classList.add('in-view'));
+                return;
+            }
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('in-view');
+                    } else {
+                        entry.target.classList.remove('in-view');
+                    }
+                });
+            }, {
+                threshold: 0.12,
+                rootMargin: '0px 0px -30px 0px'
+            });
+
+            els.forEach(el => observer.observe(el));
+        })();
     </script>
     @include('partials.descan_brush_transition')
 </body>
