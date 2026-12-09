@@ -44,6 +44,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/api/descan/users', [AdminController::class, 'getDescanVillageUsers'])->name('api.descan.users.index');
     Route::post('/api/descan/users/save', [AdminController::class, 'saveDescanVillageUser'])->name('api.descan.users.save');
     Route::delete('/api/descan/users/{user}', [AdminController::class, 'deleteDescanVillageUser'])->name('api.descan.users.delete');
+    Route::post('/api/descan/master-account/update', [AdminController::class, 'updateDescanMasterAccount'])->name('api.descan.master-account.update');
     Route::post('/admin/descan-galeri/save', [AdminController::class, 'saveDescanGaleri'])->name('admin.descan-galeri.save');
     Route::delete('/admin/descan-galeri/{id}', [AdminController::class, 'deleteDescanGaleri'])->name('admin.descan-galeri.delete');
     Route::post('/admin/descan-galeri/reset', [AdminController::class, 'resetDescanGaleri'])->name('admin.descan-galeri.reset');
@@ -67,7 +68,9 @@ Route::get('/portal/podes/catalog', [AdminController::class, 'getPodesCatalog'])
 Route::post('/api/pusat-bantuan/ask', [PusatBantuanController::class, 'ask'])->name('portal.pusat-bantuan.ask');
 Route::get('/api/descan/profil/{desaKey?}', [AdminController::class, 'getDescanProfil'])->name('descan.api.profil');
 Route::get('/api/descan/content/{desaKey?}', [AdminController::class, 'getDescanPublicContent'])->name('descan.api.content');
+Route::get('/descan/media/{id}', [AdminController::class, 'serveDescanMedia'])->whereNumber('id')->name('descan.media.show');
 Route::post('/api/descan/content/save', [AdminController::class, 'saveDescanPublicContent'])->middleware('auth')->name('descan.api.content.save');
+Route::delete('/api/descan/lke/{desaKey}', [AdminController::class, 'deleteDescanLke'])->middleware('auth')->name('descan.api.lke.delete');
 Route::post('/api/descan/upload-image', [AdminController::class, 'uploadDescanImage'])->middleware('auth')->name('descan.api.upload_image');
 Route::post('/api/descan/produk/upload-file', [AdminController::class, 'uploadDescanProdukFile'])->middleware('auth')->name('descan.api.produk.upload_file');
 Route::post('/api/descan/dusun-table/export-excel', [AdminController::class, 'exportDescanDusunTableExcel'])->name('descan.api.dusun_table.export_excel');
@@ -230,6 +233,18 @@ Route::get('/desacan/desa/{slug?}', [AdminController::class, 'descanMenu']);
 Route::get('/descan/admin', [AdminController::class, 'descanAdmin'])->name('descan.admin');
 Route::get('/desacan/admin', [AdminController::class, 'descanAdmin']);
 Route::get('/descan/master', [AdminController::class, 'descanAdmin']);
+
+// Route Khusus Per Desa & Peran (desa-cantik/{slug}/{publik|master-admin-bps|admin-desa|agent-desa})
+Route::get('/desa-cantik/{slug}/publik', [AdminController::class, 'descanMenu'])->name('desa-cantik.publik');
+Route::get('/desa-cantik/{slug}/master-admin-bps', [AdminController::class, 'descanRolePanel'])
+    ->defaults('roleFolder', 'master-admin-bps')
+    ->name('desa-cantik.master-admin-bps');
+Route::get('/desa-cantik/{slug}/admin-desa', [AdminController::class, 'descanRolePanel'])
+    ->defaults('roleFolder', 'admin-desa')
+    ->name('desa-cantik.admin-desa');
+Route::get('/desa-cantik/{slug}/agent-desa', [AdminController::class, 'descanRolePanel'])
+    ->defaults('roleFolder', 'agent-desa')
+    ->name('desa-cantik.agent-desa');
 
 Route::get('/descan/statistik', function () {
     return view('descan-statistik');

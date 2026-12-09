@@ -217,11 +217,11 @@ class AdminDescanGaleriManagementTest extends TestCase
             ->assertJsonPath('item.badge', 'Workshop Desa');
 
         $uploadedImgUrl = (string) $response->json('item.img');
-        $this->assertStringStartsWith('/images/descan/galeri/', $uploadedImgUrl);
+        $this->assertStringStartsWith('/descan/media/', $uploadedImgUrl);
 
-        $uploadedFilePath = public_path(ltrim($uploadedImgUrl, '/'));
-        $this->createdUploadedFiles[] = $uploadedFilePath;
-        $this->assertFileExists($uploadedFilePath);
+        $this->get($uploadedImgUrl)
+            ->assertStatus(200)
+            ->assertHeader('Content-Type', 'image/png');
 
         $this->getJson('/api/descan/galeri')
             ->assertStatus(200)

@@ -91,29 +91,24 @@
         </div>
     </header>
 
-    <main class="flex-1 w-full max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-20 flex flex-col justify-center">
+    <main class="flex-1 w-full max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-20">
 
-        <!-- Symmetrical Arched Masonry Gallery + Centered Arch Title -->
-        <section class="relative w-full">
-            <div id="galeriCollageGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 sm:gap-3.5 items-start">
-                <!-- Populated by renderGaleriCollage() -->
-            </div>
-
-            <!-- Centered Title Block tucked neatly inside the middle arch -->
-            <div class="relative z-20 text-center max-w-xl mx-auto mt-8 lg:-mt-32 px-4 pointer-events-auto">
-                <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white text-slate-700 text-[11px] font-bold border border-slate-200/90 shadow-xs">
-                    Galeri Pembinaan
-                </span>
-                <h1 class="text-2xl sm:text-3xl lg:text-[34px] font-black text-slate-900 tracking-tight leading-snug mt-3.5">
-                    Dokumentasi Kegiatan Desa Cantik
-                    <span class="block text-slate-400 font-extrabold">BPS Kabupaten Kolaka Utara</span>
-                </h1>
-            </div>
+        <!-- Title Block with clean spacing above gallery -->
+        <section id="galeriTitleBlock" class="text-center max-w-2xl mx-auto mb-10 sm:mb-12 px-4">
+            <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white text-slate-700 text-[11px] font-bold border border-slate-200/90 shadow-xs">
+                Galeri Pembinaan
+            </span>
+            <h1 class="text-2xl sm:text-3xl lg:text-[34px] font-black text-slate-900 tracking-tight leading-snug mt-4">
+                Dokumentasi Kegiatan Desa Cantik
+                <span class="block text-slate-400 font-extrabold mt-1">BPS Kabupaten Kolaka Utara</span>
+            </h1>
         </section>
 
-        <!-- Additional Photos Grid (automatically shown if Admin adds > 14 photos) -->
-        <section id="galeriExtraSection" class="hidden mt-14 pt-10 border-t border-slate-100">
-            <div id="galeriExtraGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+        <!-- Natural Aspect-Ratio Masonry Gallery (Portrait & Landscape without cropping) -->
+        <section class="w-full">
+            <div id="galeriCollageGrid" class="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4">
+                <!-- Populated by renderGaleriCollage() -->
+            </div>
         </section>
 
     </main>
@@ -138,8 +133,8 @@
                 <i class="bi bi-x-lg text-sm"></i>
             </button>
 
-            <div class="w-full aspect-[16/9] bg-slate-100 shrink-0 overflow-hidden">
-                <img id="modalGaleriImg" src="" alt="" class="w-full h-full object-cover">
+            <div class="w-full max-h-[55vh] bg-slate-100 shrink-0 overflow-hidden flex items-center justify-center p-2">
+                <img id="modalGaleriImg" src="" alt="" class="max-h-[52vh] w-auto max-w-full object-contain rounded-lg">
             </div>
 
             <div class="p-6 sm:p-8 overflow-y-auto space-y-4">
@@ -176,10 +171,10 @@
             return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
         }
 
-        function createPhotoCard(item, heightClass) {
+        function createPhotoCard(item) {
             return `
-                <button type="button" onclick="openGaleriModal('${item.id}')" class="group relative w-full ${heightClass} rounded-2xl overflow-hidden bg-slate-100 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer block text-left">
-                    <img src="${item.img}" alt="${item.title}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" onerror="this.onerror=null; this.src='/images/desa-cantik-hero.jpg';">
+                <button type="button" onclick="openGaleriModal('${item.id}')" class="group relative w-full break-inside-avoid mb-4 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/70 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer block text-left">
+                    <img src="${item.img}" alt="${item.title}" class="w-full h-auto block transition-transform duration-500 group-hover:scale-[1.03]" onerror="this.onerror=null; this.src='/images/desa-cantik-hero.jpg';">
                     <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-3">
                         <div class="text-white">
                             <span class="text-[9.5px] font-bold uppercase tracking-wider text-sky-200 block">${item.desa}</span>
@@ -190,49 +185,40 @@
             `;
         }
 
+        function getUniqueGaleriPool() {
+            const raw = Array.isArray(GALERI_ITEMS) ? GALERI_ITEMS : [];
+            const seenIds = new Set();
+            const unique = [];
+            for (const item of raw) {
+                const key = String(item?.id ?? '');
+                if (!item || (key && seenIds.has(key))) continue;
+                if (key) seenIds.add(key);
+                unique.push(item);
+            }
+            return unique;
+        }
+
         function renderGaleriCollage() {
             const container = document.getElementById('galeriCollageGrid');
-            const extraSection = document.getElementById('galeriExtraSection');
-            const extraGrid = document.getElementById('galeriExtraGrid');
-            const pool = Array.isArray(GALERI_ITEMS) ? GALERI_ITEMS : [];
+            const pool = getUniqueGaleriPool();
+
             if (!pool.length) {
-                container.innerHTML = '';
-                if (extraSection) extraSection.classList.add('hidden');
+                container.className = 'w-full';
+                container.innerHTML = '<div class="max-w-md mx-auto p-6 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-center text-xs text-slate-500">Belum ada foto galeri yang tersimpan.</div>';
                 return;
             }
 
-            let cursor = 0;
-            const nextItem = () => pool[(cursor++) % pool.length];
-
-            // Symmetrical 8-column arched masonry layout matching reference (14 fixed proportional slots)
-            const columns = [
-                { wrap: 'flex flex-col gap-3 sm:gap-3.5 lg:mt-16', heights: ['h-40 sm:h-44', 'h-40 sm:h-44'] },
-                { wrap: 'flex flex-col gap-3 sm:gap-3.5 lg:mt-6', heights: ['h-28 sm:h-32', 'h-28 sm:h-32', 'h-28 sm:h-32'] },
-                { wrap: 'flex flex-col gap-3 sm:gap-3.5 lg:mt-14', heights: ['h-60 sm:h-72'] },
-                { wrap: 'flex flex-col gap-3 sm:gap-3.5 lg:mt-0', heights: ['h-52 sm:h-64'] },
-                { wrap: 'flex flex-col gap-3 sm:gap-3.5 lg:mt-0', heights: ['h-52 sm:h-64'] },
-                { wrap: 'flex flex-col gap-3 sm:gap-3.5 lg:mt-14', heights: ['h-60 sm:h-72'] },
-                { wrap: 'flex flex-col gap-3 sm:gap-3.5 lg:mt-6', heights: ['h-28 sm:h-32', 'h-28 sm:h-32', 'h-28 sm:h-32'] },
-                { wrap: 'flex flex-col gap-3 sm:gap-3.5 lg:mt-16', heights: ['h-40 sm:h-44', 'h-40 sm:h-44'] }
-            ];
-
-            container.innerHTML = columns.map(col => `
-                <div class="${col.wrap}">
-                    ${col.heights.map(h => createPhotoCard(nextItem(), h)).join('')}
-                </div>
-            `).join('');
-
-            // Automatically render any additional photos beyond 14 in a clean balanced grid
-            if (extraSection && extraGrid) {
-                if (pool.length > 14) {
-                    const extras = pool.slice(14);
-                    extraGrid.innerHTML = extras.map(item => createPhotoCard(item, 'aspect-[4/3]')).join('');
-                    extraSection.classList.remove('hidden');
-                } else {
-                    extraGrid.innerHTML = '';
-                    extraSection.classList.add('hidden');
-                }
+            if (pool.length === 1) {
+                container.className = 'max-w-lg mx-auto';
+            } else if (pool.length === 2) {
+                container.className = 'columns-1 sm:columns-2 max-w-4xl mx-auto gap-4';
+            } else if (pool.length === 3) {
+                container.className = 'columns-1 sm:columns-2 md:columns-3 max-w-6xl mx-auto gap-4';
+            } else {
+                container.className = 'columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-4';
             }
+
+            container.innerHTML = pool.map(item => createPhotoCard(item)).join('');
         }
 
         function openGaleriModal(id) {

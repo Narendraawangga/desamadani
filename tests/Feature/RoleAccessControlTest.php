@@ -124,7 +124,7 @@ class RoleAccessControlTest extends TestCase
             ->assertDontSee('Lihat Web Publik Desa', false)
             ->assertDontSee('Portal Desa Madani (133 Desa)', false)
             ->assertSee('<div class="leading-tight">Profile Desa</div>', false)
-            ->assertSee('<div class="leading-tight">Berita</div>', false)
+            ->assertSee('<div class="leading-tight">Galeri</div>', false)
             ->assertSee('<div class="leading-tight">Microlearning</div>', false)
             ->assertDontSee('>3 Tahap<', false)
             ->assertDontSee('>5 Sub<', false)
@@ -639,8 +639,8 @@ class RoleAccessControlTest extends TestCase
                 ->assertJsonPath('item.badge', 'Potensi & Kakao');
 
             $bpsImgUrl = (string) $bpsUpload->json('item.img');
-            $createdPaths[] = public_path(ltrim($bpsImgUrl, '/'));
-            $this->assertFileExists(public_path(ltrim($bpsImgUrl, '/')));
+            $this->assertStringStartsWith('/descan/media/', $bpsImgUrl);
+            $this->get($bpsImgUrl)->assertOk()->assertHeader('Content-Type', 'image/png');
 
             $bpsUid = (string) $bpsUpload->json('item.id');
             $this->assertDatabaseHas('descan_galeri_items', [
@@ -724,11 +724,8 @@ class RoleAccessControlTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
 
-        // 1. Unauthenticated guest on /descan/admin cannot see Microlearning builder
-        $this->get('/descan/admin')->assertOk()
-            ->assertDontSee('Master Admin BPS Builder', false)
-            ->assertDontSee('btnSaveUnifiedMikrolearning', false)
-            ->assertDontSee('btnAddPretestQuestion', false);
+        // 1. Unauthenticated guest on /descan/admin is redirected to /descan/login
+        $this->get('/descan/admin')->assertRedirect('/descan/login');
 
         // 2. Main web Admin (role = admin, NOT admin_bps) cannot see/edit Microlearning builder or get answer keys
         $this->postJson('/login', [
@@ -1462,18 +1459,33 @@ class RoleAccessControlTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
 
+        // Verify 3 agent accounts were seeded for Kamisi (and 18 total across 6 villages)
+        $this->assertSame(18, \App\Models\User::where('role', 'agen_desa')->count());
+
         $this->postJson('/login', [
-            'login' => 'admin.kamisi@descan.bps.go.id',
-            'password' => 'Kamisi2026!',
-        ])->assertOk();
+            'login' => 'agen1.kamisi@descan.bps.go.id',
+            'password' => 'AgenKamisi2026!',
+        ])->assertOk()
+            ->assertJsonPath('redirect', url('/descan/admin?desa=kamisi&tab=mikrolearning'));
 
         $this->get('/descan/admin?desa=kamisi')
             ->assertOk()
+            ->assertSee('id="masterTabBtn-mikrolearning"', false)
             ->assertSee('id="masterTabBtn-lke"', false)
+            ->assertDontSee('id="masterTabBtn-profile"', false)
+            ->assertDontSee('id="masterTabBtn-users"', false)
             ->assertSee('id="masterTabContent-lke"', false)
             ->assertSee('Lembar Kerja Evaluasi (LKE)', false)
             ->assertSee('descanLkeApp', false);
 
+        // Agent Desa cannot overwrite profile/galeri/output
+        $this->postJson('/api/descan/content/save', [
+            'desa_key' => 'kamisi',
+            'section' => 'profile',
+            'payload' => ['title' => 'Unauthorized'],
+        ])->assertForbidden();
+
+        // Agent Desa can save LKE for own village
         $this->postJson('/api/descan/content/save', [
             'desa_key' => 'kamisi',
             'section' => 'lke',
@@ -1491,5 +1503,182 @@ class RoleAccessControlTest extends TestCase
             ->assertOk()
             ->assertJsonPath('village.lke.status', 'draft')
             ->assertJsonPath('village.lke.summary_scores.total', 17);
+    }
+
+    public function test_master_admin_can_update_own_email_and_password(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        // Village agent/operator cannot access master account update
+        $this->postJson('/login', [
+            'login' => 'agen1.kamisi@descan.bps.go.id',
+            'password' => 'AgenKamisi2026!',
+        ])->assertOk();
+
+        $this->postJson('/api/descan/master-account/update', [
+            'name' => 'Unauthorized',
+            'email' => 'unauth@descan.bps.go.id',
+        ])->assertForbidden();
+
+        $this->post('/logout');
+
+        // Master Admin BPS can update email & password when current_password matches
+        $this->postJson('/login', [
+            'login' => 'admin.bps@descan.bps.go.id',
+            'password' => 'BpsKolut2026!',
+        ])->assertOk();
+
+        $this->postJson('/api/descan/master-account/update', [
+            'name' => 'Master Admin BPS Baru',
+            'email' => 'master.baru@descan.bps.go.id',
+            'current_password' => 'BpsKolut2026!',
+            'new_password' => 'MasterBaru2026!',
+            'new_password_confirmation' => 'MasterBaru2026!',
+        ])->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('user.email', 'master.baru@descan.bps.go.id');
+
+        $this->post('/logout');
+
+        $this->postJson('/login', [
+            'login' => 'master.baru@descan.bps.go.id',
+            'password' => 'MasterBaru2026!',
+        ])->assertOk();
+    }
+
+    public function test_lke_crud_and_role_authorization(): void
+    {
+        $this->seed(\Database\Seeders\DatabaseSeeder::class);
+
+        $agent = User::where('email', 'agen1.kamisi@descan.bps.go.id')->firstOrFail();
+        $master = User::where('email', 'admin.bps@descan.bps.go.id')->firstOrFail();
+
+        // Create / Update LKE for Kamisi as Agent Desa
+        $this->actingAs($agent)->postJson('/api/descan/content/save', [
+            'desa_key' => 'kamisi',
+            'section' => 'lke',
+            'payload' => [
+                'status' => 'draft',
+                'b2_1a' => 1,
+                'summary_scores' => ['blok3' => 20, 'blok4' => 5, 'total' => 25, 'percent' => 31],
+            ],
+        ])->assertOk()->assertJsonPath('success', true);
+
+        // Read LKE
+        $this->actingAs($agent)->getJson('/api/descan/content/kamisi')
+            ->assertOk()
+            ->assertJsonPath('village.lke.status', 'draft')
+            ->assertJsonPath('village.lke.summary_scores.total', 25);
+
+        // Agent Desa cannot delete another village's LKE
+        $this->actingAs($agent)->deleteJson('/api/descan/lke/koroha')
+            ->assertForbidden();
+
+        // Agent Desa can delete own village's LKE
+        $this->actingAs($agent)->deleteJson('/api/descan/lke/kamisi')
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('deleted', true);
+
+        // Verify deleted
+        $this->actingAs($master)->getJson('/api/descan/content/kamisi')
+            ->assertOk()
+            ->assertJsonPath('village.lke', null);
+
+        // Master Admin can create & delete any village's LKE
+        $this->actingAs($master)->postJson('/api/descan/content/save', [
+            'desa_key' => 'koroha',
+            'section' => 'lke',
+            'payload' => [
+                'status' => 'final',
+                'summary_scores' => ['blok3' => 40, 'blok4' => 20, 'total' => 60, 'percent' => 75],
+            ],
+        ])->assertOk()->assertJsonPath('success', true);
+
+        $this->actingAs($master)->deleteJson('/api/descan/lke/koroha')
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('deleted', true);
+    }
+
+    public function test_master_admin_can_customize_lke_questions_and_answer_options(): void
+    {
+        $this->seed(\Database\Seeders\DatabaseSeeder::class);
+
+        $agent = User::where('email', 'agen1.kamisi@descan.bps.go.id')->firstOrFail();
+        $master = User::where('email', 'admin.bps@descan.bps.go.id')->firstOrFail();
+
+        $schemaPayload = [
+            'metaMap' => [
+                'b3_3a' => [
+                    'title' => '3a. Pembentukan Agen Statistik Desa (Edit)',
+                    'evidenceHint' => 'Bukti: SK Agen Statistik terbaru (PDF).',
+                ],
+            ],
+            'optionsMap' => [
+                'b3_3a' => [
+                    ['val' => 3, 'label' => 'SK sudah terbit & aktif'],
+                    ['val' => 1, 'label' => 'Belum ada SK'],
+                ],
+            ],
+        ];
+
+        // Agent Desa cannot edit global LKE schema
+        $this->actingAs($agent)->postJson('/api/descan/content/save', [
+            'desa_key' => 'kamisi',
+            'section' => 'lke_schema',
+            'payload' => $schemaPayload,
+        ])->assertForbidden();
+
+        // Master Admin BPS can save global LKE schema
+        $this->actingAs($master)->postJson('/api/descan/content/save', [
+            'desa_key' => 'kamisi',
+            'section' => 'lke_schema',
+            'payload' => $schemaPayload,
+        ])->assertOk()->assertJsonPath('success', true);
+
+        // Both Master Admin and Agent Desa see the updated schema in global.lke_schema
+        $this->actingAs($agent)->getJson('/api/descan/content/kamisi')
+            ->assertOk()
+            ->assertJsonPath('global.lke_schema.metaMap.b3_3a.title', '3a. Pembentukan Agen Statistik Desa (Edit)')
+            ->assertJsonPath('global.lke_schema.optionsMap.b3_3a.0.label', 'SK sudah terbit & aktif');
+    }
+
+    public function test_descan_admin_redirects_to_login_after_logout_and_sets_no_cache_headers(): void
+    {
+        $this->seed(\Database\Seeders\DatabaseSeeder::class);
+
+        $this->postJson('/login', [
+            'login' => 'admin.bps@descan.bps.go.id',
+            'password' => 'BpsKolut2026!',
+        ])->assertOk();
+
+        $adminRes = $this->get('/descan/admin')->assertOk();
+        $cacheControl = (string) $adminRes->headers->get('Cache-Control');
+        $this->assertStringContainsString('no-store', $cacheControl);
+        $this->assertStringContainsString('no-cache', $cacheControl);
+
+        $this->postJson('/logout')->assertOk();
+
+        $this->get('/descan/admin')->assertRedirect('/descan/login');
+    }
+
+    public function test_per_village_and_role_routes_enforce_access_and_render_views(): void
+    {
+        $this->seed(\Database\Seeders\DatabaseSeeder::class);
+
+        $this->get('/desa-cantik/kamisi/publik')->assertOk()->assertSee('DESA KAMISI', false);
+        $this->get('/desa-cantik/koroha/publik')->assertOk()->assertSee('DESA KOROHA', false);
+
+        $this->get('/desa-cantik/kamisi/agent-desa')->assertRedirect('/descan/login');
+
+        $agent = User::where('email', 'agen1.kamisi@descan.bps.go.id')->firstOrFail();
+        $this->actingAs($agent)->get('/desa-cantik/kamisi/agent-desa')->assertOk();
+        $this->actingAs($agent)->get('/desa-cantik/koroha/agent-desa')->assertRedirect('/desa-cantik/kamisi/agent-desa');
+        $this->actingAs($agent)->get('/desa-cantik/kamisi/master-admin-bps')->assertRedirect('/desa-cantik/kamisi/agent-desa');
+
+        $master = User::where('email', 'admin.bps@descan.bps.go.id')->firstOrFail();
+        $this->actingAs($master)->get('/desa-cantik/kamisi/master-admin-bps')->assertOk();
+        $this->actingAs($master)->get('/desa-cantik/koroha/master-admin-bps')->assertOk();
     }
 }

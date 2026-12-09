@@ -113,6 +113,24 @@ class DatabaseSeeder extends Seeder
                     'desa' => $village['desa'],
                 ]
             );
+
+            // 4. 3 Akun Agent Desa per Desa Binaan (Microlearning & LKE)
+            $slug = strtolower(str_replace([' ', '-'], '', $village['desa']));
+            $villageLabel = ucwords(strtolower($village['desa']));
+            $prefix = $slug === 'malamala' ? 'Kelurahan Mala-Mala' : ('Desa ' . $villageLabel);
+            $agentPass = 'Agen' . $village['password'];
+            for ($agentNo = 1; $agentNo <= 3; $agentNo++) {
+                User::updateOrCreate(
+                    ['email' => "agen{$agentNo}.{$slug}@descan.bps.go.id"],
+                    [
+                        'name' => "Agent {$agentNo} {$prefix}",
+                        'password' => Hash::make($agentPass),
+                        'role' => 'agen_desa',
+                        'kecamatan' => $village['kecamatan'],
+                        'desa' => $village['desa'],
+                    ]
+                );
+            }
         }
 
         \App\Http\Controllers\AdminController::seedBaselineDescanPublicContents();

@@ -2,10 +2,12 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class DescanProfilApiTest extends TestCase
 {
+    use RefreshDatabase;
     public function test_descan_profil_api_returns_all_six_villages(): void
     {
         $response = $this->getJson('/api/descan/profil');
@@ -117,5 +119,43 @@ class DescanProfilApiTest extends TestCase
             ->assertDontSee('id="headerVillageShortBadge"', false)
             ->assertDontSee('id="dashboardAnalitikDetailWrap"', false)
             ->assertDontSee('Ruang Kerja Aktif • Hijau Pegunungan');
+    }
+
+    public function test_per_village_profile_leaders_and_map_coordinates_are_isolated(): void
+    {
+        $this->seed(\Database\Seeders\DatabaseSeeder::class);
+
+        $master = \App\Models\User::where('email', 'admin.bps@descan.bps.go.id')->firstOrFail();
+
+        $this->actingAs($master)->postJson('/api/descan/content/save', [
+            'desa_key' => 'kamisi',
+            'section' => 'profile',
+            'payload' => [
+                'bupati_name' => 'Drs. H. Nur Rahman Umar, M.H',
+                'wabup_name' => 'H. Jumarding, S.E',
+                'kades_name' => 'M. Habil Az-zikri. S',
+                'office_lat' => -3.4151,
+                'office_lng' => 120.9982,
+            ],
+        ])->assertOk()->assertJsonPath('success', true);
+
+        $this->getJson('/api/descan/profil/kamisi')
+            ->assertOk()
+            ->assertJsonPath('village.bupati_name', 'Drs. H. Nur Rahman Umar, M.H')
+            ->assertJsonPath('village.kades_name', 'M. Habil Az-zikri. S')
+            ->assertJsonPath('village.office_lat', -3.4151)
+            ->assertJsonPath('village.office_lng', 120.9982);
+
+        $this->getJson('/api/descan/profil/koroha')
+            ->assertOk()
+            ->assertJsonPath('village.kades_name', '');
+
+        $this->get('/descan/menu?desa=kamisi&menu=tentang')
+            ->assertOk()
+            ->assertSee('DESA KAMISI', false);
+
+        $this->get('/descan/menu?desa=koroha&menu=tentang')
+            ->assertOk()
+            ->assertSee('DESA KOROHA', false);
     }
 }

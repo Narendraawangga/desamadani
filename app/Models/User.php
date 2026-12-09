@@ -76,6 +76,22 @@ class User extends Authenticatable
     }
 
     /**
+     * Check if user is an Agent Desa (microlearning & LKE).
+     */
+    public function isAgentDesa(): bool
+    {
+        return in_array($this->role, ['agen_desa', 'agent_desa'], true);
+    }
+
+    /**
+     * Check if user is scoped to a single DESCAN village (Operator Desa or Agent Desa).
+     */
+    public function isVillageScopedDescanRole(): bool
+    {
+        return $this->isOperatorDesa() || $this->isAgentDesa();
+    }
+
+    /**
      * Return normalized DESCAN village slug for this user.
      */
     public function desaSlug(): ?string

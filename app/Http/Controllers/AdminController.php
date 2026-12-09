@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\DescanGaleriItem;
 use App\Models\DescanGuidebook;
+use App\Models\DescanMedia;
 use App\Models\DescanMikrolearningProgress;
 use App\Models\DescanPublicContent;
 use App\Models\DescanVillageProfile;
@@ -37,33 +38,132 @@ class AdminController extends Controller
     /**
      * Render Master Admin Desa Cantik workspace (supports BPS admin & village operator).
      */
+    /**
+     * Normalize any village slug or alias to one of the 6 canonical DESCAN village slugs.
+     */
+    private function resolveCanonicalDescanSlug(?string $rawSlug, string $fallback = 'kamisi'): string
+    {
+        $clean = strtolower(preg_replace('/[\s\-_]+/', '', (string) ($rawSlug ?? '')));
+        $aliasMap = [
+            'kalukaluku' => 'kamisi',
+            'cijati' => 'kamisi',
+            'awo' => 'koroha',
+            'sukamaju' => 'koroha',
+            'mekarwangi' => 'malamala',
+            'lametuna' => 'lapolu',
+            'tegalasri' => 'lapolu',
+            'sawangaoha' => 'tanggeawo',
+            'harapan' => 'tanggeawo',
+            'mattirowalie' => 'mattirobulu',
+            'lestari' => 'mattirobulu',
+        ];
+        $resolved = $aliasMap[$clean] ?? $clean;
+        $valid = ['kamisi', 'koroha', 'malamala', 'lapolu', 'tanggeawo', 'mattirobulu'];
+
+        return in_array($resolved, $valid, true) ? $resolved : $fallback;
+    }
+
     public function descanAdmin()
     {
         $user = Auth::user();
-        $lockedDesaSlug = null;
+        if (!($user instanceof User)) {
+            return redirect('/descan/login')
+                ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+                ->header('Pragma', 'no-cache')
+                ->header('Expires', 'Sat, 01 Jan 2000 00:00:00 GMT');
+        }
 
-        if ($user instanceof User && $user->isOperatorDesa()) {
+        $lockedDesaSlug = null;
+        $isAgentDesa = false;
+        $roleFolder = 'master-admin-bps';
+
+        if ($user->isOperatorDesa() || $user->isAgentDesa()) {
+            $isAgentDesa = $user->isAgentDesa();
+            $roleFolder = $isAgentDesa ? 'agent-desa' : 'admin-desa';
             $lockedDesaSlug = $user->desaSlug() ?? 'kamisi';
             $requested = strtolower(preg_replace('/[\s\-]+/', '', (string) request('desa', $lockedDesaSlug)));
+            $defaultTab = $isAgentDesa ? 'mikrolearning' : 'profile';
             if ($requested !== '' && $requested !== $lockedDesaSlug) {
-                return redirect('/descan/admin?desa=' . $lockedDesaSlug . '&tab=profile');
+                return redirect('/descan/admin?desa=' . $lockedDesaSlug . '&tab=' . $defaultTab);
             }
         }
 
-        return view('desacan-admin', [
+        $resolvedSlug = $this->resolveCanonicalDescanSlug($lockedDesaSlug ?? request('desa', 'kamisi'));
+        $targetView = "desa-cantik.{$resolvedSlug}.{$roleFolder}.index";
+        $viewName = view()->exists($targetView) ? $targetView : 'desacan-admin';
+
+        return response()->view($viewName, [
             'lockedDesaSlug' => $lockedDesaSlug,
-        ]);
+            'isAgentDesa' => $isAgentDesa,
+        ])->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+          ->header('Pragma', 'no-cache')
+          ->header('Expires', 'Sat, 01 Jan 2000 00:00:00 GMT');
     }
 
     /**
-     * Render DESCAN village menu (locks logged-in operator_desa to their own village).
+     * Render a dedicated per-village and per-role panel route (/desa-cantik/{slug}/{roleFolder}).
+     */
+    public function descanRolePanel(string $slug, string $roleFolder)
+    {
+        $user = Auth::user();
+        if (!($user instanceof User)) {
+            return redirect('/descan/login')
+                ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+                ->header('Pragma', 'no-cache')
+                ->header('Expires', 'Sat, 01 Jan 2000 00:00:00 GMT');
+        }
+
+        $allowedRoles = ['master-admin-bps', 'admin-desa', 'agent-desa'];
+        if (!in_array($roleFolder, $allowedRoles, true)) {
+            $roleFolder = 'master-admin-bps';
+        }
+
+        $resolvedSlug = $this->resolveCanonicalDescanSlug($slug);
+        $lockedDesaSlug = null;
+        $isAgentDesa = false;
+
+        if ($user->isAgentDesa()) {
+            $ownSlug = $user->desaSlug() ?? 'kamisi';
+            if ($roleFolder !== 'agent-desa' || $resolvedSlug !== $ownSlug) {
+                return redirect("/desa-cantik/{$ownSlug}/agent-desa");
+            }
+            $lockedDesaSlug = $ownSlug;
+            $isAgentDesa = true;
+        } elseif ($user->isOperatorDesa()) {
+            $ownSlug = $user->desaSlug() ?? 'kamisi';
+            if ($roleFolder !== 'admin-desa' || $resolvedSlug !== $ownSlug) {
+                return redirect("/desa-cantik/{$ownSlug}/admin-desa");
+            }
+            $lockedDesaSlug = $ownSlug;
+            $isAgentDesa = false;
+        } elseif ($roleFolder === 'agent-desa') {
+            $isAgentDesa = true;
+            $lockedDesaSlug = $resolvedSlug;
+        } elseif ($roleFolder === 'admin-desa') {
+            $isAgentDesa = false;
+            $lockedDesaSlug = $resolvedSlug;
+        }
+
+        $targetView = "desa-cantik.{$resolvedSlug}.{$roleFolder}.index";
+        $viewName = view()->exists($targetView) ? $targetView : 'desacan-admin';
+
+        return response()->view($viewName, [
+            'lockedDesaSlug' => $lockedDesaSlug,
+            'isAgentDesa' => $isAgentDesa,
+        ])->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+          ->header('Pragma', 'no-cache')
+          ->header('Expires', 'Sat, 01 Jan 2000 00:00:00 GMT');
+    }
+
+    /**
+     * Render DESCAN village menu (locks logged-in operator_desa / agen_desa to their own village).
      */
     public function descanMenu(?string $slug = null)
     {
         $user = Auth::user();
         $lockedDesaSlug = null;
 
-        if ($user instanceof User && $user->isOperatorDesa()) {
+        if ($user instanceof User && $user->isVillageScopedDescanRole()) {
             $lockedDesaSlug = $user->desaSlug() ?? 'kamisi';
             $requested = strtolower(preg_replace('/[\s\-]+/', '', (string) ($slug ?? request('desa', $lockedDesaSlug))));
             if ($requested !== '' && $requested !== $lockedDesaSlug) {
@@ -71,8 +171,17 @@ class AdminController extends Controller
             }
         }
 
+        $resolvedSlug = $this->resolveCanonicalDescanSlug($slug ?? request('desa', $lockedDesaSlug ?? 'kamisi'), $lockedDesaSlug ?? 'kamisi');
+        $villageView = "desa-cantik.{$resolvedSlug}.publik.index";
+        if (view()->exists($villageView)) {
+            return view($villageView, [
+                'lockedDesaSlug' => $lockedDesaSlug,
+            ]);
+        }
+
         return view('desacan-menu', [
             'lockedDesaSlug' => $lockedDesaSlug,
+            'initialDesaSlug' => $resolvedSlug,
         ]);
     }
 
@@ -88,6 +197,10 @@ class AdminController extends Controller
         if ($admin instanceof User) {
             if ($admin->isAdminBps()) {
                 return redirect('/descan/bps');
+            }
+
+            if ($admin->isAgentDesa()) {
+                return redirect('/descan/admin?desa=' . ($admin->desaSlug() ?? 'kamisi') . '&tab=mikrolearning');
             }
 
             if ($admin->isOperatorDesa()) {
@@ -5480,7 +5593,7 @@ JS;
 
         $validated = $request->validate([
             'desa_key' => ['nullable', 'string', 'max:40'],
-            'section' => ['required', 'string', Rule::in(['profile', 'galeri', 'mikrolearning', 'pretest', 'buku_pedoman', 'mikrolearning_module', 'output', 'output_global', 'lke'])],
+            'section' => ['required', 'string', Rule::in(['profile', 'galeri', 'mikrolearning', 'pretest', 'buku_pedoman', 'mikrolearning_module', 'output', 'output_global', 'lke', 'lke_schema'])],
             'payload' => ['required', 'array'],
         ]);
 
@@ -5490,11 +5603,27 @@ JS;
             $desaKey = 'kamisi';
         }
 
-        if (in_array($section, ['mikrolearning', 'pretest', 'buku_pedoman', 'mikrolearning_module', 'output_global'], true) && !$authUser->isAdminBps()) {
+        if (in_array($section, ['mikrolearning', 'pretest', 'buku_pedoman', 'mikrolearning_module', 'output_global', 'lke_schema'], true) && !$authUser->isAdminBps()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Pengaturan ini hanya dapat dilihat dan diubah oleh Master Admin BPS.',
             ], 403);
+        }
+
+        if ($authUser->isAgentDesa()) {
+            if ($section !== 'lke') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Agent Desa hanya dapat mengisi dan menyimpan LKE Desa Cantik.',
+                ], 403);
+            }
+            $ownSlug = $authUser->desaSlug() ?? 'kamisi';
+            if ($desaKey !== $ownSlug) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Agent Desa hanya dapat mengubah LKE wilayah desanya sendiri.',
+                ], 403);
+            }
         }
 
         if ($authUser->isOperatorDesa()) {
@@ -5525,7 +5654,7 @@ JS;
                     'desc' => $firstMaterial['summary'],
                 ], $authUser->id);
             }
-        } elseif (in_array($section, ['mikrolearning', 'pretest', 'buku_pedoman'], true)) {
+        } elseif (in_array($section, ['mikrolearning', 'pretest', 'buku_pedoman', 'lke_schema'], true)) {
             $this->upsertDescanContentRecord('global', 'global', $section, $validated['payload'], $authUser->id);
         } elseif ($section === 'output_global') {
             if ($err = $this->validateInfografisItemsExclusivity($validated['payload'])) {
@@ -5947,7 +6076,7 @@ JS;
         ]);
 
         $desaKey = strtolower(preg_replace('/[\s\-]+/', '', (string) ($validated['desa_key'] ?? 'kamisi')));
-        if ($authUser->isOperatorDesa()) {
+        if ($authUser->isOperatorDesa() || $authUser->isAgentDesa()) {
             $ownSlug = $authUser->desaSlug() ?? 'kamisi';
             if ($validated['desa_key'] !== null && $validated['desa_key'] !== '' && $desaKey !== $ownSlug) {
                 return response()->json([
@@ -6284,18 +6413,53 @@ JS;
         $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
         $filename = "descan_{$desaKey}_" . time() . '_' . Str::random(6) . ".{$ext}";
 
-        $destDir = public_path('uploads/descan');
-        if (!is_dir($destDir)) {
-            mkdir($destDir, 0755, true);
-        }
-
-        $file->move($destDir, $filename);
+        $mediaUrl = $this->storeUploadedImageInDatabase($file, $filename, $authUser->id);
 
         return response()->json([
             'success' => true,
-            'message' => 'Gambar berhasil diunggah!',
-            'url' => '/uploads/descan/' . $filename,
+            'message' => 'Gambar berhasil diunggah dan disimpan ke database!',
+            'url' => $mediaUrl,
         ]);
+    }
+
+    /**
+     * Store an uploaded image file directly into the descan_media database table.
+     */
+    private function storeUploadedImageInDatabase(\Illuminate\Http\UploadedFile $file, string $filename, ?int $userId = null): string
+    {
+        $realPath = $file->getRealPath();
+        $rawBytes = $realPath !== false ? file_get_contents($realPath) : '';
+        $mimeType = $file->getMimeType() ?: 'image/jpeg';
+
+        $media = DescanMedia::create([
+            'filename' => $filename,
+            'mime_type' => $mimeType,
+            'size' => $file->getSize() ?: strlen((string) $rawBytes),
+            'data' => base64_encode((string) $rawBytes),
+            'created_by' => $userId,
+        ]);
+
+        return '/descan/media/' . $media->id;
+    }
+
+    /**
+     * Serve an uploaded DESCAN image stored in the database.
+     */
+    public function serveDescanMedia(int $id): \Illuminate\Http\Response
+    {
+        $media = DescanMedia::find($id);
+        if (!$media) {
+            abort(404);
+        }
+
+        $binary = base64_decode($media->data, true);
+        if ($binary === false) {
+            abort(404);
+        }
+
+        return response($binary, 200)
+            ->header('Content-Type', $media->mime_type ?: 'image/jpeg')
+            ->header('Cache-Control', 'public, max-age=31536000');
     }
 
     /**
@@ -6370,7 +6534,7 @@ JS;
     public function getDescanVillageUsers(): JsonResponse
     {
         $authUser = Auth::user();
-        if (!($authUser instanceof User) || $authUser->isOperatorDesa()) {
+        if (!($authUser instanceof User) || $authUser->isOperatorDesa() || $authUser->isAgentDesa()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Hanya Master Admin / Admin BPS yang dapat mengelola pengguna desa.',
@@ -6378,8 +6542,9 @@ JS;
         }
 
         $users = User::query()
-            ->where('role', 'operator_desa')
+            ->whereIn('role', ['operator_desa', 'agen_desa'])
             ->orderBy('desa')
+            ->orderBy('role')
             ->orderBy('name')
             ->get(['id', 'name', 'email', 'role', 'kecamatan', 'desa', 'phone', 'created_at']);
 
@@ -6395,7 +6560,7 @@ JS;
     public function saveDescanVillageUser(Request $request): JsonResponse
     {
         $authUser = Auth::user();
-        if (!($authUser instanceof User) || $authUser->isOperatorDesa()) {
+        if (!($authUser instanceof User) || $authUser->isOperatorDesa() || $authUser->isAgentDesa()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Hanya Master Admin / Admin BPS yang dapat mengelola pengguna desa.',
@@ -6415,11 +6580,12 @@ JS;
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($existingUser?->id)],
             'password' => [$existingUser ? 'nullable' : 'required', 'string', 'min:6'],
+            'role' => ['nullable', 'string', Rule::in(['operator_desa', 'agen_desa'])],
             'kecamatan' => ['required', 'string', 'max:100'],
             'desa' => ['required', 'string', 'max:100'],
             'phone' => ['nullable', 'string', 'max:30'],
         ], [
-            'name.required' => 'Nama operator desa wajib diisi.',
+            'name.required' => 'Nama pengguna desa wajib diisi.',
             'email.required' => 'Email login wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email tersebut sudah digunakan oleh akun lain.',
@@ -6429,17 +6595,20 @@ JS;
             'desa.required' => 'Desa wajib dipilih.',
         ]);
 
+        $targetRole = $validated['role'] ?? ($existingUser?->role ?: 'operator_desa');
+
         if ($existingUser instanceof User) {
-            if (!$existingUser->isOperatorDesa()) {
+            if (!$existingUser->isOperatorDesa() && !$existingUser->isAgentDesa()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Hanya akun Operator Desa yang dapat diubah melalui menu ini.',
+                    'message' => 'Hanya akun Operator Desa atau Agent Desa yang dapat diubah melalui menu ini.',
                 ], 403);
             }
 
             $updateData = [
                 'name' => trim($validated['name']),
                 'email' => strtolower(trim($validated['email'])),
+                'role' => $targetRole,
                 'kecamatan' => strtoupper(trim($validated['kecamatan'])),
                 'desa' => strtoupper(trim($validated['desa'])),
                 'phone' => !empty($validated['phone']) ? trim($validated['phone']) : null,
@@ -6460,15 +6629,17 @@ JS;
             'name' => trim($validated['name']),
             'email' => strtolower(trim($validated['email'])),
             'password' => Hash::make((string) $validated['password']),
-            'role' => 'operator_desa',
+            'role' => $targetRole,
             'kecamatan' => strtoupper(trim($validated['kecamatan'])),
             'desa' => strtoupper(trim($validated['desa'])),
             'phone' => !empty($validated['phone']) ? trim($validated['phone']) : null,
         ]);
 
+        $roleTitle = $targetRole === 'agen_desa' ? 'Agent Desa' : 'Operator Desa';
+
         return response()->json([
             'success' => true,
-            'message' => "Akun Operator Desa {$created->desa} berhasil ditambahkan.",
+            'message' => "Akun {$roleTitle} {$created->desa} berhasil ditambahkan.",
             'user' => $created->only(['id', 'name', 'email', 'role', 'kecamatan', 'desa', 'phone']),
         ]);
     }
@@ -6479,7 +6650,7 @@ JS;
     public function deleteDescanVillageUser(User $user): JsonResponse
     {
         $authUser = Auth::user();
-        if (!($authUser instanceof User) || $authUser->isOperatorDesa()) {
+        if (!($authUser instanceof User) || $authUser->isOperatorDesa() || $authUser->isAgentDesa()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Hanya Master Admin / Admin BPS yang dapat menghapus pengguna desa.',
@@ -6493,10 +6664,10 @@ JS;
             ], 422);
         }
 
-        if (!$user->isOperatorDesa()) {
+        if (!$user->isOperatorDesa() && !$user->isAgentDesa()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Hanya akun Operator Desa yang dapat dihapus melalui menu ini.',
+                'message' => 'Hanya akun Operator Desa atau Agent Desa yang dapat dihapus melalui menu ini.',
             ], 403);
         }
 
@@ -6583,15 +6754,10 @@ JS;
         $uploadedImgUrl = null;
         if ($request->hasFile('img_file')) {
             $file = $request->file('img_file');
-            $targetDir = public_path('images/descan/galeri');
-            if (!is_dir($targetDir)) {
-                mkdir($targetDir, 0755, true);
-            }
             $slug = Str::slug($title) ?: 'galeri';
             $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
             $filename = $slug . '-' . time() . '-' . Str::lower(Str::random(4)) . '.' . $ext;
-            $file->move($targetDir, $filename);
-            $uploadedImgUrl = '/images/descan/galeri/' . $filename;
+            $uploadedImgUrl = $this->storeUploadedImageInDatabase($file, $filename, $authUser->id);
         }
 
         if ($isEdit) {
@@ -7104,15 +7270,10 @@ JS;
         $uploadedImgUrl = null;
         if ($request->hasFile('img_file')) {
             $file = $request->file('img_file');
-            $targetDir = public_path('images/descan/galeri');
-            if (!is_dir($targetDir)) {
-                mkdir($targetDir, 0755, true);
-            }
             $slug = Str::slug($title) ?: 'galeri';
             $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
             $filename = $slug . '-' . time() . '-' . Str::lower(Str::random(4)) . '.' . $ext;
-            $file->move($targetDir, $filename);
-            $uploadedImgUrl = '/images/descan/galeri/' . $filename;
+            $uploadedImgUrl = $this->storeUploadedImageInDatabase($file, $filename, $authUser->id);
         }
 
         $finalImg = $uploadedImgUrl ?? ($imgInput !== '' ? $imgInput : ($existingModel?->img ?? ''));
@@ -7339,6 +7500,58 @@ JS;
             'success' => false,
             'message' => 'Koordinat tidak ditemukan pada tautan tersebut. Silakan salin koordinat (contoh: -3.411, 121.003).',
         ], 422);
+    }
+
+    /**
+     * Update the currently authenticated Master Admin BPS / Admin account (name, email, password).
+     */
+    public function updateDescanMasterAccount(Request $request): JsonResponse
+    {
+        $authUser = Auth::user();
+        if (!($authUser instanceof User) || (!$authUser->isAdminBps() && !$authUser->isAdmin())) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya Master Admin yang dapat mengubah akun ini.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($authUser->id)],
+            'current_password' => ['nullable', 'string'],
+            'new_password' => ['nullable', 'string', 'min:6', 'confirmed'],
+        ], [
+            'name.required' => 'Nama akun wajib diisi.',
+            'email.required' => 'Email login wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email tersebut sudah digunakan oleh akun lain.',
+            'new_password.min' => 'Password baru minimal 6 karakter.',
+            'new_password.confirmed' => 'Konfirmasi password baru tidak cocok.',
+        ]);
+
+        $updateData = [
+            'name' => trim((string) $validated['name']),
+            'email' => strtolower(trim((string) $validated['email'])),
+        ];
+
+        if (!empty($validated['new_password'])) {
+            $current = (string) ($validated['current_password'] ?? '');
+            if ($current === '' || !Hash::check($current, (string) $authUser->password)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Password saat ini tidak sesuai.',
+                ], 422);
+            }
+            $updateData['password'] = Hash::make((string) $validated['new_password']);
+        }
+
+        $authUser->update($updateData);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Akun Master Admin berhasil diperbarui.',
+            'user' => $authUser->fresh()->only(['id', 'name', 'email', 'role']),
+        ]);
     }
 
     /**
@@ -7667,6 +7880,51 @@ JS;
             'success' => true,
             'items' => $items,
             'message' => 'Desa binaan berhasil dihapus.',
+        ]);
+    }
+
+    /**
+     * Delete saved LKE Desa Cantik data for a specific village.
+     */
+    public function deleteDescanLke(string $desaKey): JsonResponse
+    {
+        $authUser = Auth::user();
+        if (!($authUser instanceof User)) {
+            return response()->json(['success' => false, 'message' => 'Silakan login sebagai Admin terlebih dahulu.'], 401);
+        }
+
+        $normalizedKey = strtolower(preg_replace('/[\s\-]+/', '', $desaKey));
+        if ($normalizedKey === '') {
+            $normalizedKey = 'kamisi';
+        }
+
+        if ($authUser->isAgentDesa() || $authUser->isOperatorDesa()) {
+            $ownSlug = $authUser->desaSlug() ?? 'kamisi';
+            if ($normalizedKey !== $ownSlug) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Anda hanya dapat menghapus data LKE wilayah desa Anda sendiri.',
+                ], 403);
+            }
+        } elseif (!$authUser->isAdminBps() && !$authUser->isAdmin()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda tidak memiliki hak akses untuk menghapus data LKE.',
+            ], 403);
+        }
+
+        $deleted = DescanPublicContent::where('scope_type', 'village')
+            ->where('scope_key', $normalizedKey)
+            ->where('section', 'lke')
+            ->delete();
+
+        return response()->json([
+            'success' => true,
+            'desa_key' => $normalizedKey,
+            'deleted' => $deleted > 0,
+            'message' => $deleted > 0
+                ? 'Data LKE desa berhasil dihapus.'
+                : 'Data LKE desa sudah kosong atau belum tersimpan.',
         ]);
     }
 }

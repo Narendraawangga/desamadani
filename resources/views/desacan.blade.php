@@ -753,11 +753,11 @@
                 <a href="#desa" onclick="handleDescanSectionNav(event, 'desa')" class="nav-link">
                     <span>Desa Binaan</span>
                 </a>
-                <a href="/descan/galeri" class="nav-link">
-                    <span>Galeri</span>
-                </a>
                 <a href="#data" onclick="handleDescanSectionNav(event, 'data')" class="nav-link">
                     <span>Tentang</span>
+                </a>
+                <a href="/descan/galeri" class="nav-link">
+                    <span>Galeri</span>
                 </a>
             </nav>
 
@@ -785,11 +785,11 @@
             <a href="#desa" onclick="handleDescanSectionNav(event, 'desa'); toggleMobileDescanPillNav();" class="block px-4 py-2.5 rounded-xl text-slate-800 hover:text-[#1A75BB] hover:bg-[#EFF6FF] font-semibold text-xs transition">
                 Desa Binaan
             </a>
-            <a href="/descan/galeri" onclick="toggleMobileDescanPillNav();" class="block px-4 py-2.5 rounded-xl text-slate-800 hover:text-[#1A75BB] hover:bg-[#EFF6FF] font-semibold text-xs transition">
-                Galeri
-            </a>
             <a href="#data" onclick="handleDescanSectionNav(event, 'data'); toggleMobileDescanPillNav();" class="block px-4 py-2.5 rounded-xl text-slate-800 hover:text-[#1A75BB] hover:bg-[#EFF6FF] font-semibold text-xs transition">
                 Tentang
+            </a>
+            <a href="/descan/galeri" onclick="toggleMobileDescanPillNav();" class="block px-4 py-2.5 rounded-xl text-slate-800 hover:text-[#1A75BB] hover:bg-[#EFF6FF] font-semibold text-xs transition">
+                Galeri
             </a>
             <div class="border-t border-slate-100 pt-1.5 mt-1 space-y-1.5">
                 <a href="/portal" onclick="toggleMobileDescanPillNav()" class="block px-4 py-2.5 rounded-xl text-slate-700 hover:text-[#1A75BB] hover:bg-[#EFF6FF] font-semibold text-xs transition flex items-center justify-between">
