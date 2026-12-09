@@ -10,7 +10,7 @@
         "total_penduduk_p": 71097,
         "total_imk": 3622,
         "total_pln_kk": 38077,
-        "total_sekolah": 347,
+        "total_sekolah": 446,
         "total_faskes": 223,
         "total_aparat": 1164,
         "total_bumdes": 146
@@ -1154,7 +1154,7 @@
             "imk": 107,
             "pln_kk": 1936,
             "faskes": 11,
-            "sekolah": 18,
+            "sekolah": 117,
             "aparat": 57,
             "bumdes": 7,
             "desa_list": [
@@ -1329,11 +1329,11 @@
                     "pendidikan": {
                         "tk": 2,
                         "sd_neg": 2,
-                        "sd_swas": 0,
+                        "sd_swas": 1,
                         "mi_neg": 0,
                         "mi_swas": 0,
                         "sd_mi_tot": 2,
-                        "smp_neg": 0,
+                        "smp_neg": 100,
                         "smp_swas": 0,
                         "mts_neg": 1,
                         "mts_swas": 0,
@@ -1349,7 +1349,7 @@
                         "pt_neg": 0,
                         "pt_swas": 0,
                         "pt_tot": 0,
-                        "total_sekolah": 6
+                        "total_sekolah": 105
                     },
                     "kesehatan": {
                         "rs": 0,
@@ -20144,11 +20144,11 @@
             "pendidikan": {
                 "tk": 2,
                 "sd_neg": 2,
-                "sd_swas": 0,
+                "sd_swas": 1,
                 "mi_neg": 0,
                 "mi_swas": 0,
                 "sd_mi_tot": 2,
-                "smp_neg": 0,
+                "smp_neg": 100,
                 "smp_swas": 0,
                 "mts_neg": 1,
                 "mts_swas": 0,
@@ -20164,7 +20164,7 @@
                 "pt_neg": 0,
                 "pt_swas": 0,
                 "pt_tot": 0,
-                "total_sekolah": 6
+                "total_sekolah": 105
             },
             "kesehatan": {
                 "rs": 0,
@@ -38185,7 +38185,7 @@
                 "apotek": 2,
                 "posyandu": 1,
                 "posbindu": 1,
-                "totalSaranaPendidikan": 4,
+                "totalSaranaPendidikan": 105,
                 "totalSaranaKesehatan": 3
             },
             "keuangan": {

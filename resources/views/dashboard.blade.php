@@ -194,8 +194,8 @@
         window.PORTAL_AGGREGATE_ACTIVE = @json($aggActive, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         window.PODES_PORTAL_CATALOG = @json(file_exists(database_path('data/podes_portal_catalog.json')) ? json_decode(file_get_contents(database_path('data/podes_portal_catalog.json')), true) : [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     </script>
-    <script src="/data/podes_kolut_complete_2025.js?v=20261123_03"></script>
-    <script src="/js/desa_presisi_engine.js?v=20261208_02"></script>
+    <script src="/data/podes_kolut_complete_2025.js?v={{ file_exists(public_path('data/podes_kolut_complete_2025.js')) ? filemtime(public_path('data/podes_kolut_complete_2025.js')) : '20261209' }}"></script>
+    <script src="/js/desa_presisi_engine.js?v=20261209_02"></script>
     <script src="/js/podes_explorer.js?v=20261201_01"></script>
 
     <style>
@@ -1362,241 +1362,110 @@
                 </div>
             </div>
 
+            @php
+                $portalShowcaseItems = \App\Http\Controllers\AdminController::getPortalShowcaseItems();
+                $showcaseCount = count($portalShowcaseItems);
+                $glowMap = [
+                    'emerald' => 'bg-emerald-100/40',
+                    'blue'    => 'bg-blue-100/40',
+                    'teal'    => 'bg-teal-100/40',
+                    'amber'   => 'bg-amber-100/40',
+                    'cyan'    => 'bg-cyan-100/40',
+                ];
+                $svgPoints = [];
+                if ($showcaseCount > 0) {
+                    $stepY = 1000 / $showcaseCount;
+                    for ($si = 0; $si < $showcaseCount; $si++) {
+                        $svgPoints[] = [
+                            'x' => ($si % 2 === 0) ? 680 : 320,
+                            'y' => round($stepY * ($si + 0.5), 1),
+                        ];
+                    }
+                }
+                $svgPathD = '';
+                if ($showcaseCount >= 2) {
+                    $svgPathD = 'M ' . $svgPoints[0]['x'] . ' ' . $svgPoints[0]['y'];
+                    for ($si = 1; $si < $showcaseCount; $si++) {
+                        $prev = $svgPoints[$si - 1];
+                        $curr = $svgPoints[$si];
+                        $midY = round(($prev['y'] + $curr['y']) / 2, 1);
+                        $svgPathD .= " C {$prev['x']} {$midY}, {$curr['x']} {$midY}, {$curr['x']} {$curr['y']}";
+                    }
+                }
+            @endphp
+
             <!-- Vertical Storytelling with Organic Zig-Zag Flow & Route Trail -->
             <div class="relative">
-                <!-- Garis Jalur Rute (Curved SVG Line) Berkelanjutan dari Item 1 hingga 5 (Selatan ke Utara) di Desktop -->
-                <svg class="hidden lg:block absolute inset-0 w-full h-full pointer-events-none z-0" 
-                     viewBox="0 0 1000 1000" 
-                     preserveAspectRatio="none" 
+                @if($showcaseCount >= 2)
+                <!-- Garis Jalur Rute (Curved SVG Line) Berkelanjutan di Desktop -->
+                <svg class="hidden lg:block absolute inset-0 w-full h-full pointer-events-none z-0"
+                     viewBox="0 0 1000 1000"
+                     preserveAspectRatio="none"
                      fill="none">
-                    <!-- Curved Path Berwarna Abu-Abu Tua -->
-                    <path d="M 680 95 
-                             C 680 195, 320 195, 320 295 
-                             C 320 395, 680 395, 680 495 
-                             C 680 595, 320 595, 320 695 
-                             C 320 795, 680 795, 680 895" 
-                          stroke="#475569" 
-                          stroke-width="1.75" 
-                          stroke-dasharray="5 5" 
-                          stroke-linecap="round" 
+                    <path d="{{ $svgPathD }}"
+                          stroke="#475569"
+                          stroke-width="1.75"
+                          stroke-dasharray="5 5"
+                          stroke-linecap="round"
                           opacity="0.65" />
-                    
-                    <!-- Titik Merah Kecil (Waypoint Dots pada Jalur SVG) -->
-                    <circle cx="680" cy="95" r="4.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
-                    <circle cx="320" cy="295" r="4.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
-                    <circle cx="680" cy="495" r="4.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
-                    <circle cx="320" cy="695" r="4.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
-                    <circle cx="680" cy="895" r="4.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
+                    @foreach($svgPoints as $pt)
+                        <circle cx="{{ $pt['x'] }}" cy="{{ $pt['y'] }}" r="4.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
+                    @endforeach
                 </svg>
+                @endif
 
                 <!-- Mobile Vertical Route Line -->
                 <div class="lg:hidden absolute left-4 sm:left-6 top-8 bottom-8 w-0.5 border-l-2 border-dashed border-slate-300 pointer-events-none z-0"></div>
 
-                <!-- 5 Baris Storytelling Vertikal Rute Selatan ke Utara (Selang-Seling Zig-Zag) -->
+                <!-- Baris Storytelling Vertikal (Selang-Seling Zig-Zag Dinamis) -->
                 <div class="relative z-10 space-y-24 sm:space-y-32 lg:space-y-36">
-
-                    <!-- ==========================================
-                         BARIS 1 (GANJIL): FOTO KIRI, TEKS KANAN
-                         DESA WALASIHO (DANAU BIRU) - SELATAN
-                         ========================================== -->
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
-                        <!-- Foto Organik (Feathered Edge Masking) - Kolom Kiri -->
-                        <div class="lg:col-span-6 order-1 scroll-anim">
-                            <div class="relative flex items-center justify-center">
-                                <!-- Ambient Watercolor Glow (Behind Photo) -->
-                                <div class="absolute inset-4 bg-emerald-100/40 rounded-full blur-3xl pointer-events-none -z-10"></div>
-                                <!-- Organic Masked Photo (No card border/shadow) -->
-                                <div class="relative w-full max-w-lg mx-auto aspect-[4/3] overflow-hidden feathered-organic-mask-1 group">
-                                    <img src="/images/jadesta/danau_biru_walasiho.jpg" 
-                                         alt="Desa Walasiho (Danau Biru)" 
-                                         class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
-                                         loading="lazy">
+                    @foreach($portalShowcaseItems as $idx => $item)
+                        @php
+                            $isOddRow = ($idx % 2 === 0);
+                            $maskNum = $item['mask'] ?? (($idx % 4) + 1);
+                            $glowClass = $glowMap[$item['glow'] ?? 'emerald'] ?? 'bg-emerald-100/40';
+                        @endphp
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
+                            <!-- Foto Organik (Feathered Edge Masking) -->
+                            <div class="lg:col-span-6 {{ $isOddRow ? 'order-1' : 'order-1 lg:order-2' }} scroll-anim {{ $isOddRow ? '' : 'delay-75' }}">
+                                <div class="relative flex items-center justify-center">
+                                    <div class="absolute inset-4 {{ $glowClass }} rounded-full blur-3xl pointer-events-none -z-10"></div>
+                                    <div class="relative w-full max-w-lg mx-auto aspect-[4/3] overflow-hidden feathered-organic-mask-{{ $maskNum }} group">
+                                        <img src="{{ $item['img'] ?? '/images/jadesta/danau_biru_walasiho.jpg' }}"
+                                             alt="{{ $item['title'] ?? '' }}"
+                                             class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
+                                             loading="lazy">
+                                    </div>
                                 </div>
                             </div>
-                        </div>
 
-                        <!-- Teks Informasi - Kolom Kanan -->
-                        <div class="lg:col-span-6 order-2 space-y-4 scroll-anim delay-75 pl-6 lg:pl-0">
-                            <!-- Tipografi & Aksen Watermark Handwriting Dekoratif -->
-                            <div class="relative pt-3 sm:pt-5 pb-1">
-                                <span class="absolute -top-3 sm:-top-4 left-0 select-none pointer-events-none font-handwriting text-5xl sm:text-6xl lg:text-7xl text-slate-300/35 tracking-wider whitespace-nowrap z-0 -rotate-2">
-                                    Kecamatan Wawo
-                                </span>
-                                <h3 class="relative z-10 font-condensed text-2xl sm:text-3xl lg:text-4xl font-black uppercase tracking-tight text-slate-900 leading-tight">
-                                    Desa Walasiho (Danau Biru)
-                                </h3>
-                            </div>
-
-                            <!-- Deskripsi Desa -->
-                            <p class="text-slate-600 text-sm sm:text-base leading-relaxed pt-1">
-                                Danau alami air jernih biru toska, tebing karst megah, hutan lindung tropis, dan perkebunan kakao rakyat.
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- ==========================================
-                         BARIS 2 (GENAP): TEKS KIRI, FOTO KANAN
-                         KELURAHAN LASUSUA
-                         ========================================== -->
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
-                        <!-- Teks Informasi - Kolom Kiri -->
-                        <div class="lg:col-span-6 order-2 lg:order-1 space-y-4 scroll-anim pl-6 lg:pl-0">
-                            <!-- Tipografi & Aksen Watermark Handwriting Dekoratif -->
-                            <div class="relative pt-3 sm:pt-5 pb-1">
-                                <span class="absolute -top-3 sm:-top-4 left-0 select-none pointer-events-none font-handwriting text-5xl sm:text-6xl lg:text-7xl text-slate-300/35 tracking-wider whitespace-nowrap z-0 -rotate-2">
-                                    Ibukota Kabupaten
-                                </span>
-                                <h3 class="relative z-10 font-condensed text-2xl sm:text-3xl lg:text-4xl font-black uppercase tracking-tight text-slate-900 leading-tight">
-                                    Kelurahan Lasusua
-                                </h3>
-                            </div>
-
-                            <!-- Status Desa -->
-                            <div class="flex items-center gap-3 pt-1 flex-wrap">
-                                <span class="inline-flex items-center text-blue-800 text-xs font-bold">
-                                    <span>Ibukota Kabupaten</span>
-                                </span>
-                            </div>
-
-                            <!-- Deskripsi Desa -->
-                            <p class="text-slate-600 text-sm sm:text-base leading-relaxed pt-1">
-                                Pusat perkantoran Pemkab, layanan RSUD Djafar Harun, perbankan, sentra kuliner olahan cokelat, dan perdagangan.
-                            </p>
-                        </div>
-
-                        <!-- Foto Organik (Feathered Edge Masking) - Kolom Kanan -->
-                        <div class="lg:col-span-6 order-1 lg:order-2 scroll-anim delay-75">
-                            <div class="relative flex items-center justify-center">
-                                <!-- Ambient Watercolor Glow (Behind Photo) -->
-                                <div class="absolute inset-4 bg-blue-100/40 rounded-full blur-3xl pointer-events-none -z-10"></div>
-                                <!-- Organic Masked Photo (No card border/shadow) -->
-                                <div class="relative w-full max-w-lg mx-auto aspect-[4/3] overflow-hidden feathered-organic-mask-2 group">
-                                    <img src="/images/jadesta/kelurahan_lasusua.jpg" 
-                                         alt="Kelurahan Lasusua" 
-                                         class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
-                                         loading="lazy">
+                            <!-- Teks Informasi -->
+                            <div class="lg:col-span-6 {{ $isOddRow ? 'order-2 delay-75' : 'order-2 lg:order-1' }} space-y-4 scroll-anim pl-6 lg:pl-0">
+                                <div class="relative pt-3 sm:pt-5 pb-1">
+                                    @if(!empty($item['watermark']))
+                                        <span class="absolute -top-3 sm:-top-4 left-0 select-none pointer-events-none font-handwriting text-5xl sm:text-6xl lg:text-7xl text-slate-300/35 tracking-wider whitespace-nowrap z-0 -rotate-2">
+                                            {{ $item['watermark'] }}
+                                        </span>
+                                    @endif
+                                    <h3 class="relative z-10 font-condensed text-2xl sm:text-3xl lg:text-4xl font-black uppercase tracking-tight text-slate-900 leading-tight">
+                                        {{ $item['title'] ?? '' }}
+                                    </h3>
                                 </div>
+
+                                @if(!empty($item['badge']))
+                                    <div class="flex items-center gap-3 pt-1 flex-wrap">
+                                        <span class="inline-flex items-center text-blue-800 text-xs font-bold">
+                                            <span>{{ $item['badge'] }}</span>
+                                        </span>
+                                    </div>
+                                @endif
+
+                                <p class="text-slate-600 text-sm sm:text-base leading-relaxed pt-1">
+                                    {{ $item['desc'] ?? '' }}
+                                </p>
                             </div>
                         </div>
-                    </div>
-
-                    <!-- ==========================================
-                         BARIS 3 (GANJIL): FOTO KIRI, TEKS KANAN
-                         DESA PITULUA (PANTAI BEROVA)
-                         ========================================== -->
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
-                        <!-- Foto Organik (Feathered Edge Masking) - Kolom Kiri -->
-                        <div class="lg:col-span-6 order-1 scroll-anim">
-                            <div class="relative flex items-center justify-center">
-                                <!-- Ambient Watercolor Glow (Behind Photo) -->
-                                <div class="absolute inset-4 bg-teal-100/40 rounded-full blur-3xl pointer-events-none -z-10"></div>
-                                <!-- Organic Masked Photo (No card border/shadow) -->
-                                <div class="relative w-full max-w-lg mx-auto aspect-[4/3] overflow-hidden feathered-organic-mask-3 group">
-                                    <img src="/images/jadesta/pantai_berova_pitulua.webp" 
-                                         alt="Desa Pitulua (Pantai Berova)" 
-                                         class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
-                                         loading="lazy">
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Teks Informasi - Kolom Kanan -->
-                        <div class="lg:col-span-6 order-2 space-y-4 scroll-anim delay-75 pl-6 lg:pl-0">
-                            <!-- Tipografi & Aksen Watermark Handwriting Dekoratif -->
-                            <div class="relative pt-3 sm:pt-5 pb-1">
-                                <span class="absolute -top-3 sm:-top-4 left-0 select-none pointer-events-none font-handwriting text-5xl sm:text-6xl lg:text-7xl text-slate-300/35 tracking-wider whitespace-nowrap z-0 -rotate-2">
-                                    Kecamatan Lasusua
-                                </span>
-                                <h3 class="relative z-10 font-condensed text-2xl sm:text-3xl lg:text-4xl font-black uppercase tracking-tight text-slate-900 leading-tight">
-                                    Desa Pitulua (Pantai Berova)
-                                </h3>
-                            </div>
-
-                            <!-- Deskripsi Desa -->
-                            <p class="text-slate-600 text-sm sm:text-base leading-relaxed pt-1">
-                                Sentra Wisata Bahari Pantai Berova, BUMDes pengelola tiket &amp; kios kuliner, perikanan tangkap, dan perkebunan kakao.
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- ==========================================
-                         BARIS 4 (GENAP): TEKS KIRI, FOTO KANAN
-                         KELURAHAN MALA-MALA (AYAM TIUP-TIUP) - KODEOHA
-                         ========================================== -->
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
-                        <!-- Teks Informasi - Kolom Kiri -->
-                        <div class="lg:col-span-6 order-2 lg:order-1 space-y-4 scroll-anim pl-6 lg:pl-0">
-                            <!-- Tipografi & Aksen Watermark Handwriting Dekoratif -->
-                            <div class="relative pt-3 sm:pt-5 pb-1">
-                                <span class="absolute -top-3 sm:-top-4 left-0 select-none pointer-events-none font-handwriting text-5xl sm:text-6xl lg:text-7xl text-slate-300/35 tracking-wider whitespace-nowrap z-0 -rotate-2">
-                                    Kecamatan Kodeoha
-                                </span>
-                                <h3 class="relative z-10 font-condensed text-2xl sm:text-3xl lg:text-4xl font-black uppercase tracking-tight text-slate-900 leading-tight">
-                                    Kelurahan Mala-Mala (Ayam Tiup-Tiup)
-                                </h3>
-                            </div>
-
-                            <!-- Deskripsi Desa -->
-                            <p class="text-slate-600 text-sm sm:text-base leading-relaxed pt-1">
-                                Destinasi kuliner populer Ayam Bakar Tiup-Tiup (RM Rauk Bambu) di jalur lintas Trans-Sulawesi, sentra perkebunan kakao, dan pesisir Teluk Bone.
-                            </p>
-                        </div>
-
-                        <!-- Foto Organik (Feathered Edge Masking) - Kolom Kanan -->
-                        <div class="lg:col-span-6 order-1 lg:order-2 scroll-anim delay-75">
-                            <div class="relative flex items-center justify-center">
-                                <!-- Ambient Watercolor Glow (Behind Photo) -->
-                                <div class="absolute inset-4 bg-amber-100/40 rounded-full blur-3xl pointer-events-none -z-10"></div>
-                                <!-- Organic Masked Photo (No card border/shadow) -->
-                                <div class="relative w-full max-w-lg mx-auto aspect-[4/3] overflow-hidden feathered-organic-mask-4 group">
-                                    <img src="/images/jadesta/ayam_tiup_kodeoha.jpg" 
-                                         alt="Kelurahan Mala-Mala (Ayam Tiup-Tiup)" 
-                                         class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
-                                         loading="lazy">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- ==========================================
-                         BARIS 5 (GANJIL): FOTO KIRI, TEKS KANAN
-                         DESA TINUNA (AIR TERJUN PELANGI) - POREHU (UTARA)
-                         ========================================== -->
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
-                        <!-- Foto Organik (Feathered Edge Masking) - Kolom Kiri -->
-                        <div class="lg:col-span-6 order-1 scroll-anim">
-                            <div class="relative flex items-center justify-center">
-                                <!-- Ambient Watercolor Glow (Behind Photo) -->
-                                <div class="absolute inset-4 bg-cyan-100/40 rounded-full blur-3xl pointer-events-none -z-10"></div>
-                                <!-- Organic Masked Photo (No card border/shadow) -->
-                                <div class="relative w-full max-w-lg mx-auto aspect-[4/3] overflow-hidden feathered-organic-mask-1 group">
-                                    <img src="/images/jadesta/air_terjun_pelangi_porehu.jpg" 
-                                         alt="Desa Tinuna (Air Terjun Pelangi)" 
-                                         class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
-                                         loading="lazy">
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Teks Informasi - Kolom Kanan -->
-                        <div class="lg:col-span-6 order-2 space-y-4 scroll-anim delay-75 pl-6 lg:pl-0">
-                            <!-- Tipografi & Aksen Watermark Handwriting Dekoratif -->
-                            <div class="relative pt-3 sm:pt-5 pb-1">
-                                <span class="absolute -top-3 sm:-top-4 left-0 select-none pointer-events-none font-handwriting text-5xl sm:text-6xl lg:text-7xl text-slate-300/35 tracking-wider whitespace-nowrap z-0 -rotate-2">
-                                    Kecamatan Porehu
-                                </span>
-                                <h3 class="relative z-10 font-condensed text-2xl sm:text-3xl lg:text-4xl font-black uppercase tracking-tight text-slate-900 leading-tight">
-                                    Desa Tinuna (Air Terjun Pelangi)
-                                </h3>
-                            </div>
-
-                            <!-- Deskripsi Desa -->
-                            <p class="text-slate-600 text-sm sm:text-base leading-relaxed pt-1">
-                                Pesona Air Terjun Pelangi (Air Terjun Tinuna) bertingkat di tengah hutan tropis asri, ekowisata pegunungan, dan sentra cengkeh-kakao.
-                            </p>
-                        </div>
-                    </div>
-
+                    @endforeach
                 </div>
             </div>
         </div>

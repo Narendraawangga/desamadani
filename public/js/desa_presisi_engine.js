@@ -922,9 +922,9 @@ window.PresisiEngine = (function() {
       return;
     }
 
-    const url = `/portal/podes/table-data?module=${encodeURIComponent(moduleFile)}&table=${encodeURIComponent(tableSheet)}&kecamatan=ALL`;
+    const url = `/portal/podes/table-data?module=${encodeURIComponent(moduleFile)}&table=${encodeURIComponent(tableSheet)}&kecamatan=ALL&_t=${Date.now()}`;
     
-    fetch(url)
+    fetch(url, { cache: 'no-store' })
       .then(res => {
         if (!res.ok) throw new Error('Network error: ' + res.status);
         return res.json();
@@ -1334,11 +1334,22 @@ window.PresisiEngine = (function() {
 
   function getOfficialDusunCount(kecName, desaName) {
     const cleanKec = String(kecName || '').replace(/\s+/g, '').toLowerCase();
-    const kecMap = PODES_DUSUN_BY_DESA[cleanKec];
-    if (!kecMap) return 0;
+    const kecMap = PODES_DUSUN_BY_DESA[cleanKec] || {};
     if (!desaName || desaName === 'ALL') {
+      const desaArr = (db && Array.isArray(db.desa)) ? db.desa : [];
+      const inKec = desaArr.filter(x => String(x.kecamatan || '').replace(/\s+/g, '').toLowerCase() === cleanKec);
+      if (inKec.length > 0) {
+        return inKec.reduce((s, d) => {
+          const override = Number(d.demografi && d.demografi.dusun);
+          const cleanD = String(d.nama || '').replace(/^(desa|kelurahan)\s+/i, '').trim().toUpperCase();
+          return s + (override > 0 ? override : (kecMap[cleanD] || 0));
+        }, 0);
+      }
       return Object.values(kecMap).reduce((s, v) => s + v, 0);
     }
+    const desaObj = findDesaRecord(kecName, desaName);
+    const override = Number(desaObj && desaObj.demografi && desaObj.demografi.dusun);
+    if (override > 0) return override;
     const cleanDesa = String(desaName).replace(/^(desa|kelurahan)\s+/i, '').trim().toUpperCase();
     return kecMap[cleanDesa] || 0;
   }
@@ -1356,9 +1367,14 @@ window.PresisiEngine = (function() {
     if (!kecName || kecName === 'ALL') {
       return Object.values(KECAMATAN_OFFICIAL_AREA_KM2).reduce((s, v) => s + v, 0);
     }
-    const cleanKec = String(kecName).replace(/\s+/g, '').toLowerCase();
+    const cleanKec = String(kecName || '').replace(/\s+/g, '').toLowerCase();
     const kecArea = KECAMATAN_OFFICIAL_AREA_KM2[cleanKec] || 0;
-    if (!desaName || desaName === 'ALL' || !kecArea) return kecArea;
+    if (!desaName || desaName === 'ALL') return kecArea;
+
+    const desaObj = findDesaRecord(kecName, desaName);
+    const overrideLuas = Number(desaObj && desaObj.demografi && desaObj.demografi.luas_km2);
+    if (overrideLuas > 0) return overrideLuas;
+    if (!kecArea) return 0;
 
     const geo = window.KOLUT_DESA_GEOJSON;
     if (geo && Array.isArray(geo.features)) {
@@ -1429,9 +1445,11 @@ window.PresisiEngine = (function() {
       }
       if (d) {
         const jiwaCount = (d.demografi && d.demografi.penduduk_total) ? d.demografi.penduduk_total : (d.penduduk || 0);
-        const kkCount = (d.lingkungan && d.lingkungan.pln !== undefined)
-          ? ((d.lingkungan.pln || 0) + (d.lingkungan.nonPln || 0) + (d.lingkungan.bukanListrik || 0))
-          : ((d.lingkungan && d.lingkungan.pln_kk) ? (d.lingkungan.pln_kk + (d.lingkungan.non_pln_kk || 0)) : (d.kk || Math.round(jiwaCount / 3.7)));
+        const kkCount = (d.demografi && Number(d.demografi.kk) > 0)
+          ? Number(d.demografi.kk)
+          : ((d.lingkungan && d.lingkungan.pln !== undefined)
+            ? ((d.lingkungan.pln || 0) + (d.lingkungan.nonPln || 0) + (d.lingkungan.bukanListrik || 0))
+            : ((d.lingkungan && d.lingkungan.pln_kk) ? (d.lingkungan.pln_kk + (d.lingkungan.non_pln_kk || 0)) : (d.kk || Math.round(jiwaCount / 3.7))));
         const dusunCount = getOfficialDusunCount(kecName, desaName) || Number(d.pemerintah?.kadus) || 0;
         const luasCount = getOfficialAreaKm2(kecName, desaName);
         const podesKepadatan = parseFloat(String(d.demografi?.kepadatan_km2 ?? '').replace(',', '.')) || 0;

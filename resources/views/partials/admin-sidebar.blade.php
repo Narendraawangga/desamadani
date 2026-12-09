@@ -65,7 +65,7 @@
         </div>
 
         <!-- Logout Form -->
-        <form method="POST" action="/logout" onsubmit="return confirm('Apakah Anda yakin ingin keluar dari Portal Admin?');">
+        <form method="POST" action="/logout" onsubmit="return confirmAdminFormSubmit(event, this, { title: 'Keluar dari Portal Admin?', message: 'Sesi admin Anda akan diakhiri dan Anda akan kembali ke halaman login.', confirmText: 'Ya, Keluar', variant: 'danger', icon: 'bi-box-arrow-right' });">
             @csrf
             <button type="submit" class="btn btn-sm btn-link text-white-50 p-1 text-decoration-none hover:text-white" title="Keluar / Logout">
                 <i class="bi bi-box-arrow-right fs-5"></i>

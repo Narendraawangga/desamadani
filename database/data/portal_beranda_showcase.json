@@ -1,0 +1,62 @@
+[
+    {
+        "id": "showcase-1",
+        "watermark": "Kecamatan Wawo",
+        "title": "Desa Walasiho (Danau Biru)",
+        "badge": "",
+        "desc": "Danau alami air jernih biru toska, tebing karst megah, hutan lindung tropis, dan perkebunan kakao rakyat.",
+        "img": "/images/jadesta/danau_biru_walasiho.jpg",
+        "glow": "emerald",
+        "mask": "1"
+    },
+    {
+        "id": "showcase-2",
+        "watermark": "Ibukota Kabupaten",
+        "title": "Kelurahan Lasusua",
+        "badge": "Ibukota Kabupaten",
+        "desc": "Pusat perkantoran Pemkab, layanan RSUD Djafar Harun, perbankan, sentra kuliner olahan cokelat, dan perdagangan.",
+        "img": "/images/jadesta/kelurahan_lasusua.jpg",
+        "glow": "blue",
+        "mask": "2"
+    },
+    {
+        "id": "showcase-3",
+        "watermark": "Kecamatan Lasusua",
+        "title": "Desa Pitulua (Pantai Berova)",
+        "badge": "",
+        "desc": "Sentra Wisata Bahari Pantai Berova, BUMDes pengelola tiket & kios kuliner, perikanan tangkap, dan perkebunan kakao.",
+        "img": "/images/jadesta/pantai_berova_pitulua.webp",
+        "glow": "teal",
+        "mask": "3"
+    },
+    {
+        "id": "showcase-4",
+        "watermark": "Kecamatan Kodeoha",
+        "title": "Kelurahan Mala-Mala (Ayam Tiup-Tiup)",
+        "badge": "",
+        "desc": "Destinasi kuliner populer Ayam Bakar Tiup-Tiup (RM Rauk Bambu) di jalur lintas Trans-Sulawesi, sentra perkebunan kakao, dan pesisir Teluk Bone.",
+        "img": "/images/jadesta/ayam_tiup_kodeoha.jpg",
+        "glow": "amber",
+        "mask": "4"
+    },
+    {
+        "id": "showcase-5",
+        "watermark": "Kecamatan Porehu",
+        "title": "Desa Tinuna (Air Terjun Pelangi)",
+        "badge": "",
+        "desc": "Pesona Air Terjun Pelangi (Air Terjun Tinuna) bertingkat di tengah hutan tropis asri, ekowisata pegunungan, dan sentra cengkeh-kakao.",
+        "img": "/images/jadesta/air_terjun_pelangi_porehu.jpg",
+        "glow": "cyan",
+        "mask": "1"
+    },
+    {
+        "id": "showcase-1796794017-l5so",
+        "watermark": "Kecamatan Tinuna",
+        "title": "AYAM JAGOO DARI TIMUR",
+        "badge": "",
+        "desc": "Ini adalah ayam jago",
+        "img": "/images/showcase/ayam-jagoo-dari-timur-1796794017-2arm.jpg",
+        "glow": "teal",
+        "mask": "2"
+    }
+]

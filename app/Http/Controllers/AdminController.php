@@ -157,9 +157,10 @@ class AdminController extends Controller
         $podesPeriode = $periodSettings['active_period'];
         $availablePodesPeriods = $periodSettings['available_periods'];
 
-        // 6. Galeri Desa Cantik (/descan)
+        // 6. Galeri Desa Cantik (/descan) & Section Beranda (/portal)
         $descanGaleriList = self::getDescanGalleryItems();
         $descanGaleriImagePicker = self::getDescanGalleryPickerImages();
+        $portalShowcaseList = self::getPortalShowcaseItems();
 
         // 7. Ringkasan Tingkat Kelengkapan Data Input PODES
         $podesCompleteness = self::computePodesCompleteness();
@@ -179,6 +180,7 @@ class AdminController extends Controller
             'availablePodesPeriods',
             'descanGaleriList',
             'descanGaleriImagePicker',
+            'portalShowcaseList',
             'podesCompleteness'
         ));
     }
@@ -468,6 +470,98 @@ class AdminController extends Controller
             'success' => false,
             'message' => "Data untuk Desa {$desa} tidak ditemukan di tabel ini."
         ], 404);
+    }
+
+    /**
+     * Get editable executive summary fields (dusun, kk, penduduk, kepadatan, luas) for a village.
+     */
+    public function getPodesVillageSummary(Request $request): JsonResponse
+    {
+        $kecTarget = str_replace([' ', '-', '_'], '', strtoupper((string) $request->query('kecamatan', '')));
+        $desaTarget = preg_replace('/[\s\-_]+/', '', (string) preg_replace('/^(DESA|KELURAHAN)\s+/i', '', strtoupper((string) $request->query('desa', ''))));
+
+        $completeJsonPath = public_path('data/podes_kolut_complete_2025.json');
+        if (!file_exists($completeJsonPath)) {
+            return response()->json(['success' => false, 'message' => 'Dataset portal tidak ditemukan.'], 404);
+        }
+
+        $portal = json_decode((string) file_get_contents($completeJsonPath), true) ?: [];
+        foreach (($portal['desa'] ?? []) as $d) {
+            $dKec = str_replace([' ', '-', '_'], '', strtoupper((string) ($d['kecamatan'] ?? '')));
+            $dNama = preg_replace('/[\s\-_]+/', '', (string) preg_replace('/^(DESA|KELURAHAN)\s+/i', '', strtoupper((string) ($d['nama'] ?? ''))));
+            if ($dKec === $kecTarget && $dNama === $desaTarget) {
+                $dem = is_array($d['demografi'] ?? null) ? $d['demografi'] : [];
+                $ling = is_array($d['lingkungan'] ?? null) ? $d['lingkungan'] : [];
+                $pem = is_array($d['pemerintahan'] ?? null) ? $d['pemerintahan'] : [];
+
+                $kk = (int) ($dem['kk'] ?? (((int) ($ling['pln_kk'] ?? 0)) + ((int) ($ling['non_pln_kk'] ?? 0)) + ((int) ($ling['tanpa_listrik_kk'] ?? 0))));
+                $dusun = (int) ($dem['dusun'] ?? ($pem['kadus'] ?? 0));
+
+                return response()->json([
+                    'success' => true,
+                    'summary' => [
+                        'dusun' => $dusun,
+                        'kk' => $kk,
+                        'penduduk_total' => (int) ($dem['penduduk_total'] ?? 0),
+                        'kepadatan_km2' => (float) ($dem['kepadatan_km2'] ?? 0),
+                        'luas_km2' => (float) ($dem['luas_km2'] ?? 0),
+                    ],
+                ]);
+            }
+        }
+
+        return response()->json(['success' => false, 'message' => 'Desa tidak ditemukan.'], 404);
+    }
+
+    /**
+     * Save editable non-PODES fields (dusun & luas_km2) for a village.
+     */
+    public function savePodesVillageSummary(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'kecamatan' => 'required|string',
+            'desa' => 'required|string',
+            'dusun' => 'required|integer|min:0|max:999',
+            'luas_km2' => 'required|numeric|min:0|max:999999',
+        ]);
+
+        $kecTarget = str_replace([' ', '-', '_'], '', strtoupper($validated['kecamatan']));
+        $desaTarget = preg_replace('/[\s\-_]+/', '', (string) preg_replace('/^(DESA|KELURAHAN)\s+/i', '', strtoupper($validated['desa'])));
+
+        $completeJsonPath = public_path('data/podes_kolut_complete_2025.json');
+        $completeJsPath = public_path('data/podes_kolut_complete_2025.js');
+        if (!file_exists($completeJsonPath)) {
+            return response()->json(['success' => false, 'message' => 'Dataset portal tidak ditemukan.'], 404);
+        }
+
+        $portal = json_decode((string) file_get_contents($completeJsonPath), true) ?: [];
+        $updated = false;
+
+        foreach ($portal['desa'] as &$d) {
+            $dKec = str_replace([' ', '-', '_'], '', strtoupper((string) ($d['kecamatan'] ?? '')));
+            $dNama = preg_replace('/[\s\-_]+/', '', (string) preg_replace('/^(DESA|KELURAHAN)\s+/i', '', strtoupper((string) ($d['nama'] ?? ''))));
+            if ($dKec === $kecTarget && $dNama === $desaTarget) {
+                $d['demografi']['dusun'] = (int) $validated['dusun'];
+                $d['demografi']['luas_km2'] = round((float) $validated['luas_km2'], 2);
+                $d['pemerintahan']['kadus'] = (int) $validated['dusun'];
+                $updated = true;
+                break;
+            }
+        }
+        unset($d);
+
+        if (!$updated) {
+            return response()->json(['success' => false, 'message' => 'Desa tidak ditemukan di dataset portal.'], 404);
+        }
+
+        $encodedJson = json_encode($portal, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        file_put_contents($completeJsonPath, $encodedJson);
+        file_put_contents($completeJsPath, 'window.PODES_2025_DATABASE = ' . json_encode($portal, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . ';');
+
+        return response()->json([
+            'success' => true,
+            'message' => "Jumlah Dusun & Luas Wilayah untuk Desa {$validated['desa']} berhasil disimpan dan langsung tersinkron ke /portal/peta!",
+        ]);
     }
 
     /**
@@ -1003,8 +1097,8 @@ JS;
             'lng' => 'nullable|numeric|between:-180,180',
         ]);
 
-        $validated['ipd'] = (float) ($validated['ipd'] ?? 70);
-        $validated['status'] = $validated['status'] ?? 'Mandiri';
+        $hasIpd = $request->has('ipd') && $validated['ipd'] !== null;
+        $hasStatus = $request->has('status') && !empty($validated['status']);
 
         $authUser = Auth::user();
         if ($authUser && $authUser->isOperatorDesa() && $authUser->desa) {
@@ -1023,6 +1117,9 @@ JS;
 
         $kecFound = false;
         $desaFound = false;
+        $savedLat = (float) ($validated['lat'] ?? -3.5291);
+        $savedLng = (float) ($validated['lng'] ?? 120.9855);
+        $savedDesaSnapshot = null;
 
         foreach ($kecamatanList as &$kec) {
             if (strtoupper($kec['nama']) === $kecNamaTarget) {
@@ -1033,12 +1130,27 @@ JS;
 
                 foreach ($kec['desaList'] as &$d) {
                     if (strtoupper($d['nama']) === $desaNamaTarget) {
-                        $d['ipd'] = (float) $validated['ipd'];
-                        $d['status'] = $validated['status'];
-                        if (!empty($validated['komoditas'])) $d['komoditas'] = $validated['komoditas'];
-                        if (!empty($validated['faskes'])) $d['faskes'] = $validated['faskes'];
-                        if (!empty($validated['lat'])) $d['lat'] = (float) $validated['lat'];
-                        if (!empty($validated['lng'])) $d['lng'] = (float) $validated['lng'];
+                        if ($hasIpd) {
+                            $d['ipd'] = (float) $validated['ipd'];
+                        }
+                        if ($hasStatus) {
+                            $d['status'] = $validated['status'];
+                        }
+                        if (!empty($validated['komoditas'])) {
+                            $d['komoditas'] = $validated['komoditas'];
+                        }
+                        if (!empty($validated['faskes'])) {
+                            $d['faskes'] = $validated['faskes'];
+                        }
+                        if (!empty($validated['lat'])) {
+                            $d['lat'] = (float) $validated['lat'];
+                        }
+                        if (!empty($validated['lng'])) {
+                            $d['lng'] = (float) $validated['lng'];
+                        }
+                        $savedLat = (float) ($d['lat'] ?? $savedLat);
+                        $savedLng = (float) ($d['lng'] ?? $savedLng);
+                        $savedDesaSnapshot = $d;
                         $desaFound = true;
                         break;
                     }
@@ -1046,26 +1158,29 @@ JS;
 
                 // Jika desa baru
                 if (!$desaFound) {
+                    $savedLat = !empty($validated['lat']) ? (float) $validated['lat'] : (float) ($kec['lat'] ?? -3.5291);
+                    $savedLng = !empty($validated['lng']) ? (float) $validated['lng'] : (float) ($kec['lng'] ?? 120.9855);
                     $newDesa = [
                         'nama' => $validated['nama_desa'],
-                        'status' => $validated['status'],
+                        'status' => $hasStatus ? $validated['status'] : 'Berkembang',
                         'sektor' => 'pertanian',
-                        'lat' => !empty($validated['lat']) ? (float) $validated['lat'] : (float) ($kec['lat'] ?? -3.52),
-                        'lng' => !empty($validated['lng']) ? (float) $validated['lng'] : (float) ($kec['lng'] ?? 120.98),
+                        'lat' => $savedLat,
+                        'lng' => $savedLng,
                         'topografi' => 'Dataran Rendah',
-                        'penduduk' => 1500,
-                        'kk' => 400,
-                        'luas' => '12.0 km²',
-                        'ipd' => (float) $validated['ipd'],
-                        'potensi' => 'Potensi komoditas ' . ($validated['komoditas'] ?? 'Pertanian Rakyat'),
-                        'komoditas' => $validated['komoditas'] ?? 'Kakao, Cengkeh',
-                        'bumdes' => 'BUMDes Desa ' . $validated['nama_desa'],
-                        'faskes' => $validated['faskes'] ?? 'Poskesdes',
-                        'sekolah' => '1 SD Negeri',
-                        'sinyal' => 'Listrik PLN 24 Jam, 4G Baik',
+                        'penduduk' => 0,
+                        'kk' => 0,
+                        'luas' => '0 km²',
+                        'ipd' => $hasIpd ? (float) $validated['ipd'] : 0.0,
+                        'potensi' => !empty($validated['komoditas']) ? 'Potensi komoditas ' . $validated['komoditas'] : '-',
+                        'komoditas' => $validated['komoditas'] ?? '-',
+                        'bumdes' => '-',
+                        'faskes' => $validated['faskes'] ?? '-',
+                        'sekolah' => '-',
+                        'sinyal' => '-',
                     ];
                     $kec['desaList'][] = $newDesa;
                     $kec['desa_count'] = count($kec['desaList']);
+                    $savedDesaSnapshot = $newDesa;
                     $desaFound = true;
                 }
 
@@ -1082,20 +1197,114 @@ JS;
 
         file_put_contents($podesFile, json_encode($kecamatanList, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
 
+        // Sinkronkan desa baru/terbarui ke dataset Portal Desa Madani (/portal/peta)
+        $this->syncDesaMasterToPortal($validated['nama_desa'], $validated['nama_kec']);
+
         return response()->json([
             'success' => true,
-            'message' => "Data Potensi Desa {$validated['nama_desa']} (Kec. {$validated['nama_kec']}) berhasil disimpan!",
+            'message' => "Desa {$validated['nama_desa']} (Kec. {$validated['nama_kec']}) berhasil disimpan & disinkronkan ke Portal Desa Madani!",
             'desa' => [
                 'nama_desa' => $validated['nama_desa'],
                 'nama_kec' => $validated['nama_kec'],
-                'ipd' => (float) $validated['ipd'],
-                'status' => $validated['status'],
-                'komoditas' => $validated['komoditas'] ?? '-',
-                'faskes' => $validated['faskes'] ?? '-',
-                'lat' => (float) ($validated['lat'] ?? 0),
-                'lng' => (float) ($validated['lng'] ?? 0),
+                'ipd' => (float) ($savedDesaSnapshot['ipd'] ?? 0),
+                'status' => $savedDesaSnapshot['status'] ?? 'Berkembang',
+                'komoditas' => $savedDesaSnapshot['komoditas'] ?? '-',
+                'faskes' => $savedDesaSnapshot['faskes'] ?? '-',
+                'lat' => $savedLat,
+                'lng' => $savedLng,
             ]
         ]);
+    }
+
+    /**
+     * Sinkronkan penambahan/perubahan desa di podes_master.json ke dataset Portal Desa Madani.
+     */
+    protected function syncDesaMasterToPortal(string $namaDesa, string $namaKec): void
+    {
+        $completeJsonPath = public_path('data/podes_kolut_complete_2025.json');
+        $completeJsPath = public_path('data/podes_kolut_complete_2025.js');
+        if (!file_exists($completeJsonPath)) {
+            return;
+        }
+
+        $complete = json_decode(file_get_contents($completeJsonPath), true);
+        if (!is_array($complete)) {
+            return;
+        }
+
+        if (!isset($complete['desa']) || !is_array($complete['desa'])) {
+            $complete['desa'] = [];
+        }
+        if (!isset($complete['desaList']) || !is_array($complete['desaList'])) {
+            $complete['desaList'] = [];
+        }
+
+        $cleanTargetDesa = strtoupper(trim($namaDesa));
+        $cleanTargetKec = strtoupper(trim($namaKec));
+
+        $existsInDesa = false;
+        $maxId = 0;
+        foreach ($complete['desa'] as $dItem) {
+            $maxId = max($maxId, (int) ($dItem['id'] ?? 0));
+            if (
+                strtoupper(trim((string) ($dItem['nama'] ?? ''))) === $cleanTargetDesa &&
+                strtoupper(trim((string) ($dItem['kecamatan'] ?? ''))) === $cleanTargetKec
+            ) {
+                $existsInDesa = true;
+            }
+        }
+
+        $newId = $maxId + 1;
+        if (!$existsInDesa) {
+            $complete['desa'][] = [
+                'id' => $newId,
+                'nama' => $namaDesa,
+                'kecamatan' => $namaKec,
+                'status' => 'Desa',
+                'demografi' => ['penduduk_total' => 0, 'penduduk_l' => 0, 'penduduk_p' => 0],
+                'ekonomi' => ['imk' => 0],
+                'pendidikan' => ['total_sekolah' => 0],
+                'kesehatan' => ['total_faskes' => 0],
+                'lingkungan' => ['pln_kk' => 0],
+                'pemerintahan' => ['total_aparat' => 0, 'bumdes' => 0],
+            ];
+        }
+
+        $existsInDesaList = false;
+        foreach ($complete['desaList'] as $dlItem) {
+            if (
+                strtoupper(trim((string) ($dlItem['nama'] ?? ''))) === $cleanTargetDesa &&
+                strtoupper(trim((string) ($dlItem['kecamatan'] ?? ''))) === $cleanTargetKec
+            ) {
+                $existsInDesaList = true;
+                break;
+            }
+        }
+
+        if (!$existsInDesaList) {
+            $complete['desaList'][] = [
+                'id' => $newId,
+                'nama' => $namaDesa,
+                'status' => 'Desa',
+                'kecamatan' => $namaKec,
+                'topografi' => 'Dataran Rendah',
+                'penduduk' => 0,
+                'ekonomi' => ['ikm' => 0, 'pasarPerm' => 0, 'pasarSemi' => 0, 'bank' => 0, 'ksp' => 0, 'kur' => 'Tidak Ada'],
+                'lingkungan' => ['pln' => 0, 'nonPln' => 0, 'bukanListrik' => 0, 'bebasPencemaran' => '-', 'sampah' => '-', 'polaTanam' => '-'],
+                'sosial' => ['totalSaranaPendidikan' => 0, 'totalSaranaKesehatan' => 0],
+                'keuangan' => ['bumdes' => 0, 'tanahKas' => 0, 'perdes' => '-'],
+                'umum' => ['topografi' => 'Dataran Rendah', 'laut' => '-', 'hutan' => '-', 'komoditas' => '-'],
+                'pemerintah' => ['kades' => 0, 'sekdes' => 0, 'bpd' => 0, 'totalAparat' => 0],
+            ];
+        }
+
+        if (isset($complete['kabupaten']) && is_array($complete['kabupaten'])) {
+            $complete['kabupaten']['total_desa'] = count($complete['desa']);
+        }
+
+        $this->recalculateCompleteAggregates($complete);
+        file_put_contents($completeJsonPath, json_encode($complete, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        $this->compileCompleteJs($complete, $completeJsPath);
     }
 
     /**
@@ -6515,6 +6724,291 @@ JS;
             'items' => $defaults,
             'total' => count($defaults),
             'message' => 'Galeri Desa Cantik dikembalikan ke 8 dokumentasi bawaan BPS.',
+        ]);
+    }
+
+    /**
+     * Built-in default items for the Beranda (/portal) zig-zag showcase section.
+     *
+     * @return array<int, array<string, string>>
+     */
+    public static function getPortalShowcaseDefaults(): array
+    {
+        return [
+            [
+                'id' => 'showcase-1',
+                'watermark' => 'Kecamatan Wawo',
+                'title' => 'Desa Walasiho (Danau Biru)',
+                'badge' => '',
+                'desc' => 'Danau alami air jernih biru toska, tebing karst megah, hutan lindung tropis, dan perkebunan kakao rakyat.',
+                'img' => '/images/jadesta/danau_biru_walasiho.jpg',
+                'glow' => 'emerald',
+                'mask' => '1',
+            ],
+            [
+                'id' => 'showcase-2',
+                'watermark' => 'Ibukota Kabupaten',
+                'title' => 'Kelurahan Lasusua',
+                'badge' => 'Ibukota Kabupaten',
+                'desc' => 'Pusat perkantoran Pemkab, layanan RSUD Djafar Harun, perbankan, sentra kuliner olahan cokelat, dan perdagangan.',
+                'img' => '/images/jadesta/kelurahan_lasusua.jpg',
+                'glow' => 'blue',
+                'mask' => '2',
+            ],
+            [
+                'id' => 'showcase-3',
+                'watermark' => 'Kecamatan Lasusua',
+                'title' => 'Desa Pitulua (Pantai Berova)',
+                'badge' => '',
+                'desc' => 'Sentra Wisata Bahari Pantai Berova, BUMDes pengelola tiket & kios kuliner, perikanan tangkap, dan perkebunan kakao.',
+                'img' => '/images/jadesta/pantai_berova_pitulua.webp',
+                'glow' => 'teal',
+                'mask' => '3',
+            ],
+            [
+                'id' => 'showcase-4',
+                'watermark' => 'Kecamatan Kodeoha',
+                'title' => 'Kelurahan Mala-Mala (Ayam Tiup-Tiup)',
+                'badge' => '',
+                'desc' => 'Destinasi kuliner populer Ayam Bakar Tiup-Tiup (RM Rauk Bambu) di jalur lintas Trans-Sulawesi, sentra perkebunan kakao, dan pesisir Teluk Bone.',
+                'img' => '/images/jadesta/ayam_tiup_kodeoha.jpg',
+                'glow' => 'amber',
+                'mask' => '4',
+            ],
+            [
+                'id' => 'showcase-5',
+                'watermark' => 'Kecamatan Porehu',
+                'title' => 'Desa Tinuna (Air Terjun Pelangi)',
+                'badge' => '',
+                'desc' => 'Pesona Air Terjun Pelangi (Air Terjun Tinuna) bertingkat di tengah hutan tropis asri, ekowisata pegunungan, dan sentra cengkeh-kakao.',
+                'img' => '/images/jadesta/air_terjun_pelangi_porehu.jpg',
+                'glow' => 'cyan',
+                'mask' => '1',
+            ],
+        ];
+    }
+
+    /**
+     * Load Beranda (/portal) showcase items from JSON storage or built-in defaults.
+     *
+     * @return array<int, array<string, string>>
+     */
+    public static function getPortalShowcaseItems(): array
+    {
+        $file = database_path('data/portal_beranda_showcase.json');
+        if (file_exists($file)) {
+            $decoded = json_decode(file_get_contents($file), true);
+            if (is_array($decoded)) {
+                return array_values($decoded);
+            }
+        }
+
+        return self::getPortalShowcaseDefaults();
+    }
+
+    /**
+     * Create or update a Beranda (/portal) showcase section item (Admin only).
+     */
+    public function savePortalShowcase(Request $request): JsonResponse
+    {
+        $authUser = Auth::user();
+        if ($authUser === null || $authUser->isOperatorDesa()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya Administrator yang diizinkan mengatur section Beranda.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'id' => 'nullable|string|max:60',
+            'title' => 'required|string|max:160',
+            'watermark' => 'nullable|string|max:100',
+            'badge' => 'nullable|string|max:80',
+            'desc' => 'required|string|max:600',
+            'glow' => ['nullable', 'string', Rule::in(['emerald', 'blue', 'teal', 'amber', 'cyan'])],
+            'img' => 'nullable|string|max:500',
+            'img_file' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+        ], [
+            'title.required' => 'Judul section wajib diisi.',
+            'desc.required' => 'Deskripsi section wajib diisi.',
+            'img_file.image' => 'Berkas yang diunggah harus berupa gambar.',
+            'img_file.mimes' => 'Format gambar harus JPG, JPEG, PNG, atau WEBP.',
+            'img_file.max' => 'Ukuran gambar maksimal 4 MB.',
+        ]);
+
+        $title = trim($validated['title']);
+        $watermark = trim((string) ($validated['watermark'] ?? ''));
+        $badge = trim((string) ($validated['badge'] ?? ''));
+        $desc = trim($validated['desc']);
+        $glow = trim((string) ($validated['glow'] ?? 'emerald')) ?: 'emerald';
+
+        $imgInput = trim((string) ($validated['img'] ?? ''));
+        if ($imgInput !== '' && !preg_match('#^(https?://|/)#i', $imgInput)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'URL atau path gambar harus diawali "/" atau "https://".',
+            ], 422);
+        }
+
+        $items = self::getPortalShowcaseItems();
+        $targetId = trim((string) ($validated['id'] ?? ''));
+        $isEdit = $targetId !== '';
+        $editIndex = null;
+
+        if ($isEdit) {
+            foreach ($items as $idx => $entry) {
+                if ((string) ($entry['id'] ?? '') === $targetId) {
+                    $editIndex = $idx;
+                    break;
+                }
+            }
+            if ($editIndex === null) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Item section dengan ID {$targetId} tidak ditemukan.",
+                ], 404);
+            }
+        }
+
+        $uploadedImgUrl = null;
+        if ($request->hasFile('img_file')) {
+            $file = $request->file('img_file');
+            $targetDir = public_path('images/showcase');
+            if (!is_dir($targetDir)) {
+                mkdir($targetDir, 0755, true);
+            }
+            $slug = Str::slug($title) ?: 'showcase';
+            $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
+            $filename = $slug . '-' . time() . '-' . Str::lower(Str::random(4)) . '.' . $ext;
+            $file->move($targetDir, $filename);
+            $uploadedImgUrl = '/images/showcase/' . $filename;
+        }
+
+        if ($isEdit) {
+            $existingImg = (string) ($items[$editIndex]['img'] ?? '');
+            $finalImg = $uploadedImgUrl ?? ($imgInput !== '' ? $imgInput : $existingImg);
+            if ($finalImg === '') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Foto atau URL gambar wajib diisi.',
+                ], 422);
+            }
+
+            $savedItem = [
+                'id' => $targetId,
+                'watermark' => $watermark,
+                'title' => $title,
+                'badge' => $badge,
+                'desc' => $desc,
+                'img' => $finalImg,
+                'glow' => $glow,
+                'mask' => (string) ($items[$editIndex]['mask'] ?? (($editIndex % 4) + 1)),
+            ];
+            $items[$editIndex] = $savedItem;
+        } else {
+            $finalImg = $uploadedImgUrl ?? $imgInput;
+            if ($finalImg === '') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Silakan unggah foto atau isi URL gambar terlebih dahulu.',
+                ], 422);
+            }
+
+            $newId = 'showcase-' . time() . '-' . Str::lower(Str::random(4));
+            $savedItem = [
+                'id' => $newId,
+                'watermark' => $watermark,
+                'title' => $title,
+                'badge' => $badge,
+                'desc' => $desc,
+                'img' => $finalImg,
+                'glow' => $glow,
+                'mask' => (string) ((count($items) % 4) + 1),
+            ];
+            $items[] = $savedItem;
+        }
+
+        $storageFile = database_path('data/portal_beranda_showcase.json');
+        file_put_contents($storageFile, json_encode(array_values($items), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+
+        return response()->json([
+            'success' => true,
+            'item' => $savedItem,
+            'items' => array_values($items),
+            'total' => count($items),
+            'message' => $isEdit
+                ? "Section \"{$title}\" berhasil diperbarui & langsung tampil di Beranda (/portal)."
+                : "Section baru \"{$title}\" berhasil ditambahkan ke Beranda (/portal).",
+        ]);
+    }
+
+    /**
+     * Delete a Beranda (/portal) showcase section item (Admin only).
+     */
+    public function deletePortalShowcase(string $id): JsonResponse
+    {
+        $authUser = Auth::user();
+        if ($authUser === null || $authUser->isOperatorDesa()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya Administrator yang diizinkan menghapus section Beranda.',
+            ], 403);
+        }
+
+        $items = self::getPortalShowcaseItems();
+        $filtered = [];
+        $deletedTitle = null;
+        foreach ($items as $entry) {
+            if ((string) ($entry['id'] ?? '') === $id) {
+                $deletedTitle = (string) ($entry['title'] ?? $id);
+                continue;
+            }
+            $filtered[] = $entry;
+        }
+
+        if ($deletedTitle === null) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Item section tidak ditemukan.',
+            ], 404);
+        }
+
+        $storageFile = database_path('data/portal_beranda_showcase.json');
+        file_put_contents($storageFile, json_encode(array_values($filtered), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+
+        return response()->json([
+            'success' => true,
+            'items' => array_values($filtered),
+            'total' => count($filtered),
+            'message' => "Section \"{$deletedTitle}\" berhasil dihapus dari Beranda (/portal).",
+        ]);
+    }
+
+    /**
+     * Reset Beranda (/portal) showcase section items to built-in defaults (Admin only).
+     */
+    public function resetPortalShowcase(): JsonResponse
+    {
+        $authUser = Auth::user();
+        if ($authUser === null || $authUser->isOperatorDesa()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya Administrator yang diizinkan mereset section Beranda.',
+            ], 403);
+        }
+
+        $storageFile = database_path('data/portal_beranda_showcase.json');
+        if (file_exists($storageFile)) {
+            @unlink($storageFile);
+        }
+
+        $defaults = self::getPortalShowcaseDefaults();
+
+        return response()->json([
+            'success' => true,
+            'items' => $defaults,
+            'total' => count($defaults),
+            'message' => 'Section Beranda (/portal) dikembalikan ke 5 item bawaan.',
         ]);
     }
 

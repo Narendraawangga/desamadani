@@ -22,6 +22,8 @@ Route::middleware('auth')->group(function () {
     // PODES API Routes
     Route::get('/admin/podes/table-data', [AdminController::class, 'getPodesTableData'])->name('admin.podes.table-data');
     Route::post('/admin/podes/save', [AdminController::class, 'savePodesData'])->name('admin.podes.save');
+    Route::get('/admin/podes/summary', [AdminController::class, 'getPodesVillageSummary'])->name('admin.podes.summary');
+    Route::post('/admin/podes/save-summary', [AdminController::class, 'savePodesVillageSummary'])->name('admin.podes.save-summary');
     Route::post('/admin/podes/sync', [AdminController::class, 'syncPodesFiles'])->name('admin.podes.sync');
     Route::get('/admin/podes/template', [AdminController::class, 'downloadPodesTemplate'])->name('admin.podes.template');
     Route::get('/admin/podes/templates', [AdminController::class, 'listPodesTemplates'])->name('admin.podes.templates');
@@ -45,6 +47,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/descan-galeri/save', [AdminController::class, 'saveDescanGaleri'])->name('admin.descan-galeri.save');
     Route::delete('/admin/descan-galeri/{id}', [AdminController::class, 'deleteDescanGaleri'])->name('admin.descan-galeri.delete');
     Route::post('/admin/descan-galeri/reset', [AdminController::class, 'resetDescanGaleri'])->name('admin.descan-galeri.reset');
+    Route::post('/admin/portal-showcase/save', [AdminController::class, 'savePortalShowcase'])->name('admin.portal-showcase.save');
+    Route::delete('/admin/portal-showcase/{id}', [AdminController::class, 'deletePortalShowcase'])->name('admin.portal-showcase.delete');
+    Route::post('/admin/portal-showcase/reset', [AdminController::class, 'resetPortalShowcase'])->name('admin.portal-showcase.reset');
 });
 
 // Halaman Utama: Langsung masuk ke Web Utama (Portal ditiadakan dan masuk ke Beranda)

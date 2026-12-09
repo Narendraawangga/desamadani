@@ -985,17 +985,34 @@
             </div>
 
             <!-- =================================================================
-                 TAB 2: WORKSPACE INPUT & VALIDASI PODES (12 KLASTER - MODERN MOCKUP)
+                 TAB 2: WORKSPACE INPUT & VALIDASI PODES (DESA MADANI - 3 LANGKAH RAPI)
                  ================================================================= -->
             <div id="tabContentPodes" style="display: none;">
 
-                <!-- Filter Wilayah & Kontrol Aksi PODES (Tepat di Atas Section 12 Klaster PODES) -->
-                <div class="bento-card p-3.5 px-4 mb-3" id="podesControlsSection">
-                    <div class="row g-2.5 align-items-end" id="navbarPodesControls">
+                <!-- LANGKAH 1: PILIH WILAYAH, PERIODE & AKSI DATA MADANI -->
+                <div class="bento-card p-4 mb-3" id="podesControlsSection">
+                    <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3 pb-3 mb-3 border-bottom">
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-0.5 fw-bold" style="font-size: 10px;">LANGKAH 1</span>
+                                <h6 class="fw-bold mb-0 text-dark">Pilih Wilayah &amp; Periode Data Madani</h6>
+                            </div>
+                            <small class="text-muted">Pilih kecamatan, desa, dan tahun basis data PODES sebelum mengisi atau mengubah tabel survei.</small>
+                        </div>
+
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <button type="button" onclick="openNewDesaModal()" class="btn btn-sm btn-emerald rounded-3 px-3 py-1.5 d-inline-flex align-items-center gap-1.5 shadow-2xs fw-bold text-nowrap" style="font-size: 12px;" title="Input Desa Baru">
+                                <i class="bi bi-plus-lg"></i>
+                                <span>Tambah Desa</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 align-items-end" id="navbarPodesControls">
                         @if($admin->isOperatorDesa())
-                            <div class="col-12 col-md-6 col-xl-5">
+                            <div class="col-12 col-md-8">
                                 <label class="form-label text-muted fw-bold text-uppercase mb-1 d-block" style="font-size: 10.5px; letter-spacing: 0.04em;">Wilayah Tugas</label>
-                                <div class="d-flex align-items-center gap-2 px-3 py-1.5 rounded-3 bg-primary-subtle text-primary border border-primary-subtle fw-bold" style="font-size: 12px;">
+                                <div class="d-flex align-items-center gap-2 px-3 py-2 rounded-3 bg-primary-subtle text-primary border border-primary-subtle fw-bold" style="font-size: 12.5px;">
                                     <i class="bi bi-lock-fill"></i>
                                     <span class="text-truncate">Desa {{ $admin->desa }} (Kec. {{ $admin->kecamatan }})</span>
                                 </div>
@@ -1003,10 +1020,9 @@
                                 <select id="podesSelectDesa" class="d-none"><option value="{{ strtoupper($admin->desa) }}">{{ $admin->desa }}</option></select>
                             </div>
                         @else
-                            <!-- Kec Selector -->
-                            <div class="col-12 col-sm-6 col-md-3 col-xl-2">
+                            <div class="col-12 col-md-4">
                                 <label for="podesSelectKec" class="form-label text-muted fw-bold text-uppercase mb-1 d-block" style="font-size: 10.5px; letter-spacing: 0.04em;">Kecamatan</label>
-                                <select id="podesSelectKec" onchange="onPodesKecChange()" class="form-select form-select-sm rounded-3 border-secondary-subtle fw-bold text-dark py-1.5 px-2.5 shadow-2xs w-100" style="font-size: 12.5px; cursor: pointer; background-color: #ffffff;">
+                                <select id="podesSelectKec" onchange="onPodesKecChange()" class="form-select form-select-sm rounded-3 border-secondary-subtle fw-bold text-dark py-2 px-3 shadow-2xs w-100" style="font-size: 12.5px; cursor: pointer; background-color: #ffffff;">
                                     @foreach($kecamatanList as $k)
                                         <option value="{{ strtoupper($k['nama']) }}" {{ strtoupper($k['nama']) == 'LASUSUA' ? 'selected' : '' }}>
                                             {{ $k['nama'] }}
@@ -1015,27 +1031,25 @@
                                 </select>
                             </div>
 
-                            <!-- Desa Selector + Prev/Next -->
-                            <div class="col-12 col-sm-6 col-md-5 col-xl-3">
+                            <div class="col-12 col-md-4">
                                 <label for="podesSelectDesa" class="form-label text-muted fw-bold text-uppercase mb-1 d-block" style="font-size: 10.5px; letter-spacing: 0.04em;">Desa / Kelurahan</label>
                                 <div class="d-flex align-items-center gap-1.5">
-                                    <select id="podesSelectDesa" onchange="onPodesDesaChange()" class="form-select form-select-sm rounded-3 border-secondary-subtle fw-bold text-dark py-1.5 px-2.5 shadow-2xs flex-grow-1" style="font-size: 12.5px; cursor: pointer; background-color: #ffffff;">
+                                    <select id="podesSelectDesa" onchange="onPodesDesaChange()" class="form-select form-select-sm rounded-3 border-secondary-subtle fw-bold text-dark py-2 px-3 shadow-2xs flex-grow-1" style="font-size: 12.5px; cursor: pointer; background-color: #ffffff;">
                                         <!-- Populated via JS -->
                                     </select>
-                                    <button type="button" onclick="navigatePodesDesa(-1)" class="btn btn-sm btn-light border rounded-3 px-2 py-1.5 text-secondary hover:text-dark shadow-2xs flex-shrink-0" title="Desa Sebelumnya" style="line-height: 1.1;">
+                                    <button type="button" onclick="navigatePodesDesa(-1)" class="btn btn-sm btn-light border rounded-3 px-2.5 py-2 text-secondary hover:text-dark shadow-2xs flex-shrink-0" title="Desa Sebelumnya" style="line-height: 1.1;">
                                         <i class="bi bi-chevron-left" style="font-size: 11px;"></i>
                                     </button>
-                                    <button type="button" onclick="navigatePodesDesa(1)" class="btn btn-sm btn-light border rounded-3 px-2 py-1.5 text-secondary hover:text-dark shadow-2xs flex-shrink-0" title="Desa Berikutnya" style="line-height: 1.1;">
+                                    <button type="button" onclick="navigatePodesDesa(1)" class="btn btn-sm btn-light border rounded-3 px-2.5 py-2 text-secondary hover:text-dark shadow-2xs flex-shrink-0" title="Desa Berikutnya" style="line-height: 1.1;">
                                         <i class="bi bi-chevron-right" style="font-size: 11px;"></i>
                                     </button>
                                 </div>
                             </div>
                         @endif
 
-                        <!-- Dropdown Pilih Tahun / Periode PODES -->
-                        <div class="col-12 col-sm-6 col-md-4 col-xl-3">
+                        <div class="col-12 col-md-4">
                             <label for="podesSelectPeriode" class="form-label text-muted fw-bold text-uppercase mb-1 d-block" style="font-size: 10.5px; letter-spacing: 0.04em;">Tahun / Periode PODES</label>
-                            <select id="podesSelectPeriode" onchange="onPodesPeriodChange(this)" aria-label="Pilih Tahun Periode PODES" title="Pilih Tahun / Periode PODES" class="form-select form-select-sm rounded-3 fw-bold font-mono shadow-2xs py-1.5 px-2.5 w-100" style="background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-size: 12px; cursor: pointer;">
+                            <select id="podesSelectPeriode" onchange="onPodesPeriodChange(this)" aria-label="Pilih Tahun Periode PODES" title="Pilih Tahun / Periode PODES" class="form-select form-select-sm rounded-3 fw-bold font-mono shadow-2xs py-2 px-3 w-100" style="background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-size: 12.5px; cursor: pointer;">
                                 @foreach(($availablePodesPeriods ?? ['PODES 2024-2025', 'PODES 2025-2026', 'PODES 2026', 'PODES 2026-2027']) as $periodOpt)
                                     <option value="{{ $periodOpt }}" {{ ($podesPeriode ?? 'PODES 2024-2025') === $periodOpt ? 'selected' : '' }}>
                                         {{ $periodOpt }}
@@ -1044,111 +1058,81 @@
                                 <option value="__CUSTOM__">+ Tahun Lain...</option>
                             </select>
                         </div>
+                    </div>
+                </div>
 
-                        <!-- Aksi Input Data -->
-                        <div class="col-12 col-sm-6 col-md-12 col-xl-4">
-                            <div class="d-flex flex-wrap align-items-center justify-content-xl-end gap-2">
-                                <button type="button" onclick="openUploadExcelModal()" id="btnOpenUploadExcel" class="btn btn-sm btn-white border border-success-subtle rounded-3 px-3 py-1.5 shadow-2xs text-success fw-bold hover:bg-light d-inline-flex align-items-center gap-1.5 text-nowrap" style="font-size: 12px; background: #ffffff;" title="Unggah & masukkan file Excel (.xlsx/.xls) PODES baru">
-                                    <i class="bi bi-file-earmark-arrow-up"></i>
-                                    <span>Masukkan File Excel</span>
-                                </button>
-                                <button type="button" onclick="openNewDesaModal()" class="btn btn-sm btn-emerald rounded-3 px-3 py-1.5 d-inline-flex align-items-center gap-1.5 shadow-2xs fw-bold text-nowrap" style="font-size: 12px;" title="Input Desa Baru">
-                                    <i class="bi bi-plus-lg"></i>
-                                    <span>Input Desa Baru</span>
-                                </button>
+                <!-- EDITOR DATA NON-PODES (DUSUN & LUAS WILAYAH) -->
+                <div class="bento-card p-4 mb-3">
+                    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-0.5">
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2.5 py-0.5 fw-bold" style="font-size: 10px;">DATA WILAYAH NON-PODES</span>
+                                <h6 class="fw-bold mb-0 text-dark" style="font-size: 13.5px;">Ubah Jumlah Dusun &amp; Luas Wilayah</h6>
                             </div>
+                            <small class="text-muted">Jumlah Keluarga, Penduduk, dan Kepadatan otomatis mengikuti inputan tabel PODES di bawah.</small>
+                        </div>
+                        <button type="button" onclick="savePodesSummaryFields()" id="btnSavePodesSummary" class="btn btn-sm btn-emerald rounded-pill px-3.5 py-1.5 fw-bold shadow-2xs flex-shrink-0" style="font-size: 12px;">
+                            <i class="bi bi-check2-circle me-1"></i>Simpan Dusun &amp; Luas
+                        </button>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-12 col-sm-6">
+                            <label for="sumInputDusun" class="form-label text-muted fw-bold text-uppercase mb-1 d-block" style="font-size: 10.5px;">Jumlah Dusun</label>
+                            <input type="number" min="0" id="sumInputDusun" class="form-control form-control-sm rounded-3 fw-bold font-mono-num py-2 px-3" value="0">
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label for="sumInputLuas" class="form-label text-muted fw-bold text-uppercase mb-1 d-block" style="font-size: 10.5px;">Luas Wilayah (km²)</label>
+                            <input type="number" min="0" step="0.01" id="sumInputLuas" class="form-control form-control-sm rounded-3 fw-bold font-mono-num py-2 px-3" value="0">
                         </div>
                     </div>
                 </div>
 
-                <!-- 1. Top Card: 12 KLASTER PODES (6x2 Grid - Exact like Screenshot) -->
-                <div class="bento-card p-4 mb-4">
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <span class="fw-bold text-dark text-uppercase font-mono" style="font-size: 11.5px; letter-spacing: 0.05em;">
-                            12 KLASTER PODES <span class="text-muted fw-normal">· 63+ tabel</span>
-                        </span>
-                        <span class="text-secondary small fw-semibold" style="font-size: 11.5px;" id="klasterFilledStatusSummary">
+                <!-- LANGKAH 2: PILIH KLASTER PODES (6x2 Grid) -->
+                <div class="bento-card p-4 mb-3">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-0.5 fw-bold" style="font-size: 10px;">LANGKAH 2</span>
+                            <span class="fw-bold text-dark" style="font-size: 13.5px;">
+                                Pilih Klaster PODES <span class="text-muted fw-normal small">&middot; 12 Modul</span>
+                            </span>
+                        </div>
+                        <span class="badge bg-light text-secondary border rounded-pill px-3 py-1 fw-semibold" style="font-size: 11px;" id="klasterFilledStatusSummary">
                             Terisi 4 dari 12 klaster
                         </span>
                     </div>
 
-                    <!-- 6x2 Grid Container -->
                     <div class="klaster-grid-container" id="klasterGridContainer">
                         <!-- Populated dynamically via JS -->
                     </div>
                 </div>
 
-                <!-- 3. Lower Section: Work Area Full Width -->
-                <div class="row g-4 align-items-start">
-                    
-                    <!-- Main Form Work Area (Full Width) -->
-                    <div class="col-12">
-                        <div class="bento-card p-4 p-md-4">
-                            
-                            <!-- Header Row: [Tabel 1.1] Keterangan Umum Desa + Mode Formulir -->
-                            <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 mb-3.5 pb-3 border-bottom">
-                                <div class="d-flex align-items-center gap-2.5 overflow-hidden">
-                                    <span class="badge text-white px-2 py-1 fw-bold font-mono-num rounded-2 shadow-2xs" style="background: #059669; font-size: 11px;" id="currentTableBadge">Tabel 1.1</span>
-                                    <span class="text-dark fw-bold" style="font-size: 17px;" id="currentModuleBreadcrumb">Keterangan Umum Desa</span>
-                                </div>
+                <!-- LANGKAH 3: PILIH SUB-TABEL & FORMULIR INPUT DATA -->
+                <div class="bento-card p-4">
+                    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 mb-3 pb-3 border-bottom">
+                        <div class="d-flex align-items-center gap-2.5 overflow-hidden">
+                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-0.5 fw-bold flex-shrink-0" style="font-size: 10px;">LANGKAH 3</span>
+                            <span class="badge text-white px-2.5 py-1 fw-bold font-mono-num rounded-2 shadow-2xs flex-shrink-0" style="background: #059669; font-size: 11px;" id="currentTableBadge">Tabel 1.1</span>
+                            <span class="text-dark fw-bold text-truncate" style="font-size: 16px;" id="currentModuleBreadcrumb">Keterangan Umum Desa</span>
+                        </div>
+                    </div>
 
-                                <!-- Aksi Template Tiap File & Mode Input Aktif (Formulir) -->
-                                <div class="d-flex flex-wrap align-items-center gap-2">
-                                    <div class="dropdown">
-                                        <button type="button" id="btnDropdownTemplatePodes" class="btn btn-sm btn-white border border-success-subtle rounded-pill px-3 py-1 fw-bold text-success d-inline-flex align-items-center gap-1.5 shadow-2xs dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" style="font-size: 12px; background: #ffffff;" title="Unduh Template Excel (.xlsx) untuk masing-masing file/klaster PODES">
-                                            <i class="bi bi-file-earmark-arrow-down"></i>
-                                            <span>Template Tiap File (.xlsx)</span>
-                                        </button>
-                                        <div class="dropdown-menu dropdown-menu-end shadow-lg border rounded-3 p-2" aria-labelledby="btnDropdownTemplatePodes" style="min-width: 310px; max-height: 360px; overflow-y: auto;">
-                                            @if(!$admin->isOperatorDesa() && !$admin->isAdminBps())
-                                                <button type="button" id="btnOpenManageTemplatesModal" onclick="openManagePodesTemplatesModal()" class="dropdown-item rounded-2 py-2 px-2.5 fw-bold text-primary bg-primary-subtle d-flex align-items-center justify-content-between gap-2 mb-1.5" style="font-size: 12px;">
-                                                    <span><i class="bi bi-cloud-arrow-up me-1.5"></i>Upload / Kelola Template Tiap File</span>
-                                                    <span class="badge bg-white text-primary border border-primary-subtle" style="font-size: 10px;">Admin</span>
-                                                </button>
-                                            @endif
-                                            <button type="button" onclick="downloadPodesTemplate(currentModule)" class="dropdown-item rounded-2 py-2 px-2.5 fw-bold text-success bg-success-subtle d-flex align-items-center justify-content-between gap-2 mb-1.5" style="font-size: 12px;">
-                                                <span><i class="bi bi-download me-1.5"></i>Unduh Template Klaster Aktif</span>
-                                                <span class="badge bg-white text-success border border-success-subtle" id="activeTemplateKlasterBadge">Aktif</span>
-                                            </button>
-                                            <div class="px-2 py-1 text-uppercase text-muted fw-bold" style="font-size: 10px; letter-spacing: 0.04em;">Semua Template File PODES (12 Klaster)</div>
-                                            @foreach($podesCatalog as $catItem)
-                                                @php $fileName = $catItem['file'] ?? ''; @endphp
-                                                <a href="{{ route('admin.podes.template', ['module' => $fileName]) }}" class="dropdown-item rounded-2 py-1.5 px-2.5 d-flex align-items-center justify-content-between gap-2" style="font-size: 11.5px;">
-                                                    <span class="text-truncate fw-semibold text-dark" title="{{ $fileName }}">
-                                                        <i class="bi bi-file-earmark-excel text-success me-1.5"></i>{{ $fileName }}
-                                                    </span>
-                                                    <span class="badge bg-light text-secondary border font-mono-num flex-shrink-0" style="font-size: 10px;">
-                                                        {{ count($catItem['tables'] ?? []) }} tabel
-                                                    </span>
-                                                </a>
-                                            @endforeach
-                                        </div>
-                                    </div>
-                                    <div class="mode-segmented-control" role="group">
-                                        <button type="button" onclick="switchWorkAreaMode('form')" id="modeBtnForm" class="mode-seg-btn active">
-                                            <span>Formulir</span>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
+                    <!-- Sub-Table Dropdown Selector -->
+                    <div class="p-3 rounded-3 bg-light border mb-3.5" id="subTableDropdownSection">
+                        <label class="form-label text-muted fw-bold text-uppercase mb-1.5 d-block" style="font-size: 10.5px; letter-spacing: 0.04em;" id="subTableDropdownLabel">
+                            Pilih Sub-Tabel (1 dari 5)
+                        </label>
+                        <select id="subTableSelectDropdown" onchange="onSubTableDropdownChange(this.value)" class="form-select rounded-3 border-secondary-subtle fw-semibold text-dark py-2 px-3 shadow-2xs" style="font-size: 13px; cursor: pointer; background-color: #ffffff;">
+                            <!-- Populated via JS -->
+                        </select>
+                    </div>
 
-                            <!-- Sub-Table Dropdown Selector -->
-                            <div class="mb-3.5" id="subTableDropdownSection">
-                                <label class="form-label text-muted fw-semibold mb-1" style="font-size: 11px;" id="subTableDropdownLabel">
-                                    Pilih sub-tabel (1 dari 5)
-                                </label>
-                                <select id="subTableSelectDropdown" onchange="onSubTableDropdownChange(this.value)" class="form-select rounded-3 border-secondary-subtle fw-semibold text-dark py-2 px-3 shadow-2xs" style="font-size: 13px; cursor: pointer; background-color: #ffffff;">
-                                    <!-- Populated via JS -->
-                                </select>
-                            </div>
+                    <!-- Active Sub-Table Title -->
+                    <h6 class="fw-bold text-dark mb-3 lh-base" style="font-size: 14px;" id="currentTableTitle">
+                        Status Pemerintahan di Kabupaten Kolaka Utara, 2025
+                    </h6>
 
-                            <!-- Active Sub-Table Title -->
-                            <h6 class="fw-bold text-dark mb-3.5 lh-base" style="font-size: 14px;" id="currentTableTitle">
-                                Status Pemerintahan di Kabupaten Kolaka Utara, 2025
-                            </h6>
-
-                            <!-- PANEL 1: FORMULIR DESA (FOCUS MODE) -->
-                            <div id="panelWorkForm">
+                    <!-- PANEL FORMULIR DESA (FOCUS MODE) -->
+                    <div id="panelWorkForm">
                                 <div id="formLoadingSpinner" class="text-center py-5 text-muted" style="display: none;">
                                     <div class="spinner-border spinner-border-sm text-success mb-2" role="status"></div>
                                     <div class="small fw-semibold">Memuat variabel desa...</div>
@@ -1176,17 +1160,14 @@
                                             </button>
                                         </div>
                                     </div>
-                                </form>
-                            </div>
-
-                        </div>
-                    </div>
-
+                    </form>
                 </div>
 
             </div>
 
-            <!-- =================================================================
+        </div>
+
+        <!-- =================================================================
                  TAB 3: MASTER DATA DESA (133 DESA)
                  ================================================================= -->
             @php
@@ -2075,6 +2056,217 @@
                      TAB 3D: MANAJEMEN GALERI FOTO DESA CANTIK (/descan)
                      ================================================================= -->
                 <div id="tabContentGaleri" style="display: none;">
+                    <!-- SUB-TAB SWITCHER: SECTION BERANDA (/portal) vs GALERI (/descan) -->
+                    <div class="bento-card p-2.5 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <button type="button" id="btnSubTabShowcase" onclick="switchLayoutSubTab('showcase')" class="btn btn-sm btn-emerald rounded-pill px-3.5 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5" style="font-size: 12px;">
+                                <i class="bi bi-layout-text-window-reverse"></i>
+                                <span>Section Beranda (/portal)</span>
+                                <span class="badge bg-white text-success rounded-pill font-mono-num" id="subTabShowcaseBadge" style="font-size: 10px;">{{ count($portalShowcaseList ?? []) }}</span>
+                            </button>
+                            <button type="button" id="btnSubTabGaleri" onclick="switchLayoutSubTab('galeri')" class="btn btn-sm btn-light border rounded-pill px-3.5 py-1.5 fw-semibold text-secondary d-inline-flex align-items-center gap-1.5" style="font-size: 12px;">
+                                <i class="bi bi-images"></i>
+                                <span>Galeri Desa Cantik (/descan)</span>
+                                <span class="badge bg-secondary-subtle text-secondary rounded-pill font-mono-num" id="subTabGaleriBadge" style="font-size: 10px;">{{ count($descanGaleriList ?? []) }}</span>
+                            </button>
+                        </div>
+                        <small class="text-muted px-2 d-none d-md-inline" style="font-size: 11px;">
+                            Pilih bagian tampilan yang ingin ditambah, diubah, atau dihapus.
+                        </small>
+                    </div>
+
+                    <!-- =================================================================
+                         SUB-PANEL 1: SECTION BERANDA (/portal) - ZIG-ZAG SHOWCASE
+                         ================================================================= -->
+                    <div id="subPanelShowcase">
+                        <!-- VIEW 1: DIREKTORI SECTION BERANDA -->
+                        <div id="showcaseDirectoryView">
+                            <div class="bento-card p-3 p-md-4 mb-3">
+                                <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                                    <div class="min-w-0">
+                                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                            <h5 class="fw-bold mb-0 text-dark">Section Cerita Wilayah — Beranda (/portal)</h5>
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1 font-mono-num" style="font-size: 11px;">
+                                                <span id="showcaseHeaderCount">{{ count($portalShowcaseList ?? []) }}</span> Section
+                                            </span>
+                                        </div>
+                                        <small class="text-muted d-block">
+                                            Tambah, edit, atau hapus item foto &amp; cerita desa yang tampil zig-zag pada halaman utama <code>/portal</code>.
+                                        </small>
+                                    </div>
+
+                                    <div class="d-flex flex-wrap align-items-center gap-2 flex-shrink-0">
+                                        <a href="/portal" target="_blank" class="btn btn-sm btn-light border rounded-pill px-3 d-inline-flex align-items-center gap-1.5 text-secondary fw-semibold text-nowrap" style="height: 36px; font-size: 12px;">
+                                            <i class="bi bi-box-arrow-up-right text-success"></i>
+                                            <span>Lihat /portal</span>
+                                        </a>
+                                        <button type="button" onclick="resetPortalShowcaseData()" id="btnResetPortalShowcase" class="btn btn-sm btn-light border rounded-pill px-3 d-inline-flex align-items-center gap-1.5 text-danger fw-semibold text-nowrap" style="height: 36px; font-size: 12px;">
+                                            <i class="bi bi-arrow-counterclockwise"></i>
+                                            <span>Reset Default</span>
+                                        </button>
+                                        <button type="button" onclick="openNewShowcaseEditor()" class="btn btn-sm btn-emerald rounded-pill px-3.5 d-inline-flex align-items-center gap-1.5 fw-bold text-nowrap" style="height: 36px; font-size: 12px;">
+                                            <i class="bi bi-plus-circle-fill"></i>
+                                            <span>Tambah Section</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Grid Kartu Section Beranda -->
+                            <div id="showcaseGridContainer" class="row g-3">
+                                @foreach(($portalShowcaseList ?? []) as $sIdx => $sc)
+                                    <div class="col-12 col-sm-6 col-xl-4 showcase-card-col" data-id="{{ $sc['id'] ?? '' }}">
+                                        <div class="bento-card overflow-hidden h-100 d-flex flex-column">
+                                            <div class="position-relative" style="aspect-ratio: 16/9; background: #0f172a;">
+                                                <img src="{{ $sc['img'] ?? '/images/jadesta/danau_biru_walasiho.jpg' }}"
+                                                     alt="{{ $sc['title'] ?? '' }}"
+                                                     class="w-full h-full w-100 h-100 object-fit-cover"
+                                                     onerror="this.src='/images/jadesta/danau_biru_walasiho.jpg'">
+                                                <div class="position-absolute top-0 start-0 end-0 p-2.5 d-flex align-items-center justify-content-between gap-2">
+                                                    <span class="badge bg-dark bg-opacity-75 text-white border border-white border-opacity-25 rounded-pill font-mono-num" style="font-size: 10px;">
+                                                        Baris #{{ $sIdx + 1 }} · {{ ($sIdx % 2 === 0) ? 'Foto Kiri' : 'Foto Kanan' }}
+                                                    </span>
+                                                    @if(!empty($sc['watermark']))
+                                                        <span class="badge bg-success text-white rounded-pill fw-bold text-truncate" style="font-size: 9.5px; max-width: 48%;">
+                                                            {{ $sc['watermark'] }}
+                                                        </span>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                            <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between gap-2.5 bg-white">
+                                                <div>
+                                                    @if(!empty($sc['badge']))
+                                                        <div class="text-uppercase fw-bold text-primary mb-1" style="font-size: 10px; letter-spacing: 0.4px;">{{ $sc['badge'] }}</div>
+                                                    @endif
+                                                    <h6 class="fw-bold text-dark mb-1 text-truncate" title="{{ $sc['title'] ?? '' }}">{{ $sc['title'] ?? '-' }}</h6>
+                                                    <p class="text-muted mb-0" style="font-size: 11.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">{{ $sc['desc'] ?? '' }}</p>
+                                                </div>
+                                                <div class="pt-2 border-top d-flex align-items-center gap-2">
+                                                    <button type="button" onclick="editShowcaseById('{{ $sc['id'] ?? '' }}')" class="btn btn-sm btn-outline-success flex-grow-1 rounded-pill fw-bold py-1 d-flex align-items-center justify-content-center gap-1" style="font-size: 11.5px;">
+                                                        <i class="bi bi-pencil-square"></i>
+                                                        <span>Edit</span>
+                                                    </button>
+                                                    <button type="button" onclick="deleteShowcaseById('{{ $sc['id'] ?? '' }}')" class="btn btn-sm btn-outline-danger rounded-pill fw-bold px-2.5 py-1 d-flex align-items-center justify-content-center" style="font-size: 11.5px;" title="Hapus Section">
+                                                        <i class="bi bi-trash3"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            <div id="showcaseEmptyState" class="bento-card p-5 text-center mt-3" style="display: {{ empty($portalShowcaseList) ? 'block' : 'none' }};">
+                                <div class="rounded-circle bg-success-subtle text-success d-inline-flex align-items-center justify-content-center mb-2" style="width: 48px; height: 48px;">
+                                    <i class="bi bi-layout-text-window-reverse fs-5"></i>
+                                </div>
+                                <h6 class="fw-bold text-dark mb-1">Belum Ada Item Section Beranda</h6>
+                                <p class="text-muted small mb-3">Tambahkan section baru atau kembalikan ke 5 item bawaan.</p>
+                                <button type="button" onclick="openNewShowcaseEditor()" class="btn btn-sm btn-emerald rounded-pill px-3.5 fw-bold">
+                                    <i class="bi bi-plus-circle me-1"></i>Tambah Section
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- VIEW 2: EDITOR 2-KOLOM TAMBAH / EDIT SECTION BERANDA -->
+                        <div id="showcaseEditorView" style="display: none;">
+                            <div class="bento-card p-3 p-md-4 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                <div class="d-flex align-items-center gap-2.5">
+                                    <button type="button" onclick="closeShowcaseEditor()" class="btn btn-sm btn-light border rounded-pill px-3 fw-semibold d-flex align-items-center gap-1.5">
+                                        <i class="bi bi-arrow-left"></i>
+                                        <span>Kembali</span>
+                                    </button>
+                                    <div>
+                                        <h6 class="fw-bold mb-0 text-dark" id="showcaseEditorTitle">Tambah Section Beranda</h6>
+                                        <small class="text-muted" style="font-size: 11px;">Perubahan langsung tersimpan ke halaman Beranda <code>/portal</code></small>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="closeShowcaseEditor()" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold" style="font-size: 12px;">
+                                    Batal
+                                </button>
+                            </div>
+
+                            <form id="formPortalShowcase" onsubmit="savePortalShowcaseData(event)" enctype="multipart/form-data">
+                                <input type="hidden" id="editShowcaseId" value="">
+                                <div class="row g-3">
+                                    <div class="col-lg-7">
+                                        <div class="bento-card p-3 p-md-4">
+                                            <div class="row g-3">
+                                                <div class="col-12">
+                                                    <label class="form-label small fw-bold mb-1">Judul Section / Nama Desa <span class="text-danger">*</span></label>
+                                                    <input type="text" id="editShowcaseTitle" class="form-control form-control-sm rounded-3" placeholder="Contoh: Desa Walasiho (Danau Biru)" required oninput="updateShowcaseLivePreview()">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-bold mb-1">Watermark Teks Latar</label>
+                                                    <input type="text" id="editShowcaseWatermark" class="form-control form-control-sm rounded-3" placeholder="Contoh: Kecamatan Wawo" oninput="updateShowcaseLivePreview()">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-bold mb-1">Label Kecil (Opsional)</label>
+                                                    <input type="text" id="editShowcaseBadge" class="form-control form-control-sm rounded-3" placeholder="Contoh: Ibukota Kabupaten" oninput="updateShowcaseLivePreview()">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-bold mb-1">Nuansa Glow Latar</label>
+                                                    <select id="editShowcaseGlow" class="form-select form-select-sm rounded-3" onchange="updateShowcaseLivePreview()">
+                                                        <option value="emerald">Emerald (Hijau)</option>
+                                                        <option value="blue">Blue (Biru)</option>
+                                                        <option value="teal">Teal (Toska)</option>
+                                                        <option value="amber">Amber (Kuning Hangat)</option>
+                                                        <option value="cyan">Cyan (Biru Langit)</option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-12">
+                                                    <label class="form-label small fw-bold mb-1">Deskripsi Singkat <span class="text-danger">*</span></label>
+                                                    <textarea id="editShowcaseDesc" rows="3" class="form-control form-control-sm rounded-3" placeholder="Tuliskan deskripsi singkat potensi desa/wilayah..." required oninput="updateShowcaseLivePreview()"></textarea>
+                                                </div>
+                                                <div class="col-12">
+                                                    <label class="form-label small fw-bold mb-1">Unggah Foto Baru (JPG/PNG/WEBP, maks 4 MB)</label>
+                                                    <div class="d-flex flex-wrap align-items-center gap-2">
+                                                        <label for="editShowcaseImgFile" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold mb-0" style="cursor: pointer;">
+                                                            <i class="bi bi-cloud-arrow-up me-1"></i>Pilih File Foto
+                                                        </label>
+                                                        <input type="file" id="editShowcaseImgFile" accept=".jpg,.jpeg,.png,.webp" class="d-none" onchange="onShowcaseFileSelected(this)">
+                                                        <span id="editShowcaseFileLabel" class="small text-muted">Belum ada berkas foto dipilih</span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <label class="form-label small fw-bold mb-1">Atau URL / Path Gambar</label>
+                                                    <input type="text" id="editShowcaseImgUrl" class="form-control form-control-sm rounded-3 font-mono-num" placeholder="/images/jadesta/danau_biru_walasiho.jpg" oninput="updateShowcaseLivePreview()">
+                                                </div>
+                                                <div class="col-12 pt-2 d-flex justify-content-end gap-2">
+                                                    <button type="button" onclick="closeShowcaseEditor()" class="btn btn-sm btn-light border rounded-pill px-3.5 fw-semibold">Batal</button>
+                                                    <button type="submit" id="btnSaveShowcase" class="btn btn-sm btn-emerald rounded-pill px-4 fw-bold">
+                                                        <i class="bi bi-check2-circle me-1"></i>Simpan Section
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-lg-5">
+                                        <div class="bento-card p-3 p-md-4 h-100">
+                                            <div class="small fw-bold text-uppercase text-muted mb-2" style="font-size: 11px;">Pratinjau Section Beranda</div>
+                                            <div class="border rounded-4 overflow-hidden bg-white p-3">
+                                                <div class="rounded-4 overflow-hidden mb-3" style="aspect-ratio: 4/3; background: #0f172a;">
+                                                    <img id="showcasePreviewImg" src="/images/jadesta/danau_biru_walasiho.jpg" alt="Preview" class="w-100 h-100 object-fit-cover">
+                                                </div>
+                                                <div class="position-relative">
+                                                    <div id="showcasePreviewWatermark" class="text-muted fst-italic" style="font-size: 12px; opacity: 0.7;">Kecamatan Wawo</div>
+                                                    <h5 id="showcasePreviewTitle" class="fw-black text-dark mb-1 text-uppercase">Desa Walasiho (Danau Biru)</h5>
+                                                    <span id="showcasePreviewBadge" class="badge bg-primary-subtle text-primary rounded-pill mb-2" style="display: none; font-size: 10px;"></span>
+                                                    <p id="showcasePreviewDesc" class="text-muted small mb-0">Deskripsi singkat potensi desa akan tampil di sini.</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- =================================================================
+                         SUB-PANEL 2: GALERI DESA CANTIK (/descan)
+                         ================================================================= -->
+                    <div id="subPanelGaleri" style="display: none;">
                     <!-- VIEW 1: DIREKTORI KARTU GALERI -->
                     <div id="galeriDirectoryView">
                         <div class="bento-card p-3 p-md-4 mb-3">
@@ -2315,6 +2507,7 @@
                             </div>
                         </form>
                     </div>
+                    </div>
                 </div>
             @endif
 
@@ -2484,7 +2677,7 @@
                                         </td>
                                         <td class="text-center">
                                             @if($u->id !== $admin->id)
-                                                <form method="POST" action="/admin/users/{{ $u->id }}" onsubmit="return confirm('Hapus akun ini?');" class="d-inline">
+                                                <form method="POST" action="/admin/users/{{ $u->id }}" onsubmit="return confirmAdminFormSubmit(event, this, { title: 'Hapus Akun Pengguna?', message: 'Akun pengguna ini akan dihapus secara permanen dan tidak dapat dipulihkan.', confirmText: 'Ya, Hapus', variant: 'danger', icon: 'bi-trash3' });" class="d-inline">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="btn btn-sm btn-outline-danger p-1 border-0" title="Hapus Pengguna">
@@ -2996,8 +3189,8 @@
                             <i class="bi bi-houses-fill fs-6"></i>
                         </span>
                         <div>
-                            <h6 class="modal-title fw-bold mb-0 text-dark" id="modalEditDesaTitle">Edit Potensi Desa</h6>
-                            <small class="text-muted" style="font-size: 11px;">Perbarui skor kemandirian (IPD), komoditas, faskes &amp; koordinat peta desa</small>
+                            <h6 class="modal-title fw-bold mb-0 text-dark" id="modalEditDesaTitle">Tambah Desa Baru</h6>
+                            <small class="text-muted" style="font-size: 11px;">Tambahkan desa/kelurahan baru ke daftar wilayah. Data PODES diisi pada formulir di bawah.</small>
                         </div>
                     </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -3018,47 +3211,23 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="row g-3 mb-3">
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold">Skor IPD <span class="text-muted fw-normal font-mono-num">(0–100)</span></label>
-                                <input type="number" step="0.1" min="0" max="100" id="editModalIpd" class="form-control font-mono-num fw-bold rounded-3" placeholder="70.0" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold">Status Kemandirian</label>
-                                <select id="editModalStatus" class="form-select fw-bold rounded-3">
-                                    <option value="Mandiri">Mandiri (IPD &ge; 70)</option>
-                                    <option value="Maju">Maju (50 &le; IPD &lt; 70)</option>
-                                    <option value="Berkembang">Berkembang (IPD &lt; 50)</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="row g-3 mb-3">
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold">Komoditas Utama</label>
-                                <input type="text" id="editModalKomoditas" class="form-control rounded-3" placeholder="Contoh: Kakao, Cengkeh, Kelapa">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold">Fasilitas Kesehatan</label>
-                                <input type="text" id="editModalFaskes" class="form-control rounded-3" placeholder="Contoh: Poskesdes / Pustu">
-                            </div>
-                        </div>
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label class="form-label fw-bold">Latitude <span class="text-muted fw-normal font-mono-num">(Lintang)</span></label>
+                                <label class="form-label fw-bold">Latitude <span class="text-muted fw-normal font-mono-num">(Lintang - Opsional)</span></label>
                                 <input type="number" step="any" id="editModalLat" class="form-control font-mono-num rounded-3" placeholder="-3.5291">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label fw-bold">Longitude <span class="text-muted fw-normal font-mono-num">(Bujur)</span></label>
+                                <label class="form-label fw-bold">Longitude <span class="text-muted fw-normal font-mono-num">(Bujur - Opsional)</span></label>
                                 <input type="number" step="any" id="editModalLng" class="form-control font-mono-num rounded-3" placeholder="120.9855">
                             </div>
                         </div>
                     </div>
                     <div class="modal-footer border-top bg-light py-3 px-4 d-flex justify-content-between">
-                        <small class="text-muted">Perubahan otomatis tersinkron ke Portal Publik.</small>
+                        <small class="text-muted">Perubahan otomatis tersinkron ke Portal Desa Madani.</small>
                         <div class="d-flex align-items-center gap-2">
                             <button type="button" class="btn btn-sm btn-light border rounded-pill px-3.5 py-1.5 fw-semibold" data-bs-dismiss="modal">Batal</button>
                             <button type="submit" id="btnSaveDesaModal" class="btn btn-sm btn-emerald rounded-pill px-4 py-1.5 fw-bold">
-                                <i class="bi bi-check2-circle me-1"></i>Simpan Perubahan
+                                <i class="bi bi-check2-circle me-1"></i>Simpan Desa
                             </button>
                         </div>
                     </div>
@@ -3144,21 +3313,22 @@
         let podesChartInstance = null;
         let chartCompareScope = 'desa';
 
-        // 12 Sektoral Modules (Exact names matching Mockup Tiles)
+        // 12 Subjek / Modul PODES (Selaras dengan Subjek pada Portal Data Publik)
         const MODULE_DEFS = [
-            { id: 'KETERANGAN UMUM DESA.xlsx', name: '1. Keterangan Umum', icon: 'bi-building' },
+            { id: 'KETERANGAN UMUM DESA.xlsx', name: '1. Keterangan Umum Desa', icon: 'bi-building' },
             { id: 'KEPENDUDUKAN.xlsx', name: '2. Kependudukan', icon: 'bi-people' },
             { id: 'PERUMAHAN DAN LINGKUNGAN_.xlsx', name: '3. Perumahan & Lingkungan', icon: 'bi-house-heart' },
             { id: 'PENDIDIKAN DAN KESEHATAN.xlsx', name: '4. Pendidikan & Kesehatan', icon: 'bi-mortarboard' },
-            { id: 'ANGKUTAN, KOMUNIKASI, DAN INFORMASI.xlsx', name: '5. Angkutan & Komunikasi', icon: 'bi-broadcast-pin' },
-            { id: 'SARANA EKONOMI DAN INDUSTRI.xlsx', name: '6. Sarana Ekonomi', icon: 'bi-shop' },
-            { id: 'KEUANGAN DAN ASET DESA 2025.xlsx', name: '7. Keuangan & Aset', icon: 'bi-cash-coin' },
+            { id: 'ANGKUTAN, KOMUNIKASI, DAN INFORMASI.xlsx', name: '5. Angkutan, Komunikasi & Info', icon: 'bi-broadcast-pin' },
+            { id: 'SARANA EKONOMI DAN INDUSTRI.xlsx', name: '6. Sarana Ekonomi & Industri', icon: 'bi-shop' },
+            { id: 'KEUANGAN DAN ASET DESA 2025.xlsx', name: '7. Keuangan & Aset Desa', icon: 'bi-cash-coin' },
             { id: 'KETERANGAN PEMERINTAH DESA_KELURAHAN 2025.xlsx', name: '8. Pemerintahan Desa', icon: 'bi-award' },
-            { id: 'BENCANA ALAM DAN GANGGUAN KEAMANAN.xlsx', name: '9. Bencana & Keamanan', icon: 'bi-shield-exclamation' },
-            { id: 'INFRASTRUKTUR PENDIDIKAN.xlsx', name: '10. Infra Pendidikan', icon: 'bi-backpack' },
-            { id: 'INFRASTRUKTUR KESEHATAN.xlsx', name: '11. Infra Kesehatan', icon: 'bi-hospital' },
-            { id: 'INFRASTRUKTUR EKONOMI.xlsx', name: '12. Klaster 12', icon: 'bi-bank' }
+            { id: 'BENCANA ALAM DAN GANGGUAN KEAMANAN.xlsx', name: '9. Bencana Alam & Keamanan', icon: 'bi-shield-exclamation' },
+            { id: 'INFRASTRUKTUR PENDIDIKAN.xlsx', name: '10. Infrastruktur Pendidikan', icon: 'bi-backpack' },
+            { id: 'INFRASTRUKTUR KESEHATAN.xlsx', name: '11. Infrastruktur Kesehatan', icon: 'bi-hospital' },
+            { id: 'INFRASTRUKTUR EKONOMI.xlsx', name: '12. Infrastruktur Ekonomi', icon: 'bi-bank' }
         ];
+        const PODES_MODULE_COMPLETENESS = @json($podesCompleteness['by_module'] ?? []);
 
         // Pemetaan Nama Deskriptif Sub-Tabel PODES (12 Klaster)
         const PODES_SUBTABLE_NAMES = {
@@ -3318,7 +3488,6 @@
                     }
                 });
             };
-            bindIpdSync('editModalIpd', 'editModalStatus');
             bindIpdSync('editKecIpd', 'editKecStatusIpd');
 
             // Auto-isi koordinat default kecamatan saat ganti kecamatan di mode input desa baru
@@ -3447,26 +3616,20 @@
             let html = '';
             let filledCount = 0;
 
-            MODULE_DEFS.forEach((mod, idx) => {
+            MODULE_DEFS.forEach((mod) => {
                 const cat = PODES_CATALOG.find(c => c.file === mod.id);
                 const tables = cat ? cat.tables : [];
                 const isActive = (mod.id === currentModule);
+                const compInfo = PODES_MODULE_COMPLETENESS.find(m => m.module === mod.id);
+                const tableCount = (compInfo && compInfo.table_count) ? compInfo.table_count : tables.length;
+                const pct = compInfo ? Number(compInfo.pct || 0) : 0;
 
-                // Simulation / mock of status text matching screenshot:
-                let statusText = '';
-                if (idx === 0) statusText = '3/5 tabel terisi';
-                else if (idx === 1) { statusText = '✓ 2/2 lengkap'; filledCount++; }
-                else if (idx === 2) statusText = '0/8 tabel';
-                else if (idx === 3) { statusText = '✓ 3/3 lengkap'; filledCount++; }
-                else if (idx === 4) statusText = '4/7 tabel';
-                else if (idx === 5) statusText = '0/7 tabel';
-                else if (idx === 6) statusText = '0/5 tabel';
-                else if (idx === 7) { statusText = '✓ 6/6 lengkap'; filledCount++; }
-                else if (idx === 8) statusText = '0/8 tabel';
-                else if (idx === 9) statusText = '0/5 tabel';
-                else if (idx === 10) { statusText = '✓ 3/3 lengkap'; filledCount++; }
-                else if (idx === 11) statusText = 'belum dibuka';
-                else statusText = `0/${tables.length || 5} tabel`;
+                if (pct > 0) filledCount++;
+
+                const pctLabel = pct.toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 1 });
+                const statusText = pct >= 99.9
+                    ? `✓ ${tableCount} tabel · 100%`
+                    : `${tableCount} tabel · ${pctLabel}% terisi`;
 
                 html += `
                     <div onclick="selectPodesModule('${mod.id}')" class="klaster-card-item ${isActive ? 'active' : ''}" title="${mod.name}">
@@ -3480,7 +3643,7 @@
 
             const summaryEl = document.getElementById('klasterFilledStatusSummary');
             if (summaryEl) {
-                summaryEl.textContent = 'Terisi 4 dari 12 klaster';
+                summaryEl.textContent = `Terisi ${filledCount} dari ${MODULE_DEFS.length} klaster`;
             }
         }
 
@@ -3699,6 +3862,7 @@
                     renderKlasterGrid();
                     renderSubTableDropdown();
                     updateSidebarSummary();
+                    loadPodesSummaryFields(currentKec, currentDesa);
                     renderFormInputs(data.columns, data.desa_row);
                     renderMatrixTable(data.columns, data.kecamatan_rows);
                     renderMonitoringTable(data.monitoring);
@@ -4225,6 +4389,50 @@
         }
 
         // Submit Form via AJAX
+        async function loadPodesSummaryFields(kec, desa) {
+            try {
+                const res = await fetch(`/admin/podes/summary?kecamatan=${encodeURIComponent(kec)}&desa=${encodeURIComponent(desa)}&_t=${Date.now()}`, { cache: 'no-store' });
+                const json = await res.json();
+                if (res.ok && json.success && json.summary) {
+                    const s = json.summary;
+                    document.getElementById('sumInputDusun').value = s.dusun ?? 0;
+                    document.getElementById('sumInputLuas').value = s.luas_km2 ?? 0;
+                }
+            } catch (e) {}
+        }
+
+        async function savePodesSummaryFields() {
+            const btn = document.getElementById('btnSavePodesSummary');
+            const orig = btn ? btn.innerHTML : '';
+            if (btn) { btn.disabled = true; btn.innerHTML = 'Menyimpan...'; }
+            try {
+                const res = await fetch('/admin/podes/save-summary', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({
+                        kecamatan: currentKec,
+                        desa: currentDesa,
+                        dusun: Number(document.getElementById('sumInputDusun').value || 0),
+                        luas_km2: Number(document.getElementById('sumInputLuas').value || 0),
+                    })
+                });
+                const json = await res.json();
+                if (res.ok && json.success) {
+                    showToast('✅ ' + json.message);
+                } else {
+                    alert(json.message || 'Gagal menyimpan data dusun & luas wilayah.');
+                }
+            } catch (err) {
+                alert('Terjadi kesalahan koneksi saat menyimpan.');
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+            }
+        }
+
         async function submitPodesForm(e) {
             if (e) e.preventDefault();
 
@@ -4325,25 +4533,30 @@
             }
         }
 
-        // Toast feedback
+        // Toast feedback (Aesthetic Desa Madani Card)
         function showToast(msg) {
+            const cleanMsg = String(msg || '').replace(/^[✅✓⚠️ℹ️\s]+/, '').trim();
             const toastEl = document.createElement('div');
-            toastEl.className = 'position-fixed bottom-0 end-0 p-3';
+            toastEl.className = 'position-fixed bottom-0 end-0 p-3 p-sm-4';
             toastEl.style.zIndex = '1090';
             toastEl.innerHTML = `
-                <div class="toast align-items-center text-bg-dark border-0 show rounded-3 shadow-lg" role="alert">
-                    <div class="d-flex">
-                        <div class="toast-body small fw-bold">
-                            ${msg}
-                        </div>
-                        <button type="button" class="btn-close btn-close-white me-2 m-auto" onclick="this.closest('.position-fixed').remove()"></button>
+                <div class="d-flex align-items-start gap-3 bg-white border border-success-subtle rounded-4 shadow-lg p-3.5" role="alert" style="max-width: 390px; backdrop-filter: blur(12px); box-shadow: 0 18px 40px -12px rgba(6, 78, 59, 0.22);">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px; background: #ecfdf5; color: #059669;">
+                        <i class="bi bi-check-circle-fill fs-5"></i>
                     </div>
+                    <div class="flex-grow-1 pt-0.5">
+                        <div class="fw-black text-dark" style="font-size: 12.5px;">Berhasil Disimpan</div>
+                        <div class="text-secondary mt-0.5" style="font-size: 12px; line-height: 1.45;">${cleanMsg}</div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-light rounded-circle p-1 d-flex align-items-center justify-content-center flex-shrink-0 text-secondary" style="width: 26px; height: 26px;" onclick="this.closest('.position-fixed').remove()" aria-label="Tutup">
+                        <i class="bi bi-x-lg" style="font-size: 10px;"></i>
+                    </button>
                 </div>
             `;
             document.body.appendChild(toastEl);
             setTimeout(() => {
                 toastEl.remove();
-            }, 3500);
+            }, 3800);
         }
 
         async function onPodesPeriodChange(selectEl) {
@@ -4351,7 +4564,11 @@
             let chosen = selectEl.value;
 
             if (chosen === '__CUSTOM__') {
-                const customLabel = window.prompt('Masukkan label tahun/periode PODES (contoh: PODES 2027):', 'PODES 2027');
+                const customLabel = await showAdminPrompt('Masukkan label tahun atau periode PODES baru yang akan digunakan.', 'PODES 2027', {
+                    title: 'Tambah Tahun / Periode PODES',
+                    placeholder: 'Contoh: PODES 2027',
+                    confirmText: 'Simpan Periode'
+                });
                 if (!customLabel || !customLabel.trim()) {
                     selectEl.value = activePodesPeriod;
                     return;
@@ -5109,7 +5326,7 @@
         }
 
         function editDesaData(nama, kec, ipd, status, komoditas, faskes, lat, lng) {
-            document.getElementById('modalEditDesaTitle').textContent = 'Edit Potensi: ' + nama;
+            document.getElementById('modalEditDesaTitle').textContent = 'Edit Wilayah Desa: ' + nama;
             const namaDesaInput = document.getElementById('editModalNamaDesa');
             namaDesaInput.value = nama;
             namaDesaInput.setAttribute('readonly', true);
@@ -5118,32 +5335,40 @@
             const kecSelect = document.getElementById('editModalNamaKec');
             kecSelect.value = kec;
 
-            document.getElementById('editModalIpd').value = ipd;
-            document.getElementById('editModalStatus').value = status;
-            document.getElementById('editModalKomoditas').value = komoditas || '';
-            document.getElementById('editModalFaskes').value = faskes || '';
-            document.getElementById('editModalLat').value = lat || '-3.5291';
-            document.getElementById('editModalLng').value = lng || '120.9855';
+            const latEl = document.getElementById('editModalLat');
+            const lngEl = document.getElementById('editModalLng');
+            if (latEl) latEl.value = lat || '-3.5291';
+            if (lngEl) lngEl.value = lng || '120.9855';
 
             if (editDesaModal) editDesaModal.show();
         }
 
         function openNewDesaModal() {
-            document.getElementById('modalEditDesaTitle').textContent = 'Input Potensi Desa Baru';
+            document.getElementById('modalEditDesaTitle').textContent = 'Tambah Desa Baru';
             const namaDesaInput = document.getElementById('editModalNamaDesa');
             namaDesaInput.value = '';
             namaDesaInput.removeAttribute('readonly');
             namaDesaInput.classList.remove('bg-light');
 
             const kecSelect = document.getElementById('editModalNamaKec');
-            kecSelect.value = 'Lasusua';
+            let defaultKec = 'Lasusua';
+            if (typeof currentKec === 'string' && currentKec) {
+                const matchedOpt = Array.from(kecSelect.options).find(opt => opt.value.toUpperCase() === currentKec.toUpperCase());
+                if (matchedOpt) defaultKec = matchedOpt.value;
+            }
+            kecSelect.value = defaultKec;
 
-            document.getElementById('editModalIpd').value = '70.0';
-            document.getElementById('editModalStatus').value = 'Maju';
-            document.getElementById('editModalKomoditas').value = '';
-            document.getElementById('editModalFaskes').value = 'Poskesdes';
-            document.getElementById('editModalLat').value = '-3.5291';
-            document.getElementById('editModalLng').value = '120.9855';
+            let defaultLat = '-3.5291';
+            let defaultLng = '120.9855';
+            if (Array.isArray(KECAMATAN_DATA)) {
+                const matchedKec = KECAMATAN_DATA.find(k => (k.nama || '').toUpperCase() === defaultKec.toUpperCase());
+                if (matchedKec) {
+                    if (matchedKec.lat) defaultLat = matchedKec.lat;
+                    if (matchedKec.lng) defaultLng = matchedKec.lng;
+                }
+            }
+            document.getElementById('editModalLat').value = defaultLat;
+            document.getElementById('editModalLng').value = defaultLng;
 
             if (editDesaModal) {
                 editDesaModal.show();
@@ -5156,25 +5381,16 @@
 
             const namaDesa = document.getElementById('editModalNamaDesa').value.trim();
             const namaKec = document.getElementById('editModalNamaKec').value;
-            const ipd = parseFloat(document.getElementById('editModalIpd').value);
-            const status = document.getElementById('editModalStatus').value;
-            const komoditas = document.getElementById('editModalKomoditas').value.trim();
-            const faskes = document.getElementById('editModalFaskes').value.trim();
             const lat = parseFloat(document.getElementById('editModalLat').value);
             const lng = parseFloat(document.getElementById('editModalLng').value);
 
             if (!namaDesa) {
-                alert('Nama Desa / Kelurahan wajib diisi!');
-                return;
-            }
-
-            if (isNaN(ipd) || ipd < 0 || ipd > 100) {
-                alert('Skor IPD harus berupa angka antara 0 hingga 100.');
+                showAdminAlert('Validasi Data', 'Nama Desa / Kelurahan wajib diisi!', 'warning');
                 return;
             }
 
             const btn = document.getElementById('btnSaveDesaModal') || (e.target ? e.target.querySelector('button[type="submit"]') : null);
-            const originalText = btn ? btn.innerHTML : 'Simpan';
+            const originalText = btn ? btn.innerHTML : 'Simpan Desa';
             if (btn) {
                 btn.disabled = true;
                 btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Menyimpan...';
@@ -5191,10 +5407,6 @@
                     body: JSON.stringify({
                         nama_desa: namaDesa,
                         nama_kec: namaKec,
-                        ipd: ipd,
-                        status: status,
-                        komoditas: komoditas,
-                        faskes: faskes,
                         lat: isNaN(lat) ? null : lat,
                         lng: isNaN(lng) ? null : lng
                     })
@@ -5203,15 +5415,44 @@
                 const data = await res.json();
 
                 if (res.ok && data.success) {
-                    showToast(data.message || 'Data potensi desa berhasil disimpan!');
+                    showToast(data.message || 'Desa baru berhasil ditambahkan & disinkronkan ke Portal Desa Madani!');
                     if (editDesaModal) editDesaModal.hide();
+
+                    if (Array.isArray(KECAMATAN_DATA)) {
+                        const kecObj = KECAMATAN_DATA.find(k => (k.nama || '').toUpperCase() === namaKec.toUpperCase());
+                        if (kecObj) {
+                            const list = kecObj.desaList || kecObj.desa_list || (kecObj.desaList = []);
+                            const exists = list.some(d => (d.nama || '').toUpperCase() === namaDesa.toUpperCase());
+                            if (!exists) {
+                                list.push({
+                                    nama: namaDesa,
+                                    lat: isNaN(lat) ? (kecObj.lat || -3.5291) : lat,
+                                    lng: isNaN(lng) ? (kecObj.lng || 120.9855) : lng,
+                                    status: 'Berkembang',
+                                    ipd: 0
+                                });
+                            }
+                        }
+                    }
+
+                    const podesKecEl = document.getElementById('podesSelectKec');
+                    const podesDesaEl = document.getElementById('podesSelectDesa');
+                    if (podesKecEl && podesDesaEl) {
+                        podesKecEl.value = namaKec.toUpperCase();
+                        populateDesaSelect();
+                        podesDesaEl.value = namaDesa.toUpperCase();
+                        currentDesa = namaDesa.toUpperCase();
+                        updateActiveDesaBadge();
+                        loadPodesTableData();
+                    }
+
                     updateDesaTableRow(data.desa);
                 } else {
-                    alert(data.message || 'Gagal menyimpan data potensi desa.');
+                    showAdminAlert('Gagal Menyimpan', data.message || 'Gagal menyimpan data desa.', 'danger');
                 }
             } catch (err) {
                 console.error(err);
-                alert('Terjadi kesalahan koneksi saat menyimpan data potensi desa.');
+                showAdminAlert('Kesalahan Koneksi', 'Terjadi kesalahan koneksi saat menyimpan data desa.', 'danger');
             } finally {
                 if (btn) {
                     btn.disabled = false;
@@ -6722,8 +6963,14 @@
         async function savePortalAggregateData(e, action = 'save') {
             if (e) e.preventDefault();
 
-            if (action === 'reset' && !confirm('Kembalikan seluruh angka Ringkasan Agregat Kabupaten agar dihitung otomatis dari Master Kecamatan?')) {
-                return;
+            if (action === 'reset') {
+                const ok = await showAdminConfirm('Kembalikan seluruh angka Ringkasan Agregat Kabupaten agar dihitung otomatis dari Master Kecamatan?', {
+                    title: 'Reset Ringkasan Agregat?',
+                    confirmText: 'Ya, Reset Otomatis',
+                    variant: 'warning',
+                    icon: 'bi-arrow-counterclockwise'
+                });
+                if (!ok) return;
             }
 
             const btn = document.getElementById(action === 'reset' ? 'btnResetPortalAggregate' : 'btnSavePortalAggregate');
@@ -7340,9 +7587,13 @@
         async function deleteGaleriById(id) {
             const item = (DESCAN_GALERI_ITEMS || []).find(entry => String(entry.id) === String(id));
             const label = item?.title || id;
-            if (!confirm(`Hapus foto galeri "${label}" dari halaman /descan?`)) {
-                return;
-            }
+            const ok = await showAdminConfirm(`Foto galeri "${label}" akan dihapus dari halaman /descan.`, {
+                title: 'Hapus Foto Galeri?',
+                confirmText: 'Ya, Hapus Foto',
+                variant: 'danger',
+                icon: 'bi-trash3'
+            });
+            if (!ok) return;
 
             try {
                 const res = await fetch(`/admin/descan-galeri/${encodeURIComponent(id)}`, {
@@ -7368,9 +7619,13 @@
         }
 
         async function resetDescanGaleriData() {
-            if (!confirm('Kembalikan seluruh daftar Galeri Desa Cantik ke 8 dokumentasi bawaan BPS?')) {
-                return;
-            }
+            const ok = await showAdminConfirm('Kembalikan seluruh daftar Galeri Desa Cantik ke 8 dokumentasi bawaan BPS?', {
+                title: 'Reset Galeri ke Default?',
+                confirmText: 'Ya, Reset Galeri',
+                variant: 'warning',
+                icon: 'bi-arrow-counterclockwise'
+            });
+            if (!ok) return;
 
             const btn = document.getElementById('btnResetDescanGaleri');
             const originalHtml = btn ? btn.innerHTML : 'Reset Default';
@@ -7404,6 +7659,454 @@
                     btn.disabled = false;
                     btn.innerHTML = originalHtml;
                 }
+            }
+        }
+    </script>
+
+    <!-- Aesthetic Unified Admin Dialog Modal (Pengganti alert / confirm / prompt bawaan browser) -->
+    <div class="modal fade" id="adminAestheticDialogModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 410px;">
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="modal-body p-4 text-center">
+                    <div id="adminDialogIconWrap" class="mx-auto mb-3 rounded-circle d-flex align-items-center justify-content-center" style="width: 58px; height: 58px; background: #ecfdf5; color: #059669;">
+                        <i id="adminDialogIcon" class="bi bi-info-circle-fill fs-3"></i>
+                    </div>
+                    <h5 id="adminDialogTitle" class="fw-black text-dark mb-1.5" style="font-size: 17px;">Konfirmasi</h5>
+                    <p id="adminDialogMessage" class="text-secondary small mb-0" style="line-height: 1.55;"></p>
+                    <div id="adminDialogInputWrap" class="mt-3 text-start d-none">
+                        <input type="text" id="adminDialogInput" class="form-control rounded-3 fw-semibold py-2 px-3 border-secondary-subtle" placeholder="">
+                    </div>
+                    <div class="d-flex align-items-center justify-content-center gap-2 mt-4">
+                        <button type="button" id="adminDialogCancelBtn" class="btn btn-light border rounded-pill px-4 py-2 fw-bold text-secondary flex-grow-1" style="font-size: 12.5px;">Batal</button>
+                        <button type="button" id="adminDialogConfirmBtn" class="btn btn-emerald rounded-pill px-4 py-2 fw-bold flex-grow-1 shadow-2xs" style="font-size: 12.5px;">OK</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function initAdminAestheticDialogs() {
+            const modalEl = document.getElementById('adminAestheticDialogModal');
+            if (!modalEl || typeof bootstrap === 'undefined') return;
+
+            const bsModal = new bootstrap.Modal(modalEl);
+            const iconWrap = document.getElementById('adminDialogIconWrap');
+            const iconEl = document.getElementById('adminDialogIcon');
+            const titleEl = document.getElementById('adminDialogTitle');
+            const msgEl = document.getElementById('adminDialogMessage');
+            const inputWrap = document.getElementById('adminDialogInputWrap');
+            const inputEl = document.getElementById('adminDialogInput');
+            const cancelBtn = document.getElementById('adminDialogCancelBtn');
+            const confirmBtn = document.getElementById('adminDialogConfirmBtn');
+
+            const VARIANT_STYLES = {
+                info: { bg: '#ecfdf5', color: '#059669', btnClass: 'btn btn-emerald rounded-pill px-4 py-2 fw-bold flex-grow-1 shadow-2xs', defaultIcon: 'bi-info-circle-fill' },
+                warning: { bg: '#fef3c7', color: '#d97706', btnClass: 'btn btn-warning text-white rounded-pill px-4 py-2 fw-bold flex-grow-1 shadow-2xs', defaultIcon: 'bi-exclamation-triangle-fill' },
+                danger: { bg: '#ffe4e6', color: '#e11d48', btnClass: 'btn btn-danger rounded-pill px-4 py-2 fw-bold flex-grow-1 shadow-2xs', defaultIcon: 'bi-shield-exclamation' }
+            };
+
+            function openDialog(opts) {
+                return new Promise((resolve) => {
+                    const variant = VARIANT_STYLES[opts.variant || 'info'] || VARIANT_STYLES.info;
+                    iconWrap.style.background = variant.bg;
+                    iconWrap.style.color = variant.color;
+                    iconEl.className = `bi ${opts.icon || variant.defaultIcon} fs-3`;
+                    titleEl.textContent = opts.title || 'Informasi';
+                    msgEl.textContent = opts.message || '';
+
+                    confirmBtn.className = variant.btnClass;
+                    confirmBtn.textContent = opts.confirmText || 'Ya, Lanjutkan';
+                    cancelBtn.textContent = opts.cancelText || 'Batal';
+                    cancelBtn.classList.toggle('d-none', Boolean(opts.hideCancel));
+
+                    if (opts.isPrompt) {
+                        inputWrap.classList.remove('d-none');
+                        inputEl.value = opts.defaultValue || '';
+                        inputEl.placeholder = opts.placeholder || '';
+                    } else {
+                        inputWrap.classList.add('d-none');
+                    }
+
+                    let settled = false;
+                    const cleanup = (result) => {
+                        if (settled) return;
+                        settled = true;
+                        confirmBtn.onclick = null;
+                        cancelBtn.onclick = null;
+                        modalEl.removeEventListener('hidden.bs.modal', onHidden);
+                        resolve(result);
+                    };
+                    const onHidden = () => cleanup(opts.isPrompt ? null : false);
+
+                    confirmBtn.onclick = () => {
+                        const val = opts.isPrompt ? inputEl.value : true;
+                        bsModal.hide();
+                        cleanup(val);
+                    };
+                    cancelBtn.onclick = () => {
+                        bsModal.hide();
+                        cleanup(opts.isPrompt ? null : false);
+                    };
+
+                    modalEl.addEventListener('hidden.bs.modal', onHidden, { once: true });
+                    bsModal.show();
+                    if (opts.isPrompt) {
+                        setTimeout(() => { inputEl.focus(); inputEl.select(); }, 180);
+                    }
+                });
+            }
+
+            window.showAdminAlert = (message, opts = {}) => openDialog({
+                title: opts.title || 'Perhatian',
+                message: String(message || ''),
+                confirmText: opts.confirmText || 'Mengerti',
+                variant: opts.variant || 'warning',
+                icon: opts.icon || 'bi-exclamation-circle-fill',
+                hideCancel: true
+            });
+
+            window.showAdminConfirm = (message, opts = {}) => openDialog({
+                title: opts.title || 'Konfirmasi Tindakan',
+                message: String(message || ''),
+                confirmText: opts.confirmText || 'Ya, Lanjutkan',
+                cancelText: opts.cancelText || 'Batal',
+                variant: opts.variant || 'warning',
+                icon: opts.icon || 'bi-question-circle-fill',
+                hideCancel: false
+            });
+
+            window.showAdminPrompt = (message, defaultValue = '', opts = {}) => openDialog({
+                title: opts.title || 'Masukkan Data',
+                message: String(message || ''),
+                defaultValue,
+                placeholder: opts.placeholder || '',
+                confirmText: opts.confirmText || 'Simpan',
+                cancelText: opts.cancelText || 'Batal',
+                variant: opts.variant || 'info',
+                icon: opts.icon || 'bi-pencil-square',
+                isPrompt: true,
+                hideCancel: false
+            });
+
+            window.confirmAdminFormSubmit = function(e, form, opts = {}) {
+                if (e) e.preventDefault();
+                window.showAdminConfirm(opts.message || 'Apakah Anda yakin ingin melanjutkan?', opts).then(ok => {
+                    if (ok && form) form.submit();
+                });
+                return false;
+            };
+
+            // Fallback: replace native browser alert() across admin scripts with aesthetic modal
+            window.alert = function(msg) {
+                window.showAdminAlert(msg);
+            };
+        })();
+
+        // =========================================================================
+        // MANAJEMEN SECTION BERANDA (/portal) DI MENU ATUR LAYOUT & IMAGE
+        // =========================================================================
+        let PORTAL_SHOWCASE_ITEMS = @json($portalShowcaseList ?? []);
+
+        function switchLayoutSubTab(sub) {
+            const panelShowcase = document.getElementById('subPanelShowcase');
+            const panelGaleri = document.getElementById('subPanelGaleri');
+            const btnShowcase = document.getElementById('btnSubTabShowcase');
+            const btnGaleri = document.getElementById('btnSubTabGaleri');
+            if (!panelShowcase || !panelGaleri) return;
+
+            if (sub === 'galeri') {
+                panelShowcase.style.display = 'none';
+                panelGaleri.style.display = 'block';
+                if (btnShowcase) btnShowcase.className = 'btn btn-sm btn-light border rounded-pill px-3.5 py-1.5 fw-semibold text-secondary d-inline-flex align-items-center gap-1.5';
+                if (btnGaleri) btnGaleri.className = 'btn btn-sm btn-emerald rounded-pill px-3.5 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5';
+            } else {
+                panelShowcase.style.display = 'block';
+                panelGaleri.style.display = 'none';
+                if (btnShowcase) btnShowcase.className = 'btn btn-sm btn-emerald rounded-pill px-3.5 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5';
+                if (btnGaleri) btnGaleri.className = 'btn btn-sm btn-light border rounded-pill px-3.5 py-1.5 fw-semibold text-secondary d-inline-flex align-items-center gap-1.5';
+            }
+        }
+
+        function openShowcaseEditorView() {
+            const dir = document.getElementById('showcaseDirectoryView');
+            const ed = document.getElementById('showcaseEditorView');
+            if (dir) dir.style.display = 'none';
+            if (ed) ed.style.display = 'block';
+        }
+
+        function closeShowcaseEditor() {
+            const dir = document.getElementById('showcaseDirectoryView');
+            const ed = document.getElementById('showcaseEditorView');
+            if (ed) ed.style.display = 'none';
+            if (dir) dir.style.display = 'block';
+        }
+
+        function onShowcaseFileSelected(input) {
+            const labelEl = document.getElementById('editShowcaseFileLabel');
+            const previewImg = document.getElementById('showcasePreviewImg');
+            if (input && input.files && input.files[0]) {
+                const f = input.files[0];
+                if (labelEl) labelEl.textContent = f.name;
+                const reader = new FileReader();
+                reader.onload = e => {
+                    if (previewImg && e.target?.result) previewImg.src = e.target.result;
+                };
+                reader.readAsDataURL(f);
+            } else {
+                if (labelEl) labelEl.textContent = 'Belum ada berkas foto dipilih';
+                updateShowcaseLivePreview();
+            }
+        }
+
+        function updateShowcaseLivePreview() {
+            const title = document.getElementById('editShowcaseTitle')?.value || 'Judul Section';
+            const watermark = document.getElementById('editShowcaseWatermark')?.value || '';
+            const badge = document.getElementById('editShowcaseBadge')?.value || '';
+            const desc = document.getElementById('editShowcaseDesc')?.value || 'Deskripsi singkat potensi desa akan tampil di sini.';
+            const imgUrl = document.getElementById('editShowcaseImgUrl')?.value?.trim() || '/images/jadesta/danau_biru_walasiho.jpg';
+            const fileInput = document.getElementById('editShowcaseImgFile');
+
+            const titleEl = document.getElementById('showcasePreviewTitle');
+            const wmEl = document.getElementById('showcasePreviewWatermark');
+            const badgeEl = document.getElementById('showcasePreviewBadge');
+            const descEl = document.getElementById('showcasePreviewDesc');
+            const imgEl = document.getElementById('showcasePreviewImg');
+
+            if (titleEl) titleEl.textContent = title;
+            if (wmEl) {
+                wmEl.textContent = watermark;
+                wmEl.style.display = watermark ? 'block' : 'none';
+            }
+            if (badgeEl) {
+                badgeEl.textContent = badge;
+                badgeEl.style.display = badge ? 'inline-block' : 'none';
+            }
+            if (descEl) descEl.textContent = desc;
+            if (imgEl && (!fileInput || !fileInput.files || !fileInput.files.length)) {
+                imgEl.src = imgUrl;
+            }
+        }
+
+        function openNewShowcaseEditor() {
+            switchAdminTab('galeri', true);
+            switchLayoutSubTab('showcase');
+            document.getElementById('showcaseEditorTitle').textContent = 'Tambah Section Beranda Baru';
+            document.getElementById('editShowcaseId').value = '';
+            document.getElementById('editShowcaseTitle').value = '';
+            document.getElementById('editShowcaseWatermark').value = '';
+            document.getElementById('editShowcaseBadge').value = '';
+            document.getElementById('editShowcaseGlow').value = 'emerald';
+            document.getElementById('editShowcaseDesc').value = '';
+            document.getElementById('editShowcaseImgUrl').value = '/images/jadesta/danau_biru_walasiho.jpg';
+
+            const fileInput = document.getElementById('editShowcaseImgFile');
+            if (fileInput) fileInput.value = '';
+            const labelEl = document.getElementById('editShowcaseFileLabel');
+            if (labelEl) labelEl.textContent = 'Belum ada berkas foto dipilih';
+
+            updateShowcaseLivePreview();
+            openShowcaseEditorView();
+            setTimeout(() => document.getElementById('editShowcaseTitle')?.focus(), 100);
+        }
+
+        function editShowcaseById(id) {
+            const item = PORTAL_SHOWCASE_ITEMS.find(x => String(x.id) === String(id));
+            if (!item) {
+                showAdminAlert('Data Tidak Ditemukan', 'Item section tidak ditemukan.', 'warning');
+                return;
+            }
+            switchAdminTab('galeri', true);
+            switchLayoutSubTab('showcase');
+            document.getElementById('showcaseEditorTitle').textContent = 'Edit Section: ' + (item.title || '');
+            document.getElementById('editShowcaseId').value = item.id || '';
+            document.getElementById('editShowcaseTitle').value = item.title || '';
+            document.getElementById('editShowcaseWatermark').value = item.watermark || '';
+            document.getElementById('editShowcaseBadge').value = item.badge || '';
+            document.getElementById('editShowcaseGlow').value = item.glow || 'emerald';
+            document.getElementById('editShowcaseDesc').value = item.desc || '';
+            document.getElementById('editShowcaseImgUrl').value = item.img || '';
+
+            const fileInput = document.getElementById('editShowcaseImgFile');
+            if (fileInput) fileInput.value = '';
+            const labelEl = document.getElementById('editShowcaseFileLabel');
+            if (labelEl) labelEl.textContent = 'Belum ada berkas foto dipilih';
+
+            updateShowcaseLivePreview();
+            openShowcaseEditorView();
+        }
+
+        function escapeShowcaseHtml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function renderShowcaseCards(items) {
+            PORTAL_SHOWCASE_ITEMS = Array.isArray(items) ? items : [];
+            const grid = document.getElementById('showcaseGridContainer');
+            const empty = document.getElementById('showcaseEmptyState');
+            const countEl = document.getElementById('showcaseHeaderCount');
+            const badgeEl = document.getElementById('subTabShowcaseBadge');
+            if (countEl) countEl.textContent = PORTAL_SHOWCASE_ITEMS.length;
+            if (badgeEl) badgeEl.textContent = PORTAL_SHOWCASE_ITEMS.length;
+
+            if (!grid) return;
+            if (PORTAL_SHOWCASE_ITEMS.length === 0) {
+                grid.innerHTML = '';
+                if (empty) empty.style.display = 'block';
+                return;
+            }
+            if (empty) empty.style.display = 'none';
+
+            grid.innerHTML = PORTAL_SHOWCASE_ITEMS.map((sc, idx) => {
+                const posLabel = (idx % 2 === 0) ? 'Foto Kiri' : 'Foto Kanan';
+                const wmBadge = sc.watermark
+                    ? `<span class="badge bg-success text-white rounded-pill fw-bold text-truncate" style="font-size: 9.5px; max-width: 48%;">${escapeShowcaseHtml(sc.watermark)}</span>`
+                    : '';
+                const smallBadge = sc.badge
+                    ? `<div class="text-uppercase fw-bold text-primary mb-1" style="font-size: 10px; letter-spacing: 0.4px;">${escapeShowcaseHtml(sc.badge)}</div>`
+                    : '';
+                const safeId = escapeShowcaseHtml(sc.id || '');
+                return `
+                    <div class="col-12 col-sm-6 col-xl-4 showcase-card-col" data-id="${safeId}">
+                        <div class="bento-card overflow-hidden h-100 d-flex flex-column">
+                            <div class="position-relative" style="aspect-ratio: 16/9; background: #0f172a;">
+                                <img src="${escapeShowcaseHtml(sc.img || '/images/jadesta/danau_biru_walasiho.jpg')}"
+                                     alt="${escapeShowcaseHtml(sc.title || '')}"
+                                     class="w-100 h-100 object-fit-cover"
+                                     onerror="this.src='/images/jadesta/danau_biru_walasiho.jpg'">
+                                <div class="position-absolute top-0 start-0 end-0 p-2.5 d-flex align-items-center justify-content-between gap-2">
+                                    <span class="badge bg-dark bg-opacity-75 text-white border border-white border-opacity-25 rounded-pill font-mono-num" style="font-size: 10px;">
+                                        Baris #${idx + 1} · ${posLabel}
+                                    </span>
+                                    ${wmBadge}
+                                </div>
+                            </div>
+                            <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between gap-2.5 bg-white">
+                                <div>
+                                    ${smallBadge}
+                                    <h6 class="fw-bold text-dark mb-1 text-truncate" title="${escapeShowcaseHtml(sc.title || '')}">${escapeShowcaseHtml(sc.title || '-')}</h6>
+                                    <p class="text-muted mb-0" style="font-size: 11.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${escapeShowcaseHtml(sc.desc || '')}</p>
+                                </div>
+                                <div class="pt-2 border-top d-flex align-items-center gap-2">
+                                    <button type="button" onclick="editShowcaseById('${safeId}')" class="btn btn-sm btn-outline-success flex-grow-1 rounded-pill fw-bold py-1 d-flex align-items-center justify-content-center gap-1" style="font-size: 11.5px;">
+                                        <i class="bi bi-pencil-square"></i>
+                                        <span>Edit</span>
+                                    </button>
+                                    <button type="button" onclick="deleteShowcaseById('${safeId}')" class="btn btn-sm btn-outline-danger rounded-pill fw-bold px-2.5 py-1 d-flex align-items-center justify-content-center" style="font-size: 11.5px;" title="Hapus Section">
+                                        <i class="bi bi-trash3"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function savePortalShowcaseData(e) {
+            if (e) e.preventDefault();
+            const btn = document.getElementById('btnSaveShowcase');
+            const origHtml = btn ? btn.innerHTML : 'Simpan Section';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Menyimpan...';
+            }
+
+            try {
+                const fd = new FormData();
+                fd.append('id', document.getElementById('editShowcaseId')?.value || '');
+                fd.append('title', document.getElementById('editShowcaseTitle')?.value || '');
+                fd.append('watermark', document.getElementById('editShowcaseWatermark')?.value || '');
+                fd.append('badge', document.getElementById('editShowcaseBadge')?.value || '');
+                fd.append('glow', document.getElementById('editShowcaseGlow')?.value || 'emerald');
+                fd.append('desc', document.getElementById('editShowcaseDesc')?.value || '');
+                fd.append('img', document.getElementById('editShowcaseImgUrl')?.value || '');
+                const fileInput = document.getElementById('editShowcaseImgFile');
+                if (fileInput && fileInput.files && fileInput.files[0]) {
+                    fd.append('img_file', fileInput.files[0]);
+                }
+
+                const res = await fetch('/admin/portal-showcase/save', {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: fd
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    renderShowcaseCards(data.items);
+                    closeShowcaseEditor();
+                    showToast(data.message || 'Section Beranda berhasil disimpan!');
+                } else {
+                    showAdminAlert('Gagal Menyimpan', data.message || 'Gagal menyimpan section Beranda.', 'danger');
+                }
+            } catch (err) {
+                console.error(err);
+                showAdminAlert('Kesalahan Koneksi', 'Terjadi kesalahan koneksi saat menyimpan section.', 'danger');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = origHtml;
+                }
+            }
+        }
+
+        async function deleteShowcaseById(id) {
+            const item = PORTAL_SHOWCASE_ITEMS.find(x => String(x.id) === String(id));
+            const ok = await showAdminConfirm(
+                `Hapus section "${item?.title || id}" dari halaman Beranda (/portal)?`,
+                { title: 'Hapus Section Beranda', confirmText: 'Ya, Hapus', variant: 'danger', icon: 'bi-trash3-fill' }
+            );
+            if (!ok) return;
+
+            try {
+                const res = await fetch('/admin/portal-showcase/' + encodeURIComponent(id), {
+                    method: 'DELETE',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    }
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    renderShowcaseCards(data.items);
+                    showToast(data.message || 'Section berhasil dihapus!');
+                } else {
+                    showAdminAlert('Gagal Menghapus', data.message || 'Gagal menghapus section.', 'danger');
+                }
+            } catch (err) {
+                console.error(err);
+                showAdminAlert('Kesalahan Koneksi', 'Terjadi kesalahan koneksi saat menghapus section.', 'danger');
+            }
+        }
+
+        async function resetPortalShowcaseData() {
+            const ok = await showAdminConfirm(
+                'Kembalikan semua item section Beranda (/portal) ke 5 item bawaan?',
+                { title: 'Reset Section Beranda', confirmText: 'Ya, Reset', variant: 'warning', icon: 'bi-arrow-counterclockwise' }
+            );
+            if (!ok) return;
+
+            try {
+                const res = await fetch('/admin/portal-showcase/reset', {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    }
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    renderShowcaseCards(data.items);
+                    showToast(data.message || 'Section Beranda dikembalikan ke default!');
+                } else {
+                    showAdminAlert('Gagal Reset', data.message || 'Gagal mereset section.', 'danger');
+                }
+            } catch (err) {
+                console.error(err);
+                showAdminAlert('Kesalahan Koneksi', 'Terjadi kesalahan koneksi saat mereset section.', 'danger');
             }
         }
     </script>
