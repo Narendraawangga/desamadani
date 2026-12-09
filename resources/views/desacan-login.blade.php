@@ -143,88 +143,13 @@
     <div class="pointer-events-none fixed -bottom-28 -right-24 w-[28rem] h-[28rem] bg-[#65B32E]/18 rounded-full blur-3xl animate-orb-b"></div>
 
     <!-- MAIN LOGIN CARD CONTAINER -->
-    <main class="relative z-10 w-full max-w-6xl mx-auto my-auto py-1 sm:py-2 animate-card-in">
-        <div class="bg-white rounded-3xl shadow-[0_28px_80px_-15px_rgba(6,24,46,0.65)] border border-[#BFDBFE]/40 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-            
-            <!-- ===================================================================== -->
-            <!-- LEFT PANEL: FULL-BLEED CINEMATIC SHOWCASE 6 DESA BINAAN (AUTO-SLIDE)  -->
-            <!-- ===================================================================== -->
-            <div class="lg:col-span-7 relative min-h-[440px] sm:min-h-[510px] lg:min-h-[590px] bg-slate-950 text-white flex flex-col justify-between overflow-hidden select-none">
-                
-                <!-- Dual-Layer Crossfade Photo Stage (Crisp & Prominent!) -->
-                <div class="absolute inset-0 z-0 overflow-hidden bg-slate-950">
-                    <img id="heroPhotoLayerA" src="/images/desa/kamisi.jpg" alt="Foto Desa Binaan" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-700 opacity-100 ken-burns-active">
-                    <img id="heroPhotoLayerB" src="/images/desa/koroha.jpg" alt="Foto Desa Binaan" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-700 opacity-0">
-                    <!-- Subtle warm edge gradient scrims so middle photo stays crisp & bright -->
-                    <div class="absolute inset-0 bg-gradient-to-b from-slate-950/70 via-slate-900/10 to-slate-950/90 pointer-events-none"></div>
-                    <div class="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[#071A31] via-[#071A31]/65 to-transparent pointer-events-none"></div>
-                </div>
-
-                <!-- TOP BAR: CLEAN PILL STATUS -->
-                <div class="relative z-10 p-5 sm:p-6">
-                    <div class="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-[#f1c40f] bg-black/45 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/25 shadow-md">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span id="sideTopPortalTag">Portal Login Resmi Desa Binaan (Kec. Kodeoha &amp; Kec. Tiwu)</span>
-                    </div>
-                </div>
-
-                <!-- BOTTOM OVERLAY: VILLAGE IDENTITY + MINI KPI -->
-                <div class="relative z-10 p-5 sm:p-6">
-                    
-                    <!-- Animated Caption Block -->
-                    <div id="sideCaptionBlock" class="space-y-3">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span id="sideDesaKecamatanTag" class="px-2.5 py-0.5 rounded-full bg-[#f1c40f]/20 text-[#f1c40f] border border-[#f1c40f]/45 text-[10px] font-extrabold uppercase tracking-wider backdrop-blur-md">
-                                Kec. Kodeoha • Kab. Kolaka Utara
-                            </span>
-                            <span id="sideDesaStatusBadge" class="px-2.5 py-0.5 rounded-full bg-[#1A75BB]/75 text-[#EFF6FF] border border-[#93C5FD]/45 text-[10px] font-extrabold backdrop-blur-md">
-                                Terverifikasi BPS (Bahari Mandiri)
-                            </span>
-                        </div>
-
-                        <div>
-                            <h2 id="sideDesaHeroTitle" class="text-2xl sm:text-3xl font-black text-[#f1c40f] tracking-tight drop-shadow-md leading-tight">
-                                Desa Kamisi
-                            </h2>
-                            <p id="sideDesaDesc" class="text-xs sm:text-[13px] text-white/95 leading-relaxed font-medium mt-1 max-w-xl drop-shadow">
-                                Sentra Perikanan Tangkap Laut, Pengeringan Teri &amp; Kakao • 1.576 Penduduk, 394 KK, 14 IKM
-                            </p>
-                        </div>
-
-                        <!-- 3 Glassmorphic Village Metrics -->
-                        <div class="grid grid-cols-3 gap-2 sm:gap-2.5 max-w-lg pt-1">
-                            <div class="bg-black/45 backdrop-blur-md border border-white/20 rounded-xl px-3 py-2 flex items-center gap-2">
-                                <i class="bi bi-people-fill text-[#38bdf8] text-sm hidden sm:inline"></i>
-                                <div>
-                                    <div id="kpiLabel1" class="text-[9px] uppercase tracking-wider text-slate-300 font-bold">Penduduk</div>
-                                    <div id="kpiVal1" class="text-xs sm:text-sm font-black text-white font-mono">1.576</div>
-                                </div>
-                            </div>
-                            <div class="bg-black/45 backdrop-blur-md border border-white/20 rounded-xl px-3 py-2 flex items-center gap-2">
-                                <i class="bi bi-house-heart-fill text-[#93C5FD] text-sm hidden sm:inline"></i>
-                                <div>
-                                    <div id="kpiLabel2" class="text-[9px] uppercase tracking-wider text-slate-300 font-bold">Keluarga</div>
-                                    <div id="kpiVal2" class="text-xs sm:text-sm font-black text-[#93C5FD] font-mono">394 KK</div>
-                                </div>
-                            </div>
-                            <div class="bg-black/45 backdrop-blur-md border border-white/20 rounded-xl px-3 py-2 flex items-center gap-2">
-                                <i class="bi bi-graph-up-arrow text-[#f1c40f] text-sm hidden sm:inline"></i>
-                                <div>
-                                    <div id="kpiLabel3" class="text-[9px] uppercase tracking-wider text-slate-300 font-bold">Kemiskinan</div>
-                                    <div id="kpiVal3" class="text-xs sm:text-sm font-black text-[#f1c40f] font-mono">3,1%</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <main class="relative z-10 w-full max-w-lg mx-auto my-auto py-1 sm:py-2 animate-card-in">
+        <div class="bg-white rounded-3xl shadow-[0_28px_80px_-15px_rgba(6,24,46,0.65)] border border-[#BFDBFE]/40 overflow-hidden">
 
             <!-- ===================================================================== -->
-            <!-- RIGHT PANEL: FORM LOGIN                                               -->
+            <!-- FORM LOGIN                                                            -->
             <!-- ===================================================================== -->
-            <div class="lg:col-span-5 flex flex-col bg-[#FAFCFF]">
-                <!-- Animated Shimmer Gradient Top Line -->
-                <div class="h-1.5 w-full animate-shimmer-bar"></div>
+            <div class="flex flex-col bg-[#FAFCFF]">
 
                 <div class="p-6 sm:p-8 lg:p-10 flex-1 flex flex-col justify-center">
                     <div class="max-w-md w-full mx-auto">
