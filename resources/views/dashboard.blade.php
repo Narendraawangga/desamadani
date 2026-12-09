@@ -1189,15 +1189,6 @@
                                     </p>
                                 </div>
                             </div>
-                            <div class="pt-4 mt-4 border-t border-[#5A6B65]/10 flex items-center justify-between">
-                                <span class="inline-flex items-center text-[10px] font-bold text-[#0D6E5B] bg-[#0D6E5B]/8 px-2.5 py-1 rounded-full">
-                                    Cakupan Wilayah
-                                </span>
-                                <span class="text-[10px] font-semibold text-[#0D6E5B]/70 group-hover:text-[#0D6E5B] flex items-center gap-1 transition">
-                                    <span>Detail</span>
-                                    <svg class="w-3 h-3 group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
-                                </span>
-                            </div>
                         </a>
                     </div>
                 </div>
@@ -1223,15 +1214,6 @@
                                         Laki-laki {{ number_format((int) ($aggActive['total_penduduk_l'] ?? 0), 0, ',', '.') }} &amp; Perempuan {{ number_format((int) ($aggActive['total_penduduk_p'] ?? 0), 0, ',', '.') }} jiwa (Rasio {{ $aggActive['rasio_jenis_kelamin'] ?? 100 }}).
                                     </p>
                                 </div>
-                            </div>
-                            <div class="pt-4 mt-4 border-t border-[#5A6B65]/10 flex items-center justify-between">
-                                <span class="inline-flex items-center text-[10px] font-bold text-[#0D6E5B] bg-[#0D6E5B]/8 px-2.5 py-1 rounded-full">
-                                    Demografi PODES
-                                </span>
-                                <span class="text-[10px] font-semibold text-[#0D6E5B]/70 group-hover:text-[#0D6E5B] flex items-center gap-1 transition">
-                                    <span>Detail</span>
-                                    <svg class="w-3 h-3 group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
-                                </span>
                             </div>
                         </a>
                     </div>
@@ -1259,15 +1241,6 @@
                                     </p>
                                 </div>
                             </div>
-                            <div class="pt-4 mt-4 border-t border-[#5A6B65]/10 flex items-center justify-between">
-                                <span class="inline-flex items-center text-[10px] font-bold text-[#0D6E5B] bg-[#0D6E5B]/8 px-2.5 py-1 rounded-full">
-                                    Ekonomi Desa
-                                </span>
-                                <span class="text-[10px] font-semibold text-[#0D6E5B]/70 group-hover:text-[#0D6E5B] flex items-center gap-1 transition">
-                                    <span>Detail</span>
-                                    <svg class="w-3 h-3 group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
-                                </span>
-                            </div>
                         </a>
                     </div>
                 </div>
@@ -1294,15 +1267,6 @@
                                     </p>
                                 </div>
                             </div>
-                            <div class="pt-4 mt-4 border-t border-[#5A6B65]/10 flex items-center justify-between">
-                                <span class="inline-flex items-center text-[10px] font-bold text-[#0D6E5B] bg-[#0D6E5B]/8 px-2.5 py-1 rounded-full">
-                                    Layanan Dasar
-                                </span>
-                                <span class="text-[10px] font-semibold text-[#0D6E5B]/70 group-hover:text-[#0D6E5B] flex items-center gap-1 transition">
-                                    <span>Detail</span>
-                                    <svg class="w-3 h-3 group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
-                                </span>
-                            </div>
                         </a>
                     </div>
                 </div>
@@ -1328,15 +1292,6 @@
                                         Mencakup {{ number_format((int) ($aggActive['total_pln_kk'] ?? 0), 0, ',', '.') }} keluarga pelanggan listrik PLN.
                                     </p>
                                 </div>
-                            </div>
-                            <div class="pt-4 mt-4 border-t border-[#5A6B65]/10 flex items-center justify-between">
-                                <span class="inline-flex items-center text-[10px] font-bold text-[#0D6E5B] bg-[#0D6E5B]/8 px-2.5 py-1 rounded-full">
-                                    Infrastruktur Energi
-                                </span>
-                                <span class="text-[10px] font-semibold text-[#0D6E5B]/70 group-hover:text-[#0D6E5B] flex items-center gap-1 transition">
-                                    <span>Detail</span>
-                                    <svg class="w-3 h-3 group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
-                                </span>
                             </div>
                         </a>
                     </div>

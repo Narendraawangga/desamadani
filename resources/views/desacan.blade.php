@@ -65,6 +65,16 @@
             line-height: 1.6;
         }
 
+        .no-scrollbar,
+        #showcaseTrack {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .no-scrollbar::-webkit-scrollbar,
+        #showcaseTrack::-webkit-scrollbar {
+            display: none;
+        }
+
         /* Navigation Pill & Links (Burgundy Identity) */
         .navbar-capsule {
             background-color: #FAFCFF;
@@ -2450,7 +2460,7 @@
     <!-- SCRIPT LOGIC: CIRCULAR VILLAGE SHOWCASE CONTROLLER             -->
     <!-- ============================================================== -->
     <script>
-        const ALL_BINAAN_VILLAGES = @json($binaanVillages ?? [], JSON_UNESCAPED_SLASHES);
+        const ALL_BINAAN_VILLAGES = (@json($binaanVillages ?? [], JSON_UNESCAPED_SLASHES)).slice().sort((a, b) => Number(b.year || 0) - Number(a.year || 0));
         let activeShowcaseYear = 'all';
         let SHOWCASE_VILLAGES = ALL_BINAAN_VILLAGES.slice();
         let activeShowcaseIndex = 0;
@@ -2463,15 +2473,36 @@
             return isStatic ? `descan-menu.html?desa=${village.key}&menu=tentang` : url;
         }
 
+        let isYearFilterOpen = false;
+
+        function toggleYearFilterExpand() {
+            isYearFilterOpen = !isYearFilterOpen;
+            renderYearFilterBar();
+        }
+        window.toggleYearFilterExpand = toggleYearFilterExpand;
+
         function renderYearFilterBar() {
             const bar = document.getElementById('showcaseYearFilterBar');
             if (!bar) return;
             const years = Array.from(new Set(ALL_BINAAN_VILLAGES.map(v => String(v.year || 2026)))).sort((a, b) => Number(b) - Number(a));
-            const chips = [{ key: 'all', label: 'Semua Tahun' }, ...years.map(y => ({ key: y, label: 'Tahun ' + y }))];
-            bar.innerHTML = chips.map(c => {
-                const isAct = String(activeShowcaseYear) === String(c.key);
-                return `<button type="button" onclick="setShowcaseYear('${c.key}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${isAct ? 'bg-[#1A75BB] text-white shadow-xs' : 'bg-slate-100 hover:bg-slate-200 text-slate-600'}">${c.label}</button>`;
-            }).join('');
+            const options = [{ key: 'all', label: 'Semua' }, ...years.map(y => ({ key: y, label: y }))];
+            const activeLabel = activeShowcaseYear === 'all' ? 'Semua Tahun' : ('Tahun ' + activeShowcaseYear);
+
+            bar.innerHTML = `
+                <div class="inline-flex items-center gap-1.5 bg-white border border-[#DCE7F3] rounded-full p-1 shadow-xs transition-all duration-300">
+                    <div class="flex items-center gap-1 overflow-hidden transition-all duration-300 ease-out ${isYearFilterOpen ? 'max-w-[600px] opacity-100 pl-1' : 'max-w-0 opacity-0 pointer-events-none'}">
+                        ${options.map(o => {
+                            const isAct = String(activeShowcaseYear) === String(o.key);
+                            return `<button type="button" onclick="setShowcaseYear('${o.key}')" class="px-2.5 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 active:scale-90 cursor-pointer ${isAct ? 'bg-gradient-to-r from-[#1A75BB] to-[#125488] text-white shadow-sm scale-[1.03]' : 'text-slate-600 hover:bg-[#EFF6FF] hover:text-[#1A75BB]'}">${o.label}</button>`;
+                        }).join('')}
+                    </div>
+                    <button type="button" onclick="toggleYearFilterExpand()" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap transition-all duration-200 active:scale-95 cursor-pointer ${isYearFilterOpen ? 'bg-[#EFF6FF] text-[#1A75BB]' : 'bg-slate-50 hover:bg-[#EFF6FF] text-[#0F172A] hover:text-[#1A75BB]'}" aria-expanded="${isYearFilterOpen}">
+                        <i class="bi bi-funnel-fill text-[#1A75BB] text-xs"></i>
+                        <span>${activeLabel}</span>
+                        <i class="bi bi-chevron-${isYearFilterOpen ? 'right' : 'left'} text-[10px] transition-transform duration-200"></i>
+                    </button>
+                </div>
+            `;
         }
 
         function renderShowcaseTrackAndPills() {
