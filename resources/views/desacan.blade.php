@@ -926,7 +926,6 @@
                     <div class="w-full lg:w-[270px] xl:w-[285px] shrink-0 min-h-[390px] sm:min-h-[430px] flex flex-col justify-between bg-slate-50/75 rounded-3xl p-5 border border-[#DCE7F3] space-y-4">
                         <div class="space-y-2.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <span id="showcaseDetailYear" class="px-2.5 py-0.5 rounded-full bg-[#1A75BB] text-white text-[10px] font-extrabold tracking-wide">Tahun 2026</span>
                                 <span id="showcaseDetailKec" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white text-[#125488] text-[10.5px] font-bold border border-[#BFDBFE]">
                                     <i class="bi bi-geo-alt-fill text-[10px]"></i>Kec. Kodeoha
                                 </span>
@@ -936,12 +935,8 @@
                                 Desa Kamisi
                             </h3>
 
-                            <p id="showcaseDetailPillar" class="text-xs font-bold text-[#0D6E5B]">
-                                Bahari Mandiri • Perikanan Pesisir
-                            </p>
-
-                            <p id="showcaseDetailDesc" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                                Sentra perikanan tangkap teri terpadu Teluk Bone serta perkebunan kakao dan kelapa rakyat dengan kepatuhan data statistik tertinggi.
+                            <p id="showcaseDetailDesc" class="text-xs sm:text-[13.5px] text-slate-600 leading-relaxed text-pretty pt-1">
+                                Desa Kamisi merupakan salah satu sentra perikanan tangkap ikan teri tradisional unggulan di kawasan pesisir Teluk Bone. Selain sektor kelautan, perekonomian masyarakatnya juga ditopang oleh hasil perkebunan kakao dan kelapa rakyat yang produktif.
                             </p>
                         </div>
 
@@ -951,17 +946,13 @@
                                 <i class="bi bi-box-arrow-up-right text-xs"></i>
                             </a>
 
-                            <div class="flex items-center justify-between pt-2 border-t border-[#DCE7F3]/80">
-                                <span class="text-[11px] font-semibold text-slate-400">Geser kartu atau pilih desa</span>
-                                <div class="flex items-center gap-2">
-                                    <button type="button" onclick="navigateShowcase(-1)" class="w-8 h-8 rounded-full bg-white hover:bg-[#1A75BB] text-[#125488] hover:text-white border border-[#BFDBFE] flex items-center justify-center transition cursor-pointer" aria-label="Desa Sebelumnya">
-                                        <i class="bi bi-chevron-left text-xs font-bold"></i>
-                                    </button>
-                                    <span id="showcaseCounterText" class="text-xs font-extrabold tracking-wider text-[#1A75BB] min-w-[46px] text-center tabular-nums">01 / 06</span>
-                                    <button type="button" onclick="navigateShowcase(1)" class="w-8 h-8 rounded-full bg-white hover:bg-[#1A75BB] text-[#125488] hover:text-white border border-[#BFDBFE] flex items-center justify-center transition cursor-pointer" aria-label="Desa Berikutnya">
-                                        <i class="bi bi-chevron-right text-xs font-bold"></i>
-                                    </button>
-                                </div>
+                            <div class="pt-3 border-t border-[#DCE7F3]/80 flex items-center justify-end gap-2.5">
+                                <button type="button" onclick="navigateShowcase(-1)" class="w-11 h-11 rounded-2xl bg-white hover:bg-[#EFF6FF] text-[#125488] border border-[#BFDBFE] shadow-xs hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center transition-all duration-200 cursor-pointer" aria-label="Desa Sebelumnya">
+                                    <i class="bi bi-arrow-left text-base font-bold"></i>
+                                </button>
+                                <button type="button" onclick="navigateShowcase(1)" class="w-11 h-11 rounded-2xl bg-gradient-to-r from-[#1A75BB] to-[#125488] hover:from-[#1E80CC] hover:to-[#1A75BB] text-white shadow-md shadow-[#1A75BB]/25 hover:shadow-lg hover:shadow-[#1A75BB]/30 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center transition-all duration-200 cursor-pointer" aria-label="Desa Berikutnya">
+                                    <i class="bi bi-arrow-right text-base font-bold"></i>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -988,27 +979,62 @@
             <!-- Video Showcase Layout: Program Desa Cantik -->
             <div class="w-full max-w-2xl mx-auto">
                 <div class="relative rounded-3xl overflow-hidden bg-slate-900 border border-[#DCE7F3] shadow-xl">
-                    <div id="descanProgramVideoContainer" class="relative w-full aspect-video bg-gradient-to-br from-[#0F2A44] via-[#125488] to-[#0B1F33] flex items-center justify-center">
-                        <!-- Ganti blok placeholder ini dengan <video controls class="w-full h-full object-cover"> atau <iframe> YouTube saat video tersedia -->
-                        <div class="text-center px-6 py-8 max-w-md space-y-4">
-                            <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-full bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center shadow-lg">
-                                <i class="bi bi-play-fill text-3xl sm:text-4xl text-white translate-x-0.5"></i>
-                            </div>
-                            <div class="space-y-1.5">
-                                <span class="inline-block px-3 py-1 rounded-full bg-white/10 text-sky-200 text-[10px] font-bold uppercase tracking-widest border border-white/15">
-                                    Video Program Desa Cantik
-                                </span>
-                                <h3 class="text-base sm:text-xl font-extrabold text-white tracking-tight">
-                                    Video Profil Program Desa Cantik (DESCAN)
-                                </h3>
-                                <p class="text-xs text-sky-100/80 leading-relaxed">
-                                    Slot video dokumentasi &amp; pengenalan Program Desa Cinta Statistik BPS Kabupaten Kolaka Utara.
-                                </p>
-                            </div>
-                        </div>
+                    <div id="descanProgramVideoContainer" class="relative w-full aspect-video bg-slate-950 flex items-center justify-center">
+                        <video id="descanProgramVideo"
+                               class="w-full h-full object-cover"
+                               autoplay
+                               muted
+                               loop
+                               playsinline
+                               controls
+                               preload="auto">
+                            <source src="/videos/descan-profil.mp4" type="video/mp4">
+                        </video>
                     </div>
                 </div>
             </div>
+            <script>
+                (function () {
+                    const container = document.getElementById('descanProgramVideoContainer');
+                    const video = document.getElementById('descanProgramVideo');
+                    if (!container || !video) return;
+
+                    const fallbackToDrivePreview = () => {
+                        container.innerHTML = '<iframe src="https://drive.google.com/file/d/1ICNQDED1m05nYRiElTfILeCBBtnmTkcE/preview" class="w-full h-full border-0" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe>';
+                    };
+
+                    const srcEl = video.querySelector('source');
+                    if (srcEl) {
+                        srcEl.addEventListener('error', fallbackToDrivePreview);
+                    }
+                    video.addEventListener('error', fallbackToDrivePreview);
+
+                    const tryPlay = () => {
+                        video.muted = true;
+                        const p = video.play();
+                        if (p && typeof p.catch === 'function') {
+                            p.catch(() => {});
+                        }
+                    };
+
+                    if (document.readyState === 'loading') {
+                        document.addEventListener('DOMContentLoaded', tryPlay);
+                    } else {
+                        tryPlay();
+                    }
+
+                    if ('IntersectionObserver' in window) {
+                        const obs = new IntersectionObserver((entries) => {
+                            entries.forEach((entry) => {
+                                if (entry.isIntersecting) {
+                                    tryPlay();
+                                }
+                            });
+                        }, { threshold: 0.25 });
+                        obs.observe(container);
+                    }
+                })();
+            </script>
 
         </section>
 
