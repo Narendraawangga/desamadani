@@ -946,10 +946,6 @@
                         </div>
 
                         <div class="space-y-3 pt-2">
-                            <a id="showcaseDetailBtn" href="/descan/menu?desa=kamisi&menu=tentang" class="w-full py-3 px-5 rounded-xl bg-white hover:bg-[#1A75BB] text-[#125488] hover:text-white border border-[#BFDBFE] hover:border-[#1A75BB] font-extrabold text-xs tracking-wide flex items-center justify-between transition-all duration-200 shadow-2xs cursor-pointer">
-                                <span id="showcaseDetailBtnText">Buka Portal Desa Kamisi</span>
-                                <i class="bi bi-arrow-right text-sm"></i>
-                            </a>
                             <a id="showcaseDetailSecondaryBtn" href="#" target="_blank" rel="noopener" class="hidden w-full py-2.5 px-5 rounded-xl bg-emerald-50 hover:bg-[#0D6E5B] text-[#0D6E5B] hover:text-white border border-emerald-200 hover:border-[#0D6E5B] font-bold text-xs tracking-wide flex items-center justify-between transition-all duration-200 cursor-pointer">
                                 <span id="showcaseDetailSecondaryBtnText">Portal Alternatif</span>
                                 <i class="bi bi-box-arrow-up-right text-xs"></i>
@@ -2418,19 +2414,9 @@
                 const queryIdx = resolvedUrl.indexOf('?');
                 resolvedUrl = 'descan-menu.html' + (queryIdx !== -1 ? resolvedUrl.slice(queryIdx) : '');
             }
-            const overlay = document.getElementById('descanNavTransitionOverlay');
-            if (overlay) {
-                overlay.classList.remove('pointer-events-none', 'opacity-0');
-                overlay.classList.add('opacity-100');
-            }
-            setTimeout(() => {
-                window.location.href = resolvedUrl;
-            }, 180);
+            window.location.href = resolvedUrl;
         }
     </script>
-
-    <!-- Page Transition Overlay -->
-    <div id="descanNavTransitionOverlay" class="fixed inset-0 bg-slate-950/20 backdrop-blur-[2px] z-[9999] pointer-events-none opacity-0 transition-opacity duration-200"></div>
 
     <script src="/js/desa-portal.js"></script>
 
@@ -2438,13 +2424,14 @@
     <!-- SCRIPT LOGIC: CIRCULAR VILLAGE SHOWCASE CONTROLLER             -->
     <!-- ============================================================== -->
     <script>
-        const ALL_BINAAN_VILLAGES = @json($binaanVillages ?? []);
+        const ALL_BINAAN_VILLAGES = @json($binaanVillages ?? [], JSON_UNESCAPED_SLASHES);
         let activeShowcaseYear = 'all';
         let SHOWCASE_VILLAGES = ALL_BINAAN_VILLAGES.slice();
         let activeShowcaseIndex = 0;
 
         function resolveVillagePortalUrl(village) {
-            const url = village.url || '#';
+            const fallbackUrl = village && village.key ? `/descan/menu?desa=${village.key}&menu=tentang` : '#';
+            const url = (village && village.url) ? village.url : fallbackUrl;
             if (/^https?:\/\//i.test(url)) return url;
             const isStatic = (window.location.protocol === 'file:' || window.location.pathname.endsWith('.html'));
             return isStatic ? `descan-menu.html?desa=${village.key}&menu=tentang` : url;
@@ -2614,7 +2601,17 @@
 
         function onShowcaseCardClick(index) {
             if (window.__showcaseJustDragged) return;
+            const village = SHOWCASE_VILLAGES[index];
+            if (!village) return;
             selectShowcaseVillage(index);
+            const resolvedHref = resolveVillagePortalUrl(village);
+            if (resolvedHref && resolvedHref !== '#') {
+                if (/^https?:\/\//i.test(resolvedHref)) {
+                    window.open(resolvedHref, '_blank', 'noopener');
+                } else {
+                    navigateToVillage(null, resolvedHref);
+                }
+            }
         }
 
         // Initialize Showcase Controller (Horizontal Swipe, Drag & Auto-Slide)
