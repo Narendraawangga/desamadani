@@ -8400,32 +8400,6 @@ JS;
                 'url' => 'https://sites.google.com/view/desawatuliwu/halaman-muka',
                 'secondary_url' => '',
             ],
-            [
-                'id' => 'bin-2022-lapasipasi',
-                'key' => 'lapasipasi',
-                'year' => 2022,
-                'name' => 'Desa Lapasi-pasi',
-                'kec' => 'Kec. Lambai',
-                'pillar' => 'Desa Binaan 2022 • Kec. Lambai',
-                'desc' => 'Desa Lapasi-pasi merupakan desa binaan Program Desa Cantik Tahun 2022 di Kecamatan Lambai dengan potensi utama perkebunan kakao rakyat, perikanan pesisir, dan pengembangan literasi statistik desa.',
-                'photo' => '/images/kecamatan/lambai.jpg',
-                'fallback' => 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80',
-                'url' => '/descan/menu?desa=lapasipasi&menu=tentang',
-                'secondary_url' => '',
-            ],
-            [
-                'id' => 'bin-2021-lambuno',
-                'key' => 'lambuno',
-                'year' => 2021,
-                'name' => 'Desa Lambuno',
-                'kec' => 'Kec. Katoi',
-                'pillar' => 'Desa Binaan 2021 • Kec. Katoi',
-                'desc' => 'Desa Lambuno merupakan desa binaan Program Desa Cantik Tahun 2021 di Kecamatan Katoi yang memadukan potensi perkebunan kakao dan pertanian warga dengan pendataan desa berkelanjutan.',
-                'photo' => '/images/kecamatan/katoi.jpg',
-                'fallback' => 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=900&q=80',
-                'url' => '/descan/menu?desa=lambuno&menu=tentang',
-                'secondary_url' => '',
-            ],
         ];
     }
 

@@ -873,7 +873,7 @@
                                 </div>
                             </div>
                             <div class="text-right shrink-0 flex flex-col items-end">
-                                <span class="text-3xl sm:text-4xl font-black text-[#0F172A] tracking-tight tabular-nums">{{ count($binaanVillages ?? []) ?: 10 }} Desa</span>
+                                <span id="summaryTotalDesaCount" class="text-3xl sm:text-4xl font-black text-[#0F172A] tracking-tight tabular-nums">{{ count($binaanVillages ?? []) ?: 10 }} Desa</span>
                                 <span class="w-10 h-1 rounded-full bg-gradient-to-r from-[#1A75BB] to-[#60A5FA] mt-2 opacity-75 group-hover:w-14 transition-all duration-300"></span>
                             </div>
                         </div>
@@ -891,11 +891,19 @@
                                 </div>
                                 <div class="min-w-0">
                                     <span class="block text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-400">Kecamatan</span>
-                                    <span class="block text-xs sm:text-sm text-slate-600 font-medium mt-1 truncate">Daftar Desa dan Kelurahan</span>
+                                    <span class="block text-xs sm:text-sm text-slate-600 font-medium mt-1 leading-snug">Total kecamatan yang desanya telah dibina dalam Descan</span>
                                 </div>
                             </div>
                             <div class="text-right shrink-0 flex flex-col items-end">
-                                <span class="text-3xl sm:text-4xl font-black text-[#0F172A] tracking-tight tabular-nums">2 Wilayah</span>
+                                @php
+                                    $uniqueKecamatanCount = collect($binaanVillages ?? [])
+                                        ->pluck('kec')
+                                        ->map(static fn ($k): string => strtolower(trim((string) preg_replace('/^(kec\.?|kecamatan)\s+/i', '', trim((string) $k)))))
+                                        ->filter()
+                                        ->unique()
+                                        ->count();
+                                @endphp
+                                <span id="summaryTotalKecamatanCount" class="text-3xl sm:text-4xl font-black text-[#0F172A] tracking-tight tabular-nums">{{ $uniqueKecamatanCount ?: 2 }} Kecamatan</span>
                                 <span class="w-10 h-1 rounded-full bg-gradient-to-r from-[#0D6E5B] to-emerald-400 mt-2 opacity-75 group-hover:w-14 transition-all duration-300"></span>
                             </div>
                         </div>
@@ -2528,6 +2536,24 @@
             }
         }
 
+        function normalizeKecamatanName(kec) {
+            return String(kec || '').trim().replace(/^(kec\.?|kecamatan)\s+/i, '').trim().toLowerCase();
+        }
+
+        function updateDescanSummaryCounts(sourceList) {
+            const list = Array.isArray(sourceList) ? sourceList : ALL_BINAAN_VILLAGES;
+            const desaEl = document.getElementById('summaryTotalDesaCount');
+            const kecEl = document.getElementById('summaryTotalKecamatanCount');
+            if (desaEl) {
+                desaEl.textContent = `${list.length || 0} Desa`;
+            }
+            if (kecEl) {
+                const uniqueKecs = new Set(list.map(v => normalizeKecamatanName(v && v.kec)).filter(Boolean));
+                kecEl.textContent = `${uniqueKecs.size || 0} Kecamatan`;
+            }
+        }
+        window.updateDescanSummaryCounts = updateDescanSummaryCounts;
+
         function setShowcaseYear(yearKey) {
             activeShowcaseYear = yearKey;
             SHOWCASE_VILLAGES = yearKey === 'all'
@@ -2537,6 +2563,7 @@
             renderYearFilterBar();
             renderShowcaseTrackAndPills();
             updateShowcasePositions(false);
+            updateDescanSummaryCounts(ALL_BINAAN_VILLAGES);
             startShowcaseAutoplay();
         }
         window.setShowcaseYear = setShowcaseYear;
@@ -2673,6 +2700,7 @@
 
         // Initialize Showcase Controller (Horizontal Swipe, Drag & Auto-Slide)
         document.addEventListener('DOMContentLoaded', () => {
+            updateDescanSummaryCounts(ALL_BINAAN_VILLAGES);
             renderYearFilterBar();
             renderShowcaseTrackAndPills();
             updateShowcasePositions(true);
