@@ -22,6 +22,15 @@ Route::middleware('auth')->group(function () {
     // PODES API Routes
     Route::get('/admin/podes/table-data', [AdminController::class, 'getPodesTableData'])->name('admin.podes.table-data');
     Route::post('/admin/podes/save', [AdminController::class, 'savePodesData'])->name('admin.podes.save');
+    Route::post('/admin/podes/add-sector', [AdminController::class, 'addPodesSector'])->name('admin.podes.add-sector');
+    Route::match(['post', 'put'], '/admin/podes/update-sector', [AdminController::class, 'updatePodesSector'])->name('admin.podes.update-sector');
+    Route::match(['post', 'delete'], '/admin/podes/delete-sector', [AdminController::class, 'deletePodesSector'])->name('admin.podes.delete-sector');
+    Route::post('/admin/podes/add-subtable', [AdminController::class, 'addPodesSubTable'])->name('admin.podes.add-subtable');
+    Route::match(['post', 'put'], '/admin/podes/update-subtable', [AdminController::class, 'updatePodesSubTable'])->name('admin.podes.update-subtable');
+    Route::match(['post', 'delete'], '/admin/podes/delete-subtable', [AdminController::class, 'deletePodesSubTable'])->name('admin.podes.delete-subtable');
+    Route::post('/admin/podes/add-column', [AdminController::class, 'addPodesColumn'])->name('admin.podes.add-column');
+    Route::match(['post', 'put'], '/admin/podes/update-column', [AdminController::class, 'updatePodesColumn'])->name('admin.podes.update-column');
+    Route::match(['post', 'delete'], '/admin/podes/delete-column', [AdminController::class, 'deletePodesColumn'])->name('admin.podes.delete-column');
     Route::get('/admin/podes/summary', [AdminController::class, 'getPodesVillageSummary'])->name('admin.podes.summary');
     Route::post('/admin/podes/save-summary', [AdminController::class, 'savePodesVillageSummary'])->name('admin.podes.save-summary');
     Route::post('/admin/podes/sync', [AdminController::class, 'syncPodesFiles'])->name('admin.podes.sync');

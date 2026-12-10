@@ -73851,6 +73851,1203 @@
                     }
                 }
             ]
+        },
+        "1.6": {
+            "sheet": "1.6",
+            "title": "Ayam jagoooo sekali",
+            "columns": [
+                {
+                    "col": "B",
+                    "label": "Nama",
+                    "type": "number"
+                }
+            ],
+            "rows": [
+                {
+                    "kecamatan": "RANTEANGIN",
+                    "desa": "",
+                    "is_total": true,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "RANTEANGIN",
+                    "desa": "RANTE BARU",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "RANTEANGIN",
+                    "desa": "RANTEANGIN",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "RANTEANGIN",
+                    "desa": "POHU",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "RANTEANGIN",
+                    "desa": "TOROTUO",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "RANTEANGIN",
+                    "desa": "LAWEKARA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "RANTEANGIN",
+                    "desa": "LANDOLIA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "RANTEANGIN",
+                    "desa": "MAROKO",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "LAMBAI",
+                    "desa": "",
+                    "is_total": true,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "LAMBAI",
+                    "desa": "LAPASI-PASI",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "LAMBAI",
+                    "desa": "LAMBAI",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "LAMBAI",
+                    "desa": "LATAWARO",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "LAMBAI",
+                    "desa": "RAODA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "LAMBAI",
+                    "desa": "WOISE",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "LAMBAI",
+                    "desa": "WOITOMBO",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "LAMBAI",
+                    "desa": "TEBONGEANO",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "WAWO",
+                    "desa": "",
+                    "is_total": true,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "WAWO",
+                    "desa": "WALASIHO",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "WAWO",
+                    "desa": "WAWO",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "WAWO",
+                    "desa": "PUUMBOLO",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "WAWO",
+                    "desa": "TINUKARI",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "WAWO",
+                    "desa": "SALURENGKO",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "WAWO",
+                    "desa": "ULUWAWO",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "WAWO",
+                    "desa": "LATAWE",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "LASUSUA",
+                    "desa": "",
+                    "is_total": true,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "LASUSUA",
+                    "desa": "SULAHO",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "LASUSUA",
+                    "desa": "TOTALLANG",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "LASUSUA",
+                    "desa": "PITULUA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "LASUSUA",
+                    "desa": "RANTE LIMBONG",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "LASUSUA",
+                    "desa": "TOJABI",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "LASUSUA",
+                    "desa": "LASUSUA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "LASUSUA",
+                    "desa": "WATULIU",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "LASUSUA",
+                    "desa": "PONGGIHA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "LASUSUA",
+                    "desa": "PATOWONUA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "LASUSUA",
+                    "desa": "BABUSSALAM",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "LASUSUA",
+                    "desa": "BATUGANDA PERMAI",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "LASUSUA",
+                    "desa": "PUNCAK MONAPA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "KATOI",
+                    "desa": "",
+                    "is_total": true,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "KATOI",
+                    "desa": "UJUNG TOBAKU",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "KATOI",
+                    "desa": "KATOI",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "KATOI",
+                    "desa": "SIMBULA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "KATOI",
+                    "desa": "MARUGE",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "KATOI",
+                    "desa": "LANIPA-NIPA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "KATOI",
+                    "desa": "LAMBUNO",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "KODEOHA",
+                    "desa": "",
+                    "is_total": true,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "KODEOHA",
+                    "desa": "KALU KALUKU",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "KODEOHA",
+                    "desa": "AWO",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "KODEOHA",
+                    "desa": "LAMETUNA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "KODEOHA",
+                    "desa": "MALA MALA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "KODEOHA",
+                    "desa": "JABAL NUR",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "KODEOHA",
+                    "desa": "KOROHA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "KODEOHA",
+                    "desa": "JABAL KUBIS",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "KODEOHA",
+                    "desa": "KAMISI",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "KODEOHA",
+                    "desa": "MEETO",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "KODEOHA",
+                    "desa": "SAWANGAOHA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "KODEOHA",
+                    "desa": "DELANG-DELANG",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "KODEOHA",
+                    "desa": "AINANI TAJRIANI",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "TIWU",
+                    "desa": "",
+                    "is_total": true,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "TIWU",
+                    "desa": "MATTIRO BULU",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "TIWU",
+                    "desa": "LAWADIA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "TIWU",
+                    "desa": "WATUMEA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "TIWU",
+                    "desa": "TIWU",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "TIWU",
+                    "desa": "TAHIBUA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "TIWU",
+                    "desa": "LAPOLU",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "TIWU",
+                    "desa": "TANGGEAWO",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "NGAPA",
+                    "desa": "",
+                    "is_total": true,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "NGAPA",
+                    "desa": "NGAPA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "NGAPA",
+                    "desa": "TADOUMERA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "NGAPA",
+                    "desa": "LAPAI",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "NGAPA",
+                    "desa": "KOREIHA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "NGAPA",
+                    "desa": "LAWOLATU",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "NGAPA",
+                    "desa": "PUURAU",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "NGAPA",
+                    "desa": "PARUTELLANG",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "NGAPA",
+                    "desa": "WATUMOTAHA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "NGAPA",
+                    "desa": "BERINGIN",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "NGAPA",
+                    "desa": "PADAELO",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "NGAPA",
+                    "desa": "NIMBUNEHA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "NGAPA",
+                    "desa": "MATAIWOI",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "WATUNOHU",
+                    "desa": "",
+                    "is_total": true,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "WATUNOHU",
+                    "desa": "SAPOIHA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "WATUNOHU",
+                    "desa": "WATUNOHU",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "WATUNOHU",
+                    "desa": "LAHABARU",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "WATUNOHU",
+                    "desa": "SARONA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "WATUNOHU",
+                    "desa": "TAMBUHA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "WATUNOHU",
+                    "desa": "NYULE",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "WATUNOHU",
+                    "desa": "SAMATURU",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "WATUNOHU",
+                    "desa": "LELEHAO",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE",
+                    "desa": "",
+                    "is_total": true,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE",
+                    "desa": "LALOMBUNDI",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE",
+                    "desa": "TOAHA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE",
+                    "desa": "KASUMEETO",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE",
+                    "desa": "KOSALI",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE",
+                    "desa": "MIKUASI",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE",
+                    "desa": "OLO OLOHO",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE",
+                    "desa": "KONDARA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE",
+                    "desa": "SIPAKAINGE",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE",
+                    "desa": "SEUWWA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE",
+                    "desa": "ALIPATO",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE",
+                    "desa": "LALUME",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE UTARA",
+                    "desa": "",
+                    "is_total": true,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE UTARA",
+                    "desa": "TEPOSUA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE UTARA",
+                    "desa": "PAKUE",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE UTARA",
+                    "desa": "MATALEUNO",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE UTARA",
+                    "desa": "PUUNDOHO",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE UTARA",
+                    "desa": "LAWATA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE UTARA",
+                    "desa": "AMOWE",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE UTARA",
+                    "desa": "KALO",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE UTARA",
+                    "desa": "SALU DONGKA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE UTARA",
+                    "desa": "LENGKONG BATU",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE TENGAH",
+                    "desa": "",
+                    "is_total": true,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE TENGAH",
+                    "desa": "PASAMPANG",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE TENGAH",
+                    "desa": "LABIPI",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE TENGAH",
+                    "desa": "LANIPA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE TENGAH",
+                    "desa": "MAJAPAHIT",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE TENGAH",
+                    "desa": "LATALI",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE TENGAH",
+                    "desa": "TERENGGA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE TENGAH",
+                    "desa": "POWALAA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE TENGAH",
+                    "desa": "TO LEMO",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE TENGAH",
+                    "desa": "SALULOTONG",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "PAKUE TENGAH",
+                    "desa": "KALAHUNDE",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "BATU PUTIH",
+                    "desa": "",
+                    "is_total": true,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "BATU PUTIH",
+                    "desa": "LATOWU",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "BATU PUTIH",
+                    "desa": "BATU API",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "BATU PUTIH",
+                    "desa": "BUKIT TINGGI",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "BATU PUTIH",
+                    "desa": "BATU PUTIH",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "BATU PUTIH",
+                    "desa": "MOSIKU",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "BATU PUTIH",
+                    "desa": "LELEWAWO",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "BATU PUTIH",
+                    "desa": "PARUNG LAMPE",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "BATU PUTIH",
+                    "desa": "BUKIT BARU",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "BATU PUTIH",
+                    "desa": "PUNCAK HARAPAN",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "BATU PUTIH",
+                    "desa": "MAKKUASENG",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "BATU PUTIH",
+                    "desa": "TETEBAWO",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "POREHU",
+                    "desa": "",
+                    "is_total": true,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "POREHU",
+                    "desa": "TOBELA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "POREHU",
+                    "desa": "TANGGA RURU",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "POREHU",
+                    "desa": "POREHU",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "POREHU",
+                    "desa": "PONGGI",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "POREHU",
+                    "desa": "LARUI",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "POREHU",
+                    "desa": "BANGSALA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "POREHU",
+                    "desa": "SARAMBU",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "POREHU",
+                    "desa": "TINUNA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "TOLALA",
+                    "desa": "",
+                    "is_total": true,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "TOLALA",
+                    "desa": "LAWAKI JAYA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "TOLALA",
+                    "desa": "PATIKALA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "TOLALA",
+                    "desa": "TOLALA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "TOLALA",
+                    "desa": "BAHARI",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "TOLALA",
+                    "desa": "LELEWULU",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                },
+                {
+                    "kecamatan": "TOLALA",
+                    "desa": "LOKA",
+                    "is_total": false,
+                    "values": {
+                        "B": "0"
+                    }
+                }
+            ]
         }
     },
     "KEUANGAN DAN ASET DESA 2025.xlsx": {

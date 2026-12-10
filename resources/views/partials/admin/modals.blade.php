@@ -1,4 +1,4 @@
-﻿    <!-- =========================================================================
+    <!-- =========================================================================
          BOOTSTRAP MODAL: SINKRONISASI 11 SPREADSHEET PODES
          ========================================================================= -->
     <div class="modal fade" id="modalSyncSpreadsheet" tabindex="-1" aria-labelledby="modalSyncSpreadsheetLabel" aria-hidden="true">
@@ -383,6 +383,137 @@
                     <div class="modal-footer border-top py-2 px-4">
                         <button type="button" class="btn btn-sm btn-light border rounded-pill px-3" data-bs-dismiss="modal">Batal</button>
                         <button type="submit" class="btn btn-sm btn-emerald rounded-pill px-4">Simpan Pengguna</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         BOOTSTRAP MODAL: TAMBAH SEKTOR / KLASTER PODES BARU (SEDERHANA)
+         ========================================================================= -->
+    <div class="modal fade" id="modalAddPodesSector" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+                <div class="modal-header border-bottom py-3 px-4 bg-white">
+                    <div>
+                        <h6 class="modal-title fw-bold mb-0 text-dark">Tambah Sektor Baru</h6>
+                        <small class="text-muted" style="font-size: 11px;">Otomatis tampil di Admin &amp; Portal Analisis Desa Madani</small>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form onsubmit="submitAddPodesSector(event)">
+                    <div class="modal-body p-4 small space-y-3">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold mb-1">Nama Sektor <span class="text-danger">*</span></label>
+                            <input type="text" id="newSectorName" class="form-control form-control-sm rounded-3 py-2 px-3 fw-semibold" placeholder="Contoh: Pariwisata &amp; Budaya" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold mb-1">Nama Tabel / Indikator <span class="text-danger">*</span></label>
+                            <input type="text" id="newSectorTableTitle" class="form-control form-control-sm rounded-3 py-2 px-3 fw-semibold" placeholder="Contoh: Jumlah Objek Wisata &amp; Pengunjung" required>
+                        </div>
+                        <div>
+                            <div class="d-flex align-items-center justify-content-between mb-1.5">
+                                <label class="form-label fw-bold mb-0">Kolom Data <span class="text-danger">*</span></label>
+                                <button type="button" onclick="addSectorColumnRow()" class="btn btn-sm btn-outline-success rounded-pill px-2.5 py-0.5 fw-bold" style="font-size: 11px;">
+                                    + Kolom
+                                </button>
+                            </div>
+                            <div id="newSectorColumnsList" class="d-flex flex-column gap-2"></div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top bg-light py-2.5 px-4">
+                        <button type="button" class="btn btn-sm btn-light border rounded-pill px-3" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" id="btnSubmitAddSector" class="btn btn-sm btn-emerald rounded-pill px-4 fw-bold">
+                            <i class="bi bi-check2-circle me-1"></i>Simpan Sektor
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         BOOTSTRAP MODAL: TAMBAH SUB-TABEL BARU PADA SEKTOR AKTIF
+         ========================================================================= -->
+    <div class="modal fade" id="modalAddPodesSubTable" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+                <div class="modal-header border-bottom py-3 px-4 bg-white">
+                    <div>
+                        <h6 class="modal-title fw-bold mb-0 text-dark">Tambah Sub-Tabel Baru</h6>
+                        <small class="text-muted" id="addSubTableTargetSubtitle" style="font-size: 11px;">Klaster aktif</small>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form onsubmit="submitAddPodesSubTable(event)">
+                    <div class="modal-body p-4 small">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold mb-1">Judul Sub-Tabel / Indikator <span class="text-danger">*</span></label>
+                            <input type="text" id="newSubTableTitle" class="form-control form-control-sm rounded-3 py-2 px-3 fw-semibold" placeholder="Contoh: Keberadaan Objek Wisata Desa" required>
+                        </div>
+                        <div>
+                            <div class="d-flex align-items-center justify-content-between mb-1.5">
+                                <label class="form-label fw-bold mb-0">Kolom Data <span class="text-danger">*</span></label>
+                                <button type="button" onclick="addSubTableColumnRow()" class="btn btn-sm btn-outline-success rounded-pill px-2.5 py-0.5 fw-bold" style="font-size: 11px;">
+                                    + Kolom
+                                </button>
+                            </div>
+                            <div id="newSubTableColumnsList" class="d-flex flex-column gap-2"></div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top bg-light py-2.5 px-4">
+                        <button type="button" class="btn btn-sm btn-light border rounded-pill px-3" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" id="btnSubmitAddSubTable" class="btn btn-sm btn-emerald rounded-pill px-4 fw-bold">
+                            <i class="bi bi-check2-circle me-1"></i>Simpan Sub-Tabel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         BOOTSTRAP MODAL: TAMBAH KOLOM PADA TABEL AKTIF
+         ========================================================================= -->
+    <div class="modal fade" id="modalAddPodesColumn" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
+            <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+                <div class="modal-header border-bottom py-3 px-4 bg-white">
+                    <div>
+                        <h6 class="modal-title fw-bold mb-0 text-dark" id="addColModalTitle">Tambah Kolom Tabel</h6>
+                        <small class="text-muted" id="addColTargetSubtitle" style="font-size: 11px;">Tabel aktif</small>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form onsubmit="submitAddPodesColumn(event)">
+                    <input type="hidden" id="editColKeyTarget" value="">
+                    <div class="modal-body p-4 small">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold mb-1">Nama Kolom <span class="text-danger">*</span></label>
+                            <input type="text" id="newColumnLabel" class="form-control form-control-sm rounded-3 py-2 px-3 fw-semibold" placeholder="Contoh: Jumlah Homestay (Unit) / Status Jalan" required>
+                        </div>
+                        <div class="row g-2.5">
+                            <div class="col" id="newColumnTypeWrap">
+                                <label class="form-label fw-bold mb-1">Jenis Kolom</label>
+                                <select id="newColumnType" onchange="onNewColumnTypeChange(this.value)" class="form-select form-select-sm rounded-3 py-2 px-2.5 fw-semibold">
+                                    <option value="number">Angka Bulat</option>
+                                    <option value="decimal">Desimal</option>
+                                    <option value="percent">Persentase (%)</option>
+                                    <option value="text">Teks / Kategori</option>
+                                </select>
+                            </div>
+                            <div class="col-7" id="newColumnDefaultWrap">
+                                <label class="form-label fw-bold mb-1">Nilai Awal (Default)</label>
+                                <input type="text" id="newColumnDefault" class="form-control form-control-sm rounded-3 py-2 px-3 font-mono-num" value="0" placeholder="0">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top bg-light py-2.5 px-4">
+                        <button type="button" class="btn btn-sm btn-light border rounded-pill px-3" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" id="btnSubmitAddColumn" class="btn btn-sm btn-emerald rounded-pill px-4 fw-bold">
+                            <i class="bi bi-check2-circle me-1"></i>Tambah Kolom
+                        </button>
                     </div>
                 </form>
             </div>

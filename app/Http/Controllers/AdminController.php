@@ -586,12 +586,784 @@ class AdminController extends Controller
     }
 
     /**
+     * Tambahkan Sektor / Klaster PODES baru beserta tabel dan kolom awalnya.
+     * Tersinkron otomatis ke Admin (podes_catalog.json) dan Portal Madani (podes_portal_catalog.json).
+     */
+    public function addPodesSector(Request $request): JsonResponse
+    {
+        $authUser = Auth::user();
+        if ($authUser === null || $authUser->isOperatorDesa()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya Administrator yang diizinkan menambahkan sektor baru.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'sector_name' => 'required|string|max:120',
+            'table_title' => 'required|string|max:180',
+            'columns' => 'required|array|min:1|max:20',
+            'columns.*.label' => 'required|string|max:140',
+            'columns.*.type' => 'nullable|in:number,decimal,percent,text',
+        ], [
+            'sector_name.required' => 'Nama sektor wajib diisi.',
+            'table_title.required' => 'Judul tabel / indikator wajib diisi.',
+            'columns.required' => 'Minimal harus ada 1 kolom data.',
+        ]);
+
+        $sectorName = trim($validated['sector_name']);
+        $tableTitle = trim($validated['table_title']);
+
+        $allTablesPath = database_path('data/podes_all_tables.json');
+        $catalogPath = database_path('data/podes_catalog.json');
+        $portalCatalogPath = database_path('data/podes_portal_catalog.json');
+
+        $allTables = file_exists($allTablesPath) ? (json_decode((string) file_get_contents($allTablesPath), true) ?: []) : [];
+        $catalog = file_exists($catalogPath) ? (json_decode((string) file_get_contents($catalogPath), true) ?: []) : [];
+        $portalCatalog = file_exists($portalCatalogPath) ? (json_decode((string) file_get_contents($portalCatalogPath), true) ?: []) : [];
+
+        $slug = strtoupper(str_replace('-', '_', Str::slug($sectorName)));
+        $moduleFile = $slug . '.xlsx';
+        if (isset($allTables[$moduleFile])) {
+            $moduleFile = $slug . '_' . time() . '.xlsx';
+        }
+
+        $sectorNum = count($catalog) + 1;
+        $sheetId = $sectorNum . '.1';
+
+        // Bangun daftar kolom (mulai huruf B, C, D, ...)
+        $builtCols = [];
+        $defaultValues = [];
+        foreach ($validated['columns'] as $idx => $colInput) {
+            $colLetter = $this->indexToExcelCol($idx + 1); // 1 => B, 2 => C, ...
+            $colLabel = trim((string) $colInput['label']);
+            $colType = in_array($colInput['type'] ?? 'number', ['number', 'decimal', 'percent', 'text'], true)
+                ? (string) $colInput['type']
+                : 'number';
+            $builtCols[] = [
+                'col' => $colLetter,
+                'label' => $colLabel,
+                'type' => $colType,
+            ];
+            $defaultValues[$colLetter] = $colType === 'number' ? '0' : '-';
+        }
+
+        // Ambil template baris kecamatan & desa dari tabel 1.1 agar seragam dengan 15 kecamatan & 133 desa
+        $refRows = $allTables['KETERANGAN UMUM DESA.xlsx']['1.1']['rows'] ?? [];
+        $newRows = [];
+        foreach ($refRows as $r) {
+            $newRows[] = [
+                'kecamatan' => $r['kecamatan'] ?? '',
+                'desa' => $r['desa'] ?? '',
+                'is_total' => (bool) ($r['is_total'] ?? false),
+                'values' => $defaultValues,
+            ];
+        }
+
+        $allTables[$moduleFile] = [
+            $sheetId => [
+                'sheet' => $sheetId,
+                'title' => $tableTitle,
+                'columns' => $builtCols,
+                'rows' => $newRows,
+            ],
+        ];
+
+        $newCatalogEntry = [
+            'file' => $moduleFile,
+            'label' => $sectorName,
+            'tables' => [
+                [
+                    'sheet' => $sheetId,
+                    'title' => $tableTitle,
+                    'total_rows' => count($newRows),
+                ],
+            ],
+            'monitoring' => [],
+        ];
+        $catalog[] = $newCatalogEntry;
+
+        $newPortalEntry = [
+            'file' => $moduleFile,
+            'label' => $sectorName,
+            'icon' => 'bi-grid-1x2',
+            'sheets' => [
+                [
+                    'sheet' => $sheetId,
+                    'title' => $tableTitle,
+                    'rawTitle' => $tableTitle,
+                ],
+            ],
+        ];
+        $portalCatalog[] = $newPortalEntry;
+
+        file_put_contents($allTablesPath, json_encode($allTables, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        file_put_contents($catalogPath, json_encode($catalog, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        file_put_contents($portalCatalogPath, json_encode($portalCatalog, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+
+        return response()->json([
+            'success' => true,
+            'module' => $moduleFile,
+            'sheet' => $sheetId,
+            'sector_name' => $sectorName,
+            'catalog_entry' => $newCatalogEntry,
+            'message' => "Sektor baru \"{$sectorName}\" (Tabel {$sheetId}) berhasil ditambahkan & langsung tersinkron ke Portal Madani!",
+        ]);
+    }
+
+    /**
+     * Tambahkan Sub-Tabel baru ke dalam Sektor/Klaster PODES yang sedang aktif.
+     * Tersinkron otomatis ke Admin (podes_catalog.json) dan Portal Madani (podes_portal_catalog.json).
+     */
+    public function addPodesSubTable(Request $request): JsonResponse
+    {
+        $authUser = Auth::user();
+        if ($authUser === null || $authUser->isOperatorDesa()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya Administrator yang diizinkan menambahkan sub-tabel.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'module' => 'required|string',
+            'table_title' => 'required|string|max:180',
+            'columns' => 'required|array|min:1|max:20',
+            'columns.*.label' => 'required|string|max:140',
+            'columns.*.type' => 'nullable|in:number,decimal,percent,text',
+        ], [
+            'table_title.required' => 'Judul sub-tabel wajib diisi.',
+            'columns.required' => 'Minimal harus ada 1 kolom data.',
+        ]);
+
+        $moduleFile = $validated['module'];
+        $tableTitle = trim($validated['table_title']);
+
+        $allTablesPath = database_path('data/podes_all_tables.json');
+        $catalogPath = database_path('data/podes_catalog.json');
+        $portalCatalogPath = database_path('data/podes_portal_catalog.json');
+
+        $allTables = file_exists($allTablesPath) ? (json_decode((string) file_get_contents($allTablesPath), true) ?: []) : [];
+        $catalog = file_exists($catalogPath) ? (json_decode((string) file_get_contents($catalogPath), true) ?: []) : [];
+        $portalCatalog = file_exists($portalCatalogPath) ? (json_decode((string) file_get_contents($portalCatalogPath), true) ?: []) : [];
+
+        if (!isset($allTables[$moduleFile]) || !is_array($allTables[$moduleFile])) {
+            return response()->json(['success' => false, 'message' => 'Sektor/klaster tidak ditemukan.'], 404);
+        }
+
+        // Tentukan nomor sub-tabel berikutnya (misal 1.5 -> 1.6)
+        $existingKeys = array_keys($allTables[$moduleFile]);
+        $prefix = '1';
+        $maxSub = 0;
+        foreach ($existingKeys as $k) {
+            if (preg_match('/^(\d+)\.(\d+)$/', (string) $k, $m)) {
+                $prefix = $m[1];
+                $maxSub = max($maxSub, (int) $m[2]);
+            }
+        }
+        $newSheetId = $prefix . '.' . ($maxSub + 1);
+
+        $builtCols = [];
+        $defaultValues = [];
+        foreach ($validated['columns'] as $idx => $colInput) {
+            $colLetter = $this->indexToExcelCol($idx + 1);
+            $colLabel = trim((string) $colInput['label']);
+            $colType = in_array($colInput['type'] ?? 'number', ['number', 'decimal', 'percent', 'text'], true)
+                ? (string) $colInput['type']
+                : 'number';
+            $builtCols[] = [
+                'col' => $colLetter,
+                'label' => $colLabel,
+                'type' => $colType,
+            ];
+            $defaultValues[$colLetter] = $colType === 'text' ? '-' : '0';
+        }
+
+        $refRows = $allTables['KETERANGAN UMUM DESA.xlsx']['1.1']['rows'] ?? [];
+        $newRows = [];
+        foreach ($refRows as $r) {
+            $newRows[] = [
+                'kecamatan' => $r['kecamatan'] ?? '',
+                'desa' => $r['desa'] ?? '',
+                'is_total' => (bool) ($r['is_total'] ?? false),
+                'values' => $defaultValues,
+            ];
+        }
+
+        $allTables[$moduleFile][$newSheetId] = [
+            'sheet' => $newSheetId,
+            'title' => $tableTitle,
+            'columns' => $builtCols,
+            'rows' => $newRows,
+        ];
+
+        $newTableMeta = [
+            'sheet' => $newSheetId,
+            'title' => $tableTitle,
+            'total_rows' => count($newRows),
+        ];
+
+        foreach ($catalog as &$catItem) {
+            if (($catItem['file'] ?? '') === $moduleFile) {
+                if (!isset($catItem['tables']) || !is_array($catItem['tables'])) {
+                    $catItem['tables'] = [];
+                }
+                $catItem['tables'][] = $newTableMeta;
+                break;
+            }
+        }
+        unset($catItem);
+
+        foreach ($portalCatalog as &$pItem) {
+            if (($pItem['file'] ?? '') === $moduleFile) {
+                if (!isset($pItem['sheets']) || !is_array($pItem['sheets'])) {
+                    $pItem['sheets'] = [];
+                }
+                $pItem['sheets'][] = [
+                    'sheet' => $newSheetId,
+                    'title' => $tableTitle,
+                    'rawTitle' => $tableTitle,
+                ];
+                break;
+            }
+        }
+        unset($pItem);
+
+        file_put_contents($allTablesPath, json_encode($allTables, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        file_put_contents($catalogPath, json_encode($catalog, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        file_put_contents($portalCatalogPath, json_encode($portalCatalog, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+
+        return response()->json([
+            'success' => true,
+            'module' => $moduleFile,
+            'sheet' => $newSheetId,
+            'table_meta' => $newTableMeta,
+            'message' => "Sub-tabel baru \"{$tableTitle}\" (Tabel {$newSheetId}) berhasil ditambahkan & langsung tersinkron ke Portal Madani!",
+        ]);
+    }
+
+    /**
+     * Tambahkan kolom baru pada tabel PODES yang sedang aktif.
+     */
+    public function addPodesColumn(Request $request): JsonResponse
+    {
+        $authUser = Auth::user();
+        if ($authUser === null || $authUser->isOperatorDesa()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya Administrator yang diizinkan menambahkan kolom.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'module' => 'required|string',
+            'table' => 'required|string',
+            'column_label' => 'required|string|max:140',
+            'column_type' => 'nullable|in:number,decimal,percent,text',
+            'default_value' => 'nullable|string|max:100',
+        ], [
+            'column_label.required' => 'Nama kolom wajib diisi.',
+        ]);
+
+        $module = $validated['module'];
+        $table = $validated['table'];
+        $colLabel = trim($validated['column_label']);
+        $colType = in_array($validated['column_type'] ?? 'number', ['number', 'decimal', 'percent', 'text'], true)
+            ? (string) $validated['column_type']
+            : 'number';
+        $defaultVal = trim((string) ($validated['default_value'] ?? ''));
+        if ($defaultVal === '') {
+            $defaultVal = $colType === 'text' ? '-' : '0';
+        }
+
+        $allTablesPath = database_path('data/podes_all_tables.json');
+        if (!file_exists($allTablesPath)) {
+            return response()->json(['success' => false, 'message' => 'Basis data PODES tidak ditemukan.'], 404);
+        }
+
+        $allTables = json_decode((string) file_get_contents($allTablesPath), true) ?: [];
+        if (!isset($allTables[$module][$table])) {
+            return response()->json(['success' => false, 'message' => 'Tabel tidak ditemukan.'], 404);
+        }
+
+        $cols = $allTables[$module][$table]['columns'] ?? [];
+        $nextColLetter = $this->indexToExcelCol(count($cols) + 1);
+
+        $cols[] = [
+            'col' => $nextColLetter,
+            'label' => $colLabel,
+            'type' => $colType,
+        ];
+        $allTables[$module][$table]['columns'] = $cols;
+
+        foreach ($allTables[$module][$table]['rows'] as &$r) {
+            if (!isset($r['values']) || !is_array($r['values'])) {
+                $r['values'] = [];
+            }
+            $r['values'][$nextColLetter] = $defaultVal;
+        }
+        unset($r);
+
+        file_put_contents($allTablesPath, json_encode($allTables, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+
+        return response()->json([
+            'success' => true,
+            'col' => $nextColLetter,
+            'label' => $colLabel,
+            'message' => "Kolom \"{$colLabel}\" berhasil ditambahkan ke Tabel {$table} dan siap diisi & tampil di Analisis Madani!",
+        ]);
+    }
+
+    /**
+     * Hapus Sektor/Klaster PODES beserta seluruh sub-tabelnya.
+     */
+    public function deletePodesSector(Request $request): JsonResponse
+    {
+        $authUser = Auth::user();
+        if ($authUser === null || $authUser->isOperatorDesa()) {
+            return response()->json(['success' => false, 'message' => 'Hanya Administrator yang diizinkan menghapus sektor.'], 403);
+        }
+
+        $module = (string) $request->input('module', '');
+        $allTablesPath = database_path('data/podes_all_tables.json');
+        $catalogPath = database_path('data/podes_catalog.json');
+        $portalCatalogPath = database_path('data/podes_portal_catalog.json');
+
+        $allTables = file_exists($allTablesPath) ? (json_decode((string) file_get_contents($allTablesPath), true) ?: []) : [];
+        $catalog = file_exists($catalogPath) ? (json_decode((string) file_get_contents($catalogPath), true) ?: []) : [];
+        $portalCatalog = file_exists($portalCatalogPath) ? (json_decode((string) file_get_contents($portalCatalogPath), true) ?: []) : [];
+
+        if (count($catalog) <= 1) {
+            return response()->json(['success' => false, 'message' => 'Minimal harus tersisa 1 sektor.'], 422);
+        }
+
+        unset($allTables[$module]);
+        $catalog = array_values(array_filter($catalog, fn($c) => ($c['file'] ?? '') !== $module));
+        $portalCatalog = array_values(array_filter($portalCatalog, fn($p) => ($p['file'] ?? '') !== $module));
+
+        file_put_contents($allTablesPath, json_encode($allTables, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        file_put_contents($catalogPath, json_encode($catalog, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        file_put_contents($portalCatalogPath, json_encode($portalCatalog, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+
+        return response()->json([
+            'success' => true,
+            'next_module' => $catalog[0]['file'] ?? '',
+            'next_table' => $catalog[0]['tables'][0]['sheet'] ?? '',
+            'message' => 'Sektor berhasil dihapus & disinkronkan ke Portal Madani.',
+        ]);
+    }
+
+    /**
+     * Hapus Sub-Tabel dari Sektor/Klaster PODES aktif.
+     */
+    public function deletePodesSubTable(Request $request): JsonResponse
+    {
+        $authUser = Auth::user();
+        if ($authUser === null || $authUser->isOperatorDesa()) {
+            return response()->json(['success' => false, 'message' => 'Hanya Administrator yang diizinkan menghapus sub-tabel.'], 403);
+        }
+
+        $module = (string) $request->input('module', '');
+        $table = (string) $request->input('table', '');
+
+        $allTablesPath = database_path('data/podes_all_tables.json');
+        $catalogPath = database_path('data/podes_catalog.json');
+        $portalCatalogPath = database_path('data/podes_portal_catalog.json');
+
+        $allTables = file_exists($allTablesPath) ? (json_decode((string) file_get_contents($allTablesPath), true) ?: []) : [];
+        $catalog = file_exists($catalogPath) ? (json_decode((string) file_get_contents($catalogPath), true) ?: []) : [];
+        $portalCatalog = file_exists($portalCatalogPath) ? (json_decode((string) file_get_contents($portalCatalogPath), true) ?: []) : [];
+
+        if (!isset($allTables[$module][$table])) {
+            return response()->json(['success' => false, 'message' => 'Sub-tabel tidak ditemukan.'], 404);
+        }
+        if (count($allTables[$module]) <= 1) {
+            return response()->json(['success' => false, 'message' => 'Minimal harus tersisa 1 sub-tabel dalam sektor ini. Gunakan Hapus Sektor jika ingin menghapus seluruh sektor.'], 422);
+        }
+
+        unset($allTables[$module][$table]);
+        $nextTable = array_key_first($allTables[$module]) ?? '';
+
+        foreach ($catalog as &$catItem) {
+            if (($catItem['file'] ?? '') === $module) {
+                $catItem['tables'] = array_values(array_filter($catItem['tables'] ?? [], fn($t) => ($t['sheet'] ?? '') !== $table));
+                break;
+            }
+        }
+        unset($catItem);
+
+        foreach ($portalCatalog as &$pItem) {
+            if (($pItem['file'] ?? '') === $module) {
+                $pItem['sheets'] = array_values(array_filter($pItem['sheets'] ?? [], fn($s) => ($s['sheet'] ?? '') !== $table));
+                break;
+            }
+        }
+        unset($pItem);
+
+        file_put_contents($allTablesPath, json_encode($allTables, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        file_put_contents($catalogPath, json_encode($catalog, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        file_put_contents($portalCatalogPath, json_encode($portalCatalog, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+
+        return response()->json([
+            'success' => true,
+            'next_table' => $nextTable,
+            'message' => "Sub-tabel {$table} berhasil dihapus & disinkronkan ke Portal Madani.",
+        ]);
+    }
+
+    /**
+     * Hapus satu kolom dari Sub-Tabel PODES aktif.
+     */
+    public function deletePodesColumn(Request $request): JsonResponse
+    {
+        $authUser = Auth::user();
+        if ($authUser === null || $authUser->isOperatorDesa()) {
+            return response()->json(['success' => false, 'message' => 'Hanya Administrator yang diizinkan menghapus kolom.'], 403);
+        }
+
+        $module = (string) $request->input('module', '');
+        $table = (string) $request->input('table', '');
+        $colKey = (string) $request->input('col', '');
+
+        $allTablesPath = database_path('data/podes_all_tables.json');
+        $allTables = file_exists($allTablesPath) ? (json_decode((string) file_get_contents($allTablesPath), true) ?: []) : [];
+
+        if (!isset($allTables[$module][$table])) {
+            return response()->json(['success' => false, 'message' => 'Tabel tidak ditemukan.'], 404);
+        }
+
+        $cols = $allTables[$module][$table]['columns'] ?? [];
+        if (count($cols) <= 1) {
+            return response()->json(['success' => false, 'message' => 'Minimal harus tersisa 1 kolom dalam tabel ini.'], 422);
+        }
+
+        $allTables[$module][$table]['columns'] = array_values(array_filter($cols, fn($c) => ($c['col'] ?? '') !== $colKey));
+        foreach ($allTables[$module][$table]['rows'] as &$r) {
+            if (isset($r['values'][$colKey])) {
+                unset($r['values'][$colKey]);
+            }
+        }
+        unset($r);
+
+        file_put_contents($allTablesPath, json_encode($allTables, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+
+        return response()->json([
+            'success' => true,
+            'message' => "Kolom {$colKey} berhasil dihapus dari Tabel {$table}!",
+        ]);
+    }
+
+    /**
+     * Ubah nama Sektor/Klaster PODES aktif.
+     */
+    public function updatePodesSector(Request $request): JsonResponse
+    {
+        $authUser = Auth::user();
+        if ($authUser === null || $authUser->isOperatorDesa()) {
+            return response()->json(['success' => false, 'message' => 'Hanya Administrator yang diizinkan mengubah sektor.'], 403);
+        }
+
+        $validated = $request->validate([
+            'module' => 'required|string',
+            'sector_name' => 'required|string|max:120',
+        ]);
+
+        $module = $validated['module'];
+        $sectorName = trim($validated['sector_name']);
+
+        $catalogPath = database_path('data/podes_catalog.json');
+        $portalCatalogPath = database_path('data/podes_portal_catalog.json');
+        $catalog = file_exists($catalogPath) ? (json_decode((string) file_get_contents($catalogPath), true) ?: []) : [];
+        $portalCatalog = file_exists($portalCatalogPath) ? (json_decode((string) file_get_contents($portalCatalogPath), true) ?: []) : [];
+
+        foreach ($catalog as &$c) {
+            if (($c['file'] ?? '') === $module) {
+                $c['label'] = $sectorName;
+                break;
+            }
+        }
+        unset($c);
+
+        foreach ($portalCatalog as &$p) {
+            if (($p['file'] ?? '') === $module) {
+                $p['label'] = $sectorName;
+                break;
+            }
+        }
+        unset($p);
+
+        file_put_contents($catalogPath, json_encode($catalog, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        file_put_contents($portalCatalogPath, json_encode($portalCatalog, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+
+        return response()->json([
+            'success' => true,
+            'sector_name' => $sectorName,
+            'message' => "Nama sektor berhasil diubah menjadi \"{$sectorName}\"!",
+        ]);
+    }
+
+    /**
+     * Ubah judul Sub-Tabel PODES aktif.
+     */
+    public function updatePodesSubTable(Request $request): JsonResponse
+    {
+        $authUser = Auth::user();
+        if ($authUser === null || $authUser->isOperatorDesa()) {
+            return response()->json(['success' => false, 'message' => 'Hanya Administrator yang diizinkan mengubah sub-tabel.'], 403);
+        }
+
+        $validated = $request->validate([
+            'module' => 'required|string',
+            'table' => 'required|string',
+            'table_title' => 'required|string|max:180',
+        ]);
+
+        $module = $validated['module'];
+        $table = $validated['table'];
+        $title = trim($validated['table_title']);
+
+        $allTablesPath = database_path('data/podes_all_tables.json');
+        $catalogPath = database_path('data/podes_catalog.json');
+        $portalCatalogPath = database_path('data/podes_portal_catalog.json');
+
+        $allTables = file_exists($allTablesPath) ? (json_decode((string) file_get_contents($allTablesPath), true) ?: []) : [];
+        $catalog = file_exists($catalogPath) ? (json_decode((string) file_get_contents($catalogPath), true) ?: []) : [];
+        $portalCatalog = file_exists($portalCatalogPath) ? (json_decode((string) file_get_contents($portalCatalogPath), true) ?: []) : [];
+
+        if (!isset($allTables[$module][$table])) {
+            return response()->json(['success' => false, 'message' => 'Sub-tabel tidak ditemukan.'], 404);
+        }
+
+        $allTables[$module][$table]['title'] = $title;
+
+        foreach ($catalog as &$c) {
+            if (($c['file'] ?? '') === $module) {
+                foreach ($c['tables'] as &$t) {
+                    if (($t['sheet'] ?? '') === $table) {
+                        $t['title'] = $title;
+                        break;
+                    }
+                }
+                unset($t);
+                break;
+            }
+        }
+        unset($c);
+
+        foreach ($portalCatalog as &$p) {
+            if (($p['file'] ?? '') === $module) {
+                foreach ($p['sheets'] as &$s) {
+                    if (($s['sheet'] ?? '') === $table) {
+                        $s['title'] = $title;
+                        $s['rawTitle'] = $title;
+                        break;
+                    }
+                }
+                unset($s);
+                break;
+            }
+        }
+        unset($p);
+
+        file_put_contents($allTablesPath, json_encode($allTables, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        file_put_contents($catalogPath, json_encode($catalog, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        file_put_contents($portalCatalogPath, json_encode($portalCatalog, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+
+        return response()->json([
+            'success' => true,
+            'table_title' => $title,
+            'message' => "Judul Sub-Tabel {$table} berhasil diperbarui!",
+        ]);
+    }
+
+    /**
+     * Ubah nama dan jenis kolom pada Sub-Tabel PODES aktif.
+     */
+    public function updatePodesColumn(Request $request): JsonResponse
+    {
+        $authUser = Auth::user();
+        if ($authUser === null || $authUser->isOperatorDesa()) {
+            return response()->json(['success' => false, 'message' => 'Hanya Administrator yang diizinkan mengubah kolom.'], 403);
+        }
+
+        $validated = $request->validate([
+            'module' => 'required|string',
+            'table' => 'required|string',
+            'col' => 'required|string',
+            'column_label' => 'required|string|max:140',
+            'column_type' => 'nullable|in:number,decimal,percent,text',
+        ]);
+
+        $module = $validated['module'];
+        $table = $validated['table'];
+        $colKey = $validated['col'];
+        $colLabel = trim($validated['column_label']);
+        $colType = in_array($validated['column_type'] ?? 'number', ['number', 'decimal', 'percent', 'text'], true)
+            ? (string) $validated['column_type']
+            : 'number';
+
+        $allTablesPath = database_path('data/podes_all_tables.json');
+        $allTables = file_exists($allTablesPath) ? (json_decode((string) file_get_contents($allTablesPath), true) ?: []) : [];
+
+        if (!isset($allTables[$module][$table])) {
+            return response()->json(['success' => false, 'message' => 'Tabel tidak ditemukan.'], 404);
+        }
+
+        $found = false;
+        foreach ($allTables[$module][$table]['columns'] as &$c) {
+            if (($c['col'] ?? '') === $colKey) {
+                $c['label'] = $colLabel;
+                $c['type'] = $colType;
+                $found = true;
+                break;
+            }
+        }
+        unset($c);
+
+        if (!$found) {
+            return response()->json(['success' => false, 'message' => 'Kolom tidak ditemukan.'], 404);
+        }
+
+        file_put_contents($allTablesPath, json_encode($allTables, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+
+        return response()->json([
+            'success' => true,
+            'message' => "Kolom {$colKey} berhasil diperbarui menjadi \"{$colLabel}\"!",
+        ]);
+    }
+
+    /**
+     * Konversi indeks kolom (0 => A, 1 => B, ..., 26 => AA) menjadi huruf kolom Excel.
+     */
+    private function indexToExcelCol(int $index): string
+    {
+        $letter = '';
+        $num = $index + 1;
+        while ($num > 0) {
+            $mod = ($num - 1) % 26;
+            $letter = chr(65 + $mod) . $letter;
+            $num = intdiv($num - $mod, 26);
+        }
+        return $letter;
+    }
+
+    /**
+     * Luas wilayah resmi tiap kecamatan (km²) sesuai publikasi BPS Kolaka Utara.
+     */
+    private const KECAMATAN_OFFICIAL_AREA_KM2 = [
+        'ranteangin' => 83.35,
+        'lambai' => 97.97,
+        'wawo' => 260.96,
+        'lasusua' => 269.32,
+        'katoi' => 144.49,
+        'kodeoha' => 137.26,
+        'tiwu' => 35.47,
+        'ngapa' => 222.71,
+        'watunohu' => 33.40,
+        'pakue' => 150.68,
+        'pakueutara' => 223.80,
+        'pakuetengah' => 174.47,
+        'batuputih' => 236.56,
+        'porehu' => 571.60,
+        'tolala' => 282.42,
+    ];
+
+    /**
+     * Hitung luas wilayah fallback desa (km²) berdasarkan proporsi poligon resmi kecamatan.
+     */
+    private function computeDefaultDesaAreaKm2(string $kecamatan, string $desa): float
+    {
+        $cleanKec = strtolower(str_replace([' ', '-', '_'], '', $kecamatan));
+        $kecBaseArea = self::KECAMATAN_OFFICIAL_AREA_KM2[$cleanKec] ?? 0.0;
+        if ($kecBaseArea <= 0) {
+            return 0.0;
+        }
+
+        $polyFile = public_path('data/kolut_desa_polygons.json');
+        if (!file_exists($polyFile)) {
+            return round($kecBaseArea, 2);
+        }
+
+        $geo = json_decode((string) file_get_contents($polyFile), true);
+        $features = is_array($geo['features'] ?? null) ? $geo['features'] : [];
+        $cleanDesa = strtolower(trim((string) preg_replace('/^(desa|kelurahan)\s+/i', '', $desa)));
+
+        $totalPolyArea = 0.0;
+        $targetPolyArea = 0.0;
+
+        foreach ($features as $f) {
+            $props = $f['properties'] ?? [];
+            $fKec = strtolower(str_replace([' ', '-', '_'], '', (string) ($props['kecamatan'] ?? '')));
+            if ($fKec !== $cleanKec) {
+                continue;
+            }
+            $ring = ($f['geometry']['type'] ?? '') === 'Polygon' ? ($f['geometry']['coordinates'][0] ?? null) : null;
+            if (!is_array($ring) || count($ring) < 3) {
+                continue;
+            }
+            $a = 0.0;
+            $n = count($ring);
+            for ($i = 0; $i < $n - 1; $i++) {
+                $a += ($ring[$i][0] * $ring[$i + 1][1]) - ($ring[$i + 1][0] * $ring[$i][1]);
+            }
+            $area = abs($a) / 2.0;
+            $totalPolyArea += $area;
+
+            $fDesa = strtolower(trim((string) preg_replace('/^(desa|kelurahan)\s+/i', '', (string) ($props['nama'] ?? ($props['desa'] ?? '')))));
+            if ($fDesa === $cleanDesa) {
+                $targetPolyArea = $area;
+            }
+        }
+
+        if ($totalPolyArea > 0 && $targetPolyArea > 0) {
+            return round($kecBaseArea * ($targetPolyArea / $totalPolyArea), 2);
+        }
+
+        return round($kecBaseArea, 2);
+    }
+
+    /**
+     * Hitung total luas wilayah satu kecamatan (menggabungkan override kecamatan, override desa & fallback poligon).
+     */
+    private function computeKecamatanTotalAreaKm2(array $portalDesas, string $kecamatan, array $portalKecMap = []): float
+    {
+        $cleanKec = strtolower(str_replace([' ', '-', '_'], '', $kecamatan));
+        foreach ($portalKecMap as $kKey => $kObj) {
+            $cleanKKey = strtolower(str_replace([' ', '-', '_'], '', (string) $kKey));
+            if ($cleanKKey === $cleanKec && (float) ($kObj['luas_km2'] ?? 0) > 0) {
+                return round((float) $kObj['luas_km2'], 2);
+            }
+        }
+
+        $sum = 0.0;
+        $count = 0;
+
+        foreach ($portalDesas as $d) {
+            $dKec = strtolower(str_replace([' ', '-', '_'], '', (string) ($d['kecamatan'] ?? '')));
+            if ($dKec !== $cleanKec) {
+                continue;
+            }
+            $count++;
+            $override = (float) ($d['demografi']['luas_km2'] ?? 0);
+            $sum += $override > 0 ? $override : $this->computeDefaultDesaAreaKm2($kecamatan, (string) ($d['nama'] ?? ''));
+        }
+
+        if ($count === 0) {
+            return self::KECAMATAN_OFFICIAL_AREA_KM2[$cleanKec] ?? 0.0;
+        }
+
+        return round($sum, 2);
+    }
+
+    /**
      * Get editable executive summary fields (dusun, kk, penduduk, kepadatan, luas) for a village.
      */
     public function getPodesVillageSummary(Request $request): JsonResponse
     {
-        $kecTarget = str_replace([' ', '-', '_'], '', strtoupper((string) $request->query('kecamatan', '')));
-        $desaTarget = preg_replace('/[\s\-_]+/', '', (string) preg_replace('/^(DESA|KELURAHAN)\s+/i', '', strtoupper((string) $request->query('desa', ''))));
+        $kecRaw = (string) $request->query('kecamatan', '');
+        $desaRaw = (string) $request->query('desa', '');
+        $kecTarget = str_replace([' ', '-', '_'], '', strtoupper($kecRaw));
+        $desaTarget = preg_replace('/[\s\-_]+/', '', (string) preg_replace('/^(DESA|KELURAHAN)\s+/i', '', strtoupper($desaRaw)));
 
         $completeJsonPath = public_path('data/podes_kolut_complete_2025.json');
         if (!file_exists($completeJsonPath)) {
@@ -599,7 +1371,9 @@ class AdminController extends Controller
         }
 
         $portal = json_decode((string) file_get_contents($completeJsonPath), true) ?: [];
-        foreach (($portal['desa'] ?? []) as $d) {
+        $allDesas = $portal['desa'] ?? [];
+
+        foreach ($allDesas as $d) {
             $dKec = str_replace([' ', '-', '_'], '', strtoupper((string) ($d['kecamatan'] ?? '')));
             $dNama = preg_replace('/[\s\-_]+/', '', (string) preg_replace('/^(DESA|KELURAHAN)\s+/i', '', strtoupper((string) ($d['nama'] ?? ''))));
             if ($dKec === $kecTarget && $dNama === $desaTarget) {
@@ -609,6 +1383,10 @@ class AdminController extends Controller
 
                 $kk = (int) ($dem['kk'] ?? (((int) ($ling['pln_kk'] ?? 0)) + ((int) ($ling['non_pln_kk'] ?? 0)) + ((int) ($ling['tanpa_listrik_kk'] ?? 0))));
                 $dusun = (int) ($dem['dusun'] ?? ($pem['kadus'] ?? 0));
+                $luasKm2 = (float) ($dem['luas_km2'] ?? 0);
+                if ($luasKm2 <= 0) {
+                    $luasKm2 = $this->computeDefaultDesaAreaKm2((string) ($d['kecamatan'] ?? $kecRaw), (string) ($d['nama'] ?? $desaRaw));
+                }
 
                 return response()->json([
                     'success' => true,
@@ -617,7 +1395,9 @@ class AdminController extends Controller
                         'kk' => $kk,
                         'penduduk_total' => (int) ($dem['penduduk_total'] ?? 0),
                         'kepadatan_km2' => (float) ($dem['kepadatan_km2'] ?? 0),
-                        'luas_km2' => (float) ($dem['luas_km2'] ?? 0),
+                        'luas_km2' => $luasKm2,
+                        'kec_luas_km2' => $this->computeKecamatanTotalAreaKm2($allDesas, (string) ($d['kecamatan'] ?? $kecRaw), $portal['kecamatan'] ?? []),
+                        'dusun_areas' => is_array($dem['dusun_areas'] ?? null) ? $dem['dusun_areas'] : [],
                     ],
                 ]);
             }
@@ -627,7 +1407,7 @@ class AdminController extends Controller
     }
 
     /**
-     * Save editable non-PODES fields (dusun & luas_km2) for a village.
+     * Save editable non-PODES fields (dusun, luas_km2, dan opsional luas per dusun) for a village.
      */
     public function savePodesVillageSummary(Request $request): JsonResponse
     {
@@ -636,6 +1416,10 @@ class AdminController extends Controller
             'desa' => 'required|string',
             'dusun' => 'required|integer|min:0|max:999',
             'luas_km2' => 'required|numeric|min:0|max:999999',
+            'kec_luas_km2' => 'nullable|numeric|min:0|max:999999',
+            'dusun_areas' => 'nullable|array',
+            'dusun_areas.*.nama' => 'nullable|string|max:80',
+            'dusun_areas.*.luas_km2' => 'nullable|numeric|min:0|max:999999',
         ]);
 
         $kecTarget = str_replace([' ', '-', '_'], '', strtoupper($validated['kecamatan']));
@@ -650,13 +1434,29 @@ class AdminController extends Controller
         $portal = json_decode((string) file_get_contents($completeJsonPath), true) ?: [];
         $updated = false;
 
+        $cleanDusunAreas = [];
+        if (!empty($validated['dusun_areas']) && is_array($validated['dusun_areas'])) {
+            foreach ($validated['dusun_areas'] as $idx => $da) {
+                $cleanDusunAreas[] = [
+                    'nama' => trim((string) ($da['nama'] ?? '')) ?: ('Dusun ' . ($idx + 1)),
+                    'luas_km2' => round((float) ($da['luas_km2'] ?? 0), 2),
+                ];
+            }
+        }
+
         foreach ($portal['desa'] as &$d) {
             $dKec = str_replace([' ', '-', '_'], '', strtoupper((string) ($d['kecamatan'] ?? '')));
             $dNama = preg_replace('/[\s\-_]+/', '', (string) preg_replace('/^(DESA|KELURAHAN)\s+/i', '', strtoupper((string) ($d['nama'] ?? ''))));
             if ($dKec === $kecTarget && $dNama === $desaTarget) {
+                $luasKm2 = round((float) $validated['luas_km2'], 2);
                 $d['demografi']['dusun'] = (int) $validated['dusun'];
-                $d['demografi']['luas_km2'] = round((float) $validated['luas_km2'], 2);
+                $d['demografi']['luas_km2'] = $luasKm2;
+                $d['demografi']['dusun_areas'] = $cleanDusunAreas;
                 $d['pemerintahan']['kadus'] = (int) $validated['dusun'];
+                $pendTotal = (int) ($d['demografi']['penduduk_total'] ?? 0);
+                if ($luasKm2 > 0 && $pendTotal > 0) {
+                    $d['demografi']['kepadatan_km2'] = round($pendTotal / $luasKm2, 2);
+                }
                 $updated = true;
                 break;
             }
@@ -667,12 +1467,42 @@ class AdminController extends Controller
             return response()->json(['success' => false, 'message' => 'Desa tidak ditemukan di dataset portal.'], 404);
         }
 
+        if (!empty($portal['desaList']) && is_array($portal['desaList'])) {
+            foreach ($portal['desaList'] as &$dl) {
+                $dlKec = str_replace([' ', '-', '_'], '', strtoupper((string) ($dl['kecamatan'] ?? '')));
+                $dlNama = preg_replace('/[\s\-_]+/', '', (string) preg_replace('/^(DESA|KELURAHAN)\s+/i', '', strtoupper((string) ($dl['nama'] ?? ''))));
+                if ($dlKec === $kecTarget && $dlNama === $desaTarget) {
+                    $dl['demografi']['dusun'] = (int) $validated['dusun'];
+                    $dl['demografi']['luas_km2'] = round((float) $validated['luas_km2'], 2);
+                    break;
+                }
+            }
+            unset($dl);
+        }
+
+        if ($request->has('kec_luas_km2') && $validated['kec_luas_km2'] !== null && (float) $validated['kec_luas_km2'] > 0) {
+            $kecLuasInput = round((float) $validated['kec_luas_km2'], 2);
+            if (!empty($portal['kecamatan']) && is_array($portal['kecamatan'])) {
+                foreach ($portal['kecamatan'] as $kKey => &$kObj) {
+                    $cleanKKey = str_replace([' ', '-', '_'], '', strtoupper((string) $kKey));
+                    if ($cleanKKey === $kecTarget) {
+                        $kObj['luas_km2'] = $kecLuasInput;
+                        break;
+                    }
+                }
+                unset($kObj);
+            }
+        }
+
         $encodedJson = json_encode($portal, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         file_put_contents($completeJsonPath, $encodedJson);
-        file_put_contents($completeJsPath, 'window.PODES_2025_DATABASE = ' . json_encode($portal, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . ';');
+        $this->compileCompleteJs($portal, $completeJsPath);
+
+        $kecLuasKm2 = $this->computeKecamatanTotalAreaKm2($portal['desa'] ?? [], $validated['kecamatan'], $portal['kecamatan'] ?? []);
 
         return response()->json([
             'success' => true,
+            'kec_luas_km2' => $kecLuasKm2,
             'message' => "Jumlah Dusun & Luas Wilayah untuk Desa {$validated['desa']} berhasil disimpan dan langsung tersinkron ke /portal/peta!",
         ]);
     }

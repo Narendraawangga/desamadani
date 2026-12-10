@@ -48,15 +48,5 @@
         "img": "/images/jadesta/air_terjun_pelangi_porehu.jpg",
         "glow": "cyan",
         "mask": "1"
-    },
-    {
-        "id": "showcase-1796794017-l5so",
-        "watermark": "Kecamatan Tinuna",
-        "title": "AYAM JAGOO DARI TIMUR",
-        "badge": "",
-        "desc": "Ini adalah ayam jago",
-        "img": "/images/showcase/ayam-jagoo-dari-timur-1796794017-2arm.jpg",
-        "glow": "teal",
-        "mask": "2"
     }
 ]

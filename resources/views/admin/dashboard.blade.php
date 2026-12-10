@@ -2401,7 +2401,16 @@
             let html = '';
             let filledCount = 0;
 
-            MODULE_DEFS.forEach((mod) => {
+            const allModules = [...MODULE_DEFS];
+            (PODES_CATALOG || []).forEach((catItem, cIdx) => {
+                if (!allModules.some(m => m.id === catItem.file)) {
+                    const num = allModules.length + 1;
+                    const label = catItem.label || catItem.file.replace('.xlsx', '');
+                    allModules.push({ id: catItem.file, name: `${num}. ${label}`, icon: 'bi-grid-1x2' });
+                }
+            });
+
+            allModules.forEach((mod) => {
                 const cat = PODES_CATALOG.find(c => c.file === mod.id);
                 const tables = cat ? cat.tables : [];
                 const isActive = (mod.id === currentModule);
@@ -2426,9 +2435,12 @@
 
             container.innerHTML = html;
 
+            const countLabelEl = document.getElementById('klasterModuleCountLabel');
+            if (countLabelEl) countLabelEl.textContent = allModules.length;
+
             const summaryEl = document.getElementById('klasterFilledStatusSummary');
             if (summaryEl) {
-                summaryEl.textContent = `Terisi ${filledCount} dari ${MODULE_DEFS.length} klaster`;
+                summaryEl.textContent = `Terisi ${filledCount} dari ${allModules.length} klaster`;
             }
         }
 
@@ -2677,10 +2689,17 @@
             columns.forEach((col, idx) => {
                 const rawVal = values[col.col] !== undefined ? values[col.col] : '0';
                 const displayVal = formatCleanValue(rawVal);
-                const isNumeric = !isNaN(displayVal.replace(',', '.')) && displayVal !== '';
+                const colType = col.type || '';
+                const isNumeric = colType === 'text'
+                    ? false
+                    : (['number', 'decimal', 'percent'].includes(colType) ? true : (!isNaN(displayVal.replace(',', '.')) && displayVal !== ''));
+                const inputStepAttr = colType === 'percent' ? 'step="0.1" min="0" max="100"' : (colType === 'decimal' ? 'step="0.01"' : (isNumeric ? 'step="any"' : ''));
                 const isTotalCol = (col.label || '').toLowerCase().includes('jumlah') || (col.label || '').toLowerCase().includes('total');
 
                 let subLabelText = `Kolom ${escapeHtml(col.col)}`;
+                if (colType === 'percent') subLabelText += ' · Persentase (%)';
+                else if (colType === 'decimal') subLabelText += ' · Desimal';
+                else if (colType === 'text') subLabelText += ' · Teks / Kategori';
                 if (isTotalCol) {
                     const prevCols = columns.slice(0, idx).map(c => escapeHtml(c.col)).join(' + ');
                     subLabelText = `Kolom ${escapeHtml(col.col)} · otomatis ${prevCols || 'B + C + D'}`;
@@ -2701,8 +2720,9 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="flex-shrink-0" style="width: 220px; max-width: 100%;">
+                        <div class="flex-shrink-0 d-flex align-items-center gap-1.5" style="width: 292px; max-width: 100%;">
                             <input type="${isNumeric ? 'number' : 'text'}"
+                                   ${inputStepAttr}
                                    name="col_${escapeHtml(col.col)}"
                                    data-col="${escapeHtml(col.col)}"
                                    value="${escapeHtml(displayVal)}"
@@ -2710,6 +2730,10 @@
                                    class="form-control form-control-sm podes-form-input rounded-3 py-2 px-3 fw-bold font-mono-num text-dark shadow-2xs ${isTotalCol ? 'bg-white border-secondary-subtle' : 'bg-white border-secondary-subtle'}"
                                    style="font-size: 13.5px;"
                                    placeholder="0">
+                            @if(!$admin->isOperatorDesa())
+                                <button type="button" onclick="openEditPodesColumnModal('${escapeHtml(col.col)}', '${escapeHtml(col.label).replace(/'/g, "\\'")}', '${escapeHtml(colType || (isNumeric ? 'number' : 'text'))}')" class="btn btn-sm btn-outline-primary rounded-3 px-2 py-2 flex-shrink-0" title="Edit Kolom ${escapeHtml(col.col)}"><i class="bi bi-pencil-square"></i></button>
+                                ${columns.length > 1 ? `<button type="button" onclick="deletePodesColumnItem('${escapeHtml(col.col)}', '${escapeHtml(col.label).replace(/'/g, "\\'")}')" class="btn btn-sm btn-outline-danger rounded-3 px-2 py-2 flex-shrink-0" title="Hapus Kolom ${escapeHtml(col.col)}"><i class="bi bi-trash3"></i></button>` : ''}
+                            @endif
                         </div>
                     </div>
                 `;
@@ -3174,6 +3198,77 @@
         }
 
         // Submit Form via AJAX
+        let currentDusunAreas = [];
+
+        function renderDusunAreaInputs(savedAreas) {
+            if (Array.isArray(savedAreas)) {
+                currentDusunAreas = savedAreas;
+            }
+            const count = Math.max(0, Math.min(100, parseInt(document.getElementById('sumInputDusun')?.value || '0', 10) || 0));
+            const wrapper = document.getElementById('sumDusunAreasWrapper');
+            const grid = document.getElementById('sumDusunAreasGrid');
+            if (!wrapper || !grid) return;
+
+            if (count <= 0) {
+                wrapper.style.display = 'none';
+                grid.innerHTML = '';
+                return;
+            }
+
+            wrapper.style.display = 'block';
+            const existingVals = {};
+            grid.querySelectorAll('.dusun-area-input').forEach((inp, idx) => {
+                existingVals[idx] = inp.value;
+            });
+
+            let html = '';
+            for (let i = 0; i < count; i++) {
+                const saved = currentDusunAreas[i] || {};
+                const nama = saved.nama || `Dusun ${i + 1}`;
+                const val = existingVals[i] !== undefined ? existingVals[i] : (saved.luas_km2 > 0 ? saved.luas_km2 : '');
+                html += `
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-light text-secondary fw-semibold" style="font-size: 11px;">${nama}</span>
+                            <input type="number" min="0" step="0.01" data-dusun-nama="${nama}" value="${val}" placeholder="0.00"
+                                   oninput="syncSumFromDusunAreas()"
+                                   class="form-control font-mono-num fw-bold dusun-area-input" style="font-size: 12px;">
+                        </div>
+                    </div>
+                `;
+            }
+            grid.innerHTML = html;
+        }
+
+        function syncSumFromDusunAreas() {
+            const inputs = document.querySelectorAll('.dusun-area-input');
+            let sum = 0;
+            let hasAny = false;
+            inputs.forEach(inp => {
+                const v = parseFloat(inp.value);
+                if (!isNaN(v) && v > 0) {
+                    sum += v;
+                    hasAny = true;
+                }
+            });
+            if (hasAny) {
+                document.getElementById('sumInputLuas').value = sum.toFixed(2);
+            }
+        }
+
+        function updateKecLuasBadge(kecName, kecLuas) {
+            const badge = document.getElementById('sumKecLuasBadge');
+            if (badge) {
+                const formatted = Number(kecLuas || 0).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                badge.textContent = `Total Kec. ${toTitleCase(kecName)}: ${formatted} km²`;
+            }
+            const kecInp = document.getElementById('sumInputKecLuas');
+            if (kecInp) {
+                kecInp.value = kecLuas ?? 0;
+                kecInp.dataset.edited = 'false';
+            }
+        }
+
         async function loadPodesSummaryFields(kec, desa) {
             try {
                 const res = await fetch(`/admin/podes/summary?kecamatan=${encodeURIComponent(kec)}&desa=${encodeURIComponent(desa)}&_t=${Date.now()}`, { cache: 'no-store' });
@@ -3182,6 +3277,10 @@
                     const s = json.summary;
                     document.getElementById('sumInputDusun').value = s.dusun ?? 0;
                     document.getElementById('sumInputLuas').value = s.luas_km2 ?? 0;
+                    updateKecLuasBadge(kec, s.kec_luas_km2 ?? 0);
+                    const grid = document.getElementById('sumDusunAreasGrid');
+                    if (grid) grid.innerHTML = '';
+                    renderDusunAreaInputs(Array.isArray(s.dusun_areas) ? s.dusun_areas : []);
                 }
             } catch (e) {}
         }
@@ -3191,6 +3290,27 @@
             const orig = btn ? btn.innerHTML : '';
             if (btn) { btn.disabled = true; btn.innerHTML = 'Menyimpan...'; }
             try {
+                const dusunAreas = [];
+                document.querySelectorAll('.dusun-area-input').forEach((inp, idx) => {
+                    const v = parseFloat(inp.value);
+                    dusunAreas.push({
+                        nama: inp.getAttribute('data-dusun-nama') || `Dusun ${idx + 1}`,
+                        luas_km2: isNaN(v) ? 0 : v
+                    });
+                });
+
+                const kecInp = document.getElementById('sumInputKecLuas');
+                const payload = {
+                    kecamatan: currentKec,
+                    desa: currentDesa,
+                    dusun: Number(document.getElementById('sumInputDusun').value || 0),
+                    luas_km2: Number(document.getElementById('sumInputLuas').value || 0),
+                    dusun_areas: dusunAreas,
+                };
+                if (kecInp && kecInp.dataset.edited === 'true') {
+                    payload.kec_luas_km2 = Number(kecInp.value || 0);
+                }
+
                 const res = await fetch('/admin/podes/save-summary', {
                     method: 'POST',
                     headers: {
@@ -3198,15 +3318,13 @@
                         'Accept': 'application/json',
                         'X-CSRF-TOKEN': '{{ csrf_token() }}'
                     },
-                    body: JSON.stringify({
-                        kecamatan: currentKec,
-                        desa: currentDesa,
-                        dusun: Number(document.getElementById('sumInputDusun').value || 0),
-                        luas_km2: Number(document.getElementById('sumInputLuas').value || 0),
-                    })
+                    body: JSON.stringify(payload)
                 });
                 const json = await res.json();
                 if (res.ok && json.success) {
+                    if (json.kec_luas_km2 !== undefined) {
+                        updateKecLuasBadge(currentKec, json.kec_luas_km2);
+                    }
                     showToast('✅ ' + json.message);
                 } else {
                     alert(json.message || 'Gagal menyimpan data dusun & luas wilayah.');
@@ -3215,6 +3333,498 @@
                 alert('Terjadi kesalahan koneksi saat menyimpan.');
             } finally {
                 if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+            }
+        }
+
+
+        // =========================================================================
+        // TAMBAH SEKTOR & TAMBAH KOLOM PODES (SEDERHANA & SINKRON KE MADANI)
+        // =========================================================================
+        let addSectorModal = null;
+        let addSubTableModal = null;
+        let addColumnModal = null;
+
+        function buildColumnBuilderRow(defaultLabel = '', defaultType = 'number', rowClass = 'sector-col-row') {
+            const row = document.createElement('div');
+            row.className = `d-flex align-items-center gap-2 ${rowClass}`;
+            row.innerHTML = `
+                <input type="text" class="form-control form-control-sm rounded-3 sector-col-label" placeholder="Nama kolom (misal: Jumlah Unit)" value="${defaultLabel}" required>
+                <select class="form-select form-select-sm rounded-3 sector-col-type" style="width: 135px;">
+                    <option value="number" ${defaultType === 'number' ? 'selected' : ''}>Angka Bulat</option>
+                    <option value="decimal" ${defaultType === 'decimal' ? 'selected' : ''}>Desimal</option>
+                    <option value="percent" ${defaultType === 'percent' ? 'selected' : ''}>Persentase (%)</option>
+                    <option value="text" ${defaultType === 'text' ? 'selected' : ''}>Teks</option>
+                </select>
+                <button type="button" onclick="this.closest('.${rowClass}').remove()" class="btn btn-sm btn-outline-danger rounded-3 px-2" title="Hapus kolom">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            `;
+            return row;
+        }
+
+        function addSectorColumnRow(defaultLabel = '', defaultType = 'number') {
+            const list = document.getElementById('newSectorColumnsList');
+            if (list) list.appendChild(buildColumnBuilderRow(defaultLabel, defaultType, 'sector-col-row'));
+        }
+
+        function addSubTableColumnRow(defaultLabel = '', defaultType = 'number') {
+            const list = document.getElementById('newSubTableColumnsList');
+            if (list) list.appendChild(buildColumnBuilderRow(defaultLabel, defaultType, 'subtable-col-row'));
+        }
+
+        function openAddPodesSubTableModal() {
+            const el = document.getElementById('modalAddPodesSubTable');
+            if (!el) return;
+            if (!addSubTableModal) addSubTableModal = new bootstrap.Modal(el);
+            document.getElementById('newSubTableTitle').value = '';
+            const sub = document.getElementById('addSubTableTargetSubtitle');
+            if (sub) sub.textContent = `Sektor: ${document.getElementById('currentModuleBreadcrumb')?.textContent || currentModule}`;
+            const list = document.getElementById('newSubTableColumnsList');
+            if (list) {
+                list.innerHTML = '';
+                addSubTableColumnRow('', 'number');
+            }
+            addSubTableModal.show();
+            setTimeout(() => document.getElementById('newSubTableTitle')?.focus(), 200);
+        }
+
+        async function submitAddPodesSubTable(e) {
+            if (e) e.preventDefault();
+            const tableTitle = document.getElementById('newSubTableTitle')?.value.trim();
+            const rows = document.querySelectorAll('#newSubTableColumnsList .subtable-col-row');
+            const columns = [];
+            rows.forEach(r => {
+                const label = r.querySelector('.sector-col-label')?.value.trim();
+                const type = r.querySelector('.sector-col-type')?.value || 'number';
+                if (label) columns.push({ label, type });
+            });
+
+            if (!tableTitle || !columns.length) {
+                showAdminAlert('Data Belum Lengkap', 'Isi judul sub-tabel dan minimal 1 kolom.', 'warning');
+                return;
+            }
+
+            const btn = document.getElementById('btnSubmitAddSubTable');
+            const orig = btn ? btn.innerHTML : 'Simpan Sub-Tabel';
+            if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Menyimpan...'; }
+
+            try {
+                const res = await fetch('/admin/podes/add-subtable', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({ module: currentModule, table_title: tableTitle, columns })
+                });
+                const json = await res.json();
+                if (res.ok && json.success) {
+                    const cat = PODES_CATALOG.find(c => c.file === currentModule);
+                    if (cat && json.table_meta) {
+                        if (!Array.isArray(cat.tables)) cat.tables = [];
+                        cat.tables.push(json.table_meta);
+                    }
+                    if (addSubTableModal) addSubTableModal.hide();
+                    currentTable = json.sheet;
+                    renderKlasterGrid();
+                    renderSubTableDropdown();
+                    loadPodesTableData();
+                    showToast('✅ ' + json.message);
+                } else {
+                    showAdminAlert('Gagal Menambah Sub-Tabel', json.message || 'Gagal menambah sub-tabel baru.', 'danger');
+                }
+            } catch (err) {
+                console.error(err);
+                showAdminAlert('Kesalahan Koneksi', 'Terjadi kesalahan koneksi saat menambah sub-tabel.', 'danger');
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+            }
+        }
+
+
+        function openAddPodesSectorModal() {
+            const el = document.getElementById('modalAddPodesSector');
+            if (!el) return;
+            if (!addSectorModal) addSectorModal = new bootstrap.Modal(el);
+            document.getElementById('newSectorName').value = '';
+            document.getElementById('newSectorTableTitle').value = '';
+            const list = document.getElementById('newSectorColumnsList');
+            if (list) {
+                list.innerHTML = '';
+                addSectorColumnRow('', 'number');
+            }
+            addSectorModal.show();
+            setTimeout(() => document.getElementById('newSectorName')?.focus(), 200);
+        }
+
+        async function submitAddPodesSector(e) {
+            if (e) e.preventDefault();
+            const sectorName = document.getElementById('newSectorName')?.value.trim();
+            const tableTitle = document.getElementById('newSectorTableTitle')?.value.trim();
+            const rows = document.querySelectorAll('#newSectorColumnsList .sector-col-row');
+            const columns = [];
+            rows.forEach(r => {
+                const label = r.querySelector('.sector-col-label')?.value.trim();
+                const type = r.querySelector('.sector-col-type')?.value || 'number';
+                if (label) columns.push({ label, type });
+            });
+
+            if (!sectorName || !tableTitle || !columns.length) {
+                showAdminAlert('Data Belum Lengkap', 'Isi nama sektor, judul tabel, dan minimal 1 kolom.', 'warning');
+                return;
+            }
+
+            const btn = document.getElementById('btnSubmitAddSector');
+            const orig = btn ? btn.innerHTML : 'Simpan Sektor';
+            if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Menyimpan...'; }
+
+            try {
+                const res = await fetch('/admin/podes/add-sector', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({ sector_name: sectorName, table_title: tableTitle, columns })
+                });
+                const json = await res.json();
+                if (res.ok && json.success) {
+                    if (json.catalog_entry) PODES_CATALOG.push(json.catalog_entry);
+                    if (addSectorModal) addSectorModal.hide();
+                    currentModule = json.module;
+                    currentTable = json.sheet;
+                    renderKlasterGrid();
+                    renderSubTableDropdown();
+                    loadPodesTableData();
+                    showToast('✅ ' + json.message);
+                } else {
+                    showAdminAlert('Gagal Menambah Sektor', json.message || 'Gagal menambah sektor baru.', 'danger');
+                }
+            } catch (err) {
+                console.error(err);
+                showAdminAlert('Kesalahan Koneksi', 'Terjadi kesalahan koneksi saat menambah sektor.', 'danger');
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+            }
+        }
+
+
+        function onNewColumnTypeChange(typeVal) {
+            const defEl = document.getElementById('newColumnDefault');
+            if (!defEl) return;
+            if (typeVal === 'text') {
+                if (defEl.value === '0' || defEl.value === '') defEl.value = '-';
+                defEl.placeholder = 'Contoh: Ada / Tidak Ada / -';
+            } else if (typeVal === 'percent') {
+                if (defEl.value === '-' || defEl.value === '') defEl.value = '0';
+                defEl.placeholder = '0.0';
+            } else if (typeVal === 'decimal') {
+                if (defEl.value === '-' || defEl.value === '') defEl.value = '0';
+                defEl.placeholder = '0.00';
+            } else {
+                if (defEl.value === '-' || defEl.value === '') defEl.value = '0';
+                defEl.placeholder = '0';
+            }
+        }
+
+        function openAddPodesColumnModal() {
+            const el = document.getElementById('modalAddPodesColumn');
+            if (!el) return;
+            if (!addColumnModal) addColumnModal = new bootstrap.Modal(el);
+            document.getElementById('editColKeyTarget').value = '';
+            document.getElementById('addColModalTitle').textContent = 'Tambah Kolom Tabel';
+            document.getElementById('btnSubmitAddColumn').innerHTML = '<i class="bi bi-check2-circle me-1"></i>Tambah Kolom';
+            document.getElementById('newColumnDefaultWrap').style.display = 'block';
+            document.getElementById('newColumnLabel').value = '';
+            const typeEl = document.getElementById('newColumnType');
+            if (typeEl) typeEl.value = 'number';
+            document.getElementById('newColumnDefault').value = '0';
+            const sub = document.getElementById('addColTargetSubtitle');
+            if (sub) sub.textContent = `${document.getElementById('currentModuleBreadcrumb')?.textContent || currentModule} · Tabel ${currentTable}`;
+            addColumnModal.show();
+            setTimeout(() => document.getElementById('newColumnLabel')?.focus(), 200);
+        }
+
+        function openEditPodesColumnModal(colKey, colLabel, colType) {
+            const el = document.getElementById('modalAddPodesColumn');
+            if (!el) return;
+            if (!addColumnModal) addColumnModal = new bootstrap.Modal(el);
+            document.getElementById('editColKeyTarget').value = colKey;
+            document.getElementById('addColModalTitle').textContent = `Edit Kolom ${colKey}`;
+            document.getElementById('btnSubmitAddColumn').innerHTML = '<i class="bi bi-check2-circle me-1"></i>Simpan Perubahan';
+            document.getElementById('newColumnDefaultWrap').style.display = 'none';
+            document.getElementById('newColumnLabel').value = colLabel || '';
+            const typeEl = document.getElementById('newColumnType');
+            if (typeEl) typeEl.value = ['number', 'decimal', 'percent', 'text'].includes(colType) ? colType : 'number';
+            const sub = document.getElementById('addColTargetSubtitle');
+            if (sub) sub.textContent = `${document.getElementById('currentModuleBreadcrumb')?.textContent || currentModule} · Tabel ${currentTable}`;
+            addColumnModal.show();
+            setTimeout(() => document.getElementById('newColumnLabel')?.focus(), 200);
+        }
+
+        async function submitAddPodesColumn(e) {
+            if (e) e.preventDefault();
+            const editColKey = document.getElementById('editColKeyTarget')?.value.trim() || '';
+            const isEdit = editColKey !== '';
+            const label = document.getElementById('newColumnLabel')?.value.trim();
+            const colType = document.getElementById('newColumnType')?.value || 'number';
+            const defVal = document.getElementById('newColumnDefault')?.value.trim() || (colType === 'text' ? '-' : '0');
+            if (!label) return;
+
+            const btn = document.getElementById('btnSubmitAddColumn');
+            const orig = btn ? btn.innerHTML : 'Simpan';
+            if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Menyimpan...'; }
+
+            try {
+                const url = isEdit ? '/admin/podes/update-column' : '/admin/podes/add-column';
+                const method = isEdit ? 'PUT' : 'POST';
+                const payload = isEdit
+                    ? { module: currentModule, table: currentTable, col: editColKey, column_label: label, column_type: colType }
+                    : { module: currentModule, table: currentTable, column_label: label, column_type: colType, default_value: defVal };
+
+                const res = await fetch(url, {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const json = await res.json();
+                if (res.ok && json.success) {
+                    if (addColumnModal) addColumnModal.hide();
+                    loadPodesTableData();
+                    showToast('✅ ' + json.message);
+                } else {
+                    showAdminAlert('Gagal Menyimpan Kolom', json.message || 'Gagal menyimpan kolom.', 'danger');
+                }
+            } catch (err) {
+                console.error(err);
+                showAdminAlert('Kesalahan Koneksi', 'Terjadi kesalahan koneksi saat menyimpan kolom.', 'danger');
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+            }
+        }
+
+        async function editCurrentPodesSector() {
+            const cat = PODES_CATALOG.find(c => c.file === currentModule);
+            const defObj = MODULE_DEFS.find(m => m.id === currentModule);
+            const currentLabel = (cat && cat.label) ? cat.label : (defObj ? defObj.name.replace(/^\d+\.\s*/, '') : currentModule.replace('.xlsx', ''));
+
+            const newName = await showAdminPrompt('Masukkan nama sektor baru:', currentLabel, {
+                title: 'Edit Nama Sektor',
+                confirmText: 'Simpan Nama',
+                placeholder: 'Nama sektor...'
+            });
+            if (!newName || !newName.trim()) return;
+
+            try {
+                const res = await fetch('/admin/podes/update-sector', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({ module: currentModule, sector_name: newName.trim() })
+                });
+                const json = await res.json();
+                if (res.ok && json.success) {
+                    if (cat) cat.label = json.sector_name;
+                    if (defObj) {
+                        const numPrefix = defObj.name.match(/^\d+\.\s*/)?.[0] || '';
+                        defObj.name = numPrefix + json.sector_name;
+                    }
+                    renderKlasterGrid();
+                    loadPodesTableData();
+                    showToast('✅ ' + json.message);
+                } else {
+                    showAdminAlert('Gagal Mengubah Sektor', json.message || 'Gagal mengubah nama sektor.', 'danger');
+                }
+            } catch (err) {
+                console.error(err);
+                showAdminAlert('Kesalahan Koneksi', 'Terjadi kesalahan koneksi saat mengubah nama sektor.', 'danger');
+            }
+        }
+
+        async function editCurrentPodesSubTable() {
+            const cat = PODES_CATALOG.find(c => c.file === currentModule);
+            const tblObj = cat && Array.isArray(cat.tables) ? cat.tables.find(t => t.sheet === currentTable) : null;
+            const currentTitle = (tblObj && tblObj.title) ? tblObj.title : (document.getElementById('currentTableTitle')?.textContent || '');
+
+            const newTitle = await showAdminPrompt('Masukkan judul sub-tabel baru:', currentTitle, {
+                title: `Edit Judul Tabel ${currentTable}`,
+                confirmText: 'Simpan Judul',
+                placeholder: 'Judul sub-tabel...'
+            });
+            if (!newTitle || !newTitle.trim()) return;
+
+            try {
+                const res = await fetch('/admin/podes/update-subtable', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({ module: currentModule, table: currentTable, table_title: newTitle.trim() })
+                });
+                const json = await res.json();
+                if (res.ok && json.success) {
+                    if (tblObj) tblObj.title = json.table_title;
+                    renderSubTableDropdown();
+                    loadPodesTableData();
+                    showToast('✅ ' + json.message);
+                } else {
+                    showAdminAlert('Gagal Mengubah Sub-Tabel', json.message || 'Gagal mengubah judul sub-tabel.', 'danger');
+                }
+            } catch (err) {
+                console.error(err);
+                showAdminAlert('Kesalahan Koneksi', 'Terjadi kesalahan koneksi saat mengubah judul sub-tabel.', 'danger');
+            }
+        }
+
+        async function deleteCurrentPodesSector() {
+            const label = document.getElementById('currentModuleBreadcrumb')?.textContent || currentModule;
+            const ok = await showAdminConfirm(
+                `Hapus sektor "${label}" beserta seluruh sub-tabelnya? Tindakan ini juga menghapusnya dari Portal Madani.`,
+                { title: 'Hapus Sektor PODES', confirmText: 'Ya, Hapus Sektor', variant: 'danger', icon: 'bi-trash3-fill' }
+            );
+            if (!ok) return;
+
+            try {
+                const res = await fetch('/admin/podes/delete-sector', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({ _method: 'DELETE', module: currentModule })
+                });
+                const json = await res.json();
+                if (res.ok && json.success) {
+                    const idx = PODES_CATALOG.findIndex(c => c.file === currentModule);
+                    if (idx !== -1) PODES_CATALOG.splice(idx, 1);
+                    const defIdx = MODULE_DEFS.findIndex(m => m.id === currentModule);
+                    if (defIdx !== -1) MODULE_DEFS.splice(defIdx, 1);
+                    currentModule = json.next_module || (PODES_CATALOG[0]?.file || '');
+                    currentTable = json.next_table || (PODES_CATALOG[0]?.tables?.[0]?.sheet || '');
+                    renderKlasterGrid();
+                    renderSubTableDropdown();
+                    loadPodesTableData();
+                    showToast('✅ ' + json.message);
+                } else {
+                    showAdminAlert('Gagal Menghapus Sektor', json.message || 'Gagal menghapus sektor.', 'danger');
+                }
+            } catch (err) {
+                console.error(err);
+                showAdminAlert('Kesalahan Koneksi', 'Terjadi kesalahan koneksi saat menghapus sektor.', 'danger');
+            }
+        }
+
+        async function deleteCurrentPodesSubTable() {
+            const cat = PODES_CATALOG.find(c => c.file === currentModule);
+            if (cat && Array.isArray(cat.tables) && cat.tables.length <= 1) {
+                const label = document.getElementById('currentModuleBreadcrumb')?.textContent || currentModule;
+                const okDelSector = await showAdminConfirm(
+                    `Tabel ${currentTable} adalah satu-satunya sub-tabel di sektor "${label}". Hapus sekaligus sektor ini?`,
+                    { title: 'Hapus Sektor Sekaligus', confirmText: 'Ya, Hapus Sektor', variant: 'danger', icon: 'bi-trash3-fill' }
+                );
+                if (!okDelSector) return;
+                const resSec = await fetch('/admin/podes/delete-sector', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({ _method: 'DELETE', module: currentModule })
+                });
+                const jsonSec = await resSec.json();
+                if (resSec.ok && jsonSec.success) {
+                    const idx = PODES_CATALOG.findIndex(c => c.file === currentModule);
+                    if (idx !== -1) PODES_CATALOG.splice(idx, 1);
+                    const defIdx = MODULE_DEFS.findIndex(m => m.id === currentModule);
+                    if (defIdx !== -1) MODULE_DEFS.splice(defIdx, 1);
+                    currentModule = jsonSec.next_module || (PODES_CATALOG[0]?.file || '');
+                    currentTable = jsonSec.next_table || (PODES_CATALOG[0]?.tables?.[0]?.sheet || '');
+                    renderKlasterGrid();
+                    renderSubTableDropdown();
+                    loadPodesTableData();
+                    showToast('✅ ' + jsonSec.message);
+                } else {
+                    showAdminAlert('Gagal Menghapus Sektor', jsonSec.message || 'Gagal menghapus sektor.', 'danger');
+                }
+                return;
+            }
+
+            const title = document.getElementById('currentTableTitle')?.textContent || `Tabel ${currentTable}`;
+            const ok = await showAdminConfirm(
+                `Hapus sub-tabel "${title}" (Tabel ${currentTable})? Data pada tabel ini akan dihapus dari Admin dan Portal Madani.`,
+                { title: 'Hapus Sub-Tabel', confirmText: 'Ya, Hapus Sub-Tabel', variant: 'danger', icon: 'bi-trash3-fill' }
+            );
+            if (!ok) return;
+
+            try {
+                const res = await fetch('/admin/podes/delete-subtable', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({ _method: 'DELETE', module: currentModule, table: currentTable })
+                });
+                const json = await res.json();
+                if (res.ok && json.success) {
+                    if (cat && Array.isArray(cat.tables)) {
+                        cat.tables = cat.tables.filter(t => t.sheet !== currentTable);
+                    }
+                    currentTable = json.next_table || (cat?.tables?.[0]?.sheet || '');
+                    renderKlasterGrid();
+                    renderSubTableDropdown();
+                    loadPodesTableData();
+                    showToast('✅ ' + json.message);
+                } else {
+                    showAdminAlert('Gagal Menghapus Sub-Tabel', json.message || 'Gagal menghapus sub-tabel.', 'danger');
+                }
+            } catch (err) {
+                console.error(err);
+                showAdminAlert('Kesalahan Koneksi', 'Terjadi kesalahan koneksi saat menghapus sub-tabel.', 'danger');
+            }
+        }
+
+        async function deletePodesColumnItem(colKey, colLabel) {
+            const ok = await showAdminConfirm(
+                `Hapus kolom "${colLabel}" (Kolom ${colKey}) dari Tabel ${currentTable}?`,
+                { title: 'Hapus Kolom Tabel', confirmText: 'Ya, Hapus Kolom', variant: 'danger', icon: 'bi-trash3-fill' }
+            );
+            if (!ok) return;
+
+            try {
+                const res = await fetch('/admin/podes/delete-column', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({ _method: 'DELETE', module: currentModule, table: currentTable, col: colKey })
+                });
+                const json = await res.json();
+                if (res.ok && json.success) {
+                    loadPodesTableData();
+                    showToast('✅ ' + json.message);
+                } else {
+                    showAdminAlert('Gagal Menghapus Kolom', json.message || 'Gagal menghapus kolom.', 'danger');
+                }
+            } catch (err) {
+                console.error(err);
+                showAdminAlert('Kesalahan Koneksi', 'Terjadi kesalahan koneksi saat menghapus kolom.', 'danger');
             }
         }
 

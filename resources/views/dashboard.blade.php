@@ -1859,6 +1859,14 @@
                                 </tbody>
                             </table>
                         </div>
+                        @php
+                            $activePodesPeriod = \App\Http\Controllers\AdminController::getPodesPeriodSettings()['active_period'] ?? 'PODES 2024-2025';
+                        @endphp
+                        <div class="flex items-center justify-end pt-1">
+                            <span id="presisiDetailTableSource" class="text-[11px] font-medium text-slate-500">
+                                Sumber: BPS Kabupaten Kolaka Utara ({{ $activePodesPeriod }})
+                            </span>
+                        </div>
                     </div>
             </div>
         </section>

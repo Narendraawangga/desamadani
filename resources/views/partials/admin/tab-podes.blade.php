@@ -1,4 +1,4 @@
-﻿            <!-- =================================================================
+            <!-- =================================================================
                  TAB 2: WORKSPACE INPUT & VALIDASI PODES (DESA MADANI - 3 LANGKAH RAPI)
                  ================================================================= -->
             <div id="tabContentPodes" style="display: none;">
@@ -75,29 +75,68 @@
                     </div>
                 </div>
 
-                <!-- EDITOR DATA NON-PODES (DUSUN & LUAS WILAYAH) -->
+                <!-- EDITOR DATA NON-PODES (DUSUN & LUAS WILAYAH DESA / DUSUN / KECAMATAN) -->
                 <div class="bento-card p-4 mb-3">
                     <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
                         <div>
-                            <div class="d-flex align-items-center gap-2 mb-0.5">
-                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2.5 py-0.5 fw-bold" style="font-size: 10px;">DATA WILAYAH NON-PODES</span>
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-0.5">
                                 <h6 class="fw-bold mb-0 text-dark" style="font-size: 13.5px;">Ubah Jumlah Dusun &amp; Luas Wilayah</h6>
                             </div>
-                            <small class="text-muted">Jumlah Keluarga, Penduduk, dan Kepadatan otomatis mengikuti inputan tabel PODES di bawah.</small>
+                            <small class="text-muted">Disusun berurutan dari tingkat Kecamatan, Desa/Kelurahan, hingga Dusun.</small>
                         </div>
                         <button type="button" onclick="savePodesSummaryFields()" id="btnSavePodesSummary" class="btn btn-sm btn-emerald rounded-pill px-3.5 py-1.5 fw-bold shadow-2xs flex-shrink-0" style="font-size: 12px;">
                             <i class="bi bi-check2-circle me-1"></i>Simpan Dusun &amp; Luas
                         </button>
                     </div>
-                    <div class="row g-3">
-                        <div class="col-12 col-sm-6">
-                            <label for="sumInputDusun" class="form-label text-muted fw-bold text-uppercase mb-1 d-block" style="font-size: 10.5px;">Jumlah Dusun</label>
-                            <input type="number" min="0" id="sumInputDusun" class="form-control form-control-sm rounded-3 fw-bold font-mono-num py-2 px-3" value="0">
+                    <!-- 1. TINGKAT KECAMATAN -->
+                    <div class="p-3 rounded-3 bg-light border mb-3">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                            <span class="text-dark fw-bold text-uppercase" style="font-size: 10.5px; letter-spacing: 0.4px;">
+                                <i class="bi bi-building me-1 text-primary"></i>1. Tingkat Kecamatan
+                            </span>
+                            <span id="sumKecLuasBadge" class="badge bg-white text-dark border rounded-pill px-2.5 py-0.5 font-mono-num" style="font-size: 10.5px;">
+                                Total Kec: - km²
+                            </span>
                         </div>
-                        <div class="col-12 col-sm-6">
-                            <label for="sumInputLuas" class="form-label text-muted fw-bold text-uppercase mb-1 d-block" style="font-size: 10.5px;">Luas Wilayah (km²)</label>
-                            <input type="number" min="0" step="0.01" id="sumInputLuas" class="form-control form-control-sm rounded-3 fw-bold font-mono-num py-2 px-3" value="0">
+                        <div class="row g-2 align-items-center">
+                            <div class="col-12 col-md-5 col-lg-4">
+                                <label for="sumInputKecLuas" class="form-label text-muted fw-bold text-uppercase mb-1 d-block" style="font-size: 10px;">Luas Wilayah Kecamatan (km²)</label>
+                                <input type="number" min="0" step="0.01" id="sumInputKecLuas" oninput="this.dataset.edited = 'true'" class="form-control form-control-sm bg-white rounded-3 fw-bold font-mono-num py-2 px-3" value="0">
+                            </div>
+                            <div class="col-12 col-md-7 col-lg-8">
+                                <small class="text-muted d-block pt-md-3">Berlaku untuk seluruh kecamatan aktif yang dipilih pada Langkah 1.</small>
+                            </div>
                         </div>
+                    </div>
+
+                    <!-- 2. TINGKAT DESA -->
+                    <div class="p-3 rounded-3 bg-light border mb-3">
+                        <div class="mb-2">
+                            <span class="text-dark fw-bold text-uppercase" style="font-size: 10.5px; letter-spacing: 0.4px;">
+                                <i class="bi bi-geo-alt-fill me-1 text-success"></i>2. Tingkat Desa / Kelurahan
+                            </span>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-12 col-sm-6">
+                                <label for="sumInputLuas" class="form-label text-muted fw-bold text-uppercase mb-1 d-block" style="font-size: 10px;">Luas Wilayah Desa (km²)</label>
+                                <input type="number" min="0" step="0.01" id="sumInputLuas" class="form-control form-control-sm bg-white rounded-3 fw-bold font-mono-num py-2 px-3" value="0">
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <label for="sumInputDusun" class="form-label text-muted fw-bold text-uppercase mb-1 d-block" style="font-size: 10px;">Jumlah Dusun</label>
+                                <input type="number" min="0" max="100" id="sumInputDusun" oninput="renderDusunAreaInputs()" class="form-control form-control-sm bg-white rounded-3 fw-bold font-mono-num py-2 px-3" value="0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. TINGKAT DUSUN (OPSIONAL) -->
+                    <div id="sumDusunAreasWrapper" class="p-3 rounded-3 bg-light border" style="display: none;">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                            <span class="text-dark fw-bold text-uppercase" style="font-size: 10.5px; letter-spacing: 0.4px;">
+                                <i class="bi bi-diagram-3 me-1 text-success"></i>3. Tingkat Dusun — Rincian Luas (km² · Opsional)
+                            </span>
+                            <small class="text-muted" style="font-size: 11px;">Mengisi luas dusun otomatis menjumlahkan Luas Wilayah Desa</small>
+                        </div>
+                        <div id="sumDusunAreasGrid" class="row g-2"></div>
                     </div>
                 </div>
 
@@ -107,12 +146,28 @@
                         <div class="d-flex align-items-center gap-2">
                             <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-0.5 fw-bold" style="font-size: 10px;">LANGKAH 2</span>
                             <span class="fw-bold text-dark" style="font-size: 13.5px;">
-                                Pilih Klaster PODES <span class="text-muted fw-normal small">&middot; 12 Modul</span>
+                                Pilih Klaster PODES <span class="text-muted fw-normal small">&middot; <span id="klasterModuleCountLabel">{{ count($podesCatalog ?? []) }}</span> Modul</span>
                             </span>
                         </div>
-                        <span class="badge bg-light text-secondary border rounded-pill px-3 py-1 fw-semibold" style="font-size: 11px;" id="klasterFilledStatusSummary">
-                            Terisi 4 dari 12 klaster
-                        </span>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span class="badge bg-light text-secondary border rounded-pill px-3 py-1 fw-semibold" style="font-size: 11px;" id="klasterFilledStatusSummary">
+                                Terisi 4 dari 12 klaster
+                            </span>
+                            @if(!$admin->isOperatorDesa())
+                                <button type="button" onclick="openAddPodesSectorModal()" class="btn btn-sm btn-outline-success rounded-pill px-3 py-1 fw-bold d-inline-flex align-items-center gap-1" style="font-size: 11.5px;">
+                                    <i class="bi bi-plus-lg"></i>
+                                    <span>Tambah Sektor</span>
+                                </button>
+                                <button type="button" onclick="editCurrentPodesSector()" class="btn btn-sm btn-outline-primary rounded-pill px-2.5 py-1 fw-bold d-inline-flex align-items-center gap-1" style="font-size: 11.5px;" title="Edit Nama Sektor Aktif">
+                                    <i class="bi bi-pencil-square"></i>
+                                    <span>Edit Sektor</span>
+                                </button>
+                                <button type="button" onclick="deleteCurrentPodesSector()" class="btn btn-sm btn-outline-danger rounded-pill px-2.5 py-1 fw-bold d-inline-flex align-items-center gap-1" style="font-size: 11.5px;" title="Hapus Sektor Aktif">
+                                    <i class="bi bi-trash3"></i>
+                                    <span>Hapus Sektor</span>
+                                </button>
+                            @endif
+                        </div>
                     </div>
 
                     <div class="klaster-grid-container" id="klasterGridContainer">
@@ -128,6 +183,26 @@
                             <span class="badge text-white px-2.5 py-1 fw-bold font-mono-num rounded-2 shadow-2xs flex-shrink-0" style="background: #059669; font-size: 11px;" id="currentTableBadge">Tabel 1.1</span>
                             <span class="text-dark fw-bold text-truncate" style="font-size: 16px;" id="currentModuleBreadcrumb">Keterangan Umum Desa</span>
                         </div>
+                        @if(!$admin->isOperatorDesa())
+                            <div class="d-flex align-items-center gap-2 flex-wrap flex-shrink-0">
+                                <button type="button" onclick="openAddPodesSubTableModal()" class="btn btn-sm btn-outline-success rounded-pill px-3 py-1 fw-bold d-inline-flex align-items-center gap-1" style="font-size: 11.5px;">
+                                    <i class="bi bi-plus-lg"></i>
+                                    <span>Tambah Sub-Tabel</span>
+                                </button>
+                                <button type="button" onclick="editCurrentPodesSubTable()" class="btn btn-sm btn-outline-primary rounded-pill px-2.5 py-1 fw-bold d-inline-flex align-items-center gap-1" style="font-size: 11.5px;" title="Edit Judul Sub-Tabel Aktif">
+                                    <i class="bi bi-pencil-square"></i>
+                                    <span>Edit Sub-Tabel</span>
+                                </button>
+                                <button type="button" onclick="deleteCurrentPodesSubTable()" class="btn btn-sm btn-outline-danger rounded-pill px-2.5 py-1 fw-bold d-inline-flex align-items-center gap-1" style="font-size: 11.5px;" title="Hapus Sub-Tabel Aktif">
+                                    <i class="bi bi-trash3"></i>
+                                    <span>Hapus Sub-Tabel</span>
+                                </button>
+                                <button type="button" onclick="openAddPodesColumnModal()" class="btn btn-sm btn-outline-success rounded-pill px-3 py-1 fw-bold d-inline-flex align-items-center gap-1" style="font-size: 11.5px;">
+                                    <i class="bi bi-layout-three-columns"></i>
+                                    <span>Tambah Kolom</span>
+                                </button>
+                            </div>
+                        @endif
                     </div>
 
                     <!-- Sub-Table Dropdown Selector -->

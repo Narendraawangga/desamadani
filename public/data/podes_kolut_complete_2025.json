@@ -4772,7 +4772,8 @@
                         "perdes": "Ada"
                     }
                 }
-            ]
+            ],
+            "luas_km2": 269.34
         },
         "KATOI": {
             "kode": "74.08.05",
@@ -21803,8 +21804,28 @@
                 "penduduk_p": 522,
                 "penduduk_total": 1087,
                 "distribusi_persen": 3.66,
-                "kepadatan_km2": 82.23,
-                "sex_ratio": 108.24
+                "kepadatan_km2": 80.52,
+                "sex_ratio": 108.24,
+                "dusun": 4,
+                "luas_km2": 13.5,
+                "dusun_areas": [
+                    {
+                        "nama": "Dusun 1",
+                        "luas_km2": 0
+                    },
+                    {
+                        "nama": "Dusun 2",
+                        "luas_km2": 0
+                    },
+                    {
+                        "nama": "Dusun 3",
+                        "luas_km2": 0
+                    },
+                    {
+                        "nama": "Dusun 4",
+                        "luas_km2": 0
+                    }
+                ]
             },
             "ekonomi": {
                 "imk": 7,
@@ -39166,6 +39187,10 @@
                 "sekdes": 1,
                 "bpd": 4,
                 "totalAparat": 2
+            },
+            "demografi": {
+                "dusun": 4,
+                "luas_km2": 13.5
             }
         },
         {

@@ -1363,24 +1363,13 @@ window.PresisiEngine = (function() {
     return Math.abs(a) / 2;
   }
 
-  function getOfficialAreaKm2(kecName, desaName) {
-    if (!kecName || kecName === 'ALL') {
-      return Object.values(KECAMATAN_OFFICIAL_AREA_KM2).reduce((s, v) => s + v, 0);
-    }
-    const cleanKec = String(kecName || '').replace(/\s+/g, '').toLowerCase();
-    const kecArea = KECAMATAN_OFFICIAL_AREA_KM2[cleanKec] || 0;
-    if (!desaName || desaName === 'ALL') return kecArea;
-
-    const desaObj = findDesaRecord(kecName, desaName);
-    const overrideLuas = Number(desaObj && desaObj.demografi && desaObj.demografi.luas_km2);
-    if (overrideLuas > 0) return overrideLuas;
-    if (!kecArea) return 0;
-
+  function getProportionalPolygonAreaKm2(cleanKec, desaName, kecBaseArea) {
+    if (!kecBaseArea) return 0;
     const geo = window.KOLUT_DESA_GEOJSON;
     if (geo && Array.isArray(geo.features)) {
       const kecFeatures = geo.features.filter(f => (f.properties.kecamatan || '').replace(/\s+/g, '').toLowerCase() === cleanKec);
       if (kecFeatures.length > 0) {
-        const cleanDesa = String(desaName).replace(/^(desa|kelurahan)\s+/i, '').trim().toLowerCase();
+        const cleanDesa = String(desaName || '').replace(/^(desa|kelurahan)\s+/i, '').trim().toLowerCase();
         let totalPolyArea = 0;
         let targetPolyArea = 0;
         kecFeatures.forEach(f => {
@@ -1391,11 +1380,49 @@ window.PresisiEngine = (function() {
           if (fDesa === cleanDesa) targetPolyArea = a;
         });
         if (totalPolyArea > 0 && targetPolyArea > 0) {
-          return kecArea * (targetPolyArea / totalPolyArea);
+          return kecBaseArea * (targetPolyArea / totalPolyArea);
         }
       }
     }
-    return kecArea;
+    return kecBaseArea;
+  }
+
+  function getKecAreaKm2(cleanKec) {
+    if (db && db.kecamatan) {
+      for (const [kKey, kObj] of Object.entries(db.kecamatan)) {
+        if (kKey.replace(/[\s\-_]+/g, '').toLowerCase() === cleanKec && Number(kObj && kObj.luas_km2) > 0) {
+          return Number(kObj.luas_km2);
+        }
+      }
+    }
+    const baseKecArea = KECAMATAN_OFFICIAL_AREA_KM2[cleanKec] || 0;
+    const desaArr = (db && Array.isArray(db.desa)) ? db.desa : [];
+    const inKec = desaArr.filter(x => String(x.kecamatan || '').replace(/\s+/g, '').toLowerCase() === cleanKec);
+    const hasOverride = inKec.some(d => Number(d.demografi && d.demografi.luas_km2) > 0);
+    if (!hasOverride || inKec.length === 0) {
+      return baseKecArea;
+    }
+    return inKec.reduce((sum, d) => {
+      const overrideLuas = Number(d.demografi && d.demografi.luas_km2);
+      return sum + (overrideLuas > 0 ? overrideLuas : getProportionalPolygonAreaKm2(cleanKec, d.nama, baseKecArea));
+    }, 0);
+  }
+
+  function getOfficialAreaKm2(kecName, desaName) {
+    if (!kecName || kecName === 'ALL') {
+      return Object.keys(KECAMATAN_OFFICIAL_AREA_KM2).reduce((s, k) => s + getKecAreaKm2(k), 0);
+    }
+    const cleanKec = String(kecName || '').replace(/\s+/g, '').toLowerCase();
+    if (!desaName || desaName === 'ALL') {
+      return getKecAreaKm2(cleanKec);
+    }
+
+    const desaObj = findDesaRecord(kecName, desaName);
+    const overrideLuas = Number(desaObj && desaObj.demografi && desaObj.demografi.luas_km2);
+    if (overrideLuas > 0) return overrideLuas;
+
+    const kecArea = KECAMATAN_OFFICIAL_AREA_KM2[cleanKec] || 0;
+    return getProportionalPolygonAreaKm2(cleanKec, desaName, kecArea);
   }
 
   function updateExecutiveSummaryCard(dusun, kk, jiwa, luas, kepadatanOverride) {
@@ -1470,7 +1497,10 @@ window.PresisiEngine = (function() {
       ? KECAMATAN_DEMOGRAPHY[cleanKec].kk
       : vList.reduce((acc, v) => acc + ((v.lingkungan && (v.lingkungan.pln || v.lingkungan.pln_kk)) || v.kk || 0), 0);
     const kecObj = (db.kecamatanList || []).find(kx => (kx.nama || '').replace(/\s+/g, '').toLowerCase() === cleanKec);
-    const podesKecKepadatan = parseFloat(String(kecObj?.demografi?.kepadatan_km2 ?? '').replace(',', '.')) || 0;
+    const hasLuasOverrideInKec = vList.some(d => Number(d.demografi && d.demografi.luas_km2) > 0);
+    const podesKecKepadatan = hasLuasOverrideInKec
+      ? 0
+      : (parseFloat(String(kecObj?.demografi?.kepadatan_km2 ?? '').replace(',', '.')) || 0);
     updateExecutiveSummaryCard(kecDusun, k, j, kecLuas, podesKecKepadatan);
     if (elJiwa) elJiwa.textContent = j ? j.toLocaleString('id-ID') : '-';
     if (elKeluarga) elKeluarga.textContent = k ? k.toLocaleString('id-ID') : '-';
@@ -5566,7 +5596,7 @@ window.PresisiEngine = (function() {
       currentRealTableData.table === currentAnalysisSheet;
 
     let primaryCol = hasRealData ? getActiveTablePrimaryColumn() : null;
-    const isTextCol = Boolean(hasRealData && primaryCol && realKecDetailRowsPreview());
+    const isTextCol = Boolean(hasRealData && primaryCol && (primaryCol.type === 'text' || realKecDetailRowsPreview()));
     function realKecDetailRowsPreview() {
       const kClean = activeKec.toLowerCase().replace(/[\s_-]+/g, '');
       const list = (currentRealTableData.all_rows || currentRealTableData.kecamatan_rows || []).filter(r => {
@@ -5591,7 +5621,7 @@ window.PresisiEngine = (function() {
       ];
       if (isTextCol) {
         indicatorUnit = 'Desa';
-      } else if (colLower.includes('%') || colLower.includes('persen')) {
+      } else if (primaryCol.type === 'percent' || colLower.includes('%') || colLower.includes('persen')) {
         indicatorUnit = '%';
       } else if (colLower.includes('rasio')) {
         indicatorUnit = 'Rasio';
@@ -5940,14 +5970,24 @@ window.PresisiEngine = (function() {
 
     // Text/categorical breakdown stats when isTextCol
     const catCounts = {};
+    const filledCatCounts = {};
+    let filledTextCount = 0;
     if (isTextCol) {
       rows.forEach(r => {
-        const cName = r.rawText || 'Tidak Ada';
+        const rawStr = String(r.rawText ?? '').trim();
+        const isEmptyVal = !rawStr || rawStr === '-' || rawStr === '−' || rawStr === '0' || rawStr.toLowerCase() === 'tidak ada';
+        const cName = isEmptyVal ? 'Belum Terisi' : rawStr;
         catCounts[cName] = (catCounts[cName] || 0) + 1;
+        if (!isEmptyVal) {
+          filledTextCount++;
+          filledCatCounts[rawStr] = (filledCatCounts[rawStr] || 0) + 1;
+        }
       });
     }
     const sortedCats = Object.entries(catCounts).sort((a, b) => b[1] - a[1]);
-    const topCat = sortedCats[0] || ['-', 0];
+    const sortedFilledCats = Object.entries(filledCatCounts).sort((a, b) => b[1] - a[1]);
+    const topCat = sortedFilledCats[0] || sortedCats[0] || ['Belum Terisi', 0];
+    const isPercentCol = Boolean(primaryCol && (primaryCol.type === 'percent' || indicatorUnit === '%'));
 
     if (isVillageActive && activeDesaObj) {
       // True competition ranking (ties share the same rank!)
@@ -6049,25 +6089,50 @@ window.PresisiEngine = (function() {
       setElText('autoDesaBarKomoditas', (vData.umum && vData.umum.komoditas) || 'Pertanian & Perkebunan');
       setElText('autoDesaBarKades', (vData.keuangan && vData.keuangan.bumdes > 0) ? 'BUMDes Aktif' : 'Pemerintahan Desa');
     } else if (isTextCol) {
-      setElText('autoKpiLabel1', sp.kecCov);
-      setElText('autoKpiVal1', `${activeFacilityCount}/${rows.length}`);
+      const filledPct = rows.length > 0 ? ((filledTextCount / rows.length) * 100).toFixed(1) : '0.0';
+      const emptyTextCount = Math.max(0, rows.length - filledTextCount);
+      const topFilledPct = rows.length > 0 ? ((topCat[1] / rows.length) * 100).toFixed(1) : '0.0';
+
+      setElText('autoKpiLabel1', 'Desa Terisi Data');
+      setElText('autoKpiVal1', `${filledTextCount}/${rows.length}`);
       setElText('autoKpiUnit1', 'Desa');
-      setElText('autoKpiSub1', `${coveragePct}% di Kec. ${activeKec}`);
+      setElText('autoKpiSub1', `${filledPct}% di Kec. ${activeKec}`);
 
-      setElText('autoKpiLabel2', 'Kategori Dominan');
-      setElText('autoKpiVal2', `${topCat[1]}/${rows.length}`);
+      setElText('autoKpiLabel2', 'Isian Terbanyak');
+      setElText('autoKpiVal2', sortedFilledCats.length > 0 ? `${topCat[1]}/${rows.length}` : '0');
       setElText('autoKpiUnit2', 'Desa');
-      setElText('autoKpiSub2', topCat[0]);
+      setElText('autoKpiSub2', sortedFilledCats.length > 0 ? `${topCat[0]} (${topFilledPct}%)` : 'Belum ada isian teks');
 
-      setElText('autoKpiLabel3', 'Keragaman Profil');
-      setElText('autoKpiVal3', sortedCats.length.toLocaleString('id-ID'));
-      setElText('autoKpiUnit3', 'Kategori');
-      setElText('autoKpiSub3', sortedCats.slice(0, 2).map(x => x[0]).join(', ') || '-');
+      setElText('autoKpiLabel3', 'Variasi Data Unik');
+      setElText('autoKpiVal3', sortedFilledCats.length.toLocaleString('id-ID'));
+      setElText('autoKpiUnit3', 'Jenis');
+      setElText('autoKpiSub3', sortedFilledCats.slice(0, 2).map(x => x[0]).join(', ') || 'Menunggu pengisian');
 
-      setElText('autoKpiLabel4', sp.kecZero);
-      setElText('autoKpiVal4', zeroFacilityCount.toLocaleString('id-ID'));
+      setElText('autoKpiLabel4', 'Desa Belum Terisi');
+      setElText('autoKpiVal4', emptyTextCount.toLocaleString('id-ID'));
       setElText('autoKpiUnit4', 'Desa');
-      setElText('autoKpiSub4', sp.kecZeroSub);
+      setElText('autoKpiSub4', emptyTextCount === 0 ? '100% Terdata Lengkap' : `Dari ${rows.length} Desa Kec. ${activeKec}`);
+    } else if (isPercentCol) {
+      const aboveAvgCount = rows.filter(r => r.val >= avgVal && r.val > 0).length;
+      setElText('autoKpiLabel1', 'Rata-Rata Kecamatan');
+      setElText('autoKpiVal1', avgVal.toFixed(1));
+      setElText('autoKpiUnit1', '%');
+      setElText('autoKpiSub1', `Rerata ${rows.length} Desa Kec. ${activeKec}`);
+
+      setElText('autoKpiLabel2', 'Capaian Tertinggi');
+      setElText('autoKpiVal2', topRow.val.toFixed(1));
+      setElText('autoKpiUnit2', '%');
+      setElText('autoKpiSub2', topRow.nama);
+
+      setElText('autoKpiLabel3', 'Capaian Terendah');
+      setElText('autoKpiVal3', lowRow.val.toFixed(1));
+      setElText('autoKpiUnit3', '%');
+      setElText('autoKpiSub3', lowRow.nama);
+
+      setElText('autoKpiLabel4', 'Di Atas Rata-Rata');
+      setElText('autoKpiVal4', `${aboveAvgCount}/${rows.length}`);
+      setElText('autoKpiUnit4', 'Desa');
+      setElText('autoKpiSub4', `Batas rerata ${avgVal.toFixed(1)}%`);
     } else if (isInfraModule) {
       setElText('autoKpiLabel1', sp.kecTotal);
       setElText('autoKpiVal1', totalVal.toLocaleString('id-ID'));

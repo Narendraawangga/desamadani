@@ -1,401 +1,406 @@
 [
-  {
-    "file": "ANGKUTAN, KOMUNIKASI, DAN INFORMASI.xlsx",
-    "label": "Angkutan, Komunikasi & Info",
-    "icon": "bi-broadcast",
-    "sheets": [
-      {
-        "sheet": "4.1",
-        "title": "Prasarana Transportasi",
-        "rawTitle": "BANYAKNYA DESA/KELURAHAN MENURUT JENIS PRASARANA  TRANSPORTASI  DI KABUPATEN KOLAKA UTARA, 2025"
-      },
-      {
-        "sheet": "4.2",
-        "title": "Angkutan Umum",
-        "rawTitle": "BANYAKNYA DESA/KELURAHAN MENURUT KETERSEDIAAN ANGKUTAN UMUM DI KABUPATEN KOLAKA UTARA, 2025"
-      },
-      {
-        "sheet": "4.3",
-        "title": "Angkutan Online",
-        "rawTitle": "BANYAKNYA DESA/KELURAHAN MENURUTU KETERSEDIAAN ANGKUTAN ONLINE DI KABUPATEN KOLAKA UTARA, 2025"
-      },
-      {
-        "sheet": "4.4",
-        "title": "Permukaan Jalan Darat",
-        "rawTitle": "BANYAKNYA DESA/KELURAHAN YANG MENGGUNAKAN PRASARANA  TRANSPORTASI DARAT ATAU DARAT DAN AIR MENURUT JENIS  PERMUKAAN JALAN DARAT TERLUAS DI KABUPATEN KOLAKA UTARA, 2025"
-      },
-      {
-        "sheet": "4.5",
-        "title": "Menara BTS & Sinyal HP",
-        "rawTitle": "BANYAKNYA DESA/KELURAHAN MENURUT KEBERADAAN BASE  TRANSCEIVER STATION (BTS) DAN KEKUATAN SINYAL TELEPON SELULER DI KABUPATEN KOLAKA UTARA, 2025"
-      },
-      {
-        "sheet": "4.6",
-        "title": "Sinyal Internet",
-        "rawTitle": "BANYAKNYA DESA/KELURAHAN MENURUT KEKUATAN SINYAL  INTERNET DI KABUPATEN KOLAKA UTARA, 2025"
-      },
-      {
-        "sheet": "4.7",
-        "title": "Pos & Sarana Komunikasi",
-        "rawTitle": "BANYAKNYA DESA/KELURAHAN MENURUT KEBERADAAN SARANA  KOMUNIKASI DI KABUPATEN KOLAKA UTARA, 2025"
-      }
-    ]
-  },
-  {
-    "file": "BENCANA ALAM DAN GANGGUAN KEAMANAN.xlsx",
-    "label": "Bencana Alam & Keamanan",
-    "icon": "bi-shield-check",
-    "sheets": [
-      {
-        "sheet": "8.1",
-        "title": "Mitigasi Bencana Alam",
-        "rawTitle": "BANYAKNYA DESA/KELURAHAN MENURUT JENIS UPAYA ANTISIPASI/MITIGASI BENCANA ALAM  DI KABUPATEN KOLAKA UTARA, 2025"
-      },
-      {
-        "sheet": "8.2",
-        "title": "Kejadian Bencana Alam",
-        "rawTitle": "BANYAKNYA DESA/KELURAHAN MENURUT JENIS BENCANA ALAM  DI KABUPATEN KOLAKA UTARA"
-      },
-      {
-        "sheet": "8.3",
-        "title": "Aktivitas Emisi GRK",
-        "rawTitle": "BANYAKNYA DESA/KELURAHAN DENGAN KEBERADAAN AKTIVITAS YANG BERPOTENSI MENINGKATKAN EMISI GAS RUMAH KACA DI KABUPATEN KOLAKA UTARA, 2025"
-      },
-      {
-        "sheet": "8.4",
-        "title": "Dampak Perubahan Iklim",
-        "rawTitle": "BANYAKNYA DESA/KELURAHAN DENGAN KEBERADAAN KEJADIAN YANG DIRASAKAN PENDUDUK AKIBAT PERUBAHAN IKLIM DI KABUPATEN KOLAKA UTARA, 2025"
-      },
-      {
-        "sheet": "8.5",
-        "title": "Perkelahian Massal",
-        "rawTitle": "BANYAKNYA DESA/KELURAHAN MENURUT KEBERADAAN KEJADIAN PERKELAHIAN MASSAL DI KABUPATEN KOLAKA UTARA, 2025"
-      },
-      {
-        "sheet": "8.6",
-        "title": "Korban Perkelahian",
-        "rawTitle": "BANYAKNYA DESA/KELURAHAN DENGAN KEJADIAN PERKELAHIAN MASSAL DAN KEBARADAAN KORBAN MENINGGAL DAN LUKA-LUKA DI KABUPATEN KOLAKA UTARA, 2025"
-      },
-      {
-        "sheet": "8.7",
-        "title": "Inisiator Perdamaian",
-        "rawTitle": "BANYAKNYA DESA/KELURAHAN DENGAN KEJADIAN PERKELAHIAN MASSAL DAN INISIATOR PENYELESAIANNYA DI KABUPATEN KOLAKA UTARA, 2025"
-      },
-      {
-        "sheet": "8.8",
-        "title": "Keamanan Lingkungan / Ronda",
-        "rawTitle": "BANYAKNYA DESA/KELURAHAN MENURUT JENIS UPAYA WARGA MENJAGA KEAMANAN LINGKUNGAN DI KABUPATEN KOLAKA UTARA, 2025"
-      }
-    ]
-  },
-  {
-    "file": "INFRASTRUKTUR EKONOMI.xlsx",
-    "label": "Infrastruktur Ekonomi",
-    "icon": "bi-buildings",
-    "sheets": [
-      {
-        "sheet": "11.1",
-        "title": "Pertokoan & Pasar",
-        "rawTitle": "BANYAKNYA KELOMPOK PERTOKOAN DAN PASAR MENURUT DESA/KELURAHAN"
-      },
-      {
-        "sheet": "11.2",
-        "title": "Sarana Perdagangan",
-        "rawTitle": "BANYAKNYA SARANA PERDAGANGAN  MENURUT DESA/KELURAHAN"
-      },
-      {
-        "sheet": "11.3",
-        "title": "Sarana Akomodasi",
-        "rawTitle": "BANYAKNYA SARANA AKOMODASI MENURUT DESA/KELURAHAN"
-      },
-      {
-        "sheet": "11.4",
-        "title": "Lembaga Perbankan",
-        "rawTitle": "BANYAKNYA LEMBAGA KEUANGAN BANK MENURUT DESA/KELURAHAN"
-      }
-    ]
-  },
-  {
-    "file": "INFRASTRUKTUR KESEHATAN.xlsx",
-    "label": "Infrastruktur Kesehatan",
-    "icon": "bi-hospital",
-    "sheets": [
-      {
-        "sheet": "10.1",
-        "title": "Rumah Sakit & Balai Kesehatan",
-        "rawTitle": "Tabel 10.1: Jumlah Rumah Sakit, Klinik Utama, dan Balai Kesehatan Menurut Desa/Kelurahan di Kabupaten Kolaka Utara, 2025"
-      },
-      {
-        "sheet": "10.2",
-        "title": "Puskesmas",
-        "rawTitle": "Tabel 10.2: Jumlah Puskesmas Menurut Desa/Kelurahan di Kabupaten Kolaka Utara, 2025"
-      },
-      {
-        "sheet": "10.3",
-        "title": "Klinik Pratama & Apotek",
-        "rawTitle": "Tabel 10.3: Jumlah Klinik Pratama, Tempat Praktik Dokter, Tempat Praktik Bidan, dan Apotek Menurut Desa/Kelurahan di Kabupaten Kolaka Utara, 2025"
-      }
-    ]
-  },
-  {
-    "file": "INFRASTRUKTUR PENDIDIKAN.xlsx",
-    "label": "Infrastruktur Pendidikan",
-    "icon": "bi-mortarboard",
-    "sheets": [
-      {
-        "sheet": "9.1",
-        "title": "SD / MI",
-        "rawTitle": "Tabel 9.1: Jumlah SD/MI Negeri dan Swasta Menurut Desa/Kelurahan di Kabupaten Kolaka Utara, 2025"
-      },
-      {
-        "sheet": "9.2",
-        "title": "SMP / MTs",
-        "rawTitle": "Tabel 9.2: Jumlah SMP/MTs Negeri dan Swasta Menurut Desa/Kelurahan di Kabupaten Kolaka Utara, 2025"
-      },
-      {
-        "sheet": "9.3",
-        "title": "SMA / MA",
-        "rawTitle": "Tabel 9.3: Jumlah SMA/MA Negeri dan Swasta Menurut Desa/Kelurahan di Kabupaten Kolaka Utara, 2025"
-      },
-      {
-        "sheet": "9.4",
-        "title": "SMK",
-        "rawTitle": "Tabel 9.4: Jumlah SMK Negeri dan Swasta Menurut Desa/Kelurahan di Kabupaten Kolaka Utara, 2025"
-      },
-      {
-        "sheet": "9.5",
-        "title": "Perguruan Tinggi",
-        "rawTitle": "Tabel 9.5: Jumlah Akademi/Perguruan Tinggi Negeri dan Swasta Menurut Desa/Kelurahan di Kabupaten Kolaka Utara, 2025"
-      }
-    ]
-  },
-  {
-    "file": "KEPENDUDUKAN.xlsx",
-    "label": "Kependudukan",
-    "icon": "bi-people",
-    "sheets": [
-      {
-        "sheet": "2.1",
-        "title": "Distribusi & Kepadatan Penduduk",
-        "rawTitle": "2.1 Penduduk, Distribusi Persentase Penduduk, Kepadatan Penduduk, Rasio Jenis Kelamin Penduduk Menurut Desa/Kelurahan di Kolaka Utara, 2025"
-      },
-      {
-        "sheet": "2.2",
-        "title": "Kelompok Umur & Jenis Kelamin",
-        "rawTitle": "2.2   Jumlah Penduduk Menurut Kelompok Umur dan Jenis Kelamin, 2025"
-      }
-    ]
-  },
-  {
-    "file": "KETERANGAN PEMERINTAH DESA_KELURAHAN 2025.xlsx",
-    "label": "Pemerintahan Desa",
-    "icon": "bi-bank",
-    "sheets": [
-      {
-        "sheet": "7.1",
-        "title": "Aparatur Pemdes",
-        "rawTitle": "BANYAKNYA DESA/KELURAHAN DENGAN APARAT PEMERINTAH DESA/KELURAHAN  DI KABUPATEN KOLAKA UTARA, 2025"
-      },
-      {
-        "sheet": "7.2",
-        "title": "Gender Kades & Sekdes",
-        "rawTitle": "BANYAKNYA DESA/KELURAHAN DENGAN KEPALA DESA/LURAH DAN/ATAU SEKRETARIS DESA/KELURAHAN MENURUT JENIS KELAMIN DI KABUPATEN KOLAKA UTARA, 2025"
-      },
-      {
-        "sheet": "7.3",
-        "title": "Kelompok Umur Kades",
-        "rawTitle": "BANYAKNYA DESA/KELURAHAN DENGAN KEPALA DESA/LURAH MENURUT KELOMPOK UMUR DI KABUPATEN KOLAKA UTARA, 2025"
-      },
-      {
-        "sheet": "7.4",
-        "title": "Kelompok Umur Sekdes",
-        "rawTitle": "BANYAKNYA DESA/KELURAHAN DENGAN SEKRETARIS DESA/KELURAHAN MENURUT KELOMPOK UMUR DI KABUPATEN KOLAKA UTARA, 2025"
-      },
-      {
-        "sheet": "7.5",
-        "title": "Pendidikan Kades",
-        "rawTitle": "BANYAKNYA DESA/KELURAHAN DENGAN KEPALA DESA/LURAH  MENURUT TINGKAT  PENDIDIKAN TERTINGGI YANG DITAMATKAN DI KABUPATEN KOLAKA UTARA, 2025"
-      },
-      {
-        "sheet": "7.6",
-        "title": "Pendidikan Sekdes",
-        "rawTitle": "BANYAKNYA DESA/KELURAHAN DENGAN SEKRETARIS DESA/KELURAHAN  MENURUT TINGKAT  PENDIDIKAN TERTINGGI YANG DITAMATKAN DI KABUPATEN KOLAKA UTARA, 2025"
-      }
-    ]
-  },
-  {
-    "file": "KETERANGAN UMUM DESA.xlsx",
-    "label": "Keterangan Umum Desa",
-    "icon": "bi-info-circle",
-    "sheets": [
-      {
-        "sheet": "1.1",
-        "title": "Status Pemerintahan",
-        "rawTitle": "Tabel 1.1: Status Pemerintahan di Kabupaten Kolaka Utara, 2025"
-      },
-      {
-        "sheet": "1.2",
-        "title": "Kawasan Hutan",
-        "rawTitle": "Tabel 1.2: Lokasi Desa Terhadap Kawasan Hutan dan Fungsi Kawasan Hutan Menurut Desa/Kelurahan di Kabupaten Kolaka Utara, 2025"
-      },
-      {
-        "sheet": "1.3",
-        "title": "Lokasi Terhadap Laut",
-        "rawTitle": "Tabel 1.3: Lokasi Desa Terhadap Laut Menurut Desa/Kelurahan di Kabupaten Kolaka Utara, 2025"
-      },
-      {
-        "sheet": "1.4",
-        "title": "Sumber Penghasilan Utama",
-        "rawTitle": "Tabel 1.4: Sumber Penghasilan Utama Sebagian Besar Penduduk dan Persentase Keluarga Menurut Sumber Penghasilan Utama di Kabupaten Kolaka Utara, 2025"
-      },
-      {
-        "sheet": "1.5",
-        "title": "Sub Sektor Pertanian",
-        "rawTitle": "Tabel 1.5: Sebagian Besar Penduduknya Bekerja pada Sektor Pertanian Menurut Desa/Kelurahan dan Jenis Sub Sektor Utama di Kabupaten Kolaka Utara, 2025"
-      }
-    ]
-  },
-  {
-    "file": "KEUANGAN DAN ASET DESA 2025.xlsx",
-    "label": "Keuangan & Aset Desa",
-    "icon": "bi-wallet2",
-    "sheets": [
-      {
-        "sheet": "6.1",
-        "title": "Sistem Informasi Desa",
-        "rawTitle": "BANYAKNYA DESA MENURUT KEBERADAAN SISTEM INFORMASI DESA  DAN SISTEM KEUANGAN DESA DI KABUPATEN KOLAKA UTARA"
-      },
-      {
-        "sheet": "6.2",
-        "title": "Siskeudes & Keuangan",
-        "rawTitle": "BANYAKNYA DESA MENURUT KEBERADAAN SISTEM INFORMASI DESA  DAN SISTEM KEUANGAN DESA DI KABUPATEN KOLAKA UTARA"
-      },
-      {
-        "sheet": "6.3",
-        "title": "BUMDes & Badan Usaha",
-        "rawTitle": "BANYAKNYA DESA MENURUT KEPEMILIKAN BADAN USAHA DAN ASET  DESA DI KABUPATEN KOLAKA UTARA"
-      },
-      {
-        "sheet": "Sambungan 6.3",
-        "title": "Aset & Tanah Kas Desa",
-        "rawTitle": "BANYAKNYA DESA MENURUT KEPEMILIKAN BADAN USAHA DAN ASET  DESA DI KABUPATEN KOLAKA UTARA"
-      },
-      {
-        "sheet": "6.4",
-        "title": "Peraturan Desa",
-        "rawTitle": "BANYAKNYA DESA MENURUT KEBERADAAN PERATURAN DESA TAHUN 2024 DI KABUPATEN KOLAKA UTARA"
-      }
-    ]
-  },
-  {
-    "file": "PENDIDIKAN DAN KESEHATAN.xlsx",
-    "label": "Pendidikan & Kesehatan",
-    "icon": "bi-heart-pulse",
-    "sheets": [
-      {
-        "sheet": "3.1",
-        "title": "Sarana Pendidikan",
-        "rawTitle": "Tabel 3.1: Keberadaan Sarana Pendidikan dan Jenis Sarana Pendidikan Menurut Desa/Kelurahan di Kabupaten Kolaka Utara, 2025"
-      },
-      {
-        "sheet": "3.2",
-        "title": "Sarana Kesehatan",
-        "rawTitle": "Tabel 3.2: Keberadaan Sarana Kesehatan Menurut Desa/Kelurahan di Kabupaten Kolaka Utara, 2025"
-      },
-      {
-        "sheet": "3.3",
-        "title": "Kegiatan UKBM / Posyandu",
-        "rawTitle": "Tabel 3.3: Jumlah Upaya Kesehatan Bersumberdaya Masyarakat (UKBM) Menurut Desa/Kelurahan di Kabupaten Kolaka Utara, 2025"
-      }
-    ]
-  },
-  {
-    "file": "PERUMAHAN DAN LINGKUNGAN_.xlsx",
-    "label": "Perumahan & Lingkungan",
-    "icon": "bi-house-heart",
-    "sheets": [
-      {
-        "sheet": "2.1",
-        "title": "Pengguna Listrik",
-        "rawTitle": "Tabel 2.1: Jumlah Keluarga Pengguna Listrik dan Bukan Pengguna Listrik Menurut Desa/Kelurahan di Kabupaten Kolaka Utara, 2025"
-      },
-      {
-        "sheet": "2.2",
-        "title": "Penerangan Jalan",
-        "rawTitle": "Tabel 2.2: Keberadaan dan Sumber Penerangan Jalan Utama Desa Menurut Desa/Kelurahan di Kabupaten Kolaka Utara, 2025"
-      },
-      {
-        "sheet": "2.3",
-        "title": "Bahan Bakar Memasak",
-        "rawTitle": "Tabel 2.3: Jenis Bahan Bakar untuk Memasak yang Digunakan Sebagian Besar Keluarga Menurut Desa/Kelurahan di Kabupaten Kolaka Utara, 2025"
-      },
-      {
-        "sheet": "2.4",
-        "title": "Pangkalan BBM / LPG",
-        "rawTitle": "Tabel 2.4: Keberadaan Agen/Penjual Bahan Bakar Menurut Desa/Kelurahan di Kabupaten Kolaka Utara, 2025"
-      },
-      {
-        "sheet": "2.5",
-        "title": "Pencemaran Lingkungan",
-        "rawTitle": "Tabel 2.5: Keberadaan Kejadian Pencemaran Lingkungan Hidup Menurut Desa/Kelurahan di Kabupaten Kolaka Utara, 2025"
-      },
-      {
-        "sheet": "2.6",
-        "title": "Sumber Pencemaran",
-        "rawTitle": "Tabel 2.6: Pencemaran Lingkungan Hidup dan Sumber Utama Pencemaran Menurut Desa/Kelurahan di Kabupaten Kolaka Utara, 2025"
-      },
-      {
-        "sheet": "2.7",
-        "title": "Pelestarian Lingkungan",
-        "rawTitle": "Tabel 2.7: Keberadaan Kegiatan Pengelolaan dan Pelestarian Lingkungan Menurut Desa/Kelurahan di Kabupaten Kolaka Utara, 2025"
-      },
-      {
-        "sheet": "2.8",
-        "title": "Mitigasi Perubahan Iklim",
-        "rawTitle": "Tabel 2.8: Keberadaan Kegiatan Adaptasi dan Mitigasi Perubahan Iklim Menurut Desa/Kelurahan di Kabupaten Kolaka Utara, 2025"
-      }
-    ]
-  },
-  {
-    "file": "SARANA EKONOMI DAN INDUSTRI.xlsx",
-    "label": "Sarana Ekonomi & Industri",
-    "icon": "bi-shop",
-    "sheets": [
-      {
-        "sheet": "5.1",
-        "title": "Perdagangan & Akomodasi",
-        "rawTitle": "Tabel 5.1: Jumlah Sarana Perdagangan dan Akomodasi Menurut Desa/Kelurahan di Kabupaten Kolaka Utara, 2025"
-      },
-      {
-        "sheet": "5.2",
-        "title": "Pertokoan & Pasar",
-        "rawTitle": "Tabel 5.2: Jumlah Kelompok Pertokoan dan Pasar Menurut Desa/Kelurahan di Kabupaten Kolaka Utara, 2025"
-      },
-      {
-        "sheet": "5.3",
-        "title": "Lembaga Perbankan",
-        "rawTitle": "Tabel 5.3: Jumlah Bank Menurut Desa/Kelurahan di Kabupaten Kolaka Utara, 2025"
-      },
-      {
-        "sheet": "5.4",
-        "title": "Koperasi",
-        "rawTitle": "Tabel 5.4: Jumlah Koperasi Menurut Desa/Kelurahan di Kabupaten Kolaka Utara, 2025"
-      },
-      {
-        "sheet": "5.5",
-        "title": "Fasilitas Perkreditan / KUR",
-        "rawTitle": "Tabel 5.5: Keberadaan Fasilitas Perkreditan Menurut Desa/Kelurahan di Kabupaten Kolaka Utara, 2025"
-      },
-      {
-        "sheet": "5.6",
-        "title": "Industri Mikro & Kecil",
-        "rawTitle": "Tabel 5.6: Jumlah Industri Mikro dan Kecil dan Sentra Industri Menurut Desa/Kelurahan di Kabupaten Kolaka Utara, 2025"
-      },
-      {
-        "sheet": "5.7",
-        "title": "Produk Unggulan",
-        "rawTitle": "Tabel 5.7: Keberadaan Produk Barang Unggulan Menurut Desa/Kelurahan di Kabupaten Kolaka Utara, 2025"
-      }
-    ]
-  }
+    {
+        "file": "ANGKUTAN, KOMUNIKASI, DAN INFORMASI.xlsx",
+        "label": "Angkutan, Komunikasi & Info",
+        "icon": "bi-broadcast",
+        "sheets": [
+            {
+                "sheet": "4.1",
+                "title": "Prasarana Transportasi",
+                "rawTitle": "BANYAKNYA DESA\/KELURAHAN MENURUT JENIS PRASARANA  TRANSPORTASI  DI KABUPATEN KOLAKA UTARA, 2025"
+            },
+            {
+                "sheet": "4.2",
+                "title": "Angkutan Umum",
+                "rawTitle": "BANYAKNYA DESA\/KELURAHAN MENURUT KETERSEDIAAN ANGKUTAN UMUM DI KABUPATEN KOLAKA UTARA, 2025"
+            },
+            {
+                "sheet": "4.3",
+                "title": "Angkutan Online",
+                "rawTitle": "BANYAKNYA DESA\/KELURAHAN MENURUTU KETERSEDIAAN ANGKUTAN ONLINE DI KABUPATEN KOLAKA UTARA, 2025"
+            },
+            {
+                "sheet": "4.4",
+                "title": "Permukaan Jalan Darat",
+                "rawTitle": "BANYAKNYA DESA\/KELURAHAN YANG MENGGUNAKAN PRASARANA  TRANSPORTASI DARAT ATAU DARAT DAN AIR MENURUT JENIS  PERMUKAAN JALAN DARAT TERLUAS DI KABUPATEN KOLAKA UTARA, 2025"
+            },
+            {
+                "sheet": "4.5",
+                "title": "Menara BTS & Sinyal HP",
+                "rawTitle": "BANYAKNYA DESA\/KELURAHAN MENURUT KEBERADAAN BASE  TRANSCEIVER STATION (BTS) DAN KEKUATAN SINYAL TELEPON SELULER DI KABUPATEN KOLAKA UTARA, 2025"
+            },
+            {
+                "sheet": "4.6",
+                "title": "Sinyal Internet",
+                "rawTitle": "BANYAKNYA DESA\/KELURAHAN MENURUT KEKUATAN SINYAL  INTERNET DI KABUPATEN KOLAKA UTARA, 2025"
+            },
+            {
+                "sheet": "4.7",
+                "title": "Pos & Sarana Komunikasi",
+                "rawTitle": "BANYAKNYA DESA\/KELURAHAN MENURUT KEBERADAAN SARANA  KOMUNIKASI DI KABUPATEN KOLAKA UTARA, 2025"
+            }
+        ]
+    },
+    {
+        "file": "BENCANA ALAM DAN GANGGUAN KEAMANAN.xlsx",
+        "label": "Bencana Alam & Keamanan",
+        "icon": "bi-shield-check",
+        "sheets": [
+            {
+                "sheet": "8.1",
+                "title": "Mitigasi Bencana Alam",
+                "rawTitle": "BANYAKNYA DESA\/KELURAHAN MENURUT JENIS UPAYA ANTISIPASI\/MITIGASI BENCANA ALAM  DI KABUPATEN KOLAKA UTARA, 2025"
+            },
+            {
+                "sheet": "8.2",
+                "title": "Kejadian Bencana Alam",
+                "rawTitle": "BANYAKNYA DESA\/KELURAHAN MENURUT JENIS BENCANA ALAM  DI KABUPATEN KOLAKA UTARA"
+            },
+            {
+                "sheet": "8.3",
+                "title": "Aktivitas Emisi GRK",
+                "rawTitle": "BANYAKNYA DESA\/KELURAHAN DENGAN KEBERADAAN AKTIVITAS YANG BERPOTENSI MENINGKATKAN EMISI GAS RUMAH KACA DI KABUPATEN KOLAKA UTARA, 2025"
+            },
+            {
+                "sheet": "8.4",
+                "title": "Dampak Perubahan Iklim",
+                "rawTitle": "BANYAKNYA DESA\/KELURAHAN DENGAN KEBERADAAN KEJADIAN YANG DIRASAKAN PENDUDUK AKIBAT PERUBAHAN IKLIM DI KABUPATEN KOLAKA UTARA, 2025"
+            },
+            {
+                "sheet": "8.5",
+                "title": "Perkelahian Massal",
+                "rawTitle": "BANYAKNYA DESA\/KELURAHAN MENURUT KEBERADAAN KEJADIAN PERKELAHIAN MASSAL DI KABUPATEN KOLAKA UTARA, 2025"
+            },
+            {
+                "sheet": "8.6",
+                "title": "Korban Perkelahian",
+                "rawTitle": "BANYAKNYA DESA\/KELURAHAN DENGAN KEJADIAN PERKELAHIAN MASSAL DAN KEBARADAAN KORBAN MENINGGAL DAN LUKA-LUKA DI KABUPATEN KOLAKA UTARA, 2025"
+            },
+            {
+                "sheet": "8.7",
+                "title": "Inisiator Perdamaian",
+                "rawTitle": "BANYAKNYA DESA\/KELURAHAN DENGAN KEJADIAN PERKELAHIAN MASSAL DAN INISIATOR PENYELESAIANNYA DI KABUPATEN KOLAKA UTARA, 2025"
+            },
+            {
+                "sheet": "8.8",
+                "title": "Keamanan Lingkungan \/ Ronda",
+                "rawTitle": "BANYAKNYA DESA\/KELURAHAN MENURUT JENIS UPAYA WARGA MENJAGA KEAMANAN LINGKUNGAN DI KABUPATEN KOLAKA UTARA, 2025"
+            }
+        ]
+    },
+    {
+        "file": "INFRASTRUKTUR EKONOMI.xlsx",
+        "label": "Infrastruktur Ekonomi",
+        "icon": "bi-buildings",
+        "sheets": [
+            {
+                "sheet": "11.1",
+                "title": "Pertokoan & Pasar",
+                "rawTitle": "BANYAKNYA KELOMPOK PERTOKOAN DAN PASAR MENURUT DESA\/KELURAHAN"
+            },
+            {
+                "sheet": "11.2",
+                "title": "Sarana Perdagangan",
+                "rawTitle": "BANYAKNYA SARANA PERDAGANGAN  MENURUT DESA\/KELURAHAN"
+            },
+            {
+                "sheet": "11.3",
+                "title": "Sarana Akomodasi",
+                "rawTitle": "BANYAKNYA SARANA AKOMODASI MENURUT DESA\/KELURAHAN"
+            },
+            {
+                "sheet": "11.4",
+                "title": "Lembaga Perbankan",
+                "rawTitle": "BANYAKNYA LEMBAGA KEUANGAN BANK MENURUT DESA\/KELURAHAN"
+            }
+        ]
+    },
+    {
+        "file": "INFRASTRUKTUR KESEHATAN.xlsx",
+        "label": "Infrastruktur Kesehatan",
+        "icon": "bi-hospital",
+        "sheets": [
+            {
+                "sheet": "10.1",
+                "title": "Rumah Sakit & Balai Kesehatan",
+                "rawTitle": "Tabel 10.1: Jumlah Rumah Sakit, Klinik Utama, dan Balai Kesehatan Menurut Desa\/Kelurahan di Kabupaten Kolaka Utara, 2025"
+            },
+            {
+                "sheet": "10.2",
+                "title": "Puskesmas",
+                "rawTitle": "Tabel 10.2: Jumlah Puskesmas Menurut Desa\/Kelurahan di Kabupaten Kolaka Utara, 2025"
+            },
+            {
+                "sheet": "10.3",
+                "title": "Klinik Pratama & Apotek",
+                "rawTitle": "Tabel 10.3: Jumlah Klinik Pratama, Tempat Praktik Dokter, Tempat Praktik Bidan, dan Apotek Menurut Desa\/Kelurahan di Kabupaten Kolaka Utara, 2025"
+            }
+        ]
+    },
+    {
+        "file": "INFRASTRUKTUR PENDIDIKAN.xlsx",
+        "label": "Infrastruktur Pendidikan",
+        "icon": "bi-mortarboard",
+        "sheets": [
+            {
+                "sheet": "9.1",
+                "title": "SD \/ MI",
+                "rawTitle": "Tabel 9.1: Jumlah SD\/MI Negeri dan Swasta Menurut Desa\/Kelurahan di Kabupaten Kolaka Utara, 2025"
+            },
+            {
+                "sheet": "9.2",
+                "title": "SMP \/ MTs",
+                "rawTitle": "Tabel 9.2: Jumlah SMP\/MTs Negeri dan Swasta Menurut Desa\/Kelurahan di Kabupaten Kolaka Utara, 2025"
+            },
+            {
+                "sheet": "9.3",
+                "title": "SMA \/ MA",
+                "rawTitle": "Tabel 9.3: Jumlah SMA\/MA Negeri dan Swasta Menurut Desa\/Kelurahan di Kabupaten Kolaka Utara, 2025"
+            },
+            {
+                "sheet": "9.4",
+                "title": "SMK",
+                "rawTitle": "Tabel 9.4: Jumlah SMK Negeri dan Swasta Menurut Desa\/Kelurahan di Kabupaten Kolaka Utara, 2025"
+            },
+            {
+                "sheet": "9.5",
+                "title": "Perguruan Tinggi",
+                "rawTitle": "Tabel 9.5: Jumlah Akademi\/Perguruan Tinggi Negeri dan Swasta Menurut Desa\/Kelurahan di Kabupaten Kolaka Utara, 2025"
+            }
+        ]
+    },
+    {
+        "file": "KEPENDUDUKAN.xlsx",
+        "label": "Kependudukan",
+        "icon": "bi-people",
+        "sheets": [
+            {
+                "sheet": "2.1",
+                "title": "Distribusi & Kepadatan Penduduk",
+                "rawTitle": "2.1 Penduduk, Distribusi Persentase Penduduk, Kepadatan Penduduk, Rasio Jenis Kelamin Penduduk Menurut Desa\/Kelurahan di Kolaka Utara, 2025"
+            },
+            {
+                "sheet": "2.2",
+                "title": "Kelompok Umur & Jenis Kelamin",
+                "rawTitle": "2.2   Jumlah Penduduk Menurut Kelompok Umur dan Jenis Kelamin, 2025"
+            }
+        ]
+    },
+    {
+        "file": "KETERANGAN PEMERINTAH DESA_KELURAHAN 2025.xlsx",
+        "label": "Pemerintahan Desa",
+        "icon": "bi-bank",
+        "sheets": [
+            {
+                "sheet": "7.1",
+                "title": "Aparatur Pemdes",
+                "rawTitle": "BANYAKNYA DESA\/KELURAHAN DENGAN APARAT PEMERINTAH DESA\/KELURAHAN  DI KABUPATEN KOLAKA UTARA, 2025"
+            },
+            {
+                "sheet": "7.2",
+                "title": "Gender Kades & Sekdes",
+                "rawTitle": "BANYAKNYA DESA\/KELURAHAN DENGAN KEPALA DESA\/LURAH DAN\/ATAU SEKRETARIS DESA\/KELURAHAN MENURUT JENIS KELAMIN DI KABUPATEN KOLAKA UTARA, 2025"
+            },
+            {
+                "sheet": "7.3",
+                "title": "Kelompok Umur Kades",
+                "rawTitle": "BANYAKNYA DESA\/KELURAHAN DENGAN KEPALA DESA\/LURAH MENURUT KELOMPOK UMUR DI KABUPATEN KOLAKA UTARA, 2025"
+            },
+            {
+                "sheet": "7.4",
+                "title": "Kelompok Umur Sekdes",
+                "rawTitle": "BANYAKNYA DESA\/KELURAHAN DENGAN SEKRETARIS DESA\/KELURAHAN MENURUT KELOMPOK UMUR DI KABUPATEN KOLAKA UTARA, 2025"
+            },
+            {
+                "sheet": "7.5",
+                "title": "Pendidikan Kades",
+                "rawTitle": "BANYAKNYA DESA\/KELURAHAN DENGAN KEPALA DESA\/LURAH  MENURUT TINGKAT  PENDIDIKAN TERTINGGI YANG DITAMATKAN DI KABUPATEN KOLAKA UTARA, 2025"
+            },
+            {
+                "sheet": "7.6",
+                "title": "Pendidikan Sekdes",
+                "rawTitle": "BANYAKNYA DESA\/KELURAHAN DENGAN SEKRETARIS DESA\/KELURAHAN  MENURUT TINGKAT  PENDIDIKAN TERTINGGI YANG DITAMATKAN DI KABUPATEN KOLAKA UTARA, 2025"
+            }
+        ]
+    },
+    {
+        "file": "KETERANGAN UMUM DESA.xlsx",
+        "label": "Keterangan Umum Desa",
+        "icon": "bi-info-circle",
+        "sheets": [
+            {
+                "sheet": "1.1",
+                "title": "Status Pemerintahan",
+                "rawTitle": "Tabel 1.1: Status Pemerintahan di Kabupaten Kolaka Utara, 2025"
+            },
+            {
+                "sheet": "1.2",
+                "title": "Kawasan Hutan",
+                "rawTitle": "Tabel 1.2: Lokasi Desa Terhadap Kawasan Hutan dan Fungsi Kawasan Hutan Menurut Desa\/Kelurahan di Kabupaten Kolaka Utara, 2025"
+            },
+            {
+                "sheet": "1.3",
+                "title": "Lokasi Terhadap Laut",
+                "rawTitle": "Tabel 1.3: Lokasi Desa Terhadap Laut Menurut Desa\/Kelurahan di Kabupaten Kolaka Utara, 2025"
+            },
+            {
+                "sheet": "1.4",
+                "title": "Sumber Penghasilan Utama",
+                "rawTitle": "Tabel 1.4: Sumber Penghasilan Utama Sebagian Besar Penduduk dan Persentase Keluarga Menurut Sumber Penghasilan Utama di Kabupaten Kolaka Utara, 2025"
+            },
+            {
+                "sheet": "1.5",
+                "title": "Sub Sektor Pertanian",
+                "rawTitle": "Tabel 1.5: Sebagian Besar Penduduknya Bekerja pada Sektor Pertanian Menurut Desa\/Kelurahan dan Jenis Sub Sektor Utama di Kabupaten Kolaka Utara, 2025"
+            },
+            {
+                "sheet": "1.6",
+                "title": "Ayam jagoooo sekali",
+                "rawTitle": "Ayam jagoooo sekali"
+            }
+        ]
+    },
+    {
+        "file": "KEUANGAN DAN ASET DESA 2025.xlsx",
+        "label": "Keuangan & Aset Desa",
+        "icon": "bi-wallet2",
+        "sheets": [
+            {
+                "sheet": "6.1",
+                "title": "Sistem Informasi Desa",
+                "rawTitle": "BANYAKNYA DESA MENURUT KEBERADAAN SISTEM INFORMASI DESA  DAN SISTEM KEUANGAN DESA DI KABUPATEN KOLAKA UTARA"
+            },
+            {
+                "sheet": "6.2",
+                "title": "Siskeudes & Keuangan",
+                "rawTitle": "BANYAKNYA DESA MENURUT KEBERADAAN SISTEM INFORMASI DESA  DAN SISTEM KEUANGAN DESA DI KABUPATEN KOLAKA UTARA"
+            },
+            {
+                "sheet": "6.3",
+                "title": "BUMDes & Badan Usaha",
+                "rawTitle": "BANYAKNYA DESA MENURUT KEPEMILIKAN BADAN USAHA DAN ASET  DESA DI KABUPATEN KOLAKA UTARA"
+            },
+            {
+                "sheet": "Sambungan 6.3",
+                "title": "Aset & Tanah Kas Desa",
+                "rawTitle": "BANYAKNYA DESA MENURUT KEPEMILIKAN BADAN USAHA DAN ASET  DESA DI KABUPATEN KOLAKA UTARA"
+            },
+            {
+                "sheet": "6.4",
+                "title": "Peraturan Desa",
+                "rawTitle": "BANYAKNYA DESA MENURUT KEBERADAAN PERATURAN DESA TAHUN 2024 DI KABUPATEN KOLAKA UTARA"
+            }
+        ]
+    },
+    {
+        "file": "PENDIDIKAN DAN KESEHATAN.xlsx",
+        "label": "Pendidikan & Kesehatan",
+        "icon": "bi-heart-pulse",
+        "sheets": [
+            {
+                "sheet": "3.1",
+                "title": "Sarana Pendidikan",
+                "rawTitle": "Tabel 3.1: Keberadaan Sarana Pendidikan dan Jenis Sarana Pendidikan Menurut Desa\/Kelurahan di Kabupaten Kolaka Utara, 2025"
+            },
+            {
+                "sheet": "3.2",
+                "title": "Sarana Kesehatan",
+                "rawTitle": "Tabel 3.2: Keberadaan Sarana Kesehatan Menurut Desa\/Kelurahan di Kabupaten Kolaka Utara, 2025"
+            },
+            {
+                "sheet": "3.3",
+                "title": "Kegiatan UKBM \/ Posyandu",
+                "rawTitle": "Tabel 3.3: Jumlah Upaya Kesehatan Bersumberdaya Masyarakat (UKBM) Menurut Desa\/Kelurahan di Kabupaten Kolaka Utara, 2025"
+            }
+        ]
+    },
+    {
+        "file": "PERUMAHAN DAN LINGKUNGAN_.xlsx",
+        "label": "Perumahan & Lingkungan",
+        "icon": "bi-house-heart",
+        "sheets": [
+            {
+                "sheet": "2.1",
+                "title": "Pengguna Listrik",
+                "rawTitle": "Tabel 2.1: Jumlah Keluarga Pengguna Listrik dan Bukan Pengguna Listrik Menurut Desa\/Kelurahan di Kabupaten Kolaka Utara, 2025"
+            },
+            {
+                "sheet": "2.2",
+                "title": "Penerangan Jalan",
+                "rawTitle": "Tabel 2.2: Keberadaan dan Sumber Penerangan Jalan Utama Desa Menurut Desa\/Kelurahan di Kabupaten Kolaka Utara, 2025"
+            },
+            {
+                "sheet": "2.3",
+                "title": "Bahan Bakar Memasak",
+                "rawTitle": "Tabel 2.3: Jenis Bahan Bakar untuk Memasak yang Digunakan Sebagian Besar Keluarga Menurut Desa\/Kelurahan di Kabupaten Kolaka Utara, 2025"
+            },
+            {
+                "sheet": "2.4",
+                "title": "Pangkalan BBM \/ LPG",
+                "rawTitle": "Tabel 2.4: Keberadaan Agen\/Penjual Bahan Bakar Menurut Desa\/Kelurahan di Kabupaten Kolaka Utara, 2025"
+            },
+            {
+                "sheet": "2.5",
+                "title": "Pencemaran Lingkungan",
+                "rawTitle": "Tabel 2.5: Keberadaan Kejadian Pencemaran Lingkungan Hidup Menurut Desa\/Kelurahan di Kabupaten Kolaka Utara, 2025"
+            },
+            {
+                "sheet": "2.6",
+                "title": "Sumber Pencemaran",
+                "rawTitle": "Tabel 2.6: Pencemaran Lingkungan Hidup dan Sumber Utama Pencemaran Menurut Desa\/Kelurahan di Kabupaten Kolaka Utara, 2025"
+            },
+            {
+                "sheet": "2.7",
+                "title": "Pelestarian Lingkungan",
+                "rawTitle": "Tabel 2.7: Keberadaan Kegiatan Pengelolaan dan Pelestarian Lingkungan Menurut Desa\/Kelurahan di Kabupaten Kolaka Utara, 2025"
+            },
+            {
+                "sheet": "2.8",
+                "title": "Mitigasi Perubahan Iklim",
+                "rawTitle": "Tabel 2.8: Keberadaan Kegiatan Adaptasi dan Mitigasi Perubahan Iklim Menurut Desa\/Kelurahan di Kabupaten Kolaka Utara, 2025"
+            }
+        ]
+    },
+    {
+        "file": "SARANA EKONOMI DAN INDUSTRI.xlsx",
+        "label": "Sarana Ekonomi & Industri",
+        "icon": "bi-shop",
+        "sheets": [
+            {
+                "sheet": "5.1",
+                "title": "Perdagangan & Akomodasi",
+                "rawTitle": "Tabel 5.1: Jumlah Sarana Perdagangan dan Akomodasi Menurut Desa\/Kelurahan di Kabupaten Kolaka Utara, 2025"
+            },
+            {
+                "sheet": "5.2",
+                "title": "Pertokoan & Pasar",
+                "rawTitle": "Tabel 5.2: Jumlah Kelompok Pertokoan dan Pasar Menurut Desa\/Kelurahan di Kabupaten Kolaka Utara, 2025"
+            },
+            {
+                "sheet": "5.3",
+                "title": "Lembaga Perbankan",
+                "rawTitle": "Tabel 5.3: Jumlah Bank Menurut Desa\/Kelurahan di Kabupaten Kolaka Utara, 2025"
+            },
+            {
+                "sheet": "5.4",
+                "title": "Koperasi",
+                "rawTitle": "Tabel 5.4: Jumlah Koperasi Menurut Desa\/Kelurahan di Kabupaten Kolaka Utara, 2025"
+            },
+            {
+                "sheet": "5.5",
+                "title": "Fasilitas Perkreditan \/ KUR",
+                "rawTitle": "Tabel 5.5: Keberadaan Fasilitas Perkreditan Menurut Desa\/Kelurahan di Kabupaten Kolaka Utara, 2025"
+            },
+            {
+                "sheet": "5.6",
+                "title": "Industri Mikro & Kecil",
+                "rawTitle": "Tabel 5.6: Jumlah Industri Mikro dan Kecil dan Sentra Industri Menurut Desa\/Kelurahan di Kabupaten Kolaka Utara, 2025"
+            },
+            {
+                "sheet": "5.7",
+                "title": "Produk Unggulan",
+                "rawTitle": "Tabel 5.7: Keberadaan Produk Barang Unggulan Menurut Desa\/Kelurahan di Kabupaten Kolaka Utara, 2025"
+            }
+        ]
+    }
 ]
