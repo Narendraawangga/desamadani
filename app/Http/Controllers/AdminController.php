@@ -5425,6 +5425,15 @@ JS;
             'office_lng' => isset($profileOverride['office_lng']) && is_numeric($profileOverride['office_lng'])
                 ? (float) $profileOverride['office_lng']
                 : (float) ($master['lng'] ?? $base['lng']),
+            'section_visibility' => array_merge([
+                'hero' => true,
+                'about' => true,
+                'map' => true,
+                'keunggulan' => true,
+                'umkm' => true,
+                'video' => true,
+                'footer' => true,
+            ], is_array($profileOverride['section_visibility'] ?? null) ? array_map(static fn ($v) => filter_var($v, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? true, $profileOverride['section_visibility']) : []),
             'quick_strips' => $resolvedQuickStrips,
             'pembinaan_tagline' => trim((string) ($profileOverride['pembinaan_tagline'] ?? '')) ?: 'Tahapan Program',
             'pembinaan_heading' => trim((string) ($profileOverride['pembinaan_heading'] ?? '')) ?: 'Alur Pembinaan & Satu Data Desa',
@@ -7143,15 +7152,8 @@ JS;
         $ext = strtolower($file->getClientOriginalExtension() ?: 'pdf');
         $originalName = basename($file->getClientOriginalName());
         $fileSize = (int) ($file->getSize() ?: 0);
-        $filename = 'materi_' . time() . '_' . Str::random(6) . '.' . $ext;
 
-        $destDir = public_path('uploads/descan_materials');
-        if (!is_dir($destDir)) {
-            mkdir($destDir, 0755, true);
-        }
-
-        $file->move($destDir, $filename);
-        $publicUrl = '/uploads/descan_materials/' . $filename;
+        $publicUrl = $this->storeUploadedImageInDatabase($file, $originalName, $authUser->id);
 
         $guidebook = DescanGuidebook::create([
             'judul' => trim((string) $request->input('title', '')) ?: pathinfo($originalName, PATHINFO_FILENAME),
@@ -7198,19 +7200,12 @@ JS;
         $file = $request->file('produk_file');
         $ext = strtolower($file->getClientOriginalExtension() ?: 'pdf');
         $originalName = basename($file->getClientOriginalName());
-        $filename = 'produk_' . time() . '_' . Str::random(6) . '.' . $ext;
-
-        $destDir = public_path('uploads/descan_produk');
-        if (!is_dir($destDir)) {
-            mkdir($destDir, 0755, true);
-        }
-
-        $file->move($destDir, $filename);
+        $publicUrl = $this->storeUploadedImageInDatabase($file, $originalName, $authUser->id);
 
         return response()->json([
             'success' => true,
-            'message' => 'File produk berhasil diunggah!',
-            'url' => '/uploads/descan_produk/' . $filename,
+            'message' => 'File produk berhasil diunggah dan tersimpan di database!',
+            'url' => $publicUrl,
             'original_name' => $originalName,
             'ext' => $ext,
         ]);
@@ -7287,8 +7282,11 @@ JS;
             abort(404);
         }
 
+        $safeFilename = str_replace('"', '', (string) ($media->filename ?: 'file'));
+
         return response($binary, 200)
-            ->header('Content-Type', $media->mime_type ?: 'image/jpeg')
+            ->header('Content-Type', $media->mime_type ?: 'application/octet-stream')
+            ->header('Content-Disposition', 'inline; filename="' . $safeFilename . '"')
             ->header('Cache-Control', 'public, max-age=31536000');
     }
 

@@ -2,16 +2,12 @@
                 <div class="bg-white rounded-3xl p-6 border border-[#BFDBFE] shadow-2xs space-y-6">
                     <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
                         <div>
-                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#156EB6] font-extrabold text-[10px] uppercase tracking-wider mb-1">
-                                <i class="bi bi-database-check"></i> Dapat Diinput oleh Master Admin BPS &amp; Admin Desa
-                            </div>
                             <h3 class="text-lg font-black text-slate-900">4. Produk Desa (Publikasi, Tabel &amp; Infografis)</h3>
                             <p class="text-xs text-slate-500">Kelola <strong>Publikasi</strong>, input langsung <strong>Tabel Data Per Dusun</strong> per desa, dan unggah <strong>Infografis</strong> agar tampil di dropdown menu <strong>Produk</strong>.</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
                             @if(!$isVillageOperator)
                             <select id="admOutputDesaSwitch" onchange="onAdminOutputScopeChanged(this.value)" class="px-3 py-1.5 rounded-xl border border-[#BFDBFE] bg-[#F1F6FA] text-xs font-bold text-[#125488]">
-                                <option value="__global__">Semua 6 Desa (Terbitan Master Admin BPS)</option>
                                 <option value="kamisi">Desa Kamisi (Kodeoha)</option>
                                 <option value="koroha">Desa Koroha (Kodeoha)</option>
                                 <option value="malamala">Kelurahan Mala-Mala (Kodeoha)</option>

@@ -9,11 +9,6 @@
                     </button>
 
                     <div>
-                        <div class="flex items-center gap-2 text-[11px] text-slate-500 font-semibold uppercase tracking-wider">
-                            <span>{{ $isVillageOperator ? ('Panel Admin ' . $activeDesaInfo['nama']) : 'Master Admin Desa Cantik' }}</span>
-                            <span class="text-[#F58220]">•</span>
-                            <span id="breadcrumbCurrentTab" class="text-[#156EB6] font-bold">Dashboard Monitoring</span>
-                        </div>
                         <div class="text-sm sm:text-base font-black text-slate-900 tracking-tight leading-tight">
                             {{ $isVillageOperator ? ($activeDesaInfo['nama'] . ' • Kecamatan ' . $activeDesaInfo['kecamatan']) : 'Badan Pusat Statistik Kabupaten Kolaka Utara' }}
                         </div>
@@ -30,9 +25,6 @@
                             <div class="font-bold text-slate-800 text-xs">{{ $displayUserName }}</div>
                             <div class="text-[10px] text-[#156EB6] font-mono">{{ $displayUserEmail }}</div>
                         </div>
-                        <button type="button" onclick="logoutMasterDescan()" class="p-2 rounded-xl text-slate-500 hover:text-[#F58220] hover:bg-[#FFF7ED] transition cursor-pointer" title="Keluar">
-                            <i class="bi bi-box-arrow-right text-sm"></i>
-                        </button>
                     </div>
                 </div>
 

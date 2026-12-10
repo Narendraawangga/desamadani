@@ -23,9 +23,16 @@
                     <form onsubmit="saveAdminProfileForm(event)" class="space-y-6 text-xs">
                         <!-- BLOK A: HERO PANORAMA & IDENTITAS -->
                         <div class="p-4 sm:p-5 rounded-2xl bg-[#F1F6FA] border border-[#BFDBFE] space-y-4">
-                            <div class="font-extrabold text-sm text-[#1A75BB] flex items-center gap-2">
-                                <i class="bi bi-image-fill"></i>
-                                <span>Section 1: Hero Panorama &amp; Identitas Desa</span>
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="font-extrabold text-sm text-[#1A75BB] flex items-center gap-2">
+                                    <i class="bi bi-image-fill"></i>
+                                    <span>Section 1: Hero Panorama &amp; Identitas Desa</span>
+                                </div>
+                                <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-[#BFDBFE] text-xs font-bold text-slate-700 cursor-pointer select-none">
+                                    <span>Tampilkan di Beranda</span>
+                                    <input type="checkbox" id="admProfShowHero" checked onchange="toggleAdminSectionVisibility(this)" class="w-4 h-4 accent-[#1A75BB] cursor-pointer">
+                                    <span data-vis-badge class="px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#1A75BB] text-[10px] font-black">ON</span>
+                                </label>
                             </div>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
@@ -68,9 +75,16 @@
 
                         <!-- BLOK A2: TENTANG DESA BINAAN -->
                         <div class="p-4 sm:p-5 rounded-2xl bg-[#F1F6FA] border border-[#BFDBFE] space-y-4">
-                            <div class="font-extrabold text-sm text-[#1A75BB] flex items-center gap-2">
-                                <i class="bi bi-card-heading"></i>
-                                <span>Section 1B: Tentang Desa Binaan (Foto &amp; Teks Terpisah dari Hero)</span>
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="font-extrabold text-sm text-[#1A75BB] flex items-center gap-2">
+                                    <i class="bi bi-card-heading"></i>
+                                    <span>Section 1B: Tentang Desa Binaan (Foto &amp; Teks Terpisah dari Hero)</span>
+                                </div>
+                                <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-[#BFDBFE] text-xs font-bold text-slate-700 cursor-pointer select-none">
+                                    <span>Tampilkan di Beranda</span>
+                                    <input type="checkbox" id="admProfShowAbout" checked onchange="toggleAdminSectionVisibility(this)" class="w-4 h-4 accent-[#1A75BB] cursor-pointer">
+                                    <span data-vis-badge class="px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#1A75BB] text-[10px] font-black">ON</span>
+                                </label>
                             </div>
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                                 <div>
@@ -160,10 +174,17 @@
                                 <div class="md:col-span-3 pt-3 border-t border-[#BFDBFE]/70 space-y-2.5">
                                     <div class="flex flex-wrap items-center justify-between gap-2">
                                         <div class="font-bold text-slate-800">Titik Lokasi Kantor Desa (Google Maps)</div>
-                                        <a id="admProfOfficeMapsCheckLink" href="https://www.google.com/maps?q=-3.411,121.003" target="_blank" rel="noopener"
-                                            class="text-[11px] font-bold text-[#1A75BB] hover:underline inline-flex items-center gap-1">
-                                            <i class="bi bi-geo-alt-fill"></i><span>Cek Titik di Google Maps</span>
-                                        </a>
+                                        <div class="flex flex-wrap items-center gap-2.5">
+                                            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white border border-[#BFDBFE] text-[11px] font-bold text-slate-700 cursor-pointer select-none">
+                                                <span>Tampilkan Peta</span>
+                                                <input type="checkbox" id="admProfShowMap" checked onchange="toggleAdminSectionVisibility(this)" class="w-3.5 h-3.5 accent-[#1A75BB] cursor-pointer">
+                                                <span data-vis-badge class="px-1.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#1A75BB] text-[10px] font-black">ON</span>
+                                            </label>
+                                            <a id="admProfOfficeMapsCheckLink" href="https://www.google.com/maps?q=-3.411,121.003" target="_blank" rel="noopener"
+                                                class="text-[11px] font-bold text-[#1A75BB] hover:underline inline-flex items-center gap-1">
+                                                <i class="bi bi-geo-alt-fill"></i><span>Cek Titik di Google Maps</span>
+                                            </a>
+                                        </div>
                                     </div>
                                     <div>
                                         <label class="block font-bold text-slate-700 mb-1">Tempel Link Google Maps / Koordinat (Tekan Enter)</label>
@@ -236,6 +257,11 @@
                                     <span id="admProfKeunggulanHeading">Section 2B: Keunggulan Utama Desa (4/4)</span>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2">
+                                    <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-[#BFDBFE] text-xs font-bold text-slate-700 cursor-pointer select-none">
+                                        <span>Tampilkan di Beranda</span>
+                                        <input type="checkbox" id="admProfShowKeunggulan" checked onchange="toggleAdminSectionVisibility(this)" class="w-4 h-4 accent-[#1A75BB] cursor-pointer">
+                                        <span data-vis-badge class="px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#1A75BB] text-[10px] font-black">ON</span>
+                                    </label>
                                     <span class="text-[11px] font-semibold text-slate-500">Minimal 2, maksimal 4 keunggulan</span>
                                     <button type="button" id="btnAddAdminKeunggulan" onclick="addAdminKeunggulanItem()" class="px-3 py-1.5 rounded-xl bg-[#1A75BB] hover:bg-[#125488] disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition">
                                         <i class="bi bi-plus-circle"></i>
@@ -255,9 +281,16 @@
 
                         <!-- BLOK C2: DESKRIPSI KARTU UMKM & ALUR PEMBINAAN DESA CANTIK (01-04) -->
                         <div class="p-4 sm:p-5 rounded-2xl bg-[#F1F6FA] border border-[#BFDBFE] space-y-4">
-                            <div class="font-extrabold text-sm text-[#1A75BB] flex items-center gap-2">
-                                <i class="bi bi-diagram-3-fill"></i>
-                                <span>Section 2C: Deskripsi Kartu UMKM &amp; Alur Pembinaan (01–04)</span>
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="font-extrabold text-sm text-[#1A75BB] flex items-center gap-2">
+                                    <i class="bi bi-diagram-3-fill"></i>
+                                    <span>Section 2C: Deskripsi Kartu UMKM &amp; Alur Pembinaan (01–04)</span>
+                                </div>
+                                <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-[#BFDBFE] text-xs font-bold text-slate-700 cursor-pointer select-none">
+                                    <span>Tampilkan di Beranda</span>
+                                    <input type="checkbox" id="admProfShowUmkm" checked onchange="toggleAdminSectionVisibility(this)" class="w-4 h-4 accent-[#1A75BB] cursor-pointer">
+                                    <span data-vis-badge class="px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#1A75BB] text-[10px] font-black">ON</span>
+                                </label>
                             </div>
                             <div class="space-y-2">
                                 <label class="block font-bold text-slate-700">Deskripsi 3 Kartu Potensi Ekonomi &amp; UMKM</label>
@@ -310,7 +343,14 @@
                                     <i class="bi bi-play-btn-fill"></i>
                                     <span>Section 4: Video Profil &amp; Dokumentasi Desa (Putar dari Link)</span>
                                 </div>
-                                <span class="text-[11px] text-slate-500 font-semibold">Mendukung link YouTube, Shorts, Google Drive, Vimeo, atau MP4 langsung</span>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="text-[11px] text-slate-500 font-semibold">Mendukung link YouTube, Shorts, Google Drive, Vimeo, atau MP4 langsung</span>
+                                    <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-[#BFDBFE] text-xs font-bold text-slate-700 cursor-pointer select-none">
+                                        <span>Tampilkan di Beranda</span>
+                                        <input type="checkbox" id="admProfShowVideo" checked onchange="toggleAdminSectionVisibility(this)" class="w-4 h-4 accent-[#1A75BB] cursor-pointer">
+                                        <span data-vis-badge class="px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#1A75BB] text-[10px] font-black">ON</span>
+                                    </label>
+                                </div>
                             </div>
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                                 <div>
@@ -344,45 +384,6 @@
                                     class="px-4 py-2 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5 shadow-2xs">
                                     <i class="bi bi-check2-circle"></i><span>Simpan Section 4</span>
                                 </button>
-                            </div>
-                        </div>
-
-                        <!-- BLOK F: BANNER CTA BAWAH & KONTAK FOOTER DESA -->
-                        <div class="p-4 sm:p-5 rounded-2xl bg-[#F1F6FA] border border-[#BFDBFE] space-y-4">
-                            <div class="font-extrabold text-sm text-[#1A75BB] flex items-center gap-2">
-                                <i class="bi bi-telephone-inbound-fill"></i>
-                                <span>Section 5: Banner CTA Bawah &amp; Detail Kontak Footer Desa</span>
-                            </div>
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                                <div>
-                                    <label class="block font-bold text-slate-700 mb-1">Tagline Banner CTA Bawah</label>
-                                    <input type="text" id="admProfCtaTagline" placeholder="Satu Data Desa Cantik" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
-                                </div>
-                                <div class="md:col-span-2">
-                                    <label class="block font-bold text-slate-700 mb-1">Judul Banner CTA Bawah</label>
-                                    <input type="text" id="admProfCtaTitle" placeholder="Siap Mengakses Monografi &amp; Output Statistik Desa?" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
-                                </div>
-                                <div class="md:col-span-2 space-y-2">
-                                    <label class="block font-bold text-slate-700">Foto Latar Banner CTA Bawah (Terpisah dari Hero)</label>
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <input type="text" id="admProfCtaImg" oninput="document.getElementById('admProfCtaImgPreview').src = this.value || document.getElementById('admProfHeroImg')?.value || '/images/desa/kamisi.jpg'" placeholder="URL Foto Banner CTA Bawah" class="flex-1 min-w-[200px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-mono">
-                                        <label class="px-3.5 py-2.5 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold cursor-pointer inline-flex items-center gap-1.5 shrink-0 transition">
-                                            <i class="bi bi-images"></i>
-                                            <span>Unggah Foto</span>
-                                            <input type="file" accept="image/*" class="hidden" onchange="uploadDescanAdminImage(this, 'admProfCtaImg', 'admProfCtaImgPreview')">
-                                        </label>
-                                    </div>
-                                    <textarea id="admProfCtaDesc" rows="2" placeholder="Deskripsi banner ajakan bawah..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-medium"></textarea>
-                                </div>
-                                <div class="h-32 sm:h-36 rounded-xl overflow-hidden border border-[#BFDBFE] bg-white flex items-center justify-center p-1.5">
-                                    <img id="admProfCtaImgPreview" src="/images/desa/kamisi.jpg" alt="Preview Banner CTA" class="max-w-full max-h-full w-auto h-auto object-contain rounded-lg">
-                                </div>
-                            </div>
-                            <div class="pt-3 border-t border-[#BFDBFE] grid grid-cols-1 gap-3">
-                                <div>
-                                    <label class="block font-bold text-slate-700 mb-1">Alamat Lengkap Kantor Desa (Footer)</label>
-                                    <input type="text" id="admProfFooterAddress" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-medium">
-                                </div>
                             </div>
                         </div>
 

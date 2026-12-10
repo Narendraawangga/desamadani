@@ -6,14 +6,24 @@
                             <h3 class="text-lg font-black text-slate-900">Manajemen Agent Desa (Microlearning &amp; LKE)</h3>
                             <p class="text-xs text-slate-500">Kelola akun <strong>Agent Desa</strong> (3 agent per desa binaan) yang bertugas mengerjakan Microlearning dan mengisi LKE Desa Cantik.</p>
                         </div>
-                        <button type="button" onclick="loadDescanVillageUsers()" class="px-3.5 py-2 rounded-xl bg-[#F1F6FA] hover:bg-[#EFF6FF] border border-[#BFDBFE] text-xs font-bold text-[#1A75BB] cursor-pointer inline-flex items-center gap-1.5">
-                            <i class="bi bi-arrow-clockwise"></i>
-                            <span>Muat Ulang</span>
-                        </button>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="openDescanAgentFormDrawer(true)" class="px-3.5 py-2 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-xs">
+                                <i class="bi bi-person-plus-fill"></i>
+                                <span>Tambah Agent</span>
+                            </button>
+                            <button type="button" onclick="document.getElementById('admMasterAccountDrawerAgent')?.classList.toggle('hidden')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer inline-flex items-center gap-1.5">
+                                <i class="bi bi-shield-lock"></i>
+                                <span>Akun Master BPS</span>
+                            </button>
+                            <button type="button" onclick="loadDescanVillageUsers()" class="px-3.5 py-2 rounded-xl bg-[#F1F6FA] hover:bg-[#EFF6FF] border border-[#BFDBFE] text-xs font-bold text-[#1A75BB] cursor-pointer inline-flex items-center gap-1.5">
+                                <i class="bi bi-arrow-clockwise"></i>
+                                <span>Muat Ulang</span>
+                            </button>
+                        </div>
                     </div>
 
-                    <!-- Form Ubah Email & Password Master Admin BPS -->
-                    <form onsubmit="saveDescanMasterAccountForm(event)" class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4 text-xs">
+                    <!-- Form Ubah Email & Password Master Admin BPS (Tersembunyi sampai tombol diklik) -->
+                    <form id="admMasterAccountDrawerAgent" onsubmit="saveDescanMasterAccountForm(event)" class="hidden p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4 text-xs">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
                                 <span class="font-extrabold text-sm text-slate-900">Ubah Email &amp; Password Akun Master Admin</span>
@@ -51,14 +61,19 @@
                         </div>
                     </form>
 
-                    <!-- Form Tambah / Edit Akun Agent Desa -->
-                    <form onsubmit="saveDescanAgentUserForm(event)" class="p-4 sm:p-5 rounded-2xl bg-[#F1F6FA] border border-[#BFDBFE] space-y-4 text-xs">
+                    <!-- Form Tambah / Edit Akun Agent Desa (Tersembunyi sampai tombol Tambah atau Edit / Sandi diklik) -->
+                    <form id="admAgtFormDrawer" onsubmit="saveDescanAgentUserForm(event)" class="hidden p-4 sm:p-5 rounded-2xl bg-[#F1F6FA] border border-[#BFDBFE] space-y-4 text-xs">
                         <input type="hidden" id="admAgtId" value="">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <span id="admAgtFormTitle" class="font-black text-[#156EB6] text-sm">Tambah Akun Agent Desa Baru</span>
-                            <button type="button" onclick="resetDescanAgentUserForm()" class="px-3 py-1 rounded-lg bg-white border border-slate-300 text-slate-600 font-bold cursor-pointer">
-                                Reset Form
-                            </button>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="resetDescanAgentUserForm()" class="px-3 py-1 rounded-lg bg-white border border-slate-300 text-slate-600 font-bold cursor-pointer">
+                                    Reset Form
+                                </button>
+                                <button type="button" onclick="document.getElementById('admAgtFormDrawer')?.classList.add('hidden')" class="px-3 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold cursor-pointer">
+                                    Tutup
+                                </button>
+                            </div>
                         </div>
                         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                             <div>

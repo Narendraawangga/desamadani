@@ -9,32 +9,37 @@
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#1b4332]">
                                         <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                                        <span>Berita &amp; Dokumentasi Kegiatan Desa</span>
+                                        <span>Galeri &amp; Dokumentasi Kegiatan Desa</span>
                                     </span>
                                     <span id="pageGaleriKecBadge" class="px-2.5 py-0.5 rounded-full bg-[#E8F5E9] text-[#1b4332] text-[11px] font-bold">
                                         Kec. Kodeoha
                                     </span>
                                 </div>
                                 <h1 id="pageGaleriTitle" class="font-sans text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                                    Kabar &amp; Kegiatan Desa Kamisi
+                                    Galeri Kegiatan Desa Kamisi
                                 </h1>
                                 <p id="pageGaleriSub" class="text-xs sm:text-sm text-slate-500 leading-relaxed">
-                                    Liputan dokumentasi kegiatan masyarakat, pembinaan Desa Cantik BPS, penguatan UMKM lokal, dan agenda pembangunan desa.
+                                    Dokumentasi kegiatan masyarakat, pembinaan Desa Cantik BPS, penguatan UMKM lokal, dan agenda pembangunan desa yang terintegrasi dengan Galeri DESCAN.
                                 </p>
                             </div>
+                            <a href="/descan/galeri" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#1b4332] hover:bg-[#132a1e] text-white text-xs font-bold shadow-xs transition shrink-0 text-decoration-none">
+                                <i class="bi bi-images"></i>
+                                <span>Lihat Galeri DESCAN</span>
+                                <i class="bi bi-arrow-right"></i>
+                            </a>
                         </div>
 
-                        <!-- Berita Utama (Headline + Agenda Terbaru ala Portal Berita) -->
+                        <!-- Galeri Utama (Headline + Dokumentasi Terbaru) -->
                         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
-                            <!-- Left 7 cols: Featured News Story -->
+                            <!-- Left 7 cols: Featured Story -->
                             <div id="galeriFeaturedHeadline" class="lg:col-span-7"></div>
 
-                            <!-- Right 5 cols: Kabar & Agenda Terbaru -->
+                            <!-- Right 5 cols: Dokumentasi Terbaru -->
                             <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-2xs flex flex-col justify-between space-y-4">
                                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                                     <div class="flex items-center gap-2">
                                         <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                                        <h2 class="font-sans text-base font-extrabold text-slate-900">Kabar &amp; Agenda Terbaru</h2>
+                                        <h2 class="font-sans text-base font-extrabold text-slate-900">Dokumentasi Terbaru</h2>
                                     </div>
                                     <span class="text-[11px] font-bold text-[#1b4332] uppercase tracking-wider">Terbaru</span>
                                 </div>
@@ -42,11 +47,11 @@
                             </div>
                         </div>
 
-                        <!-- Filter Kategori & Pencarian Liputan -->
+                        <!-- Filter Kategori & Pencarian Galeri -->
                         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
                             <div class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 scrollbar-none" id="pageGaleriFilterTabs">
                                 <button type="button" onclick="filterPageGaleriPhotos('all', this)" class="page-galeri-filter-btn px-4 py-2 rounded-full text-xs font-bold transition bg-[#1b4332] text-white shadow-xs cursor-pointer whitespace-nowrap">
-                                    Semua Berita
+                                    Semua Galeri
                                 </button>
                                 <button type="button" onclick="filterPageGaleriPhotos('pembinaan', this)" class="page-galeri-filter-btn px-4 py-2 rounded-full text-xs font-bold transition bg-white text-slate-600 hover:bg-emerald-50 border border-slate-200 cursor-pointer whitespace-nowrap">
                                     Pembinaan &amp; Pelatihan
@@ -65,19 +70,19 @@
                             <div class="flex items-center gap-3 shrink-0">
                                 <div class="relative w-full md:w-64">
                                     <i class="bi bi-search absolute left-3.5 top-2.5 text-slate-400 text-xs"></i>
-                                    <input type="text" id="pageGaleriSearchInput" oninput="searchPageGaleriPhotos(this.value)" placeholder="Cari berita kegiatan..." class="w-full pl-9 pr-3.5 py-2 rounded-full border border-slate-200 bg-slate-50 text-xs font-medium text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1b4332] focus:bg-white transition">
+                                    <input type="text" id="pageGaleriSearchInput" oninput="searchPageGaleriPhotos(this.value)" placeholder="Cari dokumentasi galeri..." class="w-full pl-9 pr-3.5 py-2 rounded-full border border-slate-200 bg-slate-50 text-xs font-medium text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1b4332] focus:bg-white transition">
                                 </div>
                                 <span id="pageGaleriCount" class="text-xs font-bold text-[#1b4332] bg-[#E8F5E9] px-3.5 py-2 rounded-full whitespace-nowrap hidden sm:inline">
-                                    8 Liputan
+                                    8 Galeri
                                 </span>
                             </div>
                         </div>
 
-                        <!-- Grid Berita Kegiatan Desa -->
+                        <!-- Grid Galeri Kegiatan Desa -->
                         <div class="space-y-4">
                             <div class="flex items-center justify-between">
-                                <h3 class="font-sans text-lg sm:text-xl font-extrabold text-slate-900">Arsip Berita &amp; Kegiatan Desa</h3>
-                                <span class="text-xs text-slate-500">Klik berita untuk membaca liputan lengkap</span>
+                                <h3 class="font-sans text-lg sm:text-xl font-extrabold text-slate-900">Arsip Galeri &amp; Dokumentasi Desa</h3>
+                                <span class="text-xs text-slate-500">Klik foto untuk melihat detail dokumentasi</span>
                             </div>
                             <div id="pageGaleriPhotosGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                                 <!-- Populated via renderPageGaleriPhotos() -->

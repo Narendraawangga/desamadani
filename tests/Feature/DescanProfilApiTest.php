@@ -158,4 +158,41 @@ class DescanProfilApiTest extends TestCase
             ->assertOk()
             ->assertSee('DESA KOROHA', false);
     }
+
+    public function test_section_visibility_toggles_are_persisted_and_returned_per_village(): void
+    {
+        $this->seed(\Database\Seeders\DatabaseSeeder::class);
+
+        $lapoluAdmin = \App\Models\User::where('email', 'admin.lapolu@descan.bps.go.id')->firstOrFail();
+
+        $this->actingAs($lapoluAdmin)
+            ->get('/descan/admin?desa=lapolu&tab=profile')
+            ->assertOk()
+            ->assertSee('id="admProfShowHero"', false)
+            ->assertSee('id="admProfShowAbout"', false)
+            ->assertSee('id="admProfShowMap"', false)
+            ->assertSee('id="admProfShowVideo"', false);
+
+        $this->actingAs($lapoluAdmin)->postJson('/api/descan/content/save', [
+            'desa_key' => 'lapolu',
+            'section' => 'profile',
+            'payload' => [
+                'section_visibility' => [
+                    'hero' => true,
+                    'about' => false,
+                    'map' => false,
+                    'video' => false,
+                    'footer' => true,
+                ],
+            ],
+        ])->assertOk()->assertJsonPath('success', true);
+
+        $this->getJson('/api/descan/profil/lapolu')
+            ->assertOk()
+            ->assertJsonPath('village.section_visibility.hero', true)
+            ->assertJsonPath('village.section_visibility.about', false)
+            ->assertJsonPath('village.section_visibility.map', false)
+            ->assertJsonPath('village.section_visibility.video', false)
+            ->assertJsonPath('village.section_visibility.footer', true);
+    }
 }

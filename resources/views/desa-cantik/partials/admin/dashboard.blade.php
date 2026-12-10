@@ -1,10 +1,6 @@
         <section id="masterTabContent-dashboard" class="space-y-6">
             <div class="bg-white rounded-3xl p-5 sm:p-6 border border-[#BFDBFE] shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#1A75BB] font-extrabold text-[10px] uppercase tracking-wider mb-1">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span>Monitoring Real-Time Database</span>
-                    </div>
                     <h2 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
                         {{ $isVillageOperator ? ('Dashboard Monitoring ' . $activeDesaInfo['nama']) : 'Dashboard Monitoring Pembinaan Desa Cantik' }}
                     </h2>

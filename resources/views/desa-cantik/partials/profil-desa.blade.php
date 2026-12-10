@@ -24,11 +24,6 @@
                                 </h1>
                             </div>
                         </div>
-
-                        <!-- Bottom Village Dots Only -->
-                        <div class="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-6 flex items-end justify-end gap-4 text-xs text-emerald-100/80">
-                            <div id="profilHeroSlideDots" class="flex items-center gap-1.5"></div>
-                        </div>
                     </section>
 
                     <section id="profilAboutSplitSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16">

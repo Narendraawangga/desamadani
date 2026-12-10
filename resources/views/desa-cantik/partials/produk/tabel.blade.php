@@ -1,9 +1,12 @@
                         <div id="publicProdukPanel-tabel" class="hidden space-y-6">
-                            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-2xs space-y-6">
-                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                    <div class="flex flex-wrap items-center gap-2.5">
-                                        <select id="pubDusunTableSelect" onchange="renderSelectedPublicDusunTable()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-800 min-w-[260px] shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#1b4332]/20 focus:border-[#1b4332]"></select>
-                                        <span id="pubDusunSourceBadge" class="px-2.5 py-1 rounded-full bg-[#E8F5E9] text-[#1b4332] border border-emerald-200 text-[11px] font-black">Data Per Dusun</span>
+                            <div class="bg-white rounded-3xl p-5 sm:p-8 border border-slate-200/90 shadow-2xs space-y-6">
+                                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                                    <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1 min-w-0">
+                                        <label for="pubDusunTableSelect" class="text-xs font-extrabold uppercase tracking-wider text-slate-500 shrink-0">Judul Data:</label>
+                                        <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-0">
+                                            <select id="pubDusunTableSelect" onchange="renderSelectedPublicDusunTable()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50/70 hover:bg-white text-xs sm:text-sm font-bold text-slate-800 w-full sm:w-auto sm:min-w-[280px] max-w-full sm:max-w-[420px] shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#1b4332]/20 focus:border-[#1b4332] cursor-pointer transition"></select>
+                                            <span id="pubDusunSourceBadge" class="px-2.5 py-1 rounded-full bg-[#E8F5E9] text-[#1b4332] border border-emerald-200 text-[11px] font-black shrink-0">Data Per Dusun</span>
+                                        </div>
                                     </div>
                                     <button type="button" onclick="downloadSelectedPublicDusunTableExcel()" class="px-4 py-2.5 rounded-xl bg-[#1b4332] hover:bg-[#132a1e] text-white text-xs sm:text-sm font-bold transition shadow-xs inline-flex items-center justify-center gap-2 cursor-pointer shrink-0">
                                         <i class="bi bi-file-earmark-excel"></i>

@@ -3,9 +3,6 @@
                 <div class="bg-white rounded-3xl p-6 border border-[#BFDBFE] shadow-2xs space-y-5">
                     <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
                         <div>
-                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#156EB6] font-extrabold text-[10px] uppercase tracking-wider mb-1">
-                                <i class="bi bi-database-check"></i> Terintegrasi Database &amp; Halaman Galeri Publik
-                            </div>
                             <h3 class="text-lg font-black text-slate-900">Upload Foto Galeri Sesuai Sub Judul</h3>
                             <p class="text-xs text-slate-500">Pilih sub judul kategori (<strong>Pembinaan BPS</strong>, <strong>Potensi &amp; Kakao</strong>, <strong>Pesona Bahari &amp; Alam</strong>, <strong>Pelayanan Desa</strong>) lalu unggah gambar langsung ke database.</p>
                         </div>

@@ -47,49 +47,7 @@
 </head>
 <body class="bg-white text-slate-900 antialiased min-h-screen flex flex-col">
 
-    <!-- Floating Pill Navbar -->
-    <header class="fixed top-3 sm:top-4 left-0 right-0 z-50 px-3 sm:px-6 pointer-events-none">
-        <div class="max-w-4xl mx-auto pointer-events-auto">
-            <div class="bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-lg shadow-slate-900/5 rounded-full px-3.5 sm:px-5 py-2 flex items-center justify-between gap-3">
-                <a href="/descan" class="flex items-center gap-2.5 shrink-0">
-                    <img src="/images/logo-descan.png" alt="Logo Desa Cantik" class="h-8 w-auto object-contain">
-                    <span class="font-extrabold text-sm sm:text-base text-slate-900 tracking-tight">Descan</span>
-                </a>
-
-                <nav class="hidden md:flex items-center gap-1 shrink-0">
-                    <a href="/descan#beranda" class="nav-link"><span>Beranda</span></a>
-                    <a href="/descan#desa" class="nav-link"><span>Desa Binaan</span></a>
-                    <a href="/descan/galeri" class="nav-link active"><span>Galeri</span></a>
-                    <a href="/descan#data" class="nav-link"><span>Tentang</span></a>
-                </nav>
-
-                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                    <a href="/portal" class="hidden md:inline-flex nav-link-portal" title="Kembali ke Portal Madani">
-                        <i class="bi bi-arrow-left text-xs text-[#1A75BB]"></i>
-                        <span>Portal Madani</span>
-                    </a>
-                    <a href="/descan/login" class="btn-nav-login"><span>Login</span></a>
-                    <button type="button" onclick="toggleMobileGaleriNav()" class="md:hidden w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-lg transition cursor-pointer" aria-label="Toggle Navigation">
-                        <i class="bi bi-list" id="mobileGaleriNavIcon"></i>
-                    </button>
-                </div>
-            </div>
-
-            <div id="mobileGaleriDropdown" class="hidden md:hidden mt-2 p-3 bg-white/95 backdrop-blur-xl border border-slate-200 rounded-2xl shadow-xl space-y-1">
-                <a href="/descan#beranda" class="block px-4 py-2.5 rounded-xl text-slate-800 hover:text-[#1A75BB] hover:bg-[#EFF6FF] font-semibold text-xs transition">Beranda</a>
-                <a href="/descan#desa" class="block px-4 py-2.5 rounded-xl text-slate-800 hover:text-[#1A75BB] hover:bg-[#EFF6FF] font-semibold text-xs transition">Desa Binaan</a>
-                <a href="/descan/galeri" class="block px-4 py-2.5 rounded-xl text-[#1A75BB] bg-[#EFF6FF] font-bold text-xs transition">Galeri</a>
-                <a href="/descan#data" class="block px-4 py-2.5 rounded-xl text-slate-800 hover:text-[#1A75BB] hover:bg-[#EFF6FF] font-semibold text-xs transition">Tentang</a>
-                <div class="border-t border-slate-100 pt-1.5 mt-1 space-y-1.5">
-                    <a href="/portal" class="block px-4 py-2.5 rounded-xl text-slate-700 hover:text-[#1A75BB] hover:bg-[#EFF6FF] font-semibold text-xs transition flex items-center justify-between">
-                        <span>Portal Madani</span>
-                        <i class="bi bi-arrow-left text-xs text-[#1A75BB]"></i>
-                    </a>
-                    <a href="/descan/login" class="w-full text-center block px-4 py-2.5 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold text-xs transition shadow-xs">Login</a>
-                </div>
-            </div>
-        </div>
-    </header>
+    @include('desa-cantik.partials.portal-navbar', ['activeMenu' => 'galeri'])
 
     <main class="flex-1 w-full max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-20">
 

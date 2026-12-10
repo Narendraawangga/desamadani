@@ -538,6 +538,12 @@
             animation: viewMotionEnter 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
             will-change: transform, opacity;
         }
+        #view-output:not(.hidden),
+        #view-video:not(.hidden) {
+            display: flex;
+            flex-direction: column;
+            flex: 1 1 0%;
+        }
 
         /* Topbar Entrance Motion */
         @keyframes topbarSlideDown {
@@ -943,8 +949,8 @@
 
     <!-- MAIN CONTAINER (Revealed ONLY after authentication for this village) -->
         <!-- MAIN CONTENT AREA (BERSIH, TANPA SIDEBAR BERULANG, 100% LEGA & MODERN) -->
-    <main id="mainMenuContent" class="w-full flex-1 bg-white py-3 sm:py-5">
-        <div class="w-full space-y-6">
+    <main id="mainMenuContent" class="w-full flex-1 flex flex-col bg-white pt-3 sm:pt-5 pb-0">
+        <div class="w-full flex-1 flex flex-col space-y-6">
                 <!-- ===================================================================== -->
                 <!-- 1. BERANDA (DASHBOARD UTAMA & POTENSI DESA)                            -->
                 <!-- ===================================================================== -->
@@ -1695,7 +1701,7 @@
                     </section>
 
                     <!-- Footer Halaman Mikro Learning -->
-                    <footer id="videoSectionFooter" class="w-full bg-[#132a1e] text-emerald-50/90 py-8 mt-6 border-t border-white/10">
+                    <footer id="videoSectionFooter" class="w-full bg-[#132a1e] text-emerald-50/90 py-8 mt-auto border-t border-white/10">
                         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
                             <span class="text-emerald-100/80">&copy; 2026 Pojok Mikro Learning Desa Cantik &bull; BPS Kabupaten Kolaka Utara</span>
                             <button type="button" onclick="switchNavMenu('dashboard')" class="font-bold text-amber-300 hover:text-amber-200 transition cursor-pointer">
@@ -1709,7 +1715,7 @@
                 <!-- PRODUK DESA: PUBLIKASI, TABEL (DATA PODES) & INFOGRAFIS               -->
                 <!-- ===================================================================== -->
                 <div id="view-output" class="menu-view-container hidden w-full bg-[#F8FAF9] text-slate-900 font-inter animate-in fade-in duration-300">
-                    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
+                    <section class="w-full flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
                         <!-- Clean Editorial Section Heading Row -->
                         <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 border-b border-slate-200/80 pb-6">
                             <div class="space-y-1.5 max-w-2xl">
@@ -1748,7 +1754,7 @@
                         @include('desa-cantik.partials.produk.infografis')
 
                     <!-- Footer Halaman Produk -->
-                    <footer id="outputSectionFooter" class="w-full bg-[#132a1e] text-emerald-50/90 py-8 mt-6 border-t border-white/10">
+                    <footer id="outputSectionFooter" class="w-full bg-[#132a1e] text-emerald-50/90 py-8 mt-auto border-t border-white/10">
                         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
                             <span class="text-emerald-100/80">&copy; 2026 Produk &amp; Diseminasi Desa Cantik &bull; BPS Kabupaten Kolaka Utara</span>
                             <button type="button" onclick="switchNavMenu('dashboard')" class="font-bold text-amber-300 hover:text-amber-200 transition cursor-pointer">
@@ -4704,20 +4710,48 @@
             }
         }
 
-        // Menggabungkan foto default per-desa dengan foto admin backend & foto localStorage
+        // Menggabungkan foto dari /api/descan/galeri (terintegrasi /descan/galeri), admin backend, localStorage & default
         function getCombinedGaleriPhotos(villageKey) {
             const rawKey = villageKey || currentTargetVillage || 'kamisi';
             const vKey = String(rawKey).toLowerCase().replace(/[^a-z0-9]/g, '');
+            const portalItems = Array.isArray(window._descanPortalGaleriItems)
+                ? window._descanPortalGaleriItems
+                    .filter(item => {
+                        const dKey = String(item?.desa_key || item?.desa || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+                        return dKey && (dKey === vKey || dKey.includes(vKey));
+                    })
+                    .map(item => ({
+                        id: item.id,
+                        cat: item.cat || 'pembinaan',
+                        desa: item.desa || '',
+                        title: item.title || 'Dokumentasi Desa Cantik',
+                        caption: item.desc || '',
+                        desc: item.desc || '',
+                        img: item.img || '/images/desa-cantik-hero.jpg',
+                        badge: item.badge || 'Galeri DESCAN',
+                        date: item.updated_at || '',
+                    }))
+                : [];
             const adminGaleri = (window._descanAdminPublicContent && window._descanAdminPublicContent.desa_key === vKey)
                 ? window._descanAdminPublicContent.village?.galeri
                 : null;
             const customPhotos = getCustomGaleriPhotos(vKey);
+            let combined = [];
             if (adminGaleri && !Array.isArray(adminGaleri) && Array.isArray(adminGaleri.items)) {
-                return [...customPhotos, ...adminGaleri.items];
+                combined = [...portalItems, ...customPhotos, ...adminGaleri.items];
+            } else {
+                const adminItems = Array.isArray(adminGaleri) ? adminGaleri : [];
+                const curated = villageGaleriDatabase[vKey] || villageGaleriDatabase[rawKey] || baseGaleriDatabase;
+                combined = [...portalItems, ...adminItems, ...customPhotos, ...(portalItems.length > 0 ? [] : curated)];
             }
-            const adminItems = Array.isArray(adminGaleri) ? adminGaleri : [];
-            const curated = villageGaleriDatabase[vKey] || villageGaleriDatabase[rawKey] || baseGaleriDatabase;
-            return [...adminItems, ...customPhotos, ...curated];
+            const seen = new Set();
+            return combined.filter(item => {
+                if (!item) return false;
+                const sig = `${String(item.img || '').trim()}|${String(item.title || '').trim().toLowerCase()}`;
+                if (seen.has(sig)) return false;
+                seen.add(sig);
+                return true;
+            });
         }
 
         // Update indikator jumlah foto di topbar dan modal
@@ -4949,13 +4983,13 @@
 
             // Update Header Text on News Galeri Page dynamically per village
             const titleEl = document.getElementById('pageGaleriTitle');
-            if (titleEl) titleEl.textContent = (adminGaleriHeader && adminGaleriHeader.title) ? adminGaleriHeader.title : `Kabar & Kegiatan ${vData.title || 'Desa'}`;
+            if (titleEl) titleEl.textContent = (adminGaleriHeader && adminGaleriHeader.title) ? adminGaleriHeader.title : `Galeri Kegiatan ${vData.title || 'Desa'}`;
             const subEl = document.getElementById('pageGaleriSub');
             if (subEl) subEl.textContent = (adminGaleriHeader && adminGaleriHeader.subtitle) ? adminGaleriHeader.subtitle : `Liputan dokumentasi kegiatan masyarakat, pembinaan Desa Cantik BPS, penguatan UMKM lokal, dan agenda pembangunan di ${vData.title || 'desa'}.`;
             const kecBadge = document.getElementById('pageGaleriKecBadge');
             if (kecBadge) kecBadge.textContent = `Kec. ${vData.kec || 'Kodeoha'}, Kab. Kolaka Utara`;
             const footEl = document.getElementById('galeriFooterText');
-            if (footEl) footEl.textContent = `© 2026 Portal Berita & Galeri Kegiatan ${vData.title || 'Desa'} • Program Desa Cantik Kolaka Utara`;
+            if (footEl) footEl.textContent = `© 2026 Galeri Kegiatan ${vData.title || 'Desa'} • Program Desa Cantik Kolaka Utara`;
 
             // Filter kategori
             let filtered = activePageGaleriCategory === 'all'
@@ -4977,7 +5011,7 @@
             currentLightboxList = [...filtered];
 
             const countEl = document.getElementById('pageGaleriCount');
-            if (countEl) countEl.textContent = `${filtered.length} Liputan Kegiatan`;
+            if (countEl) countEl.textContent = `${filtered.length} Foto Galeri`;
 
             // Featured Headline & Sidebar Latest List
             const featEl = document.getElementById('galeriFeaturedHeadline');
@@ -4993,7 +5027,7 @@
                                 <img src="${topNews.img}" alt="${topNews.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent"></div>
                                 <div class="absolute top-4 left-4 flex items-center gap-2">
-                                    <span class="px-3 py-1 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider shadow">Berita Utama</span>
+                                    <span class="px-3 py-1 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider shadow">Galeri Utama</span>
                                     <span class="px-3 py-1 rounded-full bg-slate-950/70 backdrop-blur-xs text-white text-[10px] font-bold">${topNews.badge || 'Kegiatan'}</span>
                                 </div>
                             </div>
@@ -7243,8 +7277,8 @@ function triggerPubDownload() {
             }));
 
             const customTables = [
-                ...tagTbls(gOut.dusun_tables, 'admin_bps', 'Master Admin BPS'),
-                ...tagTbls(vOut.dusun_tables, 'operator_desa', 'Admin Desa')
+                ...tagTbls(vOut.dusun_tables, 'operator_desa', 'Admin Desa'),
+                // global dusun tables isolated per village
             ];
 
             const activeKey = (currentTargetVillage || currentVillageKey || 'kamisi').toLowerCase();
@@ -7302,8 +7336,8 @@ function triggerPubDownload() {
 
             headEl.innerHTML = `<tr>
                 <th class="px-5 py-3.5 text-left whitespace-nowrap">${escapeProdukHtml(rowHeader)}</th>
-                ${cols.map(c => `<th class="px-4 py-3.5 text-left whitespace-nowrap">${escapeProdukHtml(c)}</th>`).join('')}
-                <th class="px-5 py-3.5 text-left whitespace-nowrap">Total</th>
+                ${cols.map(c => `<th class="px-4 py-3.5 text-right whitespace-nowrap">${escapeProdukHtml(c)}</th>`).join('')}
+                <th class="px-5 py-3.5 text-right whitespace-nowrap">Total</th>
             </tr>`;
 
             const colTotals = cols.map(() => 0);
@@ -7315,20 +7349,20 @@ function triggerPubDownload() {
                     const num = Number(r.values?.[cIdx] ?? 0) || 0;
                     rowSum += num;
                     colTotals[cIdx] += num;
-                    return `<td class="px-4 py-3.5 whitespace-nowrap">${num.toLocaleString('id-ID')}</td>`;
+                    return `<td class="px-4 py-3.5 text-right tabular-nums whitespace-nowrap">${num.toLocaleString('id-ID')}</td>`;
                 }).join('');
                 grandTotal += rowSum;
                 return `<tr class="odd:bg-white even:bg-[#F8FAF9] hover:bg-emerald-50/40 transition">
                     <td class="px-5 py-3.5 font-medium text-slate-900 whitespace-nowrap">${escapeProdukHtml(r.label || '-')}</td>
                     ${cells}
-                    <td class="px-5 py-3.5 font-bold text-[#132a1e] bg-emerald-50/35 whitespace-nowrap">${rowSum.toLocaleString('id-ID')}</td>
+                    <td class="px-5 py-3.5 text-right tabular-nums font-bold text-[#132a1e] bg-emerald-50/35 whitespace-nowrap">${rowSum.toLocaleString('id-ID')}</td>
                 </tr>`;
             }).join('');
 
             footEl.innerHTML = `<tr>
                 <td class="px-5 py-3.5 whitespace-nowrap">Total</td>
-                ${colTotals.map(t => `<td class="px-4 py-3.5 whitespace-nowrap">${t.toLocaleString('id-ID')}</td>`).join('')}
-                <td class="px-5 py-3.5 whitespace-nowrap text-[#1b4332]">${grandTotal.toLocaleString('id-ID')}</td>
+                ${colTotals.map(t => `<td class="px-4 py-3.5 text-right tabular-nums whitespace-nowrap">${t.toLocaleString('id-ID')}</td>`).join('')}
+                <td class="px-5 py-3.5 text-right tabular-nums whitespace-nowrap text-[#1b4332]">${grandTotal.toLocaleString('id-ID')}</td>
             </tr>`;
         }
 
@@ -7474,7 +7508,7 @@ function triggerPubDownload() {
                 url.searchParams.set('desa', activeDesa);
                 const urlMenu = menuKey === 'dashboard'
                     ? 'tentang'
-                    : (menuKey === 'galeri' ? 'berita' : (menuKey === 'output' && subTab ? subTab : menuKey));
+                    : (menuKey === 'galeri' ? 'galeri' : (menuKey === 'output' && subTab ? subTab : menuKey));
                 url.searchParams.set('menu', urlMenu);
                 window.history.replaceState({}, '', url.toString());
             } catch (_) {}
@@ -9930,8 +9964,7 @@ function triggerPubDownload() {
                 discSel.value = lockedKey;
                 discSel.title = 'Terkunci: Akun Operator hanya dapat mengakses desanya sendiri';
             }
-            const dotsEl = document.getElementById('profilHeroSlideDots');
-            if (dotsEl) dotsEl.classList.add('hidden');
+
         }
 
         function switchVillage(key) {
@@ -13538,6 +13571,14 @@ Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara - Satu Data Indonesia
             bindLeaderSlot('profilLeaderKadesImg', 'profilLeaderKadesPlaceholder', 'profilLeaderKadesName', record.kades_photo, record.kades_name, 'Kepala ' + (record.title || 'Desa'));
             setText('profilLeaderKadesRole', 'Kepala ' + (record.title || 'Desa'));
 
+            const secVis = (record.section_visibility && typeof record.section_visibility === 'object') ? record.section_visibility : {};
+            const toggleVis = (elId, showFlag) => { const el = document.getElementById(elId); if (el) el.classList.toggle('hidden', showFlag === false); };
+            toggleVis('profilSectionHero', secVis.hero);
+            toggleVis('profilAboutSplitSection', secVis.about);
+            toggleVis('profilOfficeMapSection', secVis.map);
+            toggleVis('profilSectionFooter', secVis.footer);
+            window._activeProfilSectionVisibility = secVis;
+
             if (typeof renderProfilOfficeMap === 'function') {
                 renderProfilOfficeMap(record);
             }
@@ -13552,14 +13593,6 @@ Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara - Satu Data Indonesia
                 });
             }
 
-            const order = allKeysOrder || DISCOVER_VILLAGES_ORDER;
-            const dotsEl = document.getElementById('profilHeroSlideDots');
-            if (dotsEl) {
-                dotsEl.innerHTML = order.map(k => {
-                    const active = k === record.key;
-                    return `<button type="button" onclick="switchProfilVillageFromStepper('${k}')" title="${k}" class="${active ? 'w-6 h-1.5 rounded-full bg-amber-400' : 'w-1.5 h-1.5 rounded-full bg-white/40 hover:bg-white/75'} transition-all cursor-pointer"></button>`;
-                }).join('');
-            }
 
             const villageSel = document.getElementById('discoverVillageSelect');
             if (villageSel) villageSel.value = record.key;
@@ -13861,7 +13894,7 @@ Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara - Satu Data Indonesia
             }));
 
             const allPubItems = [
-                ...tagItems(gOut.publikasi_items, 'admin_bps'),
+                // global publikasi isolated per village
                 ...tagItems(vOut.publikasi_items, 'operator_desa')
             ];
 
@@ -14066,7 +14099,7 @@ Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara - Satu Data Indonesia
 
             // Infografis cards (merge global + village, ukuran A4)
             const allInfoItems = [
-                ...tagItems(gOut.infografis_items, 'admin_bps'),
+                // global infografis isolated per village
                 ...tagItems(vOut.infografis_items, 'operator_desa')
             ];
             const infoGrid = document.getElementById('publicProdukInfografisGrid');
@@ -14112,6 +14145,8 @@ Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara - Satu Data Indonesia
                             </div>
                         </div>`;
                     }).join('');
+                } else {
+                    infoGrid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 border border-slate-200/90 text-center text-sm text-slate-500">Belum ada infografis yang dipublikasikan untuk desa ini.</div>`;
                 }
             }
         }
@@ -14184,7 +14219,8 @@ Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara - Satu Data Indonesia
             const profVidTitle = document.getElementById('publicProfileVideoTitle');
             if (profVidSec && profVidMount) {
                 const parsedProf = parsePublicDescanVideoLink(profVidUrl);
-                if (parsedProf) {
+                const showVideo = (window._activeProfilSectionVisibility?.video !== false) && (vBucket.profile?.section_visibility?.video !== false);
+                if (parsedProf && showVideo) {
                     profVidSec.classList.remove('hidden');
                     if (profVidTitle) profVidTitle.textContent = vBucket.profile?.video_title || 'Video Profil Desa';
                     if (parsedProf.type === 'video') {

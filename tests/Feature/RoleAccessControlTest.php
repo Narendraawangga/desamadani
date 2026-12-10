@@ -311,7 +311,7 @@ class RoleAccessControlTest extends TestCase
             ])->assertOk();
 
             $this->get('/descan/admin?desa=kamisi&tab=mikrolearning')->assertOk()
-                ->assertSee('Modul Pembelajaran Admin Desa', false)
+                ->assertSee('3. Microlearning Desa Cantik', false)
                 ->assertSee('desaStepTab-pretest', false)
                 ->assertSee('desaStepTab-video', false)
                 ->assertSee('desaStepTab-materi', false)

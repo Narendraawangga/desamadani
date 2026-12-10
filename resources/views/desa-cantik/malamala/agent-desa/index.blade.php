@@ -1593,6 +1593,25 @@
                     if (tourismToggle) tourismToggle.checked = hasTourism;
                     toggleAdminTourismSection(hasTourism);
 
+                    // Hydrate Section ON/OFF visibility toggles
+                    const secVis = (v.section_visibility && typeof v.section_visibility === 'object') ? v.section_visibility : {};
+                    const visMap = {
+                        admProfShowHero: secVis.hero !== false,
+                        admProfShowAbout: secVis.about !== false,
+                        admProfShowMap: secVis.map !== false,
+                        admProfShowKeunggulan: secVis.keunggulan !== false,
+                        admProfShowUmkm: secVis.umkm !== false,
+                        admProfShowVideo: secVis.video !== false,
+                        admProfShowFooter: secVis.footer !== false,
+                    };
+                    Object.entries(visMap).forEach(([id, isOn]) => {
+                        const cb = document.getElementById(id);
+                        if (cb) {
+                            cb.checked = isOn;
+                            syncSectionVisibilityBadge(cb);
+                        }
+                    });
+
                     // Prefill Keunggulan Utama Desa (min 2, max 4) from current output
                     adminKeunggulanState = Array.isArray(v.keunggulan) && v.keunggulan.length
                         ? v.keunggulan.slice(0, 4).map(item => ({ ...item }))
@@ -1613,7 +1632,8 @@
                     adminAllLearningProgressCache = cJson.all_learning_progress || {};
                     renderAdminGaleriList();
                     const outSwitchEl = document.getElementById('admOutputDesaSwitch');
-                    if (outSwitchEl) outSwitchEl.value = activeAdminOutputScope === '__global__' ? '__global__' : activeAdminEditorDesa;
+                    if (outSwitchEl) outSwitchEl.value = activeAdminEditorDesa;
+                    activeAdminOutputScope = activeAdminEditorDesa;
                     selectAdminOutputSub(activeAdminOutputSub);
                     hydrateUnifiedMikrolearningUI();
                     renderDescanMonitoringDashboard();
@@ -1777,6 +1797,9 @@
         function playDescanVideoUrl(rawUrl, containerId, titleLabel, autoplay = true) {
             const box = document.getElementById(containerId);
             if (!box) return;
+            if (containerId === 'admMikroVideoPlayerBox') {
+                box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
             const parsed = parseDescanVideoLink(rawUrl);
             if (!parsed) {
                 alert('Masukkan link video yang valid terlebih dahulu (contoh: https://www.youtube.com/watch?v=... atau link .mp4).');
@@ -2118,6 +2141,42 @@
             `).join('');
         }
 
+        function syncSectionVisibilityBadge(inputEl) {
+            if (!inputEl) return;
+            const badge = inputEl.closest('label')?.querySelector('[data-vis-badge]');
+            if (!badge) return;
+            if (inputEl.checked) {
+                badge.textContent = 'ON';
+                badge.className = 'px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#1A75BB] text-[10px] font-black';
+            } else {
+                badge.textContent = 'OFF';
+                badge.className = 'px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[10px] font-black';
+            }
+        }
+
+        function collectAdminSectionVisibility() {
+            const readFlag = (id) => {
+                const el = document.getElementById(id);
+                return el ? Boolean(el.checked) : true;
+            };
+            return {
+                hero: readFlag('admProfShowHero'),
+                about: readFlag('admProfShowAbout'),
+                map: readFlag('admProfShowMap'),
+                keunggulan: readFlag('admProfShowKeunggulan'),
+                umkm: readFlag('admProfShowUmkm'),
+                video: readFlag('admProfShowVideo'),
+                footer: readFlag('admProfShowFooter'),
+            };
+        }
+
+        async function toggleAdminSectionVisibility(inputEl) {
+            syncSectionVisibilityBadge(inputEl);
+            await postAdminPublicContent('profile', {
+                section_visibility: collectAdminSectionVisibility(),
+            }, true);
+        }
+
         function collectAdminProfileFormPayload() {
             const hasTourismChecked = Boolean(document.getElementById('admProfHasTourism')?.checked);
             if (hasTourismChecked) {
@@ -2192,6 +2251,7 @@
                 jobs_chart: adminJobsChartState.filter(j => (j.name || '').trim() !== '').map(j => ({ name: j.name.trim(), pct: Number(j.pct || 0) })),
                 education_chart: adminEduChartState.filter(ed => (ed.label || '').trim() !== '').map(ed => ({ label: ed.label.trim(), val: Number(ed.val || 0) })),
                 has_tourism: effectiveHasTourism,
+                section_visibility: collectAdminSectionVisibility(),
                 featured_places: featuredPlaces,
                 keunggulan: keunggulan,
                 cta_tagline: document.getElementById('admProfCtaTagline')?.value.trim() || '',
@@ -2496,16 +2556,24 @@
             const grid = document.getElementById('portalGaleriGrid');
             if (!grid) return;
 
+            const lockedSlug = window.LOCKED_ADMIN_DESA || '';
+            const scopedItems = lockedSlug
+                ? portalGaleriItemsCache.filter(it => {
+                    const itemKey = String(it?.desa_key || it?.desa || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+                    return itemKey === lockedSlug || itemKey.includes(lockedSlug);
+                })
+                : portalGaleriItemsCache;
+
             const allCount = document.getElementById('portalGalCountAll');
-            if (allCount) allCount.textContent = String(portalGaleriItemsCache.length);
+            if (allCount) allCount.textContent = String(scopedItems.length);
             ['pembinaan', 'potensi', 'bahari', 'pelayanan'].forEach(k => {
                 const el = document.getElementById('portalGalCount-' + k);
-                if (el) el.textContent = String(portalGaleriItemsCache.filter(it => it.cat === k).length);
+                if (el) el.textContent = String(scopedItems.filter(it => it.cat === k).length);
             });
 
             const filtered = activePortalGaleriSub === 'all'
-                ? portalGaleriItemsCache
-                : portalGaleriItemsCache.filter(it => it.cat === activePortalGaleriSub);
+                ? scopedItems
+                : scopedItems.filter(it => it.cat === activePortalGaleriSub);
 
             if (!filtered.length) {
                 grid.innerHTML = '<div class="col-span-full p-5 rounded-2xl bg-[#F1F6FA] border border-dashed border-[#BFDBFE] text-center text-slate-500">Belum ada foto di sub judul ini. Silakan upload foto menggunakan form di atas.</div>';
@@ -3072,6 +3140,9 @@
                         <div class="flex items-center gap-1.5">
                             <button type="button" onclick="playDescanVideoUrl(bpsMikroState.videos[${idx}].url, 'admMikroVideoPlayerBox', bpsMikroState.videos[${idx}].title)" class="px-2.5 py-1 rounded-lg bg-[#1A75BB] hover:bg-[#125488] text-white font-bold cursor-pointer inline-flex items-center gap-1">
                                 <i class="bi bi-play-fill"></i> Putar
+                            </button>
+                            <button type="button" onclick="saveBpsMikroConfig()" class="px-2.5 py-1 rounded-lg bg-[#125488] hover:bg-[#0E4D84] text-white font-bold cursor-pointer inline-flex items-center gap-1">
+                                <i class="bi bi-save"></i> Simpan
                             </button>
                             <button type="button" onclick="removeBpsMikroVideo(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold cursor-pointer">
                                 <i class="bi bi-trash"></i> Hapus
@@ -3675,7 +3746,7 @@
             }
         }
 
-        let activeAdminOutputScope = window.IS_MASTER_BPS_ADMIN ? '__global__' : (window.LOCKED_ADMIN_DESA || 'kamisi');
+        let activeAdminOutputScope = window.LOCKED_ADMIN_DESA || 'kamisi';
         let adminDusunTableDraft = {
             columns: ['Dusun 1', 'Dusun 2', 'Dusun 3', 'Dusun 4'],
             rows: [
@@ -3687,16 +3758,14 @@
         };
 
         function onAdminOutputScopeChanged(val) {
-            activeAdminOutputScope = val || '__global__';
-            if (val && val !== '__global__' && val !== activeAdminEditorDesa) {
+            activeAdminOutputScope = val || activeAdminEditorDesa || 'kamisi';
+            if (val && val !== activeAdminEditorDesa) {
                 loadAdminPublicContent(val);
                 return;
             }
             const outBadge = document.getElementById('admOutputDesaBadge');
             if (outBadge) {
-                outBadge.textContent = activeAdminOutputScope === '__global__'
-                    ? 'Semua 6 Desa (Master Admin BPS)'
-                    : ((DESCAN_VILLAGE_META[activeAdminEditorDesa]?.label) || activeAdminEditorDesa.toUpperCase());
+                outBadge.textContent = (DESCAN_VILLAGE_META[activeAdminEditorDesa]?.label) || activeAdminEditorDesa.toUpperCase();
             }
             renderAdminProdukLists();
         }
@@ -3802,8 +3871,9 @@
                                 ${item.summary ? `<p class="text-[11px] text-slate-500 line-clamp-2">${escapeDescanHtml(item.summary)}</p>` : ''}
                                 ${item.file_url ? `
                                     <div class="flex flex-wrap items-center gap-3 pt-1">
-                                        <a href="${escapeDescanHtml(item.file_url)}" target="_blank" class="inline-flex items-center gap-1 text-[11px] font-bold text-[#1A75BB] hover:underline"><i class="bi bi-eye"></i> Buka</a>
-                                        <a href="${escapeDescanHtml(item.file_url)}" download class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:underline"><i class="bi bi-download"></i> Download</a>
+                                        <button type="button" onclick="openAdminPublikasiPreview('${escapeDescanHtml(normalizeAdminPublikasiUrl(item.file_url))}', '${escapeDescanHtml(item.title || 'Dokumen Publikasi')}')" class="inline-flex items-center gap-1 text-[11px] font-bold text-[#1A75BB] hover:underline cursor-pointer"><i class="bi bi-eye"></i> Buka</button>
+                                        <a href="${escapeDescanHtml(normalizeAdminPublikasiUrl(item.file_url))}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 hover:underline"><i class="bi bi-box-arrow-up-right"></i> Tab Baru</a>
+                                        <a href="${escapeDescanHtml(normalizeAdminPublikasiUrl(item.file_url))}" download class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:underline"><i class="bi bi-download"></i> Download</a>
                                     </div>
                                 ` : ''}
                             </div>
@@ -4897,9 +4967,21 @@
             `).join('');
         }
 
+        function openDescanAgentFormDrawer(isNew = false) {
+            if (isNew && typeof resetDescanAgentUserForm === 'function') {
+                resetDescanAgentUserForm();
+            }
+            const drawer = document.getElementById('admAgtFormDrawer');
+            if (drawer) {
+                drawer.classList.remove('hidden');
+                drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
         function editDescanAgentUser(userId) {
             const u = descanVillageUsersCache.find(item => Number(item.id) === Number(userId));
             if (!u) return;
+            openDescanAgentFormDrawer(false);
             document.getElementById('admAgtId').value = u.id;
             document.getElementById('admAgtFormTitle').textContent = `Edit Agent: ${u.name}`;
             document.getElementById('admAgtPassHint').textContent = '(kosongkan jika tidak ingin ubah password)';
@@ -4949,9 +5031,21 @@
             }
         }
 
+        function openDescanVillageUserFormDrawer(isNew = false) {
+            if (isNew && typeof resetDescanVillageUserForm === 'function') {
+                resetDescanVillageUserForm();
+            }
+            const drawer = document.getElementById('admUsrFormDrawer');
+            if (drawer) {
+                drawer.classList.remove('hidden');
+                drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
         function editDescanVillageUser(userId) {
             const u = descanVillageUsersCache.find(item => Number(item.id) === Number(userId));
             if (!u) return;
+            openDescanVillageUserFormDrawer(false);
             document.getElementById('admUsrId').value = u.id;
             document.getElementById('admUsrFormTitle').textContent = `Edit Akun: ${u.name}`;
             document.getElementById('admUsrPassHint').textContent = '(kosongkan jika tidak ingin ubah password)';

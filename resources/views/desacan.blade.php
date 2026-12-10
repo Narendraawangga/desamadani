@@ -726,82 +726,7 @@
     })();
     </script>
 
-    <!-- ============================================================== -->
-    <!-- FLOATING CAPSULE NAVBAR (PORTAL DESA CANTIK - 6 MENU RESMI)    -->
-    <!-- 1. Beranda | 2. Dashboard | 3. 6 Desa Binaan | 4. Galeri      -->
-    <!-- 5. Portal Madani | 6. Login                                    -->
-    <!-- ============================================================== -->
-        <!-- ============================================================== -->
-    <!-- FLOATING CAPSULE NAVBAR (CLEAN LOOK & TO THE POINT)            -->
-    <!-- ============================================================== -->
-    <header class="fixed top-3 sm:top-5 z-50 left-1/2 -translate-x-1/2 w-[94%] max-w-[880px] transition-all duration-300">
-        <div class="navbar-capsule backdrop-blur-xl bg-white/92 border border-slate-200/90 rounded-full px-3.5 sm:px-5 py-2 flex items-center justify-between gap-2 sm:gap-4 shadow-[0_8px_30px_rgb(0,0,0,0.06)] select-none">
-            
-            <!-- Logo Descan -->
-            <a href="/descan" class="flex items-center gap-2 group shrink-0" title="Beranda Desa Cantik">
-                <img src="/images/logo-descan.png" alt="Logo Desa Cantik" class="h-8 w-auto object-contain group-hover:scale-105 transition-transform shrink-0">
-                <div class="flex items-center">
-                    <span class="text-slate-900 font-extrabold text-[15px] sm:text-base tracking-tight group-hover:text-[#1A75BB] transition-colors">Descan</span>
-                </div>
-            </a>
-
-            <!-- Nav Links: Beranda, Desa Binaan, Kegiatan, Tentang -->
-            <nav id="descanNavLinks" class="hidden md:flex items-center gap-1 shrink-0">
-                <a href="#beranda" onclick="handleDescanSectionNav(event, 'beranda')" class="nav-link active">
-                    <span>Beranda</span>
-                </a>
-                <a href="#desa" onclick="handleDescanSectionNav(event, 'desa')" class="nav-link">
-                    <span>Desa Binaan</span>
-                </a>
-                <a href="#data" onclick="handleDescanSectionNav(event, 'data')" class="nav-link">
-                    <span>Tentang</span>
-                </a>
-                <a href="/descan/galeri" class="nav-link">
-                    <span>Galeri</span>
-                </a>
-            </nav>
-
-            <!-- Kanan: Portal Madani & Tombol Login -->
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <a href="/portal" class="hidden md:inline-flex nav-link-portal" title="Kembali ke Portal Madani">
-                    <i class="bi bi-arrow-left text-xs text-[#1A75BB]"></i>
-                    <span>Portal Madani</span>
-                </a>
-                <a href="/descan/login" class="btn-nav-login">
-                    <span>Login</span>
-                </a>
-                <!-- Mobile Toggle Button -->
-                <button type="button" onclick="toggleMobileDescanPillNav()" class="md:hidden w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-lg transition cursor-pointer" aria-label="Toggle Navigation">
-                    <i class="bi bi-list" id="mobileNavToggleIcon"></i>
-                </button>
-            </div>
-        </div>
-
-        <!-- Mobile Floating Menu Dropdown -->
-        <div id="mobileDescanDropdown" class="hidden md:hidden mt-2 p-3 bg-white/95 backdrop-blur-xl border border-slate-200 rounded-2xl shadow-xl space-y-1 animate-in fade-in slide-in-from-top-2 duration-200">
-            <a href="#beranda" onclick="handleDescanSectionNav(event, 'beranda'); toggleMobileDescanPillNav();" class="block px-4 py-2.5 rounded-xl text-slate-800 hover:text-[#1A75BB] hover:bg-[#EFF6FF] font-semibold text-xs transition">
-                Beranda
-            </a>
-            <a href="#desa" onclick="handleDescanSectionNav(event, 'desa'); toggleMobileDescanPillNav();" class="block px-4 py-2.5 rounded-xl text-slate-800 hover:text-[#1A75BB] hover:bg-[#EFF6FF] font-semibold text-xs transition">
-                Desa Binaan
-            </a>
-            <a href="#data" onclick="handleDescanSectionNav(event, 'data'); toggleMobileDescanPillNav();" class="block px-4 py-2.5 rounded-xl text-slate-800 hover:text-[#1A75BB] hover:bg-[#EFF6FF] font-semibold text-xs transition">
-                Tentang
-            </a>
-            <a href="/descan/galeri" onclick="toggleMobileDescanPillNav();" class="block px-4 py-2.5 rounded-xl text-slate-800 hover:text-[#1A75BB] hover:bg-[#EFF6FF] font-semibold text-xs transition">
-                Galeri
-            </a>
-            <div class="border-t border-slate-100 pt-1.5 mt-1 space-y-1.5">
-                <a href="/portal" onclick="toggleMobileDescanPillNav()" class="block px-4 py-2.5 rounded-xl text-slate-700 hover:text-[#1A75BB] hover:bg-[#EFF6FF] font-semibold text-xs transition flex items-center justify-between">
-                    <span>Portal Madani</span>
-                    <i class="bi bi-arrow-left text-xs text-[#1A75BB]"></i>
-                </a>
-                <a href="/descan/login" onclick="toggleMobileDescanPillNav()" class="w-full text-center block px-4 py-2.5 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold text-xs transition shadow-xs">
-                    Login
-                </a>
-            </div>
-        </div>
-    </header>
+    @include('desa-cantik.partials.portal-navbar', ['activeMenu' => 'beranda'])
 
     <!-- ============================================================== -->
     <!-- KANVAS UTAMA POLOS (SIAP DITATA ULANG UNTUK DASHBOARD)       -->
@@ -926,7 +851,16 @@
                             Daftar Desa &amp; Kelurahan Binaan
                         </h3>
                     </div>
-                    <div id="showcaseYearFilterBar" class="flex flex-wrap items-center gap-1.5"></div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <div class="flex items-center rounded-full bg-white border border-slate-200/90 shadow-xs pl-3.5 pr-1.5 py-1 focus-within:border-[#1A75BB] focus-within:ring-2 focus-within:ring-[#1A75BB]/20 transition">
+                            <i class="bi bi-search text-slate-400 text-xs mr-2"></i>
+                            <input type="text" id="showcaseSearchInput" oninput="onShowcaseSearchInput(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();applyShowcaseFilters();}" placeholder="Cari desa / kelurahan..." class="w-40 sm:w-48 bg-transparent text-xs font-semibold text-slate-700 placeholder-slate-400 focus:outline-none">
+                            <button type="button" onclick="applyShowcaseFilters()" class="px-3 py-1 rounded-full bg-[#1A75BB] hover:bg-[#125488] text-white text-[11px] font-bold transition cursor-pointer">
+                                Cari
+                            </button>
+                        </div>
+                        <div id="showcaseYearFilterBar" class="flex flex-wrap items-center gap-1.5"></div>
+                    </div>
                 </div>
 
                 <!-- Swipeable Village Cards (Left) + Penjelasan Singkat Desa (Right) -->
@@ -2470,6 +2404,7 @@
     <script>
         const ALL_BINAAN_VILLAGES = (@json($binaanVillages ?? [], JSON_UNESCAPED_SLASHES)).slice().sort((a, b) => Number(b.year || 0) - Number(a.year || 0));
         let activeShowcaseYear = 'all';
+        let activeShowcaseSearch = '';
         let SHOWCASE_VILLAGES = ALL_BINAAN_VILLAGES.slice();
         let activeShowcaseIndex = 0;
 
@@ -2517,17 +2452,21 @@
             const track = document.getElementById('showcaseTrack');
             const pillsWrap = document.getElementById('showcasePillsWrap');
             if (track) {
-                track.innerHTML = SHOWCASE_VILLAGES.map((v, i) => `
-                    <article id="showcaseCard-${i}" data-village="${v.key || ''}" onclick="onShowcaseCardClick(${i})" class="group relative w-[82%] sm:w-[calc((100%-32px)/2)] lg:w-[calc((100%-68px)/4)] h-[390px] sm:h-[430px] shrink-0 snap-start rounded-2xl overflow-hidden shadow-md cursor-pointer transition-all duration-300 ${i === activeShowcaseIndex ? 'ring-2 ring-[#1A75BB] ring-offset-2 opacity-100' : 'opacity-85 hover:opacity-100'}">
-                        <img src="${v.photo || '/images/desa-cantik-hero.jpg'}" alt="${v.name} — ${v.kec}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" draggable="false" onerror="this.onerror=null; this.src='${v.fallback || 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80'}';">
-                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent"></div>
-                        <span class="absolute top-3.5 left-3.5 px-2.5 py-0.5 rounded-full bg-white/90 backdrop-blur-md text-[#1A75BB] text-[10.5px] font-extrabold shadow-xs">${v.year || 2026}</span>
-                        <div class="absolute inset-x-0 bottom-0 p-6 text-white">
-                            <span class="text-xs font-bold text-sky-200 tracking-wide block">${v.kec || ''}</span>
-                            <h3 class="text-xl font-extrabold tracking-tight leading-snug mt-0.5">${v.name}</h3>
-                        </div>
-                    </article>
-                `).join('');
+                if (SHOWCASE_VILLAGES.length === 0) {
+                    track.innerHTML = '<div class="w-full py-16 text-center rounded-2xl bg-white border border-dashed border-slate-300 text-sm font-semibold text-slate-500">Desa atau kelurahan tidak ditemukan.</div>';
+                } else {
+                    track.innerHTML = SHOWCASE_VILLAGES.map((v, i) => `
+                        <article id="showcaseCard-${i}" data-village="${v.key || ''}" onclick="onShowcaseCardClick(${i})" class="group relative w-[82%] sm:w-[calc((100%-32px)/2)] lg:w-[calc((100%-68px)/4)] h-[390px] sm:h-[430px] shrink-0 snap-start rounded-2xl overflow-hidden shadow-md cursor-pointer transition-all duration-300 ${i === activeShowcaseIndex ? 'ring-2 ring-[#1A75BB] ring-offset-2 opacity-100' : 'opacity-85 hover:opacity-100'}">
+                            <img src="${v.photo || '/images/desa-cantik-hero.jpg'}" alt="${v.name} — ${v.kec}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" draggable="false" onerror="this.onerror=null; this.src='${v.fallback || 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80'}';">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent"></div>
+                            <span class="absolute top-3.5 left-3.5 px-2.5 py-0.5 rounded-full bg-white/90 backdrop-blur-md text-[#1A75BB] text-[10.5px] font-extrabold shadow-xs">${v.year || 2026}</span>
+                            <div class="absolute inset-x-0 bottom-0 p-6 text-white">
+                                <span class="text-xs font-bold text-sky-200 tracking-wide block">${v.kec || ''}</span>
+                                <h3 class="text-xl font-extrabold tracking-tight leading-snug mt-0.5">${v.name}</h3>
+                            </div>
+                        </article>
+                    `).join('');
+                }
             }
             if (pillsWrap) {
                 pillsWrap.innerHTML = SHOWCASE_VILLAGES.map((v, i) => `
@@ -2554,17 +2493,35 @@
         }
         window.updateDescanSummaryCounts = updateDescanSummaryCounts;
 
-        function setShowcaseYear(yearKey) {
-            activeShowcaseYear = yearKey;
-            SHOWCASE_VILLAGES = yearKey === 'all'
-                ? ALL_BINAAN_VILLAGES.slice()
-                : ALL_BINAAN_VILLAGES.filter(v => String(v.year || 2026) === String(yearKey));
+        function applyShowcaseFilters() {
+            const q = String(activeShowcaseSearch || '').trim().toLowerCase();
+            SHOWCASE_VILLAGES = ALL_BINAAN_VILLAGES.filter(v => {
+                const yearOk = activeShowcaseYear === 'all' || String(v.year || 2026) === String(activeShowcaseYear);
+                if (!yearOk) return false;
+                if (!q) return true;
+                const hay = `${v.name || ''} ${v.kec || ''} ${v.key || ''}`.toLowerCase();
+                return hay.includes(q);
+            });
             activeShowcaseIndex = 0;
             renderYearFilterBar();
             renderShowcaseTrackAndPills();
-            updateShowcasePositions(false);
             updateDescanSummaryCounts(ALL_BINAAN_VILLAGES);
-            startShowcaseAutoplay();
+            if (SHOWCASE_VILLAGES.length > 0) {
+                updateShowcasePositions(false);
+                startShowcaseAutoplay();
+            }
+        }
+        window.applyShowcaseFilters = applyShowcaseFilters;
+
+        function onShowcaseSearchInput(val) {
+            activeShowcaseSearch = val || '';
+            applyShowcaseFilters();
+        }
+        window.onShowcaseSearchInput = onShowcaseSearchInput;
+
+        function setShowcaseYear(yearKey) {
+            activeShowcaseYear = yearKey;
+            applyShowcaseFilters();
         }
         window.setShowcaseYear = setShowcaseYear;
 

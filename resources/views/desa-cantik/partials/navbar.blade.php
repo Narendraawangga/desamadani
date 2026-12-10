@@ -15,13 +15,13 @@
                     </div>
                 </a>
 
-                <!-- Center 3 Main Nav Menus: Profile Desa, Berita & Produk (Hover Dropdown: Publikasi, Tabel, Infografis) -->
+                <!-- Center 3 Main Nav Menus: Profile Desa, Galeri & Produk (Hover Dropdown: Publikasi, Tabel, Infografis) -->
                 <nav class="flex items-center gap-1.5 sm:gap-2.5 text-xs sm:text-sm font-bold text-white">
                     <button type="button" onclick="switchNavMenu('dashboard')" data-header-menu="dashboard" class="header-menu-pill px-3 sm:px-4 py-1.5 rounded-full bg-white/15 border border-white/25 text-amber-300 shadow-2xs transition cursor-pointer whitespace-nowrap">
                         Profile Desa
                     </button>
-                    <button type="button" onclick="switchNavMenu('berita')" data-header-menu="galeri" class="header-menu-pill px-3 sm:px-4 py-1.5 rounded-full text-white/90 hover:text-amber-300 hover:bg-white/10 transition cursor-pointer whitespace-nowrap">
-                        Berita
+                    <button type="button" onclick="switchNavMenu('galeri')" data-header-menu="galeri" class="header-menu-pill px-3 sm:px-4 py-1.5 rounded-full text-white/90 hover:text-amber-300 hover:bg-white/10 transition cursor-pointer whitespace-nowrap">
+                        Galeri
                     </button>
                     <div class="relative group" onmouseenter="openProdukHeaderDropdown(true)" onmouseleave="openProdukHeaderDropdown(false)">
                         <button type="button" onclick="toggleProdukHeaderDropdown(event)" data-header-menu="output" class="header-menu-pill px-3 sm:px-4 py-1.5 rounded-full text-white/90 hover:text-amber-300 hover:bg-white/10 transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5">
