@@ -21,6 +21,7 @@ Route::middleware('auth')->group(function () {
 
     // PODES API Routes
     Route::get('/admin/podes/table-data', [AdminController::class, 'getPodesTableData'])->name('admin.podes.table-data');
+    Route::get('/admin/podes/completeness', [AdminController::class, 'getPodesCompletenessJson'])->name('admin.podes.completeness');
     Route::post('/admin/podes/save', [AdminController::class, 'savePodesData'])->name('admin.podes.save');
     Route::post('/admin/podes/add-sector', [AdminController::class, 'addPodesSector'])->name('admin.podes.add-sector');
     Route::match(['post', 'put'], '/admin/podes/update-sector', [AdminController::class, 'updatePodesSector'])->name('admin.podes.update-sector');

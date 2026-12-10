@@ -419,6 +419,17 @@ class AdminController extends Controller
     }
 
     /**
+     * Return live cell-level completeness stats for the Admin Dashboard tab.
+     */
+    public function getPodesCompletenessJson(): JsonResponse
+    {
+        return response()->json([
+            'success' => true,
+            'completeness' => self::computePodesCompleteness(),
+        ]);
+    }
+
+    /**
      * Get specific PODES table data for a chosen Desa & Kecamatan.
      */
     public function getPodesTableData(Request $request)

@@ -2113,7 +2113,7 @@
             { id: 'INFRASTRUKTUR KESEHATAN.xlsx', name: '11. Infrastruktur Kesehatan', icon: 'bi-hospital' },
             { id: 'INFRASTRUKTUR EKONOMI.xlsx', name: '12. Infrastruktur Ekonomi', icon: 'bi-bank' }
         ];
-        const PODES_MODULE_COMPLETENESS = @json($podesCompleteness['by_module'] ?? []);
+        let PODES_MODULE_COMPLETENESS = @json($podesCompleteness['by_module'] ?? []);
 
         // Pemetaan Nama Deskriptif Sub-Tabel PODES (12 Klaster)
         const PODES_SUBTABLE_NAMES = {
@@ -2341,6 +2341,9 @@
             }
             if (tab === 'galeri' && !keepKecEditorOpen) {
                 closeGaleriEditor();
+            }
+            if (tab === 'overview' && typeof refreshOverviewCompleteness === 'function') {
+                refreshOverviewCompleteness();
             }
 
             const topbarTitle = document.getElementById('topbarActiveTabName');
@@ -3430,6 +3433,7 @@
                     renderKlasterGrid();
                     renderSubTableDropdown();
                     loadPodesTableData();
+                    refreshOverviewCompleteness();
                     showToast('✅ ' + json.message);
                 } else {
                     showAdminAlert('Gagal Menambah Sub-Tabel', json.message || 'Gagal menambah sub-tabel baru.', 'danger');
@@ -3498,6 +3502,7 @@
                     renderKlasterGrid();
                     renderSubTableDropdown();
                     loadPodesTableData();
+                    refreshOverviewCompleteness();
                     showToast('✅ ' + json.message);
                 } else {
                     showAdminAlert('Gagal Menambah Sektor', json.message || 'Gagal menambah sektor baru.', 'danger');
@@ -3597,6 +3602,7 @@
                 if (res.ok && json.success) {
                     if (addColumnModal) addColumnModal.hide();
                     loadPodesTableData();
+                    refreshOverviewCompleteness();
                     showToast('✅ ' + json.message);
                 } else {
                     showAdminAlert('Gagal Menyimpan Kolom', json.message || 'Gagal menyimpan kolom.', 'danger');
@@ -3716,6 +3722,7 @@
                     renderKlasterGrid();
                     renderSubTableDropdown();
                     loadPodesTableData();
+                    refreshOverviewCompleteness();
                     showToast('✅ ' + json.message);
                 } else {
                     showAdminAlert('Gagal Menghapus Sektor', json.message || 'Gagal menghapus sektor.', 'danger');
@@ -3755,6 +3762,7 @@
                     renderKlasterGrid();
                     renderSubTableDropdown();
                     loadPodesTableData();
+                    refreshOverviewCompleteness();
                     showToast('✅ ' + jsonSec.message);
                 } else {
                     showAdminAlert('Gagal Menghapus Sektor', jsonSec.message || 'Gagal menghapus sektor.', 'danger');
@@ -3788,6 +3796,7 @@
                     renderKlasterGrid();
                     renderSubTableDropdown();
                     loadPodesTableData();
+                    refreshOverviewCompleteness();
                     showToast('✅ ' + json.message);
                 } else {
                     showAdminAlert('Gagal Menghapus Sub-Tabel', json.message || 'Gagal menghapus sub-tabel.', 'danger');
@@ -3818,6 +3827,7 @@
                 const json = await res.json();
                 if (res.ok && json.success) {
                     loadPodesTableData();
+                    refreshOverviewCompleteness();
                     showToast('✅ ' + json.message);
                 } else {
                     showAdminAlert('Gagal Menghapus Kolom', json.message || 'Gagal menghapus kolom.', 'danger');
@@ -3826,6 +3836,99 @@
                 console.error(err);
                 showAdminAlert('Kesalahan Koneksi', 'Terjadi kesalahan koneksi saat menghapus kolom.', 'danger');
             }
+        }
+
+        async function refreshOverviewCompleteness() {
+            try {
+                const res = await fetch(`/admin/podes/completeness?_t=${Date.now()}`, { cache: 'no-store' });
+                const json = await res.json();
+                if (!res.ok || !json.success || !json.completeness) return;
+                const c = json.completeness;
+
+                if (Array.isArray(c.by_module)) {
+                    PODES_MODULE_COMPLETENESS = c.by_module;
+                    renderKlasterGrid();
+                }
+
+                const fmtInt = v => Number(v || 0).toLocaleString('id-ID');
+                const fmtPct = v => Number(v || 0).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+                const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+                setTxt('overviewHeroPct', fmtPct(c.overall_pct) + '%');
+                setTxt('overviewHeroModCount', `${c.total_modules} modul`);
+                setTxt('overviewHeroTableCount', c.total_tables);
+                setTxt('overviewHeroFilledCells', fmtInt(c.filled_cells));
+                setTxt('overviewHeroTotalCells', fmtInt(c.total_cells));
+                const bar = document.getElementById('overviewHeroProgressBar');
+                if (bar) bar.style.width = `${Math.min(100, Number(c.overall_pct || 0))}%`;
+
+                setTxt('overviewKpiPct', fmtPct(c.overall_pct) + '%');
+                setTxt('overviewKpiFilledCells', fmtInt(c.filled_cells));
+                setTxt('overviewKpiTotalCells', fmtInt(c.total_cells));
+                setTxt('overviewKpiFilledTables', c.filled_tables);
+                setTxt('overviewKpiTotalTables', c.total_tables);
+                setTxt('overviewKpiTotalModules', c.total_modules);
+                setTxt('overviewKpiCompleteTables', c.complete_tables);
+
+                const modGrid = document.getElementById('overviewModuleGrid');
+                if (modGrid && Array.isArray(c.by_module)) {
+                    modGrid.innerHTML = c.by_module.map(mod => {
+                        const barColor = mod.pct >= 80 ? '#059669' : (mod.pct >= 40 ? '#d97706' : '#dc2626');
+                        return `
+                            <div class="col-md-6">
+                                <div class="p-2.5 rounded-3 bg-light border h-100">
+                                    <div class="d-flex align-items-center justify-content-between gap-2 mb-1.5">
+                                        <div class="text-truncate">
+                                            <span class="fw-bold text-dark" style="font-size: 12px;" title="${escapeHtml(mod.label)}">${escapeHtml(mod.label)}</span>
+                                            <span class="text-muted ms-1" style="font-size: 10.5px;">(${mod.table_count})</span>
+                                        </div>
+                                        <span class="fw-black font-mono-num flex-shrink-0" style="font-size: 11.5px; color: ${barColor};">
+                                            ${fmtPct(mod.pct)}%
+                                        </span>
+                                    </div>
+                                    <div class="w-100 rounded-pill overflow-hidden mb-1" style="height: 6px; background-color: #e2e8f0;">
+                                        <div class="h-100 rounded-pill" style="width: ${Math.min(100, Number(mod.pct || 0))}%; background-color: ${barColor};"></div>
+                                    </div>
+                                    <div class="text-muted font-mono-num" style="font-size: 10.5px;">
+                                        ${fmtInt(mod.filled_cells)} / ${fmtInt(mod.total_cells)} sel
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                const incList = Array.isArray(c.incomplete_tables) ? c.incomplete_tables : [];
+                setTxt('overviewIncompleteCount', incList.length);
+                const incEl = document.getElementById('overviewIncompleteList');
+                if (incEl) {
+                    if (!incList.length) {
+                        incEl.innerHTML = `
+                            <div class="p-4 text-center text-success fw-bold small bg-success-subtle rounded-3">
+                                <i class="bi bi-check-circle-fill fs-4 d-block mb-1"></i>
+                                Seluruh tabel PODES sudah 100% terisi!
+                            </div>
+                        `;
+                    } else {
+                        incEl.innerHTML = incList.map(tbl => `
+                            <div class="p-2.5 rounded-3 bg-light border d-flex align-items-center justify-content-between gap-2">
+                                <div class="overflow-hidden">
+                                    <div class="fw-bold text-dark text-truncate" style="font-size: 12px;" title="${escapeHtml(tbl.title)}">
+                                        ${escapeHtml(tbl.sheet)} &bull; ${escapeHtml(tbl.title)}
+                                    </div>
+                                    <div class="text-muted text-truncate" style="font-size: 10.5px;">
+                                        ${escapeHtml(tbl.module_label)} &bull; ${fmtInt(tbl.filled_cells)}/${fmtInt(tbl.total_cells)} sel
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                    <span class="badge bg-white text-dark border font-mono-num" style="font-size: 11px;">${fmtPct(tbl.pct)}%</span>
+                                    <button type="button" onclick="switchAdminTab('podes')" class="btn btn-sm btn-outline-success rounded-pill px-2.5 py-0.5 fw-bold" style="font-size: 10.5px;">Input</button>
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+                }
+            } catch (e) {}
         }
 
         async function submitPodesForm(e) {

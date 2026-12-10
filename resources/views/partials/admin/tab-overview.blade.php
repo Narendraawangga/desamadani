@@ -29,10 +29,10 @@
                                 </span>
                             </div>
                             <h4 class="fw-black text-dark mb-1">
-                                Kelengkapan Data Survei: <span class="text-success font-mono-num">{{ number_format($comp['overall_pct'], 1, ',', '.') }}%</span>
+                                Kelengkapan Data Survei: <span class="text-success font-mono-num" id="overviewHeroPct">{{ number_format($comp['overall_pct'], 1, ',', '.') }}%</span>
                             </h4>
                             <p class="text-muted small mb-0">
-                                Progres pengisian pada <strong>{{ $comp['total_modules'] }} modul</strong> ({{ $comp['total_tables'] }} tabel) melalui menu <strong>Input PODES</strong>.
+                                Progres pengisian pada <strong id="overviewHeroModCount">{{ $comp['total_modules'] }} modul</strong> (<span id="overviewHeroTableCount">{{ $comp['total_tables'] }}</span> tabel) melalui menu <strong>Input PODES</strong>.
                             </p>
                         </div>
                         <div class="flex-shrink-0">
@@ -47,11 +47,11 @@
                     <div class="d-flex align-items-center justify-content-between gap-3 mb-1.5 small">
                         <span class="text-muted fw-semibold">Progres Pengisian Sel Data</span>
                         <span class="font-mono-num text-dark fw-bold">
-                            {{ number_format($comp['filled_cells'], 0, ',', '.') }} / {{ number_format($comp['total_cells'], 0, ',', '.') }} sel
+                            <span id="overviewHeroFilledCells">{{ number_format($comp['filled_cells'], 0, ',', '.') }}</span> / <span id="overviewHeroTotalCells">{{ number_format($comp['total_cells'], 0, ',', '.') }}</span> sel
                         </span>
                     </div>
                     <div class="w-100 rounded-pill overflow-hidden" style="height: 10px; background-color: #e2e8f0;">
-                        <div class="h-100 rounded-pill" style="width: {{ min(100, $comp['overall_pct']) }}%; background-color: #059669;"></div>
+                        <div id="overviewHeroProgressBar" class="h-100 rounded-pill" style="width: {{ min(100, $comp['overall_pct']) }}%; background-color: #059669;"></div>
                     </div>
                 </div>
 
@@ -65,7 +65,7 @@
                                     <i class="bi bi-pie-chart-fill fs-5"></i>
                                 </div>
                             </div>
-                            <h3 class="fw-black mb-1 text-success font-mono-num">{{ number_format($comp['overall_pct'], 1, ',', '.') }}%</h3>
+                            <h3 class="fw-black mb-1 text-success font-mono-num" id="overviewKpiPct">{{ number_format($comp['overall_pct'], 1, ',', '.') }}%</h3>
                             <small class="text-muted">Total kelengkapan seluruh modul</small>
                         </div>
                     </div>
@@ -78,8 +78,8 @@
                                     <i class="bi bi-check2-square fs-5"></i>
                                 </div>
                             </div>
-                            <h3 class="fw-black mb-1 text-dark font-mono-num">{{ number_format($comp['filled_cells'], 0, ',', '.') }}</h3>
-                            <small class="text-muted">Dari <strong>{{ number_format($comp['total_cells'], 0, ',', '.') }}</strong> sel tersedia</small>
+                            <h3 class="fw-black mb-1 text-dark font-mono-num" id="overviewKpiFilledCells">{{ number_format($comp['filled_cells'], 0, ',', '.') }}</h3>
+                            <small class="text-muted">Dari <strong id="overviewKpiTotalCells">{{ number_format($comp['total_cells'], 0, ',', '.') }}</strong> sel tersedia</small>
                         </div>
                     </div>
 
@@ -91,8 +91,8 @@
                                     <i class="bi bi-table fs-5"></i>
                                 </div>
                             </div>
-                            <h3 class="fw-black mb-1 text-info font-mono-num">{{ $comp['filled_tables'] }} <span class="fs-6 fw-semibold text-muted">/ {{ $comp['total_tables'] }}</span></h3>
-                            <small class="text-muted">Tabel aktif di {{ $comp['total_modules'] }} modul</small>
+                            <h3 class="fw-black mb-1 text-info font-mono-num"><span id="overviewKpiFilledTables">{{ $comp['filled_tables'] }}</span> <span class="fs-6 fw-semibold text-muted">/ <span id="overviewKpiTotalTables">{{ $comp['total_tables'] }}</span></span></h3>
+                            <small class="text-muted">Tabel aktif di <span id="overviewKpiTotalModules">{{ $comp['total_modules'] }}</span> modul</small>
                         </div>
                     </div>
 
@@ -104,7 +104,7 @@
                                     <i class="bi bi-patch-check-fill fs-5"></i>
                                 </div>
                             </div>
-                            <h3 class="fw-black mb-1 text-warning font-mono-num">{{ $comp['complete_tables'] }} <span class="fs-6 fw-semibold text-muted">Tabel</span></h3>
+                            <h3 class="fw-black mb-1 text-warning font-mono-num"><span id="overviewKpiCompleteTables">{{ $comp['complete_tables'] }}</span> <span class="fs-6 fw-semibold text-muted">Tabel</span></h3>
                             <small class="text-muted">Siap verifikasi &amp; publikasi</small>
                         </div>
                     </div>
@@ -125,7 +125,7 @@
                                 </button>
                             </div>
 
-                            <div class="row g-2.5">
+                            <div class="row g-2.5" id="overviewModuleGrid">
                                 @foreach($comp['by_module'] as $mod)
                                     @php
                                         $barColor = $mod['pct'] >= 80 ? '#059669' : ($mod['pct'] >= 40 ? '#d97706' : '#dc2626');
@@ -164,11 +164,11 @@
                                         <small class="text-muted">Prioritas tabel dengan pengisian di bawah 100%</small>
                                     </div>
                                     <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill font-mono-num" style="font-size: 11px;">
-                                        {{ count($comp['incomplete_tables']) }} Tabel
+                                        <span id="overviewIncompleteCount">{{ count($comp['incomplete_tables']) }}</span> Tabel
                                     </span>
                                 </div>
 
-                                <div class="d-flex flex-column gap-2" style="max-height: 460px; overflow-y: auto;">
+                                <div class="d-flex flex-column gap-2" id="overviewIncompleteList" style="max-height: 460px; overflow-y: auto;">
                                     @forelse($comp['incomplete_tables'] as $tbl)
                                         <div class="p-2.5 rounded-3 bg-light border d-flex align-items-center justify-content-between gap-2">
                                             <div class="overflow-hidden">
