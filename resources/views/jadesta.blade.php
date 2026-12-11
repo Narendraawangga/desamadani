@@ -2396,21 +2396,6 @@
             window.openLoginModal();
         }
 
-                // Language Switcher ID/EN (Visual only - English disabled as requested)
-        window.setPortalLanguage = function(lang) {
-            try { localStorage.removeItem('portal_lang'); } catch(e) {}
-            const btnID = document.getElementById('btnLangID');
-            const btnEN = document.getElementById('btnLangEN');
-            if (lang === 'en') {
-                if (btnEN) btnEN.className = 'px-2 py-0.5 rounded-full bg-[#3B4D3B] text-white shadow-2xs font-bold text-[11px]';
-                if (btnID) btnID.className = 'px-2 py-0.5 rounded-full text-slate-600 hover:text-[#0b2545] font-bold text-[11px]';
-            } else {
-                if (btnID) btnID.className = 'px-2 py-0.5 rounded-full bg-[#3B4D3B] text-white shadow-2xs font-bold text-[11px]';
-                if (btnEN) btnEN.className = 'px-2 py-0.5 rounded-full text-slate-600 hover:text-[#0b2545] font-bold text-[11px]';
-            }
-        };
-
-
         // Scroll listener for floating toggle
         window.addEventListener('scroll', function() {
             const fl = document.getElementById('floatingLangToggle');
@@ -2423,17 +2408,8 @@
                 fl.classList.remove('flex');
             }
         }, { passive: true });
-
-        // Init language on DOM ready
-        document.addEventListener('DOMContentLoaded', function() {
-            try {
-                const saved = localStorage.getItem('portal_lang');
-                if (saved === 'en') {
-                    window.setPortalLanguage('en');
-                }
-            } catch(e) {}
-        });
     </script>
+    <script src="/js/portal-i18n.js?v={{ filemtime(public_path('js/portal-i18n.js')) }}"></script>
     <!-- Floating Language Switcher for Scrolled View -->
     <div id="floatingLangToggle" class="fixed top-5 right-5 z-[90] hidden items-center bg-white/95 backdrop-blur-md rounded-full p-1 text-xs font-bold border border-slate-200 shadow-lg transition-all duration-300">
         <button type="button" id="btnFloatLangID" onclick="window.setPortalLanguage('id')" class="px-2.5 py-1 rounded-full bg-[#3B4D3B] text-white shadow-2xs transition-all cursor-pointer font-bold text-[11px]">ID</button>

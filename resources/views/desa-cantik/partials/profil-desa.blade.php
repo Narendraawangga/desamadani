@@ -76,6 +76,103 @@
                             </div>
                         </div>
                     </section>
+
+                    <!-- SOROTAN PRODUK DATA & INOVASI DESA -->
+                    <section id="profilProdukSpotlightSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-14">
+                        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                            <div class="space-y-1.5">
+                                <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#1b4332]">
+                                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                                    <span>Produk Data &amp; Inovasi</span>
+                                </span>
+                                <h2 class="font-sans text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                                    Produk Statistik &amp; Inovasi Desa
+                                </h2>
+                                <p class="text-xs sm:text-sm text-slate-600 max-w-2xl">
+                                    Akses cepat publikasi desa, tabel data per dusun, dan infografis resmi hasil pembinaan Desa Cinta Statistik.
+                                </p>
+                            </div>
+                            <button type="button" onclick="switchNavMenu('produk', 'publikasi')"
+                                class="self-start sm:self-auto px-4 py-2.5 rounded-full bg-[#1b4332] hover:bg-[#132a1e] text-white text-xs font-bold inline-flex items-center gap-2 transition cursor-pointer shrink-0">
+                                <span>Lihat Semua Produk</span>
+                                <i class="bi bi-arrow-right"></i>
+                            </button>
+                        </div>
+
+                        <div id="profilProdukSpotlightGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                            <!-- Card 1: Publikasi -->
+                            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between gap-4 hover:border-emerald-300 transition">
+                                <div class="space-y-3">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="w-10 h-10 rounded-xl bg-emerald-50 text-[#1b4332] border border-emerald-100 flex items-center justify-center text-lg">
+                                            <i class="bi bi-journal-bookmark-fill"></i>
+                                        </span>
+                                        <span id="profilSpotPublikasiCount" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">Publikasi</span>
+                                    </div>
+                                    <div>
+                                        <div class="text-[11px] font-bold uppercase tracking-wider text-[#1b4332]">Publikasi Desa</div>
+                                        <h3 id="profilSpotPublikasiTitle" class="text-base font-extrabold text-slate-900 mt-0.5 line-clamp-2">Monografi &amp; Publikasi Statistik</h3>
+                                        <p id="profilSpotPublikasiDesc" class="text-xs text-slate-600 mt-1.5 leading-relaxed line-clamp-3">
+                                            Dokumen profil statistik, monografi desa, dan ringkasan data sektoral resmi desa.
+                                        </p>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="switchNavMenu('produk', 'publikasi')"
+                                    class="w-full py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-[#1b4332] hover:text-white text-slate-800 text-xs font-bold inline-flex items-center justify-between transition cursor-pointer">
+                                    <span>Buka Publikasi</span>
+                                    <i class="bi bi-arrow-right"></i>
+                                </button>
+                            </div>
+
+                            <!-- Card 2: Tabel Data Per Dusun -->
+                            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between gap-4 hover:border-emerald-300 transition">
+                                <div class="space-y-3">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 border border-amber-100 flex items-center justify-center text-lg">
+                                            <i class="bi bi-table"></i>
+                                        </span>
+                                        <span id="profilSpotTabelCount" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">Tabel Data</span>
+                                    </div>
+                                    <div>
+                                        <div class="text-[11px] font-bold uppercase tracking-wider text-[#1b4332]">Tabel Data Per Dusun</div>
+                                        <h3 id="profilSpotTabelTitle" class="text-base font-extrabold text-slate-900 mt-0.5 line-clamp-2">Tabulasi Data Wilayah &amp; Penduduk</h3>
+                                        <p id="profilSpotTabelDesc" class="text-xs text-slate-600 mt-1.5 leading-relaxed line-clamp-3">
+                                            Rincian data terstandar tingkat dusun yang terintegrasi untuk kebutuhan perencanaan desa.
+                                        </p>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="switchNavMenu('produk', 'tabel')"
+                                    class="w-full py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-[#1b4332] hover:text-white text-slate-800 text-xs font-bold inline-flex items-center justify-between transition cursor-pointer">
+                                    <span>Lihat Tabel Data</span>
+                                    <i class="bi bi-arrow-right"></i>
+                                </button>
+                            </div>
+
+                            <!-- Card 3: Infografis -->
+                            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between gap-4 hover:border-emerald-300 transition">
+                                <div class="space-y-3">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 border border-blue-100 flex items-center justify-center text-lg">
+                                            <i class="bi bi-file-earmark-richtext-fill"></i>
+                                        </span>
+                                        <span id="profilSpotInfografisCount" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">Infografis</span>
+                                    </div>
+                                    <div>
+                                        <div class="text-[11px] font-bold uppercase tracking-wider text-[#1b4332]">Infografis Desa</div>
+                                        <h3 id="profilSpotInfografisTitle" class="text-base font-extrabold text-slate-900 mt-0.5 line-clamp-2">Visualisasi Data &amp; Potensi</h3>
+                                        <p id="profilSpotInfografisDesc" class="text-xs text-slate-600 mt-1.5 leading-relaxed line-clamp-3">
+                                            Sajian visual ringkas mengenai kependudukan, potensi unggulan, dan capaian pembangunan desa.
+                                        </p>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="switchNavMenu('produk', 'infografis')"
+                                    class="w-full py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-[#1b4332] hover:text-white text-slate-800 text-xs font-bold inline-flex items-center justify-between transition cursor-pointer">
+                                    <span>Lihat Infografis</span>
+                                    <i class="bi bi-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </section>
                     <!-- D. FOOTER                                                 -->
                     <!-- ========================================================= -->
                     <!-- VIDEO PROFIL DESA (DARI ADMIN) -->

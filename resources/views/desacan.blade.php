@@ -2342,21 +2342,7 @@
     </div>
 
     <!-- BILINGUAL TRANSLATION ENGINE (ID / EN) -->
-    <script>
-                // Language Switcher ID/EN (Visual only - English disabled as requested)
-        window.setPortalLanguage = function(lang) {
-            try { localStorage.removeItem('portal_lang'); } catch(e) {}
-            const btnID = document.getElementById('btnLangID');
-            const btnEN = document.getElementById('btnLangEN');
-            if (lang === 'en') {
-                if (btnEN) btnEN.className = 'px-2 py-0.5 rounded-full bg-[#3B4D3B] text-white shadow-2xs font-bold text-[11px]';
-                if (btnID) btnID.className = 'px-2 py-0.5 rounded-full text-slate-600 hover:text-[#0b2545] font-bold text-[11px]';
-            } else {
-                if (btnID) btnID.className = 'px-2 py-0.5 rounded-full bg-[#3B4D3B] text-white shadow-2xs font-bold text-[11px]';
-                if (btnEN) btnEN.className = 'px-2 py-0.5 rounded-full text-slate-600 hover:text-[#0b2545] font-bold text-[11px]';
-            }
-        };
-</script>
+    <script src="/js/portal-i18n.js?v={{ filemtime(public_path('js/portal-i18n.js')) }}"></script>
     <!-- SCRIPT SCROLL REVEAL & NAVIGATION TRANSITION FOR 6 DESA SHOWCASE CARDS -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -2756,47 +2742,388 @@
         });
     </script>
 
-    <!-- FLOATING PUSAT BANTUAN BUTTON (DESA CANTIK) -->
-    <button type="button" onclick="window.togglePusatBantuan()" id="btnFloatingHelp" class="fixed bottom-6 right-6 z-30 bg-[#125488] hover:bg-[#1A75BB] text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2 font-bold text-xs transition-all hover:scale-105 cursor-pointer">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
-        <span>Pusat Bantuan</span>
+    <!-- FLOATING NALADANI AI BUTTON (DESA CANTIK - DRAGGABLE ASSISTIVE-TOUCH STYLE) -->
+    <button type="button" id="btnFloatingHelp" title="Naladani — Geser untuk memindahkan, klik untuk membuka" class="fixed bottom-6 right-6 z-[9990] bg-[#125488] hover:bg-[#1A75BB] text-white pl-3 pr-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 font-bold text-xs transition-transform hover:scale-105 cursor-grab active:cursor-grabbing select-none" style="touch-action: none;">
+        <img src="/images/ai_mascot_bps.png" alt="Naladani" class="w-6 h-6 object-contain pointer-events-none">
+        <span class="pointer-events-none">Tanya Naladani</span>
     </button>
 
-    <!-- MODAL PUSAT BANTUAN (DESA CANTIK) -->
-    <div id="modalPusatBantuan" class="fixed inset-0 z-[10000] bg-black/40 backdrop-blur-xs hidden items-center justify-center p-4" onclick="if(event.target === this) window.togglePusatBantuan()">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 relative">
-            <button type="button" onclick="window.togglePusatBantuan()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
-            <div class="flex items-center gap-3 mb-4">
-                <div class="w-10 h-10 rounded-xl bg-blue-50 text-[#1A75BB] flex items-center justify-center font-bold text-lg"><i class="bi bi-lightbulb-fill"></i></div>
+    <!-- MODAL NALADANI (DESA CANTIK - DOCKED GENIE PANEL) -->
+    <style>
+        .descan-genie-panel {
+            transform-origin: calc(100% - 36px) calc(100% + 26px);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translate(16px, 34px) scale(0.08, 0.03) skewX(-12deg);
+            transition: transform 360ms cubic-bezier(0.55, 0, 0.85, 0.2), opacity 220ms ease, visibility 360ms;
+            will-change: transform, opacity;
+        }
+        .descan-genie-panel[data-open="true"] {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translate(0, 0) scale(1, 1) skewX(0deg);
+            transition: transform 420ms cubic-bezier(0.22, 1.24, 0.36, 1), opacity 240ms ease, visibility 0ms;
+        }
+    </style>
+    <div id="modalPusatBantuan" data-open="false" class="descan-genie-panel fixed bottom-20 right-4 sm:right-6 z-[10000] w-[calc(100vw-2rem)] sm:w-[410px] max-h-[72vh] bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+        <!-- Header -->
+        <div class="px-5 py-4 bg-gradient-to-r from-[#0e426b] via-[#125488] to-[#1A75BB] text-white flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-3">
+                <img src="/images/ai_mascot_bps.png" alt="Logo AI Naladani" class="w-10 h-10 object-contain shrink-0">
                 <div>
-                    <h3 class="font-extrabold text-base text-slate-900">Pusat Bantuan & Panduan</h3>
-                    <p class="text-xs text-slate-500">Portal Desa Cantik (DESCAN) Kolaka Utara</p>
+                    <h3 class="font-extrabold text-sm sm:text-base leading-tight tracking-tight">Naladani</h3>
+                    <p class="text-[11px] text-blue-100/90">Asisten Data &amp; Informasi Desa Cantik</p>
                 </div>
             </div>
-            <div class="space-y-3 text-xs text-slate-600">
-                <p>Silakan hubungi tim sekretariat Satu Data BPS Kolaka Utara jika Anda membutuhkan asistensi pembinaan Desa Cantik atau integrasi dataset desa:</p>
-                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
-                    <div class="flex justify-between"><span class="font-semibold text-slate-700">Email:</span><span>bps7408@bps.go.id</span></div>
-                    <div class="flex justify-between"><span class="font-semibold text-slate-700">Alamat:</span><span>Lasusua, Kab. Kolaka Utara</span></div>
-                    <div class="flex justify-between"><span class="font-semibold text-slate-700">Layanan:</span><span>Senin - Jumat (08.00 - 16.00 WITA)</span></div>
+            <button type="button" onclick="window.togglePusatBantuan()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer" aria-label="Tutup Naladani">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="px-5 pt-3 pb-2 border-b border-slate-100 flex items-center gap-2 bg-slate-50/70 shrink-0">
+            <button type="button" id="tabHelpAiBtn" onclick="window.switchPusatBantuanTab('ai')" class="px-3.5 py-1.5 rounded-xl bg-[#125488] text-white text-xs font-bold transition cursor-pointer">
+                Tanya Naladani
+            </button>
+            <button type="button" id="tabHelpGuideBtn" onclick="window.switchPusatBantuanTab('guide')" class="px-3.5 py-1.5 rounded-xl bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 text-xs font-bold transition cursor-pointer">
+                Kontak &amp; Panduan
+            </button>
+        </div>
+
+        <!-- Tab 1: Tanya Naladani -->
+        <div id="tabHelpAiPane" class="flex-1 flex flex-col min-h-0">
+            <div id="pusatBantuanChatList" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 bg-slate-50/40 text-xs">
+                <div class="flex items-start gap-2.5">
+                    <img src="/images/ai_mascot_bps.png" alt="Naladani" class="w-8 h-8 object-contain shrink-0 mt-0.5">
+                    <div class="bg-white border border-slate-200/90 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-slate-700 shadow-2xs max-w-[88%] leading-relaxed">
+                        <p class="font-bold text-[#125488] mb-1">Halo, saya Naladani.</p>
+                        <p>Tanyakan apa saja seputar pembinaan Desa Cantik, jumlah desa binaan, penduduk, atau statistik Kabupaten Kolaka Utara.</p>
+                        <div class="flex flex-wrap gap-1.5 mt-2.5">
+                            <button type="button" onclick="window.askPusatBantuanPreset('Apa itu program Desa Cantik di Kolaka Utara?')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#125488] font-semibold text-[11px] transition cursor-pointer">Program DESCAN</button>
+                            <button type="button" onclick="window.askPusatBantuanPreset('Berapa jumlah desa dan penduduk Kabupaten Kolaka Utara?')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#125488] font-semibold text-[11px] transition cursor-pointer">Penduduk &amp; Desa</button>
+                            <button type="button" onclick="window.askPusatBantuanPreset('Kecamatan mana yang memiliki penduduk terbanyak?')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#125488] font-semibold text-[11px] transition cursor-pointer">Kecamatan Terpadat</button>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <div class="mt-5">
+
+            <form onsubmit="window.submitPusatBantuanAi(event)" class="p-3.5 bg-white border-t border-slate-200 flex items-center gap-2 shrink-0">
+                <input type="text" id="pusatBantuanAiInput" placeholder="Ketik pertanyaan Anda untuk Naladani..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#125488]/25 focus:border-[#125488]" required minlength="2" maxlength="500">
+                <button type="submit" id="pusatBantuanAiSendBtn" class="px-4 py-2.5 rounded-xl bg-[#125488] hover:bg-[#1A75BB] text-white font-bold text-xs transition shrink-0 cursor-pointer flex items-center gap-1.5 disabled:opacity-50">
+                    <span>Kirim</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </button>
+            </form>
+        </div>
+
+        <!-- Tab 2: Kontak & Panduan -->
+        <div id="tabHelpGuidePane" class="hidden p-5 sm:p-6 space-y-3 text-xs text-slate-600 overflow-y-auto">
+            <p>Silakan hubungi tim sekretariat Satu Data BPS Kolaka Utara jika Anda membutuhkan asistensi pembinaan Desa Cantik atau integrasi dataset desa:</p>
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+                <div>
+                    <div class="font-bold text-slate-800">Badan Pusat Statistik Kabupaten Kolaka Utara</div>
+                    <div class="text-[11px] text-slate-500">(BPS-Statistics of Kolaka Utara Regency)</div>
+                </div>
+                <div class="pt-1 border-t border-slate-200/80 space-y-1.5">
+                    <div class="flex justify-between gap-3"><span class="font-semibold text-slate-700 shrink-0">Alamat:</span><span class="text-right">Jalan Protokol Poros DPRD, Lasusua. Kode Pos: 93911</span></div>
+                    <div class="flex justify-between gap-3"><span class="font-semibold text-slate-700 shrink-0">Telp:</span><span class="text-right">(0405) 2330029</span></div>
+                    <div class="flex justify-between gap-3"><span class="font-semibold text-slate-700 shrink-0">Mailbox:</span><a href="mailto:bps7408@bps.go.id" class="text-right text-[#125488] font-semibold hover:underline">bps7408@bps.go.id</a></div>
+                    <div class="flex justify-between gap-3"><span class="font-semibold text-slate-700 shrink-0">Website:</span><a href="https://kolutkab.bps.go.id" target="_blank" rel="noopener noreferrer" class="text-right text-[#125488] font-semibold hover:underline">kolutkab.bps.go.id</a></div>
+                </div>
+            </div>
+            <div class="pt-2">
                 <button type="button" onclick="window.togglePusatBantuan()" class="w-full py-2.5 rounded-xl bg-[#125488] text-white font-bold text-xs hover:bg-[#1A75BB] transition-all cursor-pointer">Tutup</button>
             </div>
         </div>
     </div>
 
     <script>
-        window.togglePusatBantuan = function() {
-            const modal = document.getElementById('modalPusatBantuan');
-            if (modal) {
-                modal.classList.toggle('hidden');
-                modal.classList.toggle('flex');
+        (function () {
+            window.positionNaladaniPanel = function () {
+                const btn = document.getElementById('btnFloatingHelp');
+                const modal = document.getElementById('modalPusatBantuan');
+                if (!btn || !modal) return;
+
+                const rect = btn.getBoundingClientRect();
+                const vw = window.innerWidth;
+                const vh = window.innerHeight;
+                const isRightHalf = (rect.left + rect.width / 2) >= (vw / 2);
+                const spaceAbove = rect.top;
+                const spaceBelow = vh - rect.bottom;
+                const openAbove = spaceAbove >= 300 || spaceAbove >= spaceBelow;
+
+                if (isRightHalf) {
+                    modal.style.left = 'auto';
+                    modal.style.right = Math.max(12, Math.round(vw - rect.right)) + 'px';
+                } else {
+                    modal.style.right = 'auto';
+                    modal.style.left = Math.max(12, Math.round(rect.left)) + 'px';
+                }
+
+                if (openAbove) {
+                    modal.style.top = 'auto';
+                    modal.style.bottom = Math.max(12, Math.round(vh - rect.top + 12)) + 'px';
+                    modal.style.maxHeight = Math.max(240, Math.min(560, Math.round(spaceAbove - 24))) + 'px';
+                    modal.style.transformOrigin = isRightHalf ? 'calc(100% - 36px) calc(100% + 24px)' : '36px calc(100% + 24px)';
+                } else {
+                    modal.style.bottom = 'auto';
+                    modal.style.top = Math.max(12, Math.round(rect.bottom + 12)) + 'px';
+                    modal.style.maxHeight = Math.max(240, Math.min(560, Math.round(spaceBelow - 24))) + 'px';
+                    modal.style.transformOrigin = isRightHalf ? 'calc(100% - 36px) -24px' : '36px -24px';
+                }
+            };
+
+            window.togglePusatBantuan = function () {
+                const modal = document.getElementById('modalPusatBantuan');
+                if (!modal) return;
+                const isOpen = modal.getAttribute('data-open') === 'true';
+                if (!isOpen) {
+                    window.positionNaladaniPanel();
+                }
+                modal.setAttribute('data-open', isOpen ? 'false' : 'true');
+                if (!isOpen) {
+                    setTimeout(function () {
+                        const inp = document.getElementById('pusatBantuanAiInput');
+                        if (inp) inp.focus();
+                    }, 260);
+                }
+            };
+
+            window.switchPusatBantuanTab = function (tab) {
+                const aiBtn = document.getElementById('tabHelpAiBtn');
+                const guideBtn = document.getElementById('tabHelpGuideBtn');
+                const aiPane = document.getElementById('tabHelpAiPane');
+                const guidePane = document.getElementById('tabHelpGuidePane');
+                const activeCls = 'px-3.5 py-1.5 rounded-xl bg-[#125488] text-white text-xs font-bold transition cursor-pointer';
+                const idleCls = 'px-3.5 py-1.5 rounded-xl bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 text-xs font-bold transition cursor-pointer';
+                if (tab === 'guide') {
+                    if (aiPane) aiPane.classList.add('hidden');
+                    if (guidePane) guidePane.classList.remove('hidden');
+                    if (aiBtn) aiBtn.className = idleCls;
+                    if (guideBtn) guideBtn.className = activeCls;
+                } else {
+                    if (guidePane) guidePane.classList.add('hidden');
+                    if (aiPane) aiPane.classList.remove('hidden');
+                    if (aiBtn) aiBtn.className = activeCls;
+                    if (guideBtn) guideBtn.className = idleCls;
+                }
+            };
+
+            function escapeHelpHtml(str) {
+                return String(str ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+                    .replace(/\n/g, '<br>');
             }
-        };
+
+            function appendHelpMessage(role, text, metaLabel) {
+                const list = document.getElementById('pusatBantuanChatList');
+                if (!list) return null;
+                const row = document.createElement('div');
+                if (role === 'user') {
+                    row.className = 'flex justify-end';
+                    row.innerHTML = `<div class="bg-[#125488] text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 max-w-[85%] shadow-2xs leading-relaxed">${escapeHelpHtml(text)}</div>`;
+                } else {
+                    row.className = 'flex items-start gap-2.5';
+                    const badge = metaLabel ? `<div class="mt-2 pt-1.5 border-t border-slate-100 text-[10px] font-bold text-[#125488]">${escapeHelpHtml(metaLabel)}</div>` : '';
+                    row.innerHTML = `
+                        <img src="/images/ai_mascot_bps.png" alt="AI" class="w-8 h-8 object-contain shrink-0 mt-0.5">
+                        <div class="bg-white border border-slate-200/90 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-slate-700 shadow-2xs max-w-[88%] leading-relaxed">${escapeHelpHtml(text)}${badge}</div>
+                    `;
+                }
+                list.appendChild(row);
+                list.scrollTop = list.scrollHeight;
+                return row;
+            }
+
+            window.askPusatBantuanPreset = function (questionText) {
+                const input = document.getElementById('pusatBantuanAiInput');
+                if (input) input.value = questionText;
+                window.submitPusatBantuanAi();
+            };
+
+            window.submitPusatBantuanAi = async function (e) {
+                if (e) e.preventDefault();
+                const input = document.getElementById('pusatBantuanAiInput');
+                const sendBtn = document.getElementById('pusatBantuanAiSendBtn');
+                const list = document.getElementById('pusatBantuanChatList');
+                if (!input || !list) return;
+                const question = input.value.trim();
+                if (question.length < 2) return;
+
+                input.value = '';
+                appendHelpMessage('user', question);
+                if (sendBtn) sendBtn.disabled = true;
+
+                const loadingRow = appendHelpMessage('ai', 'Sedang menganalisis data...');
+                try {
+                    const res = await fetch('/api/pusat-bantuan/ask', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        },
+                        body: JSON.stringify({ question })
+                    });
+                    const data = await res.json();
+                    if (loadingRow) loadingRow.remove();
+                    if (res.ok && data.success) {
+                        appendHelpMessage('ai', data.answer, data.provider || 'Local Data Engine (Live)');
+                    } else {
+                        appendHelpMessage('ai', data.message || 'Maaf, terjadi kendala saat memproses pertanyaan.');
+                    }
+                } catch (_) {
+                    if (loadingRow) loadingRow.remove();
+                    appendHelpMessage('ai', 'Maaf, koneksi terputus. Silakan coba kembali.');
+                } finally {
+                    if (sendBtn) sendBtn.disabled = false;
+                    input.focus();
+                }
+            };
+
+            // Draggable AssistiveTouch button
+            const btn = document.getElementById('btnFloatingHelp');
+            if (btn) {
+                const STORAGE_KEY = 'naladani_assistive_pos_v1';
+                const EDGE_PAD = 16;
+
+                function applyButtonPos(side, topPx, animate) {
+                    const vw = window.innerWidth;
+                    const vh = window.innerHeight;
+                    const bw = btn.offsetWidth || 150;
+                    const bh = btn.offsetHeight || 42;
+                    const clampedTop = Math.max(12, Math.min(vh - bh - 12, topPx));
+                    const targetLeft = side === 'left' ? EDGE_PAD : Math.max(EDGE_PAD, vw - bw - EDGE_PAD);
+
+                    btn.style.right = 'auto';
+                    btn.style.bottom = 'auto';
+                    btn.style.transition = animate
+                        ? 'left 320ms cubic-bezier(0.22, 1, 0.36, 1), top 320ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms ease'
+                        : 'none';
+                    btn.style.left = Math.round(targetLeft) + 'px';
+                    btn.style.top = Math.round(clampedTop) + 'px';
+                }
+
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const saved = JSON.parse(raw);
+                        if (saved && (saved.side === 'left' || saved.side === 'right') && typeof saved.top === 'number') {
+                            applyButtonPos(saved.side, saved.top, false);
+                        }
+                    }
+                } catch (e) {}
+
+                let dragging = false;
+                let hasDragged = false;
+                let startX = 0;
+                let startY = 0;
+                let originLeft = 0;
+                let originTop = 0;
+                let activePointerId = null;
+
+                btn.addEventListener('pointerdown', function (e) {
+                    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+                    const rect = btn.getBoundingClientRect();
+                    dragging = true;
+                    hasDragged = false;
+                    activePointerId = e.pointerId;
+                    startX = e.clientX;
+                    startY = e.clientY;
+                    originLeft = rect.left;
+                    originTop = rect.top;
+
+                    btn.style.right = 'auto';
+                    btn.style.bottom = 'auto';
+                    btn.style.left = Math.round(originLeft) + 'px';
+                    btn.style.top = Math.round(originTop) + 'px';
+                    btn.style.transition = 'none';
+
+                    if (btn.setPointerCapture) {
+                        try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+                    }
+                });
+
+                btn.addEventListener('pointermove', function (e) {
+                    if (!dragging || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+                    const dx = e.clientX - startX;
+                    const dy = e.clientY - startY;
+                    if (!hasDragged && Math.hypot(dx, dy) > 6) {
+                        hasDragged = true;
+                    }
+                    if (!hasDragged) return;
+
+                    const vw = window.innerWidth;
+                    const vh = window.innerHeight;
+                    const bw = btn.offsetWidth || 150;
+                    const bh = btn.offsetHeight || 42;
+                    btn.style.left = Math.round(Math.max(8, Math.min(vw - bw - 8, originLeft + dx))) + 'px';
+                    btn.style.top = Math.round(Math.max(8, Math.min(vh - bh - 8, originTop + dy))) + 'px';
+
+                    const modal = document.getElementById('modalPusatBantuan');
+                    if (modal && modal.getAttribute('data-open') === 'true') {
+                        window.positionNaladaniPanel();
+                    }
+                });
+
+                function endDrag(e) {
+                    if (!dragging || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+                    dragging = false;
+                    activePointerId = null;
+
+                    if (!hasDragged) {
+                        window.togglePusatBantuan();
+                        return;
+                    }
+
+                    const rect = btn.getBoundingClientRect();
+                    const side = (rect.left + rect.width / 2) < (window.innerWidth / 2) ? 'left' : 'right';
+                    applyButtonPos(side, rect.top, true);
+
+                    try {
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify({ side: side, top: Math.round(rect.top) }));
+                    } catch (err) {}
+
+                    setTimeout(function () {
+                        const modal = document.getElementById('modalPusatBantuan');
+                        if (modal && modal.getAttribute('data-open') === 'true') {
+                            window.positionNaladaniPanel();
+                        }
+                    }, 330);
+                }
+
+                btn.addEventListener('pointerup', endDrag);
+                btn.addEventListener('pointercancel', endDrag);
+
+                window.addEventListener('resize', function () {
+                    if (btn.style.left && btn.style.left !== 'auto') {
+                        const rect = btn.getBoundingClientRect();
+                        const side = (rect.left + rect.width / 2) < (window.innerWidth / 2) ? 'left' : 'right';
+                        applyButtonPos(side, rect.top, false);
+                    }
+                    const modal = document.getElementById('modalPusatBantuan');
+                    if (modal && modal.getAttribute('data-open') === 'true') {
+                        window.positionNaladaniPanel();
+                    }
+                });
+            }
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    const modal = document.getElementById('modalPusatBantuan');
+                    if (modal && modal.getAttribute('data-open') === 'true') {
+                        modal.setAttribute('data-open', 'false');
+                    }
+                }
+            });
+        })();
     </script>
 
 </body>

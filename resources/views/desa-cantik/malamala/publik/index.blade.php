@@ -1,4 +1,4 @@
-@php
+﻿@php
     $initialDesaSlug = $initialDesaSlug ?? 'malamala';
     $initialDesaTitle = $initialDesaTitle ?? 'KELURAHAN MALA-MALA';
     $initialDesaKecamatan = $initialDesaKecamatan ?? 'Kodeoha';
@@ -7490,8 +7490,8 @@ function triggerPubDownload() {
             document.querySelectorAll('.header-menu-pill').forEach(btn => {
                 const isActive = activeHeaderKey !== '' && btn.dataset.headerMenu === activeHeaderKey;
                 btn.className = isActive
-                    ? 'header-menu-pill px-3 sm:px-4 py-1.5 rounded-full bg-white/15 border border-white/25 text-amber-300 shadow-2xs transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5'
-                    : 'header-menu-pill px-3 sm:px-4 py-1.5 rounded-full text-white/90 hover:text-amber-300 hover:bg-white/10 transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5';
+                    ? 'header-menu-pill px-3 sm:px-3.5 py-1.5 text-amber-300 border-b-2 border-amber-300 transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5'
+                    : 'header-menu-pill px-3 sm:px-3.5 py-1.5 text-white/85 hover:text-amber-300 border-b-2 border-transparent transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5';
             });
 
             // Update active state on Sidebar drawer links

@@ -7490,8 +7490,8 @@ function triggerPubDownload() {
             document.querySelectorAll('.header-menu-pill').forEach(btn => {
                 const isActive = activeHeaderKey !== '' && btn.dataset.headerMenu === activeHeaderKey;
                 btn.className = isActive
-                    ? 'header-menu-pill px-3 sm:px-4 py-1.5 rounded-full bg-white/15 border border-white/25 text-amber-300 shadow-2xs transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5'
-                    : 'header-menu-pill px-3 sm:px-4 py-1.5 rounded-full text-white/90 hover:text-amber-300 hover:bg-white/10 transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5';
+                    ? 'header-menu-pill px-3 sm:px-3.5 py-1.5 text-amber-300 border-b-2 border-amber-300 transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5'
+                    : 'header-menu-pill px-3 sm:px-3.5 py-1.5 text-white/85 hover:text-amber-300 border-b-2 border-transparent transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5';
             });
 
             // Update active state on Sidebar drawer links
@@ -14149,6 +14149,50 @@ Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara - Satu Data Indonesia
                     infoGrid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 border border-slate-200/90 text-center text-sm text-slate-500">Belum ada infografis yang dipublikasikan untuk desa ini.</div>`;
                 }
             }
+
+            if (typeof renderProfilProdukSpotlight === 'function') {
+                renderProfilProdukSpotlight(allPubItems, window._publicDusunTablesCache || [], allInfoItems);
+            }
+        }
+
+        function renderProfilProdukSpotlight(pubItems, dusunTables, infoItems) {
+            const setSlot = (id, text) => {
+                const el = document.getElementById(id);
+                if (el && text !== undefined && text !== null) el.textContent = text;
+            };
+
+            const pubs = Array.isArray(pubItems) ? pubItems : [];
+            setSlot('profilSpotPublikasiCount', pubs.length > 0 ? `${pubs.length} Publikasi` : 'Publikasi');
+            if (pubs.length > 0) {
+                const latestPub = pubs[0];
+                setSlot('profilSpotPublikasiTitle', latestPub.title || 'Monografi & Publikasi Statistik');
+                setSlot('profilSpotPublikasiDesc', latestPub.summary || 'Dokumen profil statistik, monografi desa, dan ringkasan data sektoral resmi desa.');
+            } else {
+                setSlot('profilSpotPublikasiTitle', 'Monografi & Publikasi Statistik');
+                setSlot('profilSpotPublikasiDesc', 'Dokumen profil statistik, monografi desa, dan ringkasan data sektoral resmi desa.');
+            }
+
+            const tables = Array.isArray(dusunTables) ? dusunTables : [];
+            setSlot('profilSpotTabelCount', tables.length > 0 ? `${tables.length} Tabel` : 'Tabel Data');
+            if (tables.length > 0) {
+                const firstTbl = tables[0];
+                setSlot('profilSpotTabelTitle', firstTbl.short_title || firstTbl.title || 'Tabulasi Data Wilayah & Penduduk');
+                setSlot('profilSpotTabelDesc', firstTbl.title || 'Rincian data terstandar tingkat dusun yang terintegrasi untuk kebutuhan perencanaan desa.');
+            } else {
+                setSlot('profilSpotTabelTitle', 'Tabulasi Data Wilayah & Penduduk');
+                setSlot('profilSpotTabelDesc', 'Rincian data terstandar tingkat dusun yang terintegrasi untuk kebutuhan perencanaan desa.');
+            }
+
+            const infos = Array.isArray(infoItems) ? infoItems : [];
+            setSlot('profilSpotInfografisCount', infos.length > 0 ? `${infos.length} Infografis` : 'Infografis');
+            if (infos.length > 0) {
+                const latestInfo = infos[0];
+                setSlot('profilSpotInfografisTitle', latestInfo.title || 'Visualisasi Data & Potensi');
+                setSlot('profilSpotInfografisDesc', latestInfo.summary || 'Sajian visual ringkas mengenai kependudukan, potensi unggulan, dan capaian pembangunan desa.');
+            } else {
+                setSlot('profilSpotInfografisTitle', 'Visualisasi Data & Potensi');
+                setSlot('profilSpotInfografisDesc', 'Sajian visual ringkas mengenai kependudukan, potensi unggulan, dan capaian pembangunan desa.');
+            }
         }
         function applyAdminPublicContentOverrides(villageKey, contentPayload) {
             if (!contentPayload) return;
@@ -14264,6 +14308,7 @@ Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara - Satu Data Indonesia
             return null;
         }
     </script>
+    <script src="/js/portal-i18n.js?v={{ filemtime(public_path('js/portal-i18n.js')) }}"></script>
 
 </body>
 </html>

@@ -832,32 +832,35 @@
     <!-- SINGLE UNIFIED HEADER PROFILE DESA (BERLAKU DI SEMUA HALAMAN)  -->
     <!-- ============================================================== -->
     <div id="desaTopHeaderWrapper" class="w-full text-white transition-all duration-300 px-3 sm:px-6 pt-3">
-        <header id="unifiedDescanHeader" class="max-w-7xl mx-auto rounded-2xl bg-[#132a1e]/95 backdrop-blur-md border border-emerald-900/50 shadow-lg">
+        <header id="unifiedDescanHeader" class="max-w-7xl mx-auto rounded-2xl bg-[#132a1e] border border-emerald-900/60 shadow-md">
             <div class="px-4 sm:px-6 h-16 sm:h-[70px] flex items-center justify-between gap-3">
 
                 <!-- Logo Daerah, Descan & BPS -->
                 <a href="/descan" onclick="exitToDescanDashboard(event)" class="flex items-center gap-3 group shrink-0">
-                    <div class="h-10 px-2.5 rounded-xl bg-white/95 border border-white/80 flex items-center justify-center gap-2 shadow-xs">
+                    <div class="h-10 flex items-center justify-center gap-2.5">
                         <img src="/images/logo_kolaka_utara.png" alt="Logo Kolaka Utara" class="h-7 w-auto object-contain">
                         <img src="/images/logo-descan.png" alt="Logo Descan" class="h-7 w-auto object-contain">
                         <img src="/images/logo_bps.png" alt="Logo BPS" class="h-7 w-auto object-contain">
                     </div>
                     <div class="leading-tight hidden sm:block">
                         <span class="block font-sans text-sm sm:text-base font-extrabold tracking-tight text-white group-hover:text-amber-300 transition" id="profilNavDesaBrand">DESA KAMISI</span>
-                        <span class="block text-[10px] font-medium text-emerald-200/90 tracking-wider uppercase">Desa Cantik • Kolaka Utara</span>
+                        <span class="block text-[10px] font-medium text-emerald-200/90 tracking-wider uppercase">Desa Cantik Kolaka Utara</span>
                     </div>
                 </a>
 
-                <!-- Center 3 Main Nav Menus: Profile Desa, Berita & Produk (Hover Dropdown: Publikasi, Tabel, Infografis) -->
-                <nav class="flex items-center gap-1.5 sm:gap-2.5 text-xs sm:text-sm font-bold text-white">
-                    <button type="button" onclick="switchNavMenu('dashboard')" data-header-menu="dashboard" class="header-menu-pill px-3 sm:px-4 py-1.5 rounded-full bg-white/15 border border-white/25 text-amber-300 shadow-2xs transition cursor-pointer whitespace-nowrap">
+                <!-- Center Main Nav Menus -->
+                <nav class="flex items-center gap-1.5 sm:gap-3 text-xs sm:text-sm font-bold text-white">
+                    <a href="/descan" onclick="exitToDescanDashboard(event)" class="px-3 sm:px-3.5 py-1.5 text-white/85 hover:text-amber-300 border-b-2 border-transparent transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5">
+                        Beranda DESCAN
+                    </a>
+                    <button type="button" onclick="switchNavMenu('dashboard')" data-header-menu="dashboard" class="header-menu-pill px-3 sm:px-3.5 py-1.5 text-amber-300 border-b-2 border-amber-300 transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5">
                         Profile Desa
                     </button>
-                    <button type="button" onclick="switchNavMenu('berita')" data-header-menu="galeri" class="header-menu-pill px-3 sm:px-4 py-1.5 rounded-full text-white/90 hover:text-amber-300 hover:bg-white/10 transition cursor-pointer whitespace-nowrap">
+                    <button type="button" onclick="switchNavMenu('berita')" data-header-menu="galeri" class="header-menu-pill px-3 sm:px-3.5 py-1.5 text-white/85 hover:text-amber-300 border-b-2 border-transparent transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5">
                         Berita
                     </button>
                     <div class="relative group" onmouseenter="openProdukHeaderDropdown(true)" onmouseleave="openProdukHeaderDropdown(false)">
-                        <button type="button" onclick="toggleProdukHeaderDropdown(event)" data-header-menu="output" class="header-menu-pill px-3 sm:px-4 py-1.5 rounded-full text-white/90 hover:text-amber-300 hover:bg-white/10 transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5">
+                        <button type="button" onclick="toggleProdukHeaderDropdown(event)" data-header-menu="output" class="header-menu-pill px-3 sm:px-3.5 py-1.5 text-white/85 hover:text-amber-300 border-b-2 border-transparent transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5">
                             <span>Produk</span>
                             <i class="bi bi-chevron-down text-[10px] opacity-80"></i>
                         </button>
@@ -1146,7 +1149,7 @@
                             <!-- Office Info -->
                             <div class="space-y-3 max-w-2xl">
                                 <div class="flex flex-wrap items-center gap-3">
-                                    <div class="px-2.5 py-1.5 rounded-xl bg-white/95 border border-white/80 flex items-center gap-2 shrink-0 shadow-xs">
+                                    <div class="flex items-center gap-2.5 shrink-0">
                                         <img src="/images/logo_kolaka_utara.png" alt="Logo Kolaka Utara" class="h-8 w-auto object-contain">
                                         <img src="/images/logo-descan.png" alt="Logo Descan" class="h-8 w-auto object-contain">
                                         <img src="/images/logo_bps.png" alt="Logo BPS" class="h-8 w-auto object-contain">
@@ -1163,7 +1166,7 @@
                         </div>
 
                         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-emerald-200/70">
-                            <span id="profilFooterCopyright">&copy; 2026 Kelurahan Mala-Mala • Program Desa Cinta Statistik</span>
+                            <span id="profilFooterCopyright">&copy; 2026 Kelurahan Mala-Mala — Program Desa Cinta Statistik</span>
                             <span>BPS Kabupaten Kolaka Utara</span>
                         </div>
                     </footer>
@@ -7936,8 +7939,8 @@ function triggerPubDownload() {
             document.querySelectorAll('.header-menu-pill').forEach(btn => {
                 const isActive = activeHeaderKey !== '' && btn.dataset.headerMenu === activeHeaderKey;
                 btn.className = isActive
-                    ? 'header-menu-pill px-3 sm:px-4 py-1.5 rounded-full bg-white/15 border border-white/25 text-amber-300 shadow-2xs transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5'
-                    : 'header-menu-pill px-3 sm:px-4 py-1.5 rounded-full text-white/90 hover:text-amber-300 hover:bg-white/10 transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5';
+                    ? 'header-menu-pill px-3 sm:px-3.5 py-1.5 text-amber-300 border-b-2 border-amber-300 transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5'
+                    : 'header-menu-pill px-3 sm:px-3.5 py-1.5 text-white/85 hover:text-amber-300 border-b-2 border-transparent transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5';
             });
 
             // Update active state on Sidebar drawer links
@@ -12683,20 +12686,8 @@ Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara - Satu Data Indonesia
     </div>
 
     <!-- BILINGUAL TRANSLATION ENGINE (ID / EN) -->
+    <script src="/js/portal-i18n.js?v={{ filemtime(public_path('js/portal-i18n.js')) }}"></script>
     <script>
-                // Language Switcher ID/EN (Visual only - English disabled as requested)
-        window.setPortalLanguage = function(lang) {
-            try { localStorage.removeItem('portal_lang'); } catch(e) {}
-            const btnID = document.getElementById('btnLangID');
-            const btnEN = document.getElementById('btnLangEN');
-            if (lang === 'en') {
-                if (btnEN) btnEN.className = 'px-2 py-0.5 rounded-full bg-[#3B4D3B] text-white shadow-2xs font-bold text-[11px]';
-                if (btnID) btnID.className = 'px-2 py-0.5 rounded-full text-slate-600 hover:text-[#0b2545] font-bold text-[11px]';
-            } else {
-                if (btnID) btnID.className = 'px-2 py-0.5 rounded-full bg-[#3B4D3B] text-white shadow-2xs font-bold text-[11px]';
-                if (btnEN) btnEN.className = 'px-2 py-0.5 rounded-full text-slate-600 hover:text-[#0b2545] font-bold text-[11px]';
-            }
-        };
 
         // ==============================================================
         // MASTER STATE & DATA LOGIC: SRS DESCAN & MENTOR ASSIGNMENTS

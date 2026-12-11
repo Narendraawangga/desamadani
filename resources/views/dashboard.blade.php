@@ -1222,8 +1222,7 @@
                     <div class="pilar-card-col h-full flex flex-col">
                         <a href="/portal/peta" onclick="window.onNavClick(event, 3, '/portal/peta')" data-parallax-speed="-0.03" class="parallax-float pilar-card-inner bg-[#FDFDFB] hover:bg-white rounded-3xl p-6 border border-[#5A6B65]/20 hover:border-[#0D6E5B] shadow-[0_4px_20px_rgba(13,110,91,0.04)] hover:shadow-[0_12px_30px_rgba(13,110,91,0.1)] transition-all duration-300 group h-full flex flex-col justify-between relative overflow-hidden cursor-pointer">
                             <div class="space-y-4">
-                                <div class="flex items-center justify-between">
-                                    <span class="font-mono text-2xl font-black text-[#0D6E5B]/40 group-hover:text-[#0D6E5B] transition-colors">01</span>
+                                <div class="flex items-center justify-start">
                                     <div class="w-11 h-11 rounded-full bg-[#0D6E5B]/10 text-[#0D6E5B] flex items-center justify-center group-hover:bg-[#0D6E5B] group-hover:text-white transition-all duration-300 shadow-2xs">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/><circle cx="12" cy="10" r="2" fill="currentColor"/></svg>
                                     </div>
@@ -1248,8 +1247,7 @@
                     <div class="pilar-card-col h-full flex flex-col">
                         <a href="/portal/peta" onclick="window.onNavClick(event, 3, '/portal/peta')" data-parallax-speed="0.03" class="parallax-float pilar-card-inner bg-[#FDFDFB] hover:bg-white rounded-3xl p-6 border border-[#5A6B65]/20 hover:border-[#0D6E5B] shadow-[0_4px_20px_rgba(13,110,91,0.04)] hover:shadow-[0_12px_30px_rgba(13,110,91,0.1)] transition-all duration-300 group h-full flex flex-col justify-between relative overflow-hidden cursor-pointer">
                             <div class="space-y-4">
-                                <div class="flex items-center justify-between">
-                                    <span class="font-mono text-2xl font-black text-[#0D6E5B]/40 group-hover:text-[#0D6E5B] transition-colors">02</span>
+                                <div class="flex items-center justify-start">
                                     <div class="w-11 h-11 rounded-full bg-[#0D6E5B]/10 text-[#0D6E5B] flex items-center justify-center group-hover:bg-[#0D6E5B] group-hover:text-white transition-all duration-300 shadow-2xs">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                                     </div>
@@ -1274,8 +1272,7 @@
                     <div class="pilar-card-col h-full flex flex-col">
                         <a href="/portal/peta" onclick="window.onNavClick(event, 3, '/portal/peta')" data-parallax-speed="-0.04" class="parallax-float pilar-card-inner bg-[#FDFDFB] hover:bg-white rounded-3xl p-6 border border-[#5A6B65]/20 hover:border-[#0D6E5B] shadow-[0_4px_20px_rgba(13,110,91,0.04)] hover:shadow-[0_12px_30px_rgba(13,110,91,0.1)] transition-all duration-300 group h-full flex flex-col justify-between relative overflow-hidden cursor-pointer">
                             <div class="space-y-4">
-                                <div class="flex items-center justify-between">
-                                    <span class="font-mono text-2xl font-black text-[#0D6E5B]/40 group-hover:text-[#0D6E5B] transition-colors">03</span>
+                                <div class="flex items-center justify-start">
                                     <div class="w-11 h-11 rounded-full bg-[#0D6E5B]/10 text-[#0D6E5B] flex items-center justify-center group-hover:bg-[#0D6E5B] group-hover:text-white transition-all duration-300 shadow-2xs">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                     </div>
@@ -1300,8 +1297,7 @@
                     <div class="pilar-card-col h-full flex flex-col">
                         <a href="/portal/peta" onclick="window.onNavClick(event, 3, '/portal/peta')" data-parallax-speed="0.02" class="parallax-float pilar-card-inner bg-[#FDFDFB] hover:bg-white rounded-3xl p-6 border border-[#5A6B65]/20 hover:border-[#0D6E5B] shadow-[0_4px_20px_rgba(13,110,91,0.04)] hover:shadow-[0_12px_30px_rgba(13,110,91,0.1)] transition-all duration-300 group h-full flex flex-col justify-between relative overflow-hidden cursor-pointer">
                             <div class="space-y-4">
-                                <div class="flex items-center justify-between">
-                                    <span class="font-mono text-2xl font-black text-[#0D6E5B]/40 group-hover:text-[#0D6E5B] transition-colors">04</span>
+                                <div class="flex items-center justify-start">
                                     <div class="w-11 h-11 rounded-full bg-[#0D6E5B]/10 text-[#0D6E5B] flex items-center justify-center group-hover:bg-[#0D6E5B] group-hover:text-white transition-all duration-300 shadow-2xs">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
                                     </div>
@@ -1326,8 +1322,7 @@
                     <div class="pilar-card-col h-full flex flex-col">
                         <a href="/portal/peta" onclick="window.onNavClick(event, 3, '/portal/peta')" data-parallax-speed="-0.03" class="parallax-float pilar-card-inner bg-[#FDFDFB] hover:bg-white rounded-3xl p-6 border border-[#5A6B65]/20 hover:border-[#0D6E5B] shadow-[0_4px_20px_rgba(13,110,91,0.04)] hover:shadow-[0_12px_30px_rgba(13,110,91,0.1)] transition-all duration-300 group h-full flex flex-col justify-between relative overflow-hidden cursor-pointer">
                             <div class="space-y-4">
-                                <div class="flex items-center justify-between">
-                                    <span class="font-mono text-2xl font-black text-[#0D6E5B]/40 group-hover:text-[#0D6E5B] transition-colors">05</span>
+                                <div class="flex items-center justify-start">
                                     <div class="w-11 h-11 rounded-full bg-[#0D6E5B]/10 text-[#0D6E5B] flex items-center justify-center group-hover:bg-[#0D6E5B] group-hover:text-white transition-all duration-300 shadow-2xs">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                                     </div>
@@ -1399,28 +1394,56 @@
                 }
             @endphp
 
-            <!-- Vertical Storytelling with Organic Zig-Zag Flow & Route Trail -->
-            <div class="relative">
+            <!-- Vertical Storytelling with Organic Zig-Zag Flow & Scroll-Driven Route Trail -->
+            <div class="relative" id="showcaseRouteWrapper">
                 @if($showcaseCount >= 2)
                 <!-- Garis Jalur Rute (Curved SVG Line) Berkelanjutan di Desktop -->
-                <svg class="hidden lg:block absolute inset-0 w-full h-full pointer-events-none z-0"
+                <svg id="showcaseRouteSvg"
+                     class="hidden lg:block absolute inset-0 w-full h-full pointer-events-none z-0"
                      viewBox="0 0 1000 1000"
                      preserveAspectRatio="none"
                      fill="none">
-                    <path d="{{ $svgPathD }}"
-                          stroke="#475569"
-                          stroke-width="1.75"
-                          stroke-dasharray="5 5"
+                    <!-- Jalur Dasar Putus-Putus -->
+                    <path id="showcaseRouteBasePath"
+                          d="{{ $svgPathD }}"
+                          stroke="#94a3b8"
+                          stroke-width="2"
+                          stroke-dasharray="6 6"
                           stroke-linecap="round"
-                          opacity="0.65" />
-                    @foreach($svgPoints as $pt)
-                        <circle cx="{{ $pt['x'] }}" cy="{{ $pt['y'] }}" r="4.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
-                    @endforeach
+                          vector-effect="non-scaling-stroke"
+                          opacity="0.55" />
+                    <!-- Jalur Aktif yang Terlukis Mengikuti Scroll (tanpa non-scaling-stroke agar dashoffset presisi dengan titik kurva) -->
+                    <path id="showcaseRouteActivePath"
+                          d="{{ $svgPathD }}"
+                          stroke="#0D6E5B"
+                          stroke-width="2.5"
+                          stroke-linecap="round"
+                          opacity="0.9" />
                 </svg>
+
+                <!-- Titik Waypoint Bundar Sempurna & Penjelajah Jalur (Scroll-Driven Traveler) -->
+                <div class="hidden lg:block absolute inset-0 pointer-events-none z-0">
+                    @foreach($svgPoints as $wIdx => $pt)
+                        <span class="showcase-waypoint-dot absolute w-3.5 h-3.5 rounded-full bg-rose-600 border-2 border-white shadow-sm -translate-x-1/2 -translate-y-1/2 transition-transform duration-300"
+                              data-waypoint-progress="{{ $showcaseCount > 1 ? round($wIdx / ($showcaseCount - 1), 4) : 0 }}"
+                              style="left: {{ $pt['x'] / 10 }}%; top: {{ $pt['y'] / 10 }}%;"></span>
+                    @endforeach
+
+                    <!-- Penjelajah Berjalan Mengikuti Kurva Saat Scroll -->
+                    <div id="showcaseRouteTraveler"
+                         class="absolute w-8 h-8 rounded-full bg-[#0D6E5B] text-white border-2 border-white shadow-lg flex items-center justify-center -translate-x-1/2 -translate-y-1/2 transition-shadow"
+                         style="left: {{ $svgPoints[0]['x'] / 10 }}%; top: {{ $svgPoints[0]['y'] / 10 }}%;">
+                        <svg id="showcaseTravelerArrow" class="w-4 h-4 transition-transform duration-150" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/>
+                        </svg>
+                    </div>
+                </div>
                 @endif
 
-                <!-- Mobile Vertical Route Line -->
-                <div class="lg:hidden absolute left-4 sm:left-6 top-8 bottom-8 w-0.5 border-l-2 border-dashed border-slate-300 pointer-events-none z-0"></div>
+                <!-- Mobile Vertical Route Line + Progress -->
+                <div class="lg:hidden absolute left-4 sm:left-6 top-8 bottom-8 w-0.5 border-l-2 border-dashed border-slate-300 pointer-events-none z-0">
+                    <div id="showcaseMobileProgressLine" class="w-0.5 -ml-[2px] bg-[#0D6E5B] transition-none" style="height: 0%;"></div>
+                </div>
 
                 <!-- Baris Storytelling Vertikal (Selang-Seling Zig-Zag Dinamis) -->
                 <div class="relative z-10 space-y-24 sm:space-y-32 lg:space-y-36">
@@ -4436,19 +4459,10 @@
         }, 200);
     };
 
-        // 8. Language Switcher ID/EN
-    window.setPortalLanguage = function(lang) {
-        try { localStorage.removeItem('portal_lang'); } catch(e) {}
-        const btnID = document.getElementById('btnLangID');
-        const btnEN = document.getElementById('btnLangEN');
-        if (lang === 'en') {
-            if (btnEN) btnEN.className = 'px-2 py-0.5 rounded-full bg-[#3B4D3B] text-white shadow-2xs font-bold text-[11px]';
-            if (btnID) btnID.className = 'px-2 py-0.5 rounded-full text-slate-600 hover:text-[#0b2545] font-bold text-[11px]';
-        } else {
-            if (btnID) btnID.className = 'px-2 py-0.5 rounded-full bg-[#3B4D3B] text-white shadow-2xs font-bold text-[11px]';
-            if (btnEN) btnEN.className = 'px-2 py-0.5 rounded-full text-slate-600 hover:text-[#0b2545] font-bold text-[11px]';
-        }
-    };
+        // 8. Language Switcher ID/EN (handled by /js/portal-i18n.js)
+    </script>
+    <script src="/js/portal-i18n.js?v={{ filemtime(public_path('js/portal-i18n.js')) }}"></script>
+    <script>
 
     // 9. Sticky Header Smooth Scroll Transition (Transparent at Top, Solid White when Scrolled)
     window.handlePortalHeaderScroll = function() {
@@ -4599,6 +4613,108 @@
             });
 
             els.forEach(el => observer.observe(el));
+        })();
+
+        // Scroll-Driven Route Traveler (Berjalan saat scroll turun/naik & berhenti saat scroll berhenti)
+        (function initShowcaseRouteTraveler() {
+            const wrapper = document.getElementById('showcaseRouteWrapper');
+            const activePath = document.getElementById('showcaseRouteActivePath');
+            const traveler = document.getElementById('showcaseRouteTraveler');
+            const arrow = document.getElementById('showcaseTravelerArrow');
+            const mobileLine = document.getElementById('showcaseMobileProgressLine');
+            const waypoints = document.querySelectorAll('.showcase-waypoint-dot');
+            if (!wrapper || !activePath || !traveler) return;
+
+            let totalLen = 0;
+            try { totalLen = activePath.getTotalLength(); } catch (e) {}
+            if (totalLen > 0) {
+                activePath.style.strokeDasharray = `${totalLen}`;
+                activePath.style.strokeDashoffset = `${totalLen}`;
+            }
+
+            let targetProgress = 0;
+            let currentProgress = 0;
+            let scrollDirection = 1; // 1 = turun, -1 = naik
+            let lastScrollY = window.scrollY || 0;
+            let rafId = null;
+
+            function computeTargetProgress() {
+                const rect = wrapper.getBoundingClientRect();
+                const vh = window.innerHeight || 800;
+                const focusY = vh * 0.52;
+                const startOffset = rect.height * 0.05;
+                const travelSpan = Math.max(1, rect.height * 0.88);
+                const passed = (focusY - rect.top) - startOffset;
+                return Math.max(0, Math.min(1, passed / travelSpan));
+            }
+
+            function renderFrame() {
+                const diff = targetProgress - currentProgress;
+                if (Math.abs(diff) < 0.001) {
+                    currentProgress = targetProgress;
+                    rafId = null;
+                } else {
+                    currentProgress += diff * 0.45;
+                    rafId = requestAnimationFrame(renderFrame);
+                }
+
+                if (totalLen > 0) {
+                    const drawLen = currentProgress * totalLen;
+                    activePath.style.strokeDashoffset = `${Math.max(0, totalLen - drawLen)}`;
+
+                    const pt = activePath.getPointAtLength(drawLen);
+                    traveler.style.left = (pt.x / 10) + '%';
+                    traveler.style.top = (pt.y / 10) + '%';
+
+                    if (arrow) {
+                        const lookAhead = activePath.getPointAtLength(Math.min(totalLen, drawLen + 6));
+                        const lookBehind = activePath.getPointAtLength(Math.max(0, drawLen - 6));
+                        const rect = wrapper.getBoundingClientRect();
+                        const scaleX = (rect.width || 1000) / 1000;
+                        const scaleY = (rect.height || 1000) / 1000;
+                        const dx = (lookAhead.x - lookBehind.x) * scaleX;
+                        const dy = (lookAhead.y - lookBehind.y) * scaleY;
+                        let angleDeg = (Math.atan2(dy, dx) * 180 / Math.PI) + 90;
+                        if (scrollDirection < 0) {
+                            angleDeg += 180;
+                        }
+                        arrow.style.transform = `rotate(${angleDeg.toFixed(1)}deg)`;
+                    }
+                }
+
+                if (mobileLine) {
+                    mobileLine.style.height = (currentProgress * 100).toFixed(1) + '%';
+                }
+
+                waypoints.forEach(wp => {
+                    const wpProg = parseFloat(wp.getAttribute('data-waypoint-progress') || '0');
+                    if (currentProgress >= wpProg - 0.02) {
+                        wp.classList.add('scale-125', 'bg-emerald-600');
+                        wp.classList.remove('bg-rose-600');
+                    } else {
+                        wp.classList.remove('scale-125', 'bg-emerald-600');
+                        wp.classList.add('bg-rose-600');
+                    }
+                });
+            }
+
+            function onScrollOrResize() {
+                const curY = window.scrollY || 0;
+                if (curY > lastScrollY + 1) {
+                    scrollDirection = 1;
+                } else if (curY < lastScrollY - 1) {
+                    scrollDirection = -1;
+                }
+                lastScrollY = curY;
+                targetProgress = computeTargetProgress();
+                if (!rafId) {
+                    rafId = requestAnimationFrame(renderFrame);
+                }
+            }
+
+            window.addEventListener('scroll', onScrollOrResize, { passive: true });
+            window.addEventListener('resize', onScrollOrResize, { passive: true });
+            onScrollOrResize();
         })();
     </script>
     @include('partials.descan_brush_transition')

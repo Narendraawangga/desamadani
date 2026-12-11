@@ -1,4 +1,4 @@
-﻿    <!-- FLOATING NALADANI AI BUTTON (DRAGGABLE ASSISTIVE-TOUCH STYLE) -->
+    <!-- FLOATING NALADANI AI BUTTON (DRAGGABLE ASSISTIVE-TOUCH STYLE) -->
     <button type="button" id="btnFloatingHelp" title="Naladani — Geser untuk memindahkan, klik untuk membuka" class="fixed bottom-20 right-6 z-[9990] bg-[#3B4D3B] hover:bg-[#566B53] text-white pl-3 pr-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 font-bold text-xs transition-transform hover:scale-105 cursor-grab active:cursor-grabbing select-none" style="touch-action: none;">
         <img src="/images/ai_mascot_bps.png" alt="Naladani" class="w-6 h-6 object-contain pointer-events-none">
         <span class="pointer-events-none">Tanya Naladani</span>
@@ -81,10 +81,17 @@
             <!-- Tab 2: Kontak & Panduan -->
             <div id="tabHelpGuidePane" class="hidden p-5 sm:p-6 space-y-3 text-xs text-slate-600 overflow-y-auto">
                 <p>Silakan hubungi tim sekretariat Satu Data BPS Kolaka Utara jika Anda membutuhkan asistensi pengisian kuesioner atau integrasi dataset desa:</p>
-                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1.5">
-                    <div class="flex justify-between"><span class="font-semibold text-slate-700">Email:</span><span>bps7408@bps.go.id</span></div>
-                    <div class="flex justify-between"><span class="font-semibold text-slate-700">Alamat:</span><span>Lasusua, Kab. Kolaka Utara</span></div>
-                    <div class="flex justify-between"><span class="font-semibold text-slate-700">Layanan:</span><span>Senin - Jumat (08.00 - 16.00 WITA)</span></div>
+                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+                    <div>
+                        <div class="font-bold text-slate-800">Badan Pusat Statistik Kabupaten Kolaka Utara</div>
+                        <div class="text-[11px] text-slate-500">(BPS-Statistics of Kolaka Utara Regency)</div>
+                    </div>
+                    <div class="pt-1 border-t border-slate-200/80 space-y-1.5">
+                        <div class="flex justify-between gap-3"><span class="font-semibold text-slate-700 shrink-0">Alamat:</span><span class="text-right">Jalan Protokol Poros DPRD, Lasusua. Kode Pos: 93911</span></div>
+                        <div class="flex justify-between gap-3"><span class="font-semibold text-slate-700 shrink-0">Telp:</span><span class="text-right">(0405) 2330029</span></div>
+                        <div class="flex justify-between gap-3"><span class="font-semibold text-slate-700 shrink-0">Mailbox:</span><a href="mailto:bps7408@bps.go.id" class="text-right text-[#3B4D3B] font-semibold hover:underline">bps7408@bps.go.id</a></div>
+                        <div class="flex justify-between gap-3"><span class="font-semibold text-slate-700 shrink-0">Website:</span><a href="https://kolutkab.bps.go.id" target="_blank" rel="noopener noreferrer" class="text-right text-[#3B4D3B] font-semibold hover:underline">kolutkab.bps.go.id</a></div>
+                    </div>
                 </div>
                 <div class="pt-2">
                     <button type="button" onclick="window.togglePusatBantuan()" class="w-full py-2.5 rounded-xl bg-[#3B4D3B] text-white font-bold text-xs hover:bg-[#566B53] transition-all cursor-pointer">Tutup</button>
