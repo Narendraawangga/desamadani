@@ -6275,9 +6275,22 @@ JS;
         $authUser = Auth::user();
         $isMasterAdmin = $authUser instanceof User && $authUser->isAdminBps();
         $isOperator = $authUser instanceof User && $authUser->isOperatorDesa();
-        if ($isOperator) {
+        $isAgent = $authUser instanceof User && $authUser->isAgentDesa();
+        if ($isOperator || $isAgent) {
             $ownKey = $authUser->desaSlug() ?? $key;
             $progressBucket = $content['learning_progress'][$ownKey] ?? [];
+        }
+        if ($isAgent) {
+            $ownKey = $authUser->desaSlug() ?? $key;
+            $agentLkeRow = DescanPublicContent::where('scope_type', 'agent_lke')
+                ->where('scope_key', $ownKey . ':' . $authUser->id)
+                ->where('section', 'lke')
+                ->first();
+            if ($agentLkeRow && is_array($agentLkeRow->payload)) {
+                $villageBucket['lke'] = $agentLkeRow->payload;
+            } else {
+                unset($villageBucket['lke']);
+            }
         }
 
         $global = $content['global'];
@@ -6324,9 +6337,58 @@ JS;
 
         if ($isMasterAdmin) {
             $response['all_learning_progress'] = $content['learning_progress'];
+            $response['agent_lke_records'] = $this->loadAgentLkeRecords();
         }
 
         return response()->json($response);
+    }
+
+    /**
+     * Build per-agent LKE status & payload list across all villages for Master Admin BPS.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function loadAgentLkeRecords(): array
+    {
+        $agents = User::where('role', 'agen_desa')
+            ->orderBy('desa')
+            ->orderBy('id')
+            ->get(['id', 'name', 'email', 'desa', 'kecamatan']);
+
+        $lkeRows = DescanPublicContent::where('scope_type', 'agent_lke')
+            ->where('section', 'lke')
+            ->get()
+            ->keyBy('scope_key');
+
+        $records = [];
+        foreach ($agents as $agent) {
+            $desaSlug = $agent->desaSlug() ?? strtolower(preg_replace('/[\s\-]+/', '', (string) $agent->desa));
+            $scopeKey = $desaSlug . ':' . $agent->id;
+            $row = $lkeRows->get($scopeKey);
+            $payload = ($row && is_array($row->payload)) ? $row->payload : null;
+            $links = is_array($payload['evidenceLinks'] ?? null) ? $payload['evidenceLinks'] : [];
+            $uploadedCount = count(array_filter($links, static fn ($v): bool => trim((string) $v) !== ''));
+            if (trim((string) ($payload['b5_22d_url'] ?? '')) !== '') {
+                $uploadedCount++;
+            }
+
+            $records[] = [
+                'agent_id' => $agent->id,
+                'agent_name' => $agent->name,
+                'agent_email' => $agent->email,
+                'desa_key' => $desaSlug,
+                'desa' => $agent->desa ?: strtoupper($desaSlug),
+                'kecamatan' => $agent->kecamatan ?: '-',
+                'has_saved' => $payload !== null,
+                'status' => (string) ($payload['status'] ?? 'belum'),
+                'nominasi' => isset($payload['b2_1a']) ? ((int) $payload['b2_1a'] === 1 ? 'Ya' : 'Tidak') : '-',
+                'uploaded_count' => $uploadedCount,
+                'saved_at' => $payload['saved_at'] ?? ($row?->updated_at?->toIso8601String()),
+                'lke' => $payload,
+            ];
+        }
+
+        return $records;
     }
 
     /**
@@ -6443,6 +6505,7 @@ JS;
 
         $validated = $request->validate([
             'desa_key' => ['nullable', 'string', 'max:40'],
+            'agent_id' => ['nullable', 'integer'],
             'section' => ['required', 'string', Rule::in(['profile', 'galeri', 'mikrolearning', 'pretest', 'buku_pedoman', 'mikrolearning_module', 'output', 'output_global', 'lke', 'lke_schema'])],
             'payload' => ['required', 'array'],
         ]);
@@ -6568,10 +6631,29 @@ JS;
                 }
                 $payloadToSave['keunggulan'] = $normalizedKeunggulan;
             }
-            $this->upsertDescanContentRecord('village', $desaKey, $section, $payloadToSave, $authUser->id);
+            if ($section === 'lke') {
+                $targetAgentId = $authUser->isAgentDesa()
+                    ? $authUser->id
+                    : (!empty($validated['agent_id']) ? (int) $validated['agent_id'] : null);
+                if ($targetAgentId !== null) {
+                    $agentUser = User::find($targetAgentId);
+                    $payloadToSave['agent_id'] = $targetAgentId;
+                    $payloadToSave['agent_name'] = $agentUser?->name ?? $authUser->name;
+                    $payloadToSave['agent_email'] = $agentUser?->email ?? $authUser->email;
+                    $this->upsertDescanContentRecord('agent_lke', $desaKey . ':' . $targetAgentId, 'lke', $payloadToSave, $authUser->id);
+                } else {
+                    $this->upsertDescanContentRecord('village', $desaKey, $section, $payloadToSave, $authUser->id);
+                }
+            } else {
+                $this->upsertDescanContentRecord('village', $desaKey, $section, $payloadToSave, $authUser->id);
+            }
         }
 
         $content = self::loadDescanPublicContent();
+        $villageResponse = $content['villages'][$desaKey] ?? [];
+        if ($section === 'lke' && $authUser->isAgentDesa()) {
+            $villageResponse['lke'] = $payloadToSave;
+        }
 
         return response()->json([
             'success' => true,
@@ -6579,7 +6661,7 @@ JS;
             'section' => $section,
             'desa_key' => $desaKey,
             'global' => $content['global'],
-            'village' => $content['villages'][$desaKey] ?? [],
+            'village' => $villageResponse,
         ]);
     }
 
@@ -8551,7 +8633,7 @@ JS;
     /**
      * Delete saved LKE Desa Cantik data for a specific village.
      */
-    public function deleteDescanLke(string $desaKey): JsonResponse
+    public function deleteDescanLke(Request $request, string $desaKey): JsonResponse
     {
         $authUser = Auth::user();
         if (!($authUser instanceof User)) {
@@ -8563,7 +8645,8 @@ JS;
             $normalizedKey = 'kamisi';
         }
 
-        if ($authUser->isAgentDesa() || $authUser->isOperatorDesa()) {
+        $targetAgentId = null;
+        if ($authUser->isAgentDesa()) {
             $ownSlug = $authUser->desaSlug() ?? 'kamisi';
             if ($normalizedKey !== $ownSlug) {
                 return response()->json([
@@ -8571,17 +8654,36 @@ JS;
                     'message' => 'Anda hanya dapat menghapus data LKE wilayah desa Anda sendiri.',
                 ], 403);
             }
-        } elseif (!$authUser->isAdminBps() && !$authUser->isAdmin()) {
+            $targetAgentId = $authUser->id;
+        } elseif ($authUser->isOperatorDesa()) {
+            $ownSlug = $authUser->desaSlug() ?? 'kamisi';
+            if ($normalizedKey !== $ownSlug) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Anda hanya dapat menghapus data LKE wilayah desa Anda sendiri.',
+                ], 403);
+            }
+        } elseif ($authUser->isAdminBps() || $authUser->isAdmin()) {
+            $reqAgent = $request->query('agent_id') ?? $request->input('agent_id');
+            if ($reqAgent !== null && $reqAgent !== '') {
+                $targetAgentId = (int) $reqAgent;
+            }
+        } else {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda tidak memiliki hak akses untuk menghapus data LKE.',
             ], 403);
         }
 
-        $deleted = DescanPublicContent::where('scope_type', 'village')
-            ->where('scope_key', $normalizedKey)
-            ->where('section', 'lke')
-            ->delete();
+        $deleted = $targetAgentId !== null
+            ? DescanPublicContent::where('scope_type', 'agent_lke')
+                ->where('scope_key', $normalizedKey . ':' . $targetAgentId)
+                ->where('section', 'lke')
+                ->delete()
+            : DescanPublicContent::where('scope_type', 'village')
+                ->where('scope_key', $normalizedKey)
+                ->where('section', 'lke')
+                ->delete();
 
         return response()->json([
             'success' => true,

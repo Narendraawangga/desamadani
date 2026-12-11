@@ -50,14 +50,23 @@
         </div>
     </div>
 
-    <!-- Tabel CRUD Daftar Data LKE Desa Cantik -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+    <!-- Tabel Monitoring & CRUD Jawaban LKE Semua Agent Desa (3 Agent per Desa) -->
+    <div x-show="isMasterBps" class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
         <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
             <div>
-                <h3 class="text-sm font-extrabold text-slate-900">Daftar Data LKE Desa Cantik (CRUD)</h3>
-                <p class="text-[11px] text-slate-500">Kelola data evaluasi: buat baru/reset form, lihat &amp; ubah pengisian per desa, atau hapus data LKE tersimpan.</p>
+                <h3 class="text-sm font-extrabold text-slate-900">Monitoring Jawaban LKE Semua Agent Desa (3 Agent / Desa)</h3>
+                <p class="text-[11px] text-slate-500">Pilih desa lalu klik <strong>Buka / Baca</strong> pada baris Agent untuk melihat atau mengedit jawaban LKE masing-masing agent.</p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+                <select x-model="agentFilterDesa" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-700">
+                    <option value="all">Semua Desa (6 Desa)</option>
+                    <option value="kamisi">Desa Kamisi</option>
+                    <option value="koroha">Desa Koroha</option>
+                    <option value="malamala">Kelurahan Mala-Mala</option>
+                    <option value="lapolu">Desa Lapolu</option>
+                    <option value="tanggeawo">Desa Tanggeawo</option>
+                    <option value="mattirobulu">Desa Mattiro Bulu</option>
+                </select>
                 <button type="button" @click="loadLkeRecords()" :disabled="loadingRecords"
                     class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5">
                     <i data-lucide="refresh-cw" class="w-3.5 h-3.5" :class="loadingRecords ? 'animate-spin' : ''"></i>
@@ -69,27 +78,39 @@
                 </button>
             </div>
         </div>
+        <div x-show="selectedAgentId" class="px-5 py-2.5 bg-sky-50 border-b border-sky-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="font-bold text-[#125488]">
+                Sedang membuka jawaban LKE milik: <span class="underline" x-text="selectedAgentLabel"></span> (<span x-text="identity.desa"></span>)
+            </div>
+            <button type="button" @click="selectedAgentId = null; selectedAgentLabel = ''; switchLkeVillage(desaKey);" class="px-2.5 py-1 rounded-lg bg-white border border-sky-300 text-[#1A75BB] font-bold text-[11px] cursor-pointer">
+                Tutup Pilihan Agent
+            </button>
+        </div>
         <div x-show="showCrudTable" class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
                 <thead>
                     <tr class="bg-slate-50/70 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                        <th class="px-4 py-3">Agent Desa</th>
                         <th class="px-4 py-3">Desa / Kelurahan</th>
                         <th class="px-4 py-3">Status</th>
-                        <th class="px-4 py-3 text-center">Blok III</th>
-                        <th class="px-4 py-3 text-center">Blok IV</th>
-                        <th class="px-4 py-3 text-center">Total Skor</th>
+                        <th class="px-4 py-3 text-center">Nominasi (1a)</th>
+                        <th class="px-4 py-3 text-center">Link Dokumen</th>
                         <th class="px-4 py-3">Terakhir Disimpan</th>
                         <th class="px-4 py-3 text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
-                    <template x-for="row in lkeRecords" :key="row.desa_key">
-                        <tr :class="row.desa_key === desaKey ? 'bg-sky-50/60' : 'hover:bg-slate-50/80'" class="transition">
+                    <template x-for="row in filteredAgentLkeRecords" :key="row.agent_id">
+                        <tr :class="Number(selectedAgentId) === Number(row.agent_id) ? 'bg-sky-50/70' : 'hover:bg-slate-50/80'" class="transition">
                             <td class="px-4 py-3">
                                 <div class="font-bold text-slate-900 flex items-center gap-1.5">
-                                    <span x-text="row.label"></span>
-                                    <span x-show="row.desa_key === desaKey" class="px-1.5 py-0.5 rounded bg-[#1A75BB] text-white text-[10px] font-bold">Aktif</span>
+                                    <span x-text="row.agent_name"></span>
+                                    <span x-show="Number(selectedAgentId) === Number(row.agent_id)" class="px-1.5 py-0.5 rounded bg-[#1A75BB] text-white text-[10px] font-bold">Dibuka</span>
                                 </div>
+                                <div class="text-[11px] font-mono text-slate-500" x-text="row.agent_email"></div>
+                            </td>
+                            <td class="px-4 py-3">
+                                <div class="font-bold text-slate-800" x-text="row.desa"></div>
                                 <div class="text-[11px] text-slate-500" x-text="'Kec. ' + row.kecamatan"></div>
                             </td>
                             <td class="px-4 py-3">
@@ -97,18 +118,17 @@
                                 <span x-show="row.has_saved && row.status !== 'final'" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">Draft</span>
                                 <span x-show="row.has_saved && row.status === 'final'" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">Final / Terkirim</span>
                             </td>
-                            <td class="px-4 py-3 text-center font-bold text-slate-800 tabular-nums" x-text="row.has_saved ? (row.blok3 + ' / 55') : '-'"></td>
-                            <td class="px-4 py-3 text-center font-bold text-slate-800 tabular-nums" x-text="row.has_saved ? (row.blok4 + ' / 25') : '-'"></td>
-                            <td class="px-4 py-3 text-center font-extrabold text-[#1A75BB] tabular-nums" x-text="row.has_saved ? (row.total + ' / 80 (' + row.percent + '%)') : '-'"></td>
+                            <td class="px-4 py-3 text-center font-bold text-slate-700" x-text="row.nominasi || '-'"></td>
+                            <td class="px-4 py-3 text-center font-extrabold text-[#1A75BB] tabular-nums" x-text="row.has_saved ? (row.uploaded_count + ' file') : '-'"></td>
                             <td class="px-4 py-3 text-slate-500" x-text="row.saved_at_label"></td>
                             <td class="px-4 py-3">
                                 <div class="flex items-center justify-end gap-1.5">
-                                    <button type="button" @click="openLkeRecord(row.desa_key, true)"
+                                    <button type="button" @click="openAgentLkeRecord(row)"
                                         class="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-[#1A75BB] border border-sky-200 font-bold text-[11px] transition cursor-pointer inline-flex items-center gap-1">
-                                        <i data-lucide="pencil" class="w-3 h-3"></i>
-                                        <span x-text="row.has_saved ? 'Edit' : 'Isi Baru'"></span>
+                                        <i data-lucide="eye" class="w-3 h-3"></i>
+                                        <span x-text="row.has_saved ? 'Buka / Edit' : 'Isi Baru'"></span>
                                     </button>
-                                    <button type="button" x-show="row.has_saved" @click="deleteLkeRecord(row.desa_key, row.label)"
+                                    <button type="button" x-show="row.has_saved" @click="deleteAgentLkeRecord(row)"
                                         class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[11px] transition cursor-pointer inline-flex items-center gap-1">
                                         <i data-lucide="trash-2" class="w-3 h-3"></i>
                                         <span>Hapus</span>
@@ -117,81 +137,59 @@
                             </td>
                         </tr>
                     </template>
-                    <tr x-show="lkeRecords.length === 0">
-                        <td colspan="7" class="px-4 py-6 text-center text-slate-500">Memuat daftar data LKE desa...</td>
+                    <tr x-show="filteredAgentLkeRecords.length === 0">
+                        <td colspan="7" class="px-4 py-6 text-center text-slate-500">Belum ada data Agent Desa pada filter ini.</td>
                     </tr>
                 </tbody>
             </table>
         </div>
     </div>
 
-    <!-- Sticky KPI Dashboard (4 Kartu) -->
+    <!-- Sticky KPI Dashboard (Ringkasan Pengisian Tanpa Skor) -->
     <div class="sticky top-2 z-30 bg-[#F1F5F9]/95 backdrop-blur-md py-2 rounded-2xl space-y-2.5">
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-            <!-- KPI 1: Skor Mandiri Desa (Blok III) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <!-- KPI 1: Mode Pengajuan -->
             <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs flex items-center justify-between gap-3">
                 <div>
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Skor Mandiri Desa (Blok III)</div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Status Nominasi (1a)</div>
                     <div class="mt-1 flex items-baseline gap-1.5">
-                        <span class="text-2xl font-black text-slate-900 tabular-nums" x-text="blok3Score">0</span>
-                        <span class="text-xs font-bold text-slate-400">/ 55 poin</span>
+                        <span class="text-lg sm:text-xl font-black text-slate-900" x-text="form.b2_1a === 1 ? 'Diajukan (Ya)' : 'Tidak Diajukan'">Tidak Diajukan</span>
                     </div>
-                    <div class="w-full h-1.5 bg-slate-100 rounded-full mt-2 overflow-hidden">
-                        <div class="h-full bg-[#1A75BB] transition-all duration-300" :style="`width: ${Math.min(100, Math.round((blok3Score / 55) * 100))}%`"></div>
-                    </div>
+                    <div class="text-[10px] font-semibold text-slate-500 mt-1" x-text="form.b2_1a === 1 ? 'Menampilkan seluruh indikator Blok II–V' : 'Hanya menampilkan indikator wajib non-nominasi'"></div>
                 </div>
                 <div class="w-10 h-10 rounded-xl bg-slate-100 text-[#1A75BB] flex items-center justify-center shrink-0">
-                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                    <i data-lucide="trophy" class="w-5 h-5"></i>
                 </div>
             </div>
 
-            <!-- KPI 2: Skor Pembinaan BPS (Blok IV) -->
+            <!-- KPI 2: Kelengkapan Bukti Dukung -->
             <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs flex items-center justify-between gap-3">
                 <div>
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Skor Pembinaan BPS (Blok IV)</div>
-                    <div class="mt-1 flex items-baseline gap-1.5">
-                        <span class="text-2xl font-black text-slate-900 tabular-nums" x-text="blok4Score">0</span>
-                        <span class="text-xs font-bold text-slate-400">/ 25 poin</span>
-                    </div>
-                    <div class="w-full h-1.5 bg-slate-100 rounded-full mt-2 overflow-hidden">
-                        <div class="h-full bg-[#155A91] transition-all duration-300" :style="`width: ${Math.min(100, Math.round((blok4Score / 25) * 100))}%`"></div>
-                    </div>
-                </div>
-                <div class="w-10 h-10 rounded-xl bg-slate-100 text-[#155A91] flex items-center justify-center shrink-0">
-                    <i data-lucide="award" class="w-5 h-5"></i>
-                </div>
-            </div>
-
-            <!-- KPI 3: Total Skor Akhir LKE -->
-            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs flex items-center justify-between gap-3">
-                <div>
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Skor Akhir LKE</div>
-                    <div class="mt-1 flex items-baseline gap-1.5">
-                        <span class="text-2xl font-black text-slate-900 tabular-nums" x-text="totalScore">0</span>
-                        <span class="text-xs font-bold text-slate-400">/ 80</span>
-                        <span class="ml-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-black" x-text="totalPct + '%'">0%</span>
-                    </div>
-                    <div class="w-full h-1.5 bg-slate-100 rounded-full mt-2 overflow-hidden">
-                        <div class="h-full bg-[#1A75BB] transition-all duration-300" :style="`width: ${totalPct}%`"></div>
-                    </div>
-                </div>
-                <div class="w-10 h-10 rounded-xl bg-slate-100 text-[#1A75BB] flex items-center justify-center shrink-0">
-                    <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
-                </div>
-            </div>
-
-            <!-- KPI 4: Kelengkapan Bukti Dukung -->
-            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs flex items-center justify-between gap-3">
-                <div>
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Kelengkapan Bukti Dukung</div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Kelengkapan Link Dokumen</div>
                     <div class="mt-1 flex items-baseline gap-1.5">
                         <span class="text-2xl font-black text-slate-900 tabular-nums" x-text="evidenceStats.uploaded">0</span>
-                        <span class="text-xs font-bold text-slate-400" x-text="'/ ' + evidenceStats.required + ' indikator'">/ 0 indikator</span>
+                        <span class="text-xs font-bold text-slate-400" x-text="'/ ' + evidenceStats.required + ' soal (min. 1 link/soal)'">/ 0 soal</span>
                     </div>
-                    <div class="text-[10px] font-semibold text-slate-500 mt-1" x-text="'Status: ' + (form.status === 'final' ? 'Final / Terkirim' : 'Draft Tersimpan')"></div>
+                    <div class="w-full h-1.5 bg-slate-100 rounded-full mt-2 overflow-hidden">
+                        <div class="h-full bg-[#1A75BB] transition-all duration-300" :style="`width: ${evidenceStats.required > 0 ? Math.min(100, Math.round((evidenceStats.uploaded / evidenceStats.required) * 100)) : 0}%`"></div>
+                    </div>
                 </div>
                 <div class="w-10 h-10 rounded-xl bg-slate-100 text-[#1A75BB] flex items-center justify-center shrink-0">
                     <i data-lucide="folder-check" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <!-- KPI 3: Status Pengisian LKE -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs flex items-center justify-between gap-3">
+                <div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Status Pengisian LKE</div>
+                    <div class="mt-1 flex items-baseline gap-1.5">
+                        <span class="text-lg sm:text-xl font-black text-slate-900" x-text="form.status === 'final' ? 'Final / Terkirim' : 'Draft Tersimpan'">Draft Tersimpan</span>
+                    </div>
+                    <div class="text-[10px] font-semibold text-slate-500 mt-1">Format pernyataan &amp; bukti dukung link file</div>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-slate-100 text-[#155A91] flex items-center justify-center shrink-0">
+                    <i data-lucide="file-check-2" class="w-5 h-5"></i>
                 </div>
             </div>
         </div>
@@ -315,437 +313,286 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- BLOK III. CAKUPAN PENILAIAN MANDIRI DESA/KELURAHAN (Max 55)           -->
+    <!-- BLOK III. CAKUPAN PENILAIAN MANDIRI DESA/KELURAHAN                    -->
     <!-- ===================================================================== -->
     <div id="lke-blok3" class="scroll-mt-36 space-y-5">
         <div class="bg-white rounded-3xl border border-slate-200 shadow-2xs overflow-hidden">
             <div class="bg-slate-50 border-b border-slate-200 text-slate-900 px-6 py-3.5 flex flex-wrap items-center justify-between gap-2">
                 <div>
                     <h3 class="text-sm sm:text-base font-black tracking-wide uppercase">Blok III. Cakupan Penilaian Mandiri Desa/Kelurahan</h3>
-                    <p class="text-[11px] text-slate-500">Dapat diisi oleh Agent Desa (Total maksimal 55 poin).</p>
+                    <p class="text-[11px] text-slate-500">Dapat diisi oleh Agent Desa (pernyataan &amp; tautan file bukti dukung).</p>
                 </div>
                 <span class="px-3 py-1 rounded-full text-[11px] font-black"
-                    :class="canEditBlok3 ? 'bg-[#1A75BB] text-slate-950' : 'bg-white/20 text-white'"
+                    :class="canEditBlok3 ? 'bg-[#1A75BB] text-white' : 'bg-slate-200 text-slate-700'"
                     x-text="canEditBlok3 ? 'Editable (Agent Desa)' : 'Read-Only (Mode BPS)'"></span>
             </div>
 
             <fieldset :disabled="!canEditBlok3" class="p-5 sm:p-6 space-y-6 text-xs disabled:opacity-80">
-                <!-- ASPEK I -->
-                <div class="space-y-4">
+                <!-- ASPEK I (Hanya untuk Nominasi Ya = 1) -->
+                <div x-show="form.b2_1a === 1" x-transition class="space-y-4">
                     <div class="px-4 py-2.5 rounded-xl bg-slate-100 border-l-4 border-[#1A75BB] text-slate-800 font-bold text-xs sm:text-sm flex items-center justify-between">
                         <span>Aspek I: Tata Kelola Desa Cantik</span>
                         <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[11px]">3a – 4b</span>
                     </div>
 
-                    <!-- 3a -->
-                    <div class="p-4 rounded-2xl border border-slate-200 bg-[#F1F5F9]/60 space-y-3">
-                        <div class="flex flex-wrap items-start justify-between gap-2">
-                            <div>
-                                <div class="font-extrabold text-slate-900" x-text="metaMap.b3_3a.title"></div>
-                                <div class="text-[11px] text-slate-500 mt-0.5" x-text="metaMap.b3_3a.evidenceHint"></div>
-                            </div>
-                            
-                        </div>
-                        <div class="space-y-1.5">
-                            <template x-for="opt in optionsMap.b3_3a" :key="opt.val">
-                                <label class="flex items-start gap-2 p-3 rounded-xl border bg-white cursor-pointer"
-                                    :class="form.scores.b3_3a === opt.val ? 'border-[#1A75BB] ring-2 ring-[#1A75BB]/15' : 'border-slate-200'">
-                                    <input type="radio" name="lke_b3_3a" :value="opt.val" x-model.number="form.scores.b3_3a" class="mt-0.5 accent-[#1A75BB]">
-                                    <div>
-                                        <div class="font-bold text-slate-900" x-text="opt.label"></div>
-                                        
-                                    </div>
-                                </label>
-                            </template>
-                        </div>
-<div class="pt-2 border-t border-slate-200/80 space-y-1.5">
-                            <div class="text-[11px] font-semibold text-slate-600">Link Google Drive Bukti Dukung</div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <input type="url" x-model="form.evidenceLinks['b3_3a']"
-                                    :disabled="(form.scores.b3_3a) === 0 || !canEditBlok3"
-                                    :placeholder="(form.scores.b3_3a) === 0 ? 'Tidak memerlukan bukti dukung (Skor 0)' : 'Tempel link Google Drive (https://drive.google.com/...)'"
-                                    class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white disabled:bg-slate-200 disabled:text-slate-500 font-mono text-[11px]">
-                                <a x-show="form.evidenceLinks['b3_3a'] && (form.scores.b3_3a) > 0" :href="form.evidenceLinks['b3_3a']" target="_blank" rel="noopener"
-                                    class="px-2.5 py-1.5 rounded-lg bg-[#1A75BB] text-white font-bold text-[11px] text-decoration-none shrink-0">Buka</a>
-                                <button type="button" x-show="form.evidenceLinks['b3_3a']" @click="form.evidenceLinks['b3_3a'] = ''"
-                                    class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] cursor-pointer shrink-0">Hapus</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 4a & 4b -->
-                    <div class="space-y-4">
-                        <template x-for="indKey in ['b3_4a', 'b3_4b']" :key="indKey">
-                            <div class="p-4 rounded-2xl border border-slate-200 bg-[#F1F5F9]/60 space-y-3 flex flex-col justify-between">
-                                <div class="space-y-3">
-                                    <div class="flex items-start justify-between gap-2">
-                                        <div>
-                                            <div class="font-extrabold text-slate-900" x-text="metaMap[indKey].title"></div>
-                                            <div class="text-[11px] text-slate-500 mt-0.5" x-text="metaMap[indKey].evidenceHint"></div>
+                    <template x-for="indKey in ['b3_3a', 'b3_4a', 'b3_4b']" :key="indKey">
+                        <div class="p-4 rounded-2xl border border-slate-200 bg-[#F1F5F9]/60 space-y-3">
+                            <div class="font-extrabold text-slate-900" x-text="statementDocMap[indKey].statement"></div>
+                            <div class="space-y-2 pt-1">
+                                <div class="text-[11px] font-bold text-slate-700">Dokumen yang diminta &amp; Link File <span class="font-normal text-slate-500">(masukkan link file langsung, bukan link folder Google Drive)</span>:</div>
+                                <template x-for="doc in statementDocMap[indKey].docs" :key="doc.key">
+                                    <div class="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1.5">
+                                        <div class="text-[11px] font-bold text-slate-800" x-text="doc.label"></div>
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <input type="url" x-model="form.evidenceLinks[doc.key]" :disabled="!canEditBlok3"
+                                                placeholder="Tempel link FILE dokumen (bukan link folder Drive)"
+                                                class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white disabled:bg-slate-200 font-mono text-[11px]">
+                                            <a x-show="form.evidenceLinks[doc.key]" :href="form.evidenceLinks[doc.key]" target="_blank" rel="noopener"
+                                                class="px-2.5 py-1.5 rounded-lg bg-[#1A75BB] text-white font-bold text-[11px] text-decoration-none shrink-0">Buka</a>
+                                            <button type="button" x-show="form.evidenceLinks[doc.key]" @click="form.evidenceLinks[doc.key] = ''"
+                                                class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] cursor-pointer shrink-0">Hapus</button>
                                         </div>
-                                        
+                                        <p x-show="isDriveFolderUrl(form.evidenceLinks[doc.key])" class="text-[11px] font-bold text-rose-600">
+                                            Link yang dimasukkan terdeteksi sebagai folder Google Drive. Harap masukkan link file langsung, bukan folder Drive.
+                                        </p>
                                     </div>
-                                    <div class="space-y-1.5">
-                                        <template x-for="opt in optionsMap[indKey]" :key="opt.val">
-                                            <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border bg-white cursor-pointer"
-                                                :class="form.scores[indKey] === opt.val ? 'border-[#1A75BB] ring-2 ring-[#1A75BB]/15' : 'border-slate-200'">
-                                                <span class="inline-flex items-center gap-2 font-semibold text-slate-800">
-                                                    <input type="radio" :name="'lke_' + indKey" :value="opt.val" x-model.number="form.scores[indKey]" class="accent-[#1A75BB]">
-                                                    <span x-text="opt.label"></span>
-                                                </span>
-                                                
-                                            </label>
-                                        </template>
-                                    </div>
-                                </div>
-<div class="pt-2 border-t border-slate-200/80 space-y-1.5">
-                            <div class="text-[11px] font-semibold text-slate-600">Link Google Drive Bukti Dukung</div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <input type="url" x-model="form.evidenceLinks[indKey]"
-                                    :disabled="(form.scores[indKey]) === 0 || !canEditBlok3"
-                                    :placeholder="(form.scores[indKey]) === 0 ? 'Tidak memerlukan bukti dukung (Skor 0)' : 'Tempel link Google Drive (https://drive.google.com/...)'"
-                                    class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white disabled:bg-slate-200 disabled:text-slate-500 font-mono text-[11px]">
-                                <a x-show="form.evidenceLinks[indKey] && (form.scores[indKey]) > 0" :href="form.evidenceLinks[indKey]" target="_blank" rel="noopener"
-                                    class="px-2.5 py-1.5 rounded-lg bg-[#1A75BB] text-white font-bold text-[11px] text-decoration-none shrink-0">Buka</a>
-                                <button type="button" x-show="form.evidenceLinks[indKey]" @click="form.evidenceLinks[indKey] = ''"
-                                    class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] cursor-pointer shrink-0">Hapus</button>
+                                </template>
                             </div>
                         </div>
-                            </div>
-                        </template>
-                    </div>
+                    </template>
                 </div>
 
                 <!-- ASPEK II -->
                 <div class="space-y-4">
                     <div class="px-4 py-2.5 rounded-xl bg-slate-100 border-l-4 border-[#1A75BB] text-slate-800 font-bold text-xs sm:text-sm flex items-center justify-between">
                         <span>Aspek II: Kapasitas Statistik</span>
-                        <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[11px]">5a – 9a</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[11px]" x-text="form.b2_1a === 1 ? '5a – 9a' : '5a, 6a, 6b, 9a'">5a – 9a</span>
                     </div>
 
-                    <!-- 5a & 6a + 6b -->
-                    <div class="space-y-4">
-                        <!-- 5a -->
-                        <div class="p-4 rounded-2xl border border-slate-200 bg-[#F1F5F9]/60 space-y-3 flex flex-col justify-between">
-                            <div class="space-y-3">
-                                <div class="flex items-start justify-between gap-2">
-                                    <div>
-                                        <div class="font-extrabold text-slate-900" x-text="metaMap.b3_5a.title"></div>
-                                        <div class="text-[11px] text-slate-500 mt-0.5" x-text="metaMap.b3_5a.evidenceHint"></div>
-                                    </div>
-                                    
-                                </div>
-                                <div class="space-y-1.5">
-                                    <template x-for="opt in optionsMap.b3_5a" :key="opt.val">
-                                        <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border bg-white cursor-pointer"
-                                            :class="form.scores.b3_5a === opt.val ? 'border-[#1A75BB] ring-2 ring-[#1A75BB]/15' : 'border-slate-200'">
-                                            <span class="inline-flex items-center gap-2 font-semibold text-slate-800">
-                                                <input type="radio" name="lke_b3_5a" :value="opt.val" x-model.number="form.scores.b3_5a" class="accent-[#1A75BB]">
-                                                <span x-text="opt.label"></span>
-                                            </span>
-                                            
-                                        </label>
-                                    </template>
-                                </div>
-                            </div>
-<div class="pt-2 border-t border-slate-200/80 space-y-1.5">
-                            <div class="text-[11px] font-semibold text-slate-600">Link Google Drive Bukti Dukung</div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <input type="url" x-model="form.evidenceLinks['b3_5a']"
-                                    :disabled="(form.scores.b3_5a) === 0 || !canEditBlok3"
-                                    :placeholder="(form.scores.b3_5a) === 0 ? 'Tidak memerlukan bukti dukung (Skor 0)' : 'Tempel link Google Drive (https://drive.google.com/...)'"
-                                    class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white disabled:bg-slate-200 disabled:text-slate-500 font-mono text-[11px]">
-                                <a x-show="form.evidenceLinks['b3_5a'] && (form.scores.b3_5a) > 0" :href="form.evidenceLinks['b3_5a']" target="_blank" rel="noopener"
-                                    class="px-2.5 py-1.5 rounded-lg bg-[#1A75BB] text-white font-bold text-[11px] text-decoration-none shrink-0">Buka</a>
-                                <button type="button" x-show="form.evidenceLinks['b3_5a']" @click="form.evidenceLinks['b3_5a'] = ''"
-                                    class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] cursor-pointer shrink-0">Hapus</button>
-                            </div>
-                        </div>
-                        </div>
-
-                        <!-- 6a & 6b -->
-                        <div class="p-4 rounded-2xl border border-slate-200 bg-[#F1F5F9]/60 space-y-3 flex flex-col justify-between">
-                            <div class="space-y-3">
-                                <div class="flex items-start justify-between gap-2">
-                                    <div>
-                                        <div class="font-extrabold text-slate-900" x-text="metaMap.b3_6a.title"></div>
-                                        <a href="http://s.bps.go.id/Kuesioner-IdentifikasiDescan2026" target="_blank" rel="noopener" class="text-[11px] font-bold text-[#1A75BB] hover:underline inline-flex items-center gap-1 mt-0.5">
-                                            <span>Template Kuesioner Identifikasi 2026</span>
-                                            <i data-lucide="external-link" class="w-3 h-3"></i>
-                                        </a>
-                                    </div>
-                                    
-                                </div>
-                                <div class="space-y-1.5">
-                                    <template x-for="opt in optionsMap.b3_6a" :key="opt.val">
-                                        <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border bg-white cursor-pointer"
-                                            :class="form.scores.b3_6a === opt.val ? 'border-[#1A75BB] ring-2 ring-[#1A75BB]/15' : 'border-slate-200'">
-                                            <span class="inline-flex items-center gap-2 font-semibold text-slate-800">
-                                                <input type="radio" name="lke_b3_6a" :value="opt.val" x-model.number="form.scores.b3_6a" class="accent-[#1A75BB]">
-                                                <span x-text="opt.label"></span>
-                                            </span>
-                                            
-                                        </label>
-                                    </template>
-                                </div>
-                                <!-- 6b -->
-                                <div class="pt-1">
-                                    <label class="block font-bold text-slate-800 mb-1">6b. Nama Kegiatan Hasil Identifikasi (aktif jika 6a &gt; 0)</label>
-                                    <textarea rows="2" x-model="form.b3_6b" :disabled="(form.scores.b3_6a ?? 0) <= 0 || !canEditBlok3"
-                                        placeholder="Contoh: Pendataan Profil UMKM & Kesejahteraan Warga Dusun I–III"
-                                        class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white disabled:bg-slate-200 text-xs"></textarea>
-                                </div>
-                            </div>
-<div class="pt-2 border-t border-slate-200/80 space-y-1.5">
-                            <div class="text-[11px] font-semibold text-slate-600">Link Google Drive Bukti Dukung</div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <input type="url" x-model="form.evidenceLinks['b3_6a']"
-                                    :disabled="(form.scores.b3_6a) === 0 || !canEditBlok3"
-                                    :placeholder="(form.scores.b3_6a) === 0 ? 'Tidak memerlukan bukti dukung (Skor 0)' : 'Tempel link Google Drive (https://drive.google.com/...)'"
-                                    class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white disabled:bg-slate-200 disabled:text-slate-500 font-mono text-[11px]">
-                                <a x-show="form.evidenceLinks['b3_6a'] && (form.scores.b3_6a) > 0" :href="form.evidenceLinks['b3_6a']" target="_blank" rel="noopener"
-                                    class="px-2.5 py-1.5 rounded-lg bg-[#1A75BB] text-white font-bold text-[11px] text-decoration-none shrink-0">Buka</a>
-                                <button type="button" x-show="form.evidenceLinks['b3_6a']" @click="form.evidenceLinks['b3_6a'] = ''"
-                                    class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] cursor-pointer shrink-0">Hapus</button>
-                            </div>
-                        </div>
-                        </div>
-                    </div>
-
-                    <!-- 7a: Pengumpulan Data (6 Sub-item) -->
+                    <!-- 5a -->
                     <div class="p-4 rounded-2xl border border-slate-200 bg-[#F1F5F9]/60 space-y-3">
-                        <div class="flex flex-wrap items-start justify-between gap-2">
-                            <div>
-                                <div class="font-extrabold text-slate-900">7a. Pelaksanaan Pengumpulan Data </div>
-                                <div class="mt-1 px-3 py-1.5 rounded-lg bg-sky-50 border border-sky-200 text-[11px] text-[#155A91]">
-                                    <span class="font-bold">Kegiatan rujukan (6b):</span>
-                                    <span class="italic" x-text="form.b3_6b ? ('“' + form.b3_6b + '”') : 'Belum diisi pada indikator 6b'"></span>
+                        <div class="font-extrabold text-slate-900" x-text="statementDocMap.b3_5a.statement"></div>
+                        <div class="space-y-2 pt-1">
+                            <div class="text-[11px] font-bold text-slate-700">Dokumen yang diminta &amp; Link File <span class="font-normal text-slate-500">(masukkan link file langsung, bukan link folder Google Drive)</span>:</div>
+                            <template x-for="doc in statementDocMap.b3_5a.docs" :key="doc.key">
+                                <div class="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1.5">
+                                    <div class="text-[11px] font-bold text-slate-800" x-text="doc.label"></div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <input type="url" x-model="form.evidenceLinks[doc.key]" :disabled="!canEditBlok3"
+                                            placeholder="Tempel link FILE dokumen (bukan link folder Drive)"
+                                            class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white disabled:bg-slate-200 font-mono text-[11px]">
+                                        <a x-show="form.evidenceLinks[doc.key]" :href="form.evidenceLinks[doc.key]" target="_blank" rel="noopener"
+                                            class="px-2.5 py-1.5 rounded-lg bg-[#1A75BB] text-white font-bold text-[11px] text-decoration-none shrink-0">Buka</a>
+                                        <button type="button" x-show="form.evidenceLinks[doc.key]" @click="form.evidenceLinks[doc.key] = ''"
+                                            class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] cursor-pointer shrink-0">Hapus</button>
+                                    </div>
+                                    <p x-show="isDriveFolderUrl(form.evidenceLinks[doc.key])" class="text-[11px] font-bold text-rose-600">
+                                        Link yang dimasukkan terdeteksi sebagai folder Google Drive. Harap masukkan link file langsung, bukan folder Drive.
+                                    </p>
                                 </div>
-                            </div>
-                            
+                            </template>
                         </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                    </div>
+
+                    <!-- 6a & 6b -->
+                    <div class="p-4 rounded-2xl border border-slate-200 bg-[#F1F5F9]/60 space-y-3">
+                        <div>
+                            <div class="font-extrabold text-slate-900" x-text="statementDocMap.b3_6a.statement"></div>
+                            <a href="http://s.bps.go.id/Kuesioner-IdentifikasiDescan2026" target="_blank" rel="noopener" class="text-[11px] font-bold text-[#1A75BB] hover:underline inline-flex items-center gap-1 mt-0.5">
+                                <span>Template Kuesioner Identifikasi 2026</span>
+                                <i data-lucide="external-link" class="w-3 h-3"></i>
+                            </a>
+                        </div>
+                        <div class="space-y-2 pt-1">
+                            <div class="text-[11px] font-bold text-slate-700">Dokumen yang diminta &amp; Link File <span class="font-normal text-slate-500">(masukkan link file langsung, bukan link folder Google Drive)</span>:</div>
+                            <template x-for="doc in statementDocMap.b3_6a.docs" :key="doc.key">
+                                <div class="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1.5">
+                                    <div class="text-[11px] font-bold text-slate-800" x-text="doc.label"></div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <input type="url" x-model="form.evidenceLinks[doc.key]" :disabled="!canEditBlok3"
+                                            placeholder="Tempel link FILE dokumen (bukan link folder Drive)"
+                                            class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white disabled:bg-slate-200 font-mono text-[11px]">
+                                        <a x-show="form.evidenceLinks[doc.key]" :href="form.evidenceLinks[doc.key]" target="_blank" rel="noopener"
+                                            class="px-2.5 py-1.5 rounded-lg bg-[#1A75BB] text-white font-bold text-[11px] text-decoration-none shrink-0">Buka</a>
+                                        <button type="button" x-show="form.evidenceLinks[doc.key]" @click="form.evidenceLinks[doc.key] = ''"
+                                            class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] cursor-pointer shrink-0">Hapus</button>
+                                    </div>
+                                    <p x-show="isDriveFolderUrl(form.evidenceLinks[doc.key])" class="text-[11px] font-bold text-rose-600">
+                                        Link yang dimasukkan terdeteksi sebagai folder Google Drive. Harap masukkan link file langsung, bukan folder Drive.
+                                    </p>
+                                </div>
+                            </template>
+                        </div>
+                        <div class="pt-2 border-t border-slate-200/80 space-y-2">
+                            <label class="block font-bold text-slate-800">6b. Kegiatan yang dilaksanakan pada Program Desa Cantik di Desa/Kelurahan sesuai hasil identifikasi kebutuhan (rincian 1001b pada kuesioner identifikasi kebutuhan).</label>
+                            <textarea rows="2" x-model="form.b3_6b" :disabled="!canEditBlok3"
+                                placeholder="Contoh: Pendataan Profil UMKM & Kesejahteraan Warga Dusun I–III"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white disabled:bg-slate-200 text-xs"></textarea>
+                            <div class="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1.5">
+                                <div class="text-[11px] font-bold text-rose-700">Dokumen yang diminta: Kuesioner Identifikasi yang sudah terisi <span class="font-normal text-slate-500">(masukkan link file langsung, bukan link folder Google Drive)</span></div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <input type="url" x-model="form.evidenceLinks['b3_6b_1']" :disabled="!canEditBlok3"
+                                        placeholder="Tempel link FILE dokumen (bukan link folder Drive)"
+                                        class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white disabled:bg-slate-200 font-mono text-[11px]">
+                                    <a x-show="form.evidenceLinks['b3_6b_1']" :href="form.evidenceLinks['b3_6b_1']" target="_blank" rel="noopener"
+                                        class="px-2.5 py-1.5 rounded-lg bg-[#1A75BB] text-white font-bold text-[11px] text-decoration-none shrink-0">Buka</a>
+                                    <button type="button" x-show="form.evidenceLinks['b3_6b_1']" @click="form.evidenceLinks['b3_6b_1'] = ''"
+                                        class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] cursor-pointer shrink-0">Hapus</button>
+                                </div>
+                                <p x-show="isDriveFolderUrl(form.evidenceLinks['b3_6b_1'])" class="text-[11px] font-bold text-rose-600">
+                                    Link yang dimasukkan terdeteksi sebagai folder Google Drive. Harap masukkan link file langsung, bukan folder Drive.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 7a: Pengumpulan/Inventarisasi Data (6 Sub-item, hanya untuk Nominasi Ya = 1) -->
+                    <div x-show="form.b2_1a === 1" x-transition class="p-4 rounded-2xl border border-slate-200 bg-[#F1F5F9]/60 space-y-3">
+                        <div>
+                            <div class="font-extrabold text-slate-900">7a. Desa/kelurahan melaksanakan pengumpulan/inventarisasi data lengkap sesuai kebutuhan desa/kelurahan.</div>
+                            <div class="mt-1 px-3 py-1.5 rounded-lg bg-sky-50 border border-sky-200 text-[11px] text-[#155A91]">
+                                <span class="font-bold">Hasil Identifikasi Kebutuhan (6b):</span>
+                                <span class="italic" x-text="form.b3_6b ? ('“' + form.b3_6b + '”') : 'Belum diisi pada indikator 6b'"></span>
+                            </div>
+                        </div>
+                        <div class="space-y-2.5">
                             <template x-for="sub in sub7aList" :key="sub.key">
-                                <div class="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-2">
-                                    <span class="font-semibold text-slate-800" x-text="sub.label"></span>
-                                    <div class="inline-flex rounded-lg bg-slate-100 p-0.5 gap-0.5 shrink-0">
-                                        <button type="button" @click="form.b3_7a[sub.key] = 1" :class="form.b3_7a[sub.key] === 1 ? 'bg-[#1A75BB] text-white' : 'text-slate-600'" class="px-2.5 py-1 rounded-md text-[10px] font-bold cursor-pointer">Ya</button>
-                                        <button type="button" @click="form.b3_7a[sub.key] = 0" :class="form.b3_7a[sub.key] === 0 ? 'bg-slate-700 text-white' : 'text-slate-600'" class="px-2.5 py-1 rounded-md text-[10px] font-bold cursor-pointer">Tidak</button>
+                                <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-2">
+                                    <div class="font-bold text-slate-900" x-text="sub.label"></div>
+                                    <div class="text-[11px] font-semibold text-slate-600">Link File Dokumen yang diminta <span class="font-normal text-slate-500">(masukkan link file langsung, bukan link folder Google Drive)</span>:</div>
+                                    <div class="space-y-2">
+                                        <template x-for="doc in sub.docs" :key="doc.key">
+                                            <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
+                                                <div class="text-[11px] font-bold text-slate-800" x-text="doc.label"></div>
+                                                <div class="flex flex-wrap items-center gap-2">
+                                                    <input type="url" x-model="form.evidenceLinks[doc.key]" :disabled="!canEditBlok3"
+                                                        placeholder="Tempel link FILE dokumen (bukan link folder Drive)"
+                                                        class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white disabled:bg-slate-200 font-mono text-[11px]">
+                                                    <a x-show="form.evidenceLinks[doc.key]" :href="form.evidenceLinks[doc.key]" target="_blank" rel="noopener"
+                                                        class="px-2.5 py-1.5 rounded-lg bg-[#1A75BB] text-white font-bold text-[11px] text-decoration-none shrink-0">Buka</a>
+                                                    <button type="button" x-show="form.evidenceLinks[doc.key]" @click="form.evidenceLinks[doc.key] = ''"
+                                                        class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] cursor-pointer shrink-0">Hapus</button>
+                                                </div>
+                                                <p x-show="isDriveFolderUrl(form.evidenceLinks[doc.key])" class="text-[11px] font-bold text-rose-600">
+                                                    Link yang dimasukkan terdeteksi sebagai folder Google Drive. Harap masukkan link file langsung, bukan folder Drive.
+                                                </p>
+                                            </div>
+                                        </template>
                                     </div>
                                 </div>
                             </template>
                         </div>
-<div class="pt-2 border-t border-slate-200/80 space-y-1.5">
-                            <div class="text-[11px] font-semibold text-slate-600">Link Google Drive Bukti Dukung</div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <input type="url" x-model="form.evidenceLinks['b3_7a']"
-                                    :disabled="(sumSubItems(form.b3_7a)) === 0 || !canEditBlok3"
-                                    :placeholder="(sumSubItems(form.b3_7a)) === 0 ? 'Tidak memerlukan bukti dukung (Skor 0)' : 'Tempel link Google Drive (https://drive.google.com/...)'"
-                                    class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white disabled:bg-slate-200 disabled:text-slate-500 font-mono text-[11px]">
-                                <a x-show="form.evidenceLinks['b3_7a'] && (sumSubItems(form.b3_7a)) > 0" :href="form.evidenceLinks['b3_7a']" target="_blank" rel="noopener"
-                                    class="px-2.5 py-1.5 rounded-lg bg-[#1A75BB] text-white font-bold text-[11px] text-decoration-none shrink-0">Buka</a>
-                                <button type="button" x-show="form.evidenceLinks['b3_7a']" @click="form.evidenceLinks['b3_7a'] = ''"
-                                    class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] cursor-pointer shrink-0">Hapus</button>
-                            </div>
+                    </div>
+
+                    <!-- 8a (Hanya untuk Nominasi Ya = 1) -->
+                    <div x-show="form.b2_1a === 1" x-transition class="p-4 rounded-2xl border border-slate-200 bg-[#F1F5F9]/60 space-y-3">
+                        <div class="font-extrabold text-slate-900" x-text="statementDocMap.b3_8a.statement"></div>
+                        <div class="space-y-2 pt-1">
+                            <div class="text-[11px] font-bold text-slate-700">Dokumen yang diminta &amp; Link File <span class="font-normal text-slate-500">(masukkan link file langsung, bukan link folder Google Drive)</span>:</div>
+                            <template x-for="doc in statementDocMap.b3_8a.docs" :key="doc.key">
+                                <div class="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1.5">
+                                    <div class="text-[11px] font-bold text-slate-800" x-text="doc.label"></div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <input type="url" x-model="form.evidenceLinks[doc.key]" :disabled="!canEditBlok3"
+                                            placeholder="Tempel link FILE dokumen (bukan link folder Drive)"
+                                            class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white disabled:bg-slate-200 font-mono text-[11px]">
+                                        <a x-show="form.evidenceLinks[doc.key]" :href="form.evidenceLinks[doc.key]" target="_blank" rel="noopener"
+                                            class="px-2.5 py-1.5 rounded-lg bg-[#1A75BB] text-white font-bold text-[11px] text-decoration-none shrink-0">Buka</a>
+                                        <button type="button" x-show="form.evidenceLinks[doc.key]" @click="form.evidenceLinks[doc.key] = ''"
+                                            class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] cursor-pointer shrink-0">Hapus</button>
+                                    </div>
+                                    <p x-show="isDriveFolderUrl(form.evidenceLinks[doc.key])" class="text-[11px] font-bold text-rose-600">
+                                        Link yang dimasukkan terdeteksi sebagai folder Google Drive. Harap masukkan link file langsung, bukan folder Drive.
+                                    </p>
+                                </div>
+                            </template>
                         </div>
                     </div>
 
-                    <!-- 8a & 9a -->
-                    <div class="space-y-4">
-                        <!-- 8a -->
-                        <div class="p-4 rounded-2xl border border-slate-200 bg-[#F1F5F9]/60 space-y-3 flex flex-col justify-between">
-                            <div class="space-y-3">
-                                <div class="flex items-start justify-between gap-2">
-                                    <div>
-                                        <div class="font-extrabold text-slate-900" x-text="metaMap.b3_8a.title"></div>
-                                        <div class="text-[11px] text-slate-500 mt-0.5" x-text="metaMap.b3_8a.evidenceHint"></div>
-                                    </div>
-                                    
-                                </div>
-                                <div class="space-y-1.5">
-                                    <template x-for="opt in optionsMap.b3_8a" :key="opt.val">
-                                        <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border bg-white cursor-pointer"
-                                            :class="form.scores.b3_8a === opt.val ? 'border-[#1A75BB] ring-2 ring-[#1A75BB]/15' : 'border-slate-200'">
-                                            <span class="inline-flex items-center gap-2 font-semibold text-slate-800">
-                                                <input type="radio" name="lke_b3_8a" :value="opt.val" x-model.number="form.scores.b3_8a" class="accent-[#1A75BB]">
-                                                <span x-text="opt.label"></span>
-                                            </span>
-                                            
-                                        </label>
-                                    </template>
-                                </div>
-                            </div>
-<div class="pt-2 border-t border-slate-200/80 space-y-1.5">
-                            <div class="text-[11px] font-semibold text-slate-600">Link Google Drive Bukti Dukung</div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <input type="url" x-model="form.evidenceLinks['b3_8a']"
-                                    :disabled="(form.scores.b3_8a) === 0 || !canEditBlok3"
-                                    :placeholder="(form.scores.b3_8a) === 0 ? 'Tidak memerlukan bukti dukung (Skor 0)' : 'Tempel link Google Drive (https://drive.google.com/...)'"
-                                    class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white disabled:bg-slate-200 disabled:text-slate-500 font-mono text-[11px]">
-                                <a x-show="form.evidenceLinks['b3_8a'] && (form.scores.b3_8a) > 0" :href="form.evidenceLinks['b3_8a']" target="_blank" rel="noopener"
-                                    class="px-2.5 py-1.5 rounded-lg bg-[#1A75BB] text-white font-bold text-[11px] text-decoration-none shrink-0">Buka</a>
-                                <button type="button" x-show="form.evidenceLinks['b3_8a']" @click="form.evidenceLinks['b3_8a'] = ''"
-                                    class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] cursor-pointer shrink-0">Hapus</button>
-                            </div>
+                    <!-- 9a: Penyajian Data (6 Sub-item) -->
+                    <div class="p-4 rounded-2xl border border-slate-200 bg-[#F1F5F9]/60 space-y-3">
+                        <div>
+                            <div class="font-extrabold text-slate-900">9a. Penyajian data untuk masyarakat luas oleh Agen Statistik Desa/Kelurahan.</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">Unggah link file dokumen (PDF) untuk masing-masing media penyajian data di bawah ini.</div>
                         </div>
-                        </div>
-
-                        <!-- 9a: Penyajian Data (6 Sub-item + min 1 validation) -->
-                        <div class="p-4 rounded-2xl border border-slate-200 bg-[#F1F5F9]/60 space-y-3 flex flex-col justify-between">
-                            <div class="space-y-3">
-                                <div class="flex items-start justify-between gap-2">
-                                    <div>
-                                        <div class="font-extrabold text-slate-900">9a. Media Penyajian Data Desa (6 Sub-Item)</div>
-                                        <div class="text-[11px] text-slate-500 mt-0.5">Minimal 1 item wajib dipilih Ya.</div>
+                        <div class="space-y-2.5">
+                            <template x-for="sub in sub9aList" :key="'doc_' + sub.key">
+                                <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-2">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <span class="font-bold text-slate-900" x-text="sub.label"></span>
+                                        <span class="text-[11px] font-semibold text-slate-500" x-text="'Dokumen: ' + (sub.docLabel || 'PDF')"></span>
                                     </div>
-                                    
-                                </div>
-                                <div x-show="sumSubItems(form.b3_9a) === 0" class="p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-[11px] font-bold">
-                                    ⚠ Peringatan: Belum ada item penyajian data yang dipilih Ya (minimal 1 harus Ya).
-                                </div>
-                                <div class="space-y-1.5">
-                                    <template x-for="sub in sub9aList" :key="sub.key">
-                                        <div class="p-2.5 rounded-xl border border-slate-200 bg-white space-y-1.5">
-                                            <div class="flex items-center justify-between gap-2">
-                                                <span class="font-semibold text-slate-800" x-text="sub.label"></span>
-                                                <div class="inline-flex rounded-lg bg-slate-100 p-0.5 gap-0.5 shrink-0">
-                                                    <button type="button" @click="form.b3_9a[sub.key] = 1" :class="form.b3_9a[sub.key] === 1 ? 'bg-[#1A75BB] text-white' : 'text-slate-600'" class="px-2.5 py-1 rounded-md text-[10px] font-bold cursor-pointer">Ya</button>
-                                                    <button type="button" @click="form.b3_9a[sub.key] = 0" :class="form.b3_9a[sub.key] === 0 ? 'bg-slate-700 text-white' : 'text-slate-600'" class="px-2.5 py-1 rounded-md text-[10px] font-bold cursor-pointer">Tidak</button>
-                                                </div>
-                                            </div>
-                                            <input x-show="sub.key === 'buku_lain' && form.b3_9a.buku_lain === 1" type="text" x-model="form.b3_9a_other_title"
-                                                placeholder="Tuliskan judul buku publikasi lainnya..."
-                                                class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-[11px]">
+                                    <input x-show="sub.key === 'buku_lain'" type="text" x-model="form.b3_9a_other_title"
+                                        placeholder="Tuliskan judul buku publikasi lainnya..."
+                                        class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-[11px]">
+                                    <div class="space-y-1">
+                                        <div class="text-[11px] font-semibold text-slate-600">Link File Dokumen <span class="font-normal text-slate-500">(link file langsung, bukan link folder Google Drive)</span></div>
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <input type="url" x-model="form.evidenceLinks['b3_9a_' + sub.key]" :disabled="!canEditBlok3"
+                                                placeholder="Tempel link FILE dokumen (bukan link folder Drive)"
+                                                class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white disabled:bg-slate-200 font-mono text-[11px]">
+                                            <a x-show="form.evidenceLinks['b3_9a_' + sub.key]" :href="form.evidenceLinks['b3_9a_' + sub.key]" target="_blank" rel="noopener"
+                                                class="px-2.5 py-1.5 rounded-lg bg-[#1A75BB] text-white font-bold text-[11px] text-decoration-none shrink-0">Buka</a>
+                                            <button type="button" x-show="form.evidenceLinks['b3_9a_' + sub.key]" @click="form.evidenceLinks['b3_9a_' + sub.key] = ''"
+                                                class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] cursor-pointer shrink-0">Hapus</button>
                                         </div>
-                                    </template>
+                                        <p x-show="isDriveFolderUrl(form.evidenceLinks['b3_9a_' + sub.key])" class="text-[11px] font-bold text-rose-600">
+                                            Link yang dimasukkan terdeteksi sebagai folder Google Drive. Harap masukkan link file langsung, bukan folder Drive.
+                                        </p>
+                                    </div>
                                 </div>
-                            </div>
-<div class="pt-2 border-t border-slate-200/80 space-y-1.5">
-                            <div class="text-[11px] font-semibold text-slate-600">Link Google Drive Bukti Dukung</div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <input type="url" x-model="form.evidenceLinks['b3_9a']"
-                                    :disabled="(sumSubItems(form.b3_9a)) === 0 || !canEditBlok3"
-                                    :placeholder="(sumSubItems(form.b3_9a)) === 0 ? 'Tidak memerlukan bukti dukung (Skor 0)' : 'Tempel link Google Drive (https://drive.google.com/...)'"
-                                    class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white disabled:bg-slate-200 disabled:text-slate-500 font-mono text-[11px]">
-                                <a x-show="form.evidenceLinks['b3_9a'] && (sumSubItems(form.b3_9a)) > 0" :href="form.evidenceLinks['b3_9a']" target="_blank" rel="noopener"
-                                    class="px-2.5 py-1.5 rounded-lg bg-[#1A75BB] text-white font-bold text-[11px] text-decoration-none shrink-0">Buka</a>
-                                <button type="button" x-show="form.evidenceLinks['b3_9a']" @click="form.evidenceLinks['b3_9a'] = ''"
-                                    class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] cursor-pointer shrink-0">Hapus</button>
-                            </div>
-                        </div>
+                            </template>
                         </div>
                     </div>
                 </div>
 
-                <!-- ASPEK III -->
-                <div class="space-y-4">
+                <!-- ASPEK III (Hanya untuk Nominasi Ya = 1) -->
+                <div x-show="form.b2_1a === 1" x-transition class="space-y-4">
                     <div class="px-4 py-2.5 rounded-xl bg-slate-100 border-l-4 border-[#1A75BB] text-slate-800 font-bold text-xs sm:text-sm flex items-center justify-between">
                         <span>Aspek III: Manajemen Data di Desa/Kelurahan</span>
                         <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[11px]">10a – 14a</span>
                     </div>
 
-                    <div class="space-y-4">
-                        <template x-for="indKey in ['b3_10a', 'b3_11a', 'b3_11b', 'b3_12a', 'b3_12b', 'b3_13a']" :key="indKey">
-                            <div class="p-4 rounded-2xl border border-slate-200 bg-[#F1F5F9]/60 space-y-3 flex flex-col justify-between">
-                                <div class="space-y-3">
-                                    <div class="flex items-start justify-between gap-2">
-                                        <div>
-                                            <div class="font-extrabold text-slate-900" x-text="metaMap[indKey].title"></div>
-                                            <template x-if="metaMap[indKey].linkUrl">
-                                                <a :href="metaMap[indKey].linkUrl" target="_blank" rel="noopener" class="text-[11px] font-bold text-[#1A75BB] hover:underline inline-flex items-center gap-1 mt-0.5">
-                                                    <span x-text="metaMap[indKey].linkLabel"></span>
-                                                    <i data-lucide="external-link" class="w-3 h-3"></i>
-                                                </a>
-                                            </template>
-                                            <div x-show="!metaMap[indKey].linkUrl" class="text-[11px] text-slate-500 mt-0.5" x-text="metaMap[indKey].evidenceHint"></div>
-                                        </div>
-                                        
-                                    </div>
-                                    <div class="space-y-1.5">
-                                        <template x-for="opt in optionsMap[indKey]" :key="opt.val">
-                                            <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border bg-white cursor-pointer"
-                                                :class="form.scores[indKey] === opt.val ? 'border-[#1A75BB] ring-2 ring-[#1A75BB]/15' : 'border-slate-200'">
-                                                <span class="inline-flex items-center gap-2 font-semibold text-slate-800">
-                                                    <input type="radio" :name="'lke_' + indKey" :value="opt.val" x-model.number="form.scores[indKey]" class="accent-[#1A75BB]">
-                                                    <span x-text="opt.label"></span>
-                                                </span>
-                                                
-                                            </label>
-                                        </template>
-                                    </div>
-                                </div>
-<div class="pt-2 border-t border-slate-200/80 space-y-1.5">
-                            <div class="text-[11px] font-semibold text-slate-600">Link Google Drive Bukti Dukung</div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <input type="url" x-model="form.evidenceLinks[indKey]"
-                                    :disabled="(form.scores[indKey]) === 0 || !canEditBlok3"
-                                    :placeholder="(form.scores[indKey]) === 0 ? 'Tidak memerlukan bukti dukung (Skor 0)' : 'Tempel link Google Drive (https://drive.google.com/...)'"
-                                    class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white disabled:bg-slate-200 disabled:text-slate-500 font-mono text-[11px]">
-                                <a x-show="form.evidenceLinks[indKey] && (form.scores[indKey]) > 0" :href="form.evidenceLinks[indKey]" target="_blank" rel="noopener"
-                                    class="px-2.5 py-1.5 rounded-lg bg-[#1A75BB] text-white font-bold text-[11px] text-decoration-none shrink-0">Buka</a>
-                                <button type="button" x-show="form.evidenceLinks[indKey]" @click="form.evidenceLinks[indKey] = ''"
-                                    class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] cursor-pointer shrink-0">Hapus</button>
-                            </div>
-                        </div>
-                            </div>
-                        </template>
-                    </div>
-
-                    <!-- 14a Conditional -->
-                    <div class="p-4 rounded-2xl border border-slate-200 bg-[#F1F5F9]/60 space-y-4">
-                        <div class="space-y-4">
+                    <template x-for="indKey in ['b3_10a', 'b3_11a', 'b3_11b', 'b3_12a', 'b3_12b', 'b3_13a', 'b3_14a1', 'b3_14a2']" :key="indKey">
+                        <div class="p-4 rounded-2xl border border-slate-200 bg-[#F1F5F9]/60 space-y-3">
                             <div>
-                                <div class="font-extrabold text-slate-900 mb-2">14a.1. Data hasil identifikasi dapat disediakan melalui Desa Cantik?</div>
-                                <div class="flex gap-2">
-                                    <label class="flex-1 flex items-center justify-between p-2.5 rounded-xl border bg-white cursor-pointer"
-                                        :class="form.scores.b3_14a1 === 1 ? 'border-[#1A75BB] ring-2 ring-[#1A75BB]/15' : 'border-slate-200'">
-                                        <span class="inline-flex items-center gap-2 font-bold"><input type="radio" name="lke_b3_14a1" :value="1" x-model.number="form.scores.b3_14a1" class="accent-[#1A75BB]"> Ya</span>
-                                        
-                                    </label>
-                                    <label class="flex-1 flex items-center justify-between p-2.5 rounded-xl border bg-white cursor-pointer"
-                                        :class="form.scores.b3_14a1 === 0 ? 'border-slate-700 ring-2 ring-slate-300' : 'border-slate-200'">
-                                        <span class="inline-flex items-center gap-2 font-bold"><input type="radio" name="lke_b3_14a1" :value="0" x-model.number="form.scores.b3_14a1" @change="form.scores.b3_14a2 = 0" class="accent-slate-700"> Tidak</span>
-                                        
-                                    </label>
-                                </div>
+                                <div class="font-extrabold text-slate-900" x-text="statementDocMap[indKey].statement"></div>
+                                <template x-if="statementDocMap[indKey].linkUrl">
+                                    <a :href="statementDocMap[indKey].linkUrl" target="_blank" rel="noopener" class="text-[11px] font-bold text-[#1A75BB] hover:underline inline-flex items-center gap-1 mt-0.5">
+                                        <span x-text="statementDocMap[indKey].linkLabel"></span>
+                                        <i data-lucide="external-link" class="w-3 h-3"></i>
+                                    </a>
+                                </template>
                             </div>
-                            <div :class="form.scores.b3_14a1 === 0 ? 'opacity-50 pointer-events-none' : ''">
-                                <div class="flex items-center justify-between mb-2">
-                                    <span class="font-extrabold text-slate-900" x-text="metaMap.b3_14a2.title"></span>
-                                    
-                                </div>
-                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                                    <template x-for="opt in optionsMap.b3_14a2" :key="opt.val">
-                                        <label class="flex items-center justify-center gap-1.5 p-2 rounded-xl border bg-white cursor-pointer font-bold"
-                                            :class="(form.scores.b3_14a1 === 0 ? 0 : form.scores.b3_14a2) === opt.val ? 'border-[#1A75BB] text-[#1A75BB]' : 'border-slate-200 text-slate-700'">
-                                            <input type="radio" name="lke_b3_14a2" :value="opt.val" x-model.number="form.scores.b3_14a2" :disabled="form.scores.b3_14a1 === 0" class="accent-[#1A75BB]">
-                                            <span x-text="opt.label"></span>
-                                        </label>
-                                    </template>
-                                </div>
-                            </div>
-                        </div>
-<div class="pt-2 border-t border-slate-200/80 space-y-1.5">
-                            <div class="text-[11px] font-semibold text-slate-600">Link Google Drive Bukti Dukung</div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <input type="url" x-model="form.evidenceLinks['b3_14a']"
-                                    :disabled="((form.scores.b3_14a1 ?? 0) + (form.scores.b3_14a1 === 1 ? (form.scores.b3_14a2 ?? 0) : 0)) === 0 || !canEditBlok3"
-                                    :placeholder="((form.scores.b3_14a1 ?? 0) + (form.scores.b3_14a1 === 1 ? (form.scores.b3_14a2 ?? 0) : 0)) === 0 ? 'Tidak memerlukan bukti dukung (Skor 0)' : 'Tempel link Google Drive (https://drive.google.com/...)'"
-                                    class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white disabled:bg-slate-200 disabled:text-slate-500 font-mono text-[11px]">
-                                <a x-show="form.evidenceLinks['b3_14a'] && ((form.scores.b3_14a1 ?? 0) + (form.scores.b3_14a1 === 1 ? (form.scores.b3_14a2 ?? 0) : 0)) > 0" :href="form.evidenceLinks['b3_14a']" target="_blank" rel="noopener"
-                                    class="px-2.5 py-1.5 rounded-lg bg-[#1A75BB] text-white font-bold text-[11px] text-decoration-none shrink-0">Buka</a>
-                                <button type="button" x-show="form.evidenceLinks['b3_14a']" @click="form.evidenceLinks['b3_14a'] = ''"
-                                    class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] cursor-pointer shrink-0">Hapus</button>
+                            <div class="space-y-2 pt-1">
+                                <div class="text-[11px] font-bold text-slate-700">Dokumen yang diminta &amp; Link File <span class="font-normal text-slate-500">(masukkan link file langsung, bukan link folder Google Drive)</span>:</div>
+                                <template x-for="doc in statementDocMap[indKey].docs" :key="doc.key">
+                                    <div class="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1.5">
+                                        <div class="text-[11px] font-bold text-slate-800" x-text="doc.label"></div>
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <input type="url" x-model="form.evidenceLinks[doc.key]" :disabled="!canEditBlok3"
+                                                placeholder="Tempel link FILE dokumen (bukan link folder Drive)"
+                                                class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white disabled:bg-slate-200 font-mono text-[11px]">
+                                            <a x-show="form.evidenceLinks[doc.key]" :href="form.evidenceLinks[doc.key]" target="_blank" rel="noopener"
+                                                class="px-2.5 py-1.5 rounded-lg bg-[#1A75BB] text-white font-bold text-[11px] text-decoration-none shrink-0">Buka</a>
+                                            <button type="button" x-show="form.evidenceLinks[doc.key]" @click="form.evidenceLinks[doc.key] = ''"
+                                                class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] cursor-pointer shrink-0">Hapus</button>
+                                        </div>
+                                        <p x-show="isDriveFolderUrl(form.evidenceLinks[doc.key])" class="text-[11px] font-bold text-rose-600">
+                                            Link yang dimasukkan terdeteksi sebagai folder Google Drive. Harap masukkan link file langsung, bukan folder Drive.
+                                        </p>
+                                    </div>
+                                </template>
                             </div>
                         </div>
-                    </div>
+                    </template>
                 </div>
             </fieldset>
         </div>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- BLOK IV. PENILAIAN MANDIRI BPS KABUPATEN/KOTA (Max 25)                 -->
+    <!-- BLOK IV. PENILAIAN MANDIRI BPS KABUPATEN/KOTA                         -->
     <!-- ===================================================================== -->
     <div id="lke-blok4" class="scroll-mt-36 space-y-5">
         <div class="bg-white rounded-3xl border border-slate-200 shadow-2xs overflow-hidden">
@@ -755,128 +602,85 @@
                     <p class="text-[11px] text-slate-500">Diisi Tim BPS Kabupaten (Read-Only bagi Agent Desa, kecuali Indikator 21).</p>
                 </div>
                 <span class="px-3 py-1 rounded-full text-[11px] font-black"
-                    :class="canEditBlok4 ? 'bg-emerald-400 text-slate-950' : 'bg-white/20 text-white'"
+                    :class="canEditBlok4 ? 'bg-emerald-400 text-slate-950' : 'bg-slate-200 text-slate-700'"
                     x-text="canEditBlok4 ? 'Editable (Tim BPS Kab)' : 'Read-Only (Kecuali Indikator 21)'"></span>
             </div>
 
             <div class="p-5 sm:p-6 space-y-6 text-xs">
                 <fieldset :disabled="!canEditBlok4" class="space-y-6 disabled:opacity-75">
-                    <!-- Aspek I BPS -->
-                    <div class="space-y-4">
+                    <!-- Aspek I BPS (Hanya untuk Nominasi Ya = 1) -->
+                    <div x-show="form.b2_1a === 1" x-transition class="space-y-4">
                         <div class="px-4 py-2.5 rounded-xl bg-slate-100 border-l-4 border-[#1A75BB] text-slate-800 font-bold text-xs sm:text-sm flex items-center justify-between">
                             <span>Aspek I: Tata Kelola Desa Cantik di BPS Kab/Kota</span>
                             <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[11px]">15a – 17b</span>
                         </div>
 
-                        <div class="space-y-4">
-                            <template x-for="indKey in ['b4_15a', 'b4_17a', 'b4_17b']" :key="indKey">
-                                <div class="p-4 rounded-2xl border border-slate-200 bg-[#F1F5F9]/60 space-y-3 flex flex-col justify-between">
-                                    <div class="space-y-2.5">
-                                        <div class="flex items-start justify-between gap-2">
-                                            <div class="font-extrabold text-slate-900" x-text="metaMap[indKey].title"></div>
-                                            
-                                        </div>
-                                        <div class="flex gap-2">
-                                            <template x-for="opt in optionsMap[indKey]" :key="opt.val">
-                                                <label class="flex-1 flex items-center justify-between p-2.5 rounded-xl border bg-white cursor-pointer"
-                                                    :class="form.scores[indKey] === opt.val ? 'border-[#1A75BB] ring-2 ring-[#1A75BB]/15' : 'border-slate-200'">
-                                                    <span class="inline-flex items-center gap-1.5 font-bold"><input type="radio" :name="'lke_' + indKey" :value="opt.val" x-model.number="form.scores[indKey]" class="accent-[#1A75BB]"> <span x-text="opt.label"></span></span>
-                                                    
-                                                </label>
-                                            </template>
-                                        </div>
-                                    </div>
-<div class="pt-2 border-t border-slate-200/80 space-y-1.5">
-                            <div class="text-[11px] font-semibold text-slate-600">Link Google Drive Bukti Dukung</div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <input type="url" x-model="form.evidenceLinks[indKey]"
-                                    :disabled="(form.scores[indKey]) === 0 || !canEditBlok4"
-                                    :placeholder="(form.scores[indKey]) === 0 ? 'Tidak memerlukan bukti dukung (Skor 0)' : 'Tempel link Google Drive (https://drive.google.com/...)'"
-                                    class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white disabled:bg-slate-200 disabled:text-slate-500 font-mono text-[11px]">
-                                <a x-show="form.evidenceLinks[indKey] && (form.scores[indKey]) > 0" :href="form.evidenceLinks[indKey]" target="_blank" rel="noopener"
-                                    class="px-2.5 py-1.5 rounded-lg bg-[#1A75BB] text-white font-bold text-[11px] text-decoration-none shrink-0">Buka</a>
-                                <button type="button" x-show="form.evidenceLinks[indKey]" @click="form.evidenceLinks[indKey] = ''"
-                                    class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] cursor-pointer shrink-0">Hapus</button>
-                            </div>
-                        </div>
-                                </div>
-                            </template>
-
-                            <!-- 16a & 16b -->
+                        <template x-for="indKey in ['b4_15a', 'b4_16a', 'b4_17a', 'b4_17b']" :key="indKey">
                             <div class="p-4 rounded-2xl border border-slate-200 bg-[#F1F5F9]/60 space-y-3">
-                                <div class="flex items-start justify-between gap-2">
-                                    <div class="font-extrabold text-slate-900">16a &amp; 16b. Rancangan Kegiatan Pembinaan</div>
-                                    
-                                </div>
-                                <div class="flex gap-2">
-                                    <label class="flex-1 flex items-center justify-between p-2.5 rounded-xl border bg-white cursor-pointer" :class="form.scores.b4_16a === 1 ? 'border-[#1A75BB]' : 'border-slate-200'">
-                                        <span class="inline-flex items-center gap-1.5 font-bold"><input type="radio" name="lke_b4_16a" :value="1" x-model.number="form.scores.b4_16a" class="accent-[#1A75BB]"> Ya</span>
-                                        
-                                    </label>
-                                    <label class="flex-1 flex items-center justify-between p-2.5 rounded-xl border bg-white cursor-pointer" :class="form.scores.b4_16a === 0 ? 'border-slate-700' : 'border-slate-200'">
-                                        <span class="inline-flex items-center gap-1.5 font-bold"><input type="radio" name="lke_b4_16a" :value="0" x-model.number="form.scores.b4_16a" class="accent-slate-700"> Tidak</span>
-                                        
-                                    </label>
-                                </div>
-                                <div :class="form.scores.b4_16a === 0 ? 'opacity-50 pointer-events-none' : ''" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+                                <div class="font-extrabold text-slate-900" x-text="statementDocMap[indKey].statement"></div>
+                                <div x-show="indKey === 'b4_16a'" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5">
                                     <template x-for="sub in sub16bList" :key="sub.key">
-                                        <div class="p-2 rounded-lg border border-slate-200 bg-white flex items-center justify-between gap-2">
-                                            <span class="font-semibold text-[11px]" x-text="sub.label"></span>
-                                            <div class="inline-flex rounded bg-slate-100 p-0.5 gap-0.5">
-                                                <button type="button" @click="form.b4_16b[sub.key] = 1" :class="form.b4_16b[sub.key] === 1 ? 'bg-[#1A75BB] text-white' : 'text-slate-600'" class="px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer">Ya</button>
-                                                <button type="button" @click="form.b4_16b[sub.key] = 0" :class="form.b4_16b[sub.key] === 0 ? 'bg-slate-700 text-white' : 'text-slate-600'" class="px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer">Tdk</button>
+                                        <div class="px-3 py-2 rounded-lg border border-slate-200 bg-white font-semibold text-[11px] text-slate-700" x-text="sub.label"></div>
+                                    </template>
+                                </div>
+                                <div class="space-y-2 pt-1">
+                                    <div class="text-[11px] font-bold text-slate-700">Dokumen yang diminta &amp; Link File <span class="font-normal text-slate-500">(masukkan link file langsung, bukan link folder Google Drive)</span>:</div>
+                                    <template x-for="doc in statementDocMap[indKey].docs" :key="doc.key">
+                                        <div class="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1.5">
+                                            <div class="text-[11px] font-bold text-slate-800" x-text="doc.label"></div>
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <input type="url" x-model="form.evidenceLinks[doc.key]" :disabled="!canEditBlok4"
+                                                    placeholder="Tempel link FILE dokumen (bukan link folder Drive)"
+                                                    class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white disabled:bg-slate-200 font-mono text-[11px]">
+                                                <a x-show="form.evidenceLinks[doc.key]" :href="form.evidenceLinks[doc.key]" target="_blank" rel="noopener"
+                                                    class="px-2.5 py-1.5 rounded-lg bg-[#1A75BB] text-white font-bold text-[11px] text-decoration-none shrink-0">Buka</a>
+                                                <button type="button" x-show="form.evidenceLinks[doc.key]" @click="form.evidenceLinks[doc.key] = ''"
+                                                    class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] cursor-pointer shrink-0">Hapus</button>
                                             </div>
+                                            <p x-show="isDriveFolderUrl(form.evidenceLinks[doc.key])" class="text-[11px] font-bold text-rose-600">
+                                                Link yang dimasukkan terdeteksi sebagai folder Google Drive. Harap masukkan link file langsung, bukan folder Drive.
+                                            </p>
                                         </div>
                                     </template>
                                 </div>
                             </div>
-                        </div>
+                        </template>
                     </div>
 
                     <!-- Aspek II & III BPS (18a, 19a, 19b, 20a1, 20a2, 20b) -->
                     <div class="space-y-4">
                         <div class="px-4 py-2.5 rounded-xl bg-slate-100 border-l-4 border-[#1A75BB] text-slate-800 font-bold text-xs sm:text-sm flex items-center justify-between">
-                            <span>Aspek II &amp; III: Pembinaan &amp; Pencapaian Tujuan</span>
-                            <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[11px]">18a – 20b</span>
+                            <span x-text="form.b2_1a === 1 ? 'Aspek II & III: Pembinaan & Pencapaian Tujuan' : 'Aspek II: Pembinaan Desa Cantik'">Aspek II &amp; III: Pembinaan &amp; Pencapaian Tujuan</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[11px]" x-text="form.b2_1a === 1 ? '18a – 20b' : '18a'">18a – 20b</span>
                         </div>
                         <div class="space-y-4">
                             <template x-for="indKey in ['b4_18a', 'b4_19a', 'b4_19b', 'b4_20a2', 'b4_20b']" :key="indKey">
-                                <div class="p-4 rounded-2xl border border-slate-200 bg-[#F1F5F9]/60 space-y-3 flex flex-col justify-between">
-                                    <div class="space-y-2.5">
-                                        <div class="flex items-start justify-between gap-2">
-                                            <div class="font-extrabold text-slate-900" x-text="metaMap[indKey].title"></div>
-                                            
-                                        </div>
-                                        <div x-show="indKey === 'b4_20a2'" class="pb-1">
-                                            <label class="block text-[11px] font-bold text-slate-700 mb-1">20a1. Jumlah Perangkat Desa sesuai SOTK (Non-Skor)</label>
-                                            <input type="number" min="0" x-model.number="form.b4_20a1" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
-                                        </div>
-                                        <div class="space-y-1.5">
-                                            <template x-for="opt in optionsMap[indKey]" :key="opt.val">
-                                                <label class="flex items-center justify-between gap-2 p-2 rounded-xl border bg-white cursor-pointer"
-                                                    :class="form.scores[indKey] === opt.val ? 'border-[#1A75BB] ring-2 ring-[#1A75BB]/15' : 'border-slate-200'">
-                                                    <span class="inline-flex items-center gap-2 font-semibold text-slate-800">
-                                                        <input type="radio" :name="'lke_' + indKey" :value="opt.val" x-model.number="form.scores[indKey]" class="accent-[#1A75BB]">
-                                                        <span x-text="opt.label"></span>
-                                                    </span>
-                                                    
-                                                </label>
-                                            </template>
-                                        </div>
+                                <div x-show="form.b2_1a === 1 || indKey === 'b4_18a'" class="p-4 rounded-2xl border border-slate-200 bg-[#F1F5F9]/60 space-y-3">
+                                    <div class="font-extrabold text-slate-900" x-text="statementDocMap[indKey].statement"></div>
+                                    <div x-show="form.b2_1a === 1 && indKey === 'b4_20a2'" class="pb-1">
+                                        <label class="block text-[11px] font-bold text-slate-700 mb-1">20a1. Jumlah Perangkat Desa/Kelurahan sesuai dengan SOTK</label>
+                                        <input type="number" min="0" x-model.number="form.b4_20a1" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
                                     </div>
-<div class="pt-2 border-t border-slate-200/80 space-y-1.5">
-                            <div class="text-[11px] font-semibold text-slate-600">Link Google Drive Bukti Dukung</div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <input type="url" x-model="form.evidenceLinks[indKey]"
-                                    :disabled="(form.scores[indKey]) === 0 || !canEditBlok4"
-                                    :placeholder="(form.scores[indKey]) === 0 ? 'Tidak memerlukan bukti dukung (Skor 0)' : 'Tempel link Google Drive (https://drive.google.com/...)'"
-                                    class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white disabled:bg-slate-200 disabled:text-slate-500 font-mono text-[11px]">
-                                <a x-show="form.evidenceLinks[indKey] && (form.scores[indKey]) > 0" :href="form.evidenceLinks[indKey]" target="_blank" rel="noopener"
-                                    class="px-2.5 py-1.5 rounded-lg bg-[#1A75BB] text-white font-bold text-[11px] text-decoration-none shrink-0">Buka</a>
-                                <button type="button" x-show="form.evidenceLinks[indKey]" @click="form.evidenceLinks[indKey] = ''"
-                                    class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] cursor-pointer shrink-0">Hapus</button>
-                            </div>
-                        </div>
+                                    <div class="space-y-2 pt-1">
+                                        <div class="text-[11px] font-bold text-slate-700">Dokumen yang diminta &amp; Link File <span class="font-normal text-slate-500">(masukkan link file langsung, bukan link folder Google Drive)</span>:</div>
+                                        <template x-for="doc in statementDocMap[indKey].docs" :key="doc.key">
+                                            <div class="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1.5">
+                                                <div class="text-[11px] font-bold text-slate-800" x-text="doc.label"></div>
+                                                <div class="flex flex-wrap items-center gap-2">
+                                                    <input type="url" x-model="form.evidenceLinks[doc.key]" :disabled="!canEditBlok4"
+                                                        placeholder="Tempel link FILE dokumen (bukan link folder Drive)"
+                                                        class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white disabled:bg-slate-200 font-mono text-[11px]">
+                                                    <a x-show="form.evidenceLinks[doc.key]" :href="form.evidenceLinks[doc.key]" target="_blank" rel="noopener"
+                                                        class="px-2.5 py-1.5 rounded-lg bg-[#1A75BB] text-white font-bold text-[11px] text-decoration-none shrink-0">Buka</a>
+                                                    <button type="button" x-show="form.evidenceLinks[doc.key]" @click="form.evidenceLinks[doc.key] = ''"
+                                                        class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] cursor-pointer shrink-0">Hapus</button>
+                                                </div>
+                                                <p x-show="isDriveFolderUrl(form.evidenceLinks[doc.key])" class="text-[11px] font-bold text-rose-600">
+                                                    Link yang dimasukkan terdeteksi sebagai folder Google Drive. Harap masukkan link file langsung, bukan folder Drive.
+                                                </p>
+                                            </div>
+                                        </template>
+                                    </div>
                                 </div>
                             </template>
                         </div>
@@ -892,21 +696,30 @@
                             </span>
                             <h4 class="font-black text-slate-900 text-sm mt-1.5">21. Sosialisasi DTSEN dan Sensus Ekonomi (SE2026)</h4>
                         </div>
-                        
                     </div>
                     <div class="space-y-3">
                         <template x-for="subKey in ['b4_21a', 'b4_21b', 'b4_21c']" :key="subKey">
-                            <div class="p-3.5 rounded-xl border border-slate-200 bg-white space-y-2.5 flex flex-col justify-between">
-                                <div class="font-bold text-slate-800" x-text="metaMap[subKey].title"></div>
-                                <div class="flex gap-2">
-                                    <label class="flex-1 flex items-center justify-between p-2 rounded-lg border cursor-pointer" :class="form.scores[subKey] === 1 ? 'border-[#1A75BB] bg-sky-50' : 'border-slate-200'">
-                                        <span class="font-bold"><input type="radio" :name="'lke_' + subKey" :value="1" x-model.number="form.scores[subKey]" class="accent-[#1A75BB]"> Ya</span>
-                                        
-                                    </label>
-                                    <label class="flex-1 flex items-center justify-between p-2 rounded-lg border cursor-pointer" :class="form.scores[subKey] === 0 ? 'border-slate-700 bg-slate-50' : 'border-slate-200'">
-                                        <span class="font-bold"><input type="radio" :name="'lke_' + subKey" :value="0" x-model.number="form.scores[subKey]" class="accent-slate-700"> Tidak</span>
-                                        
-                                    </label>
+                            <div class="p-3.5 rounded-xl border border-slate-200 bg-white space-y-2.5">
+                                <div class="font-bold text-slate-800" x-text="nonNominasi21Map[subKey].statement"></div>
+                                <div class="space-y-2 pt-1">
+                                    <div class="text-[11px] font-bold text-slate-700">Dokumen yang diminta &amp; Link File <span class="font-normal text-slate-500">(masukkan link file langsung, bukan link folder Google Drive)</span>:</div>
+                                    <template x-for="doc in nonNominasi21Map[subKey].docs" :key="doc.key">
+                                        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
+                                            <div class="text-[11px] font-bold text-slate-800" x-text="doc.label"></div>
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <input type="url" x-model="form.evidenceLinks[doc.key]"
+                                                    placeholder="Tempel link FILE dokumen (bukan link folder Drive)"
+                                                    class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-[11px]">
+                                                <a x-show="form.evidenceLinks[doc.key]" :href="form.evidenceLinks[doc.key]" target="_blank" rel="noopener"
+                                                    class="px-2.5 py-1.5 rounded-lg bg-[#1A75BB] text-white font-bold text-[11px] text-decoration-none shrink-0">Buka</a>
+                                                <button type="button" x-show="form.evidenceLinks[doc.key]" @click="form.evidenceLinks[doc.key] = ''"
+                                                    class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] cursor-pointer shrink-0">Hapus</button>
+                                            </div>
+                                            <p x-show="isDriveFolderUrl(form.evidenceLinks[doc.key])" class="text-[11px] font-bold text-rose-600">
+                                                Link yang dimasukkan terdeteksi sebagai folder Google Drive. Harap masukkan link file langsung, bukan folder Drive.
+                                            </p>
+                                        </div>
+                                    </template>
                                 </div>
                             </div>
                         </template>
@@ -943,15 +756,19 @@
                 </div>
             </div>
             <div class="p-4 rounded-2xl bg-[#F1F5F9] border border-slate-200 space-y-2">
-                <label class="block font-extrabold text-slate-800">22d. Link Google Drive Laporan Akhir &amp; Bukti Dukung Desa Cantik</label>
+                <label class="block font-extrabold text-slate-800">22d. Link File Laporan Akhir &amp; Bukti Dukung Desa Cantik</label>
+                <div class="text-[11px] text-slate-600">Dokumen yang diminta: <strong>1. Laporan Akhir Desa Cantik (pdf)</strong> — pastikan yang diunggah adalah <strong>link file langsung</strong>, bukan link folder Google Drive.</div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <input type="url" x-model="form.b5_22d_url" placeholder="Tempel link Google Drive laporan akhir (https://drive.google.com/...)"
+                    <input type="url" x-model="form.b5_22d_url" placeholder="Tempel link FILE laporan akhir (bukan link folder Drive)"
                         class="flex-1 min-w-[220px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-mono text-xs">
                     <a x-show="form.b5_22d_url" :href="form.b5_22d_url" target="_blank" rel="noopener"
                         class="px-3.5 py-2.5 rounded-xl bg-[#1A75BB] text-white font-bold text-xs text-decoration-none shrink-0">Buka Link</a>
                     <button type="button" x-show="form.b5_22d_url" @click="form.b5_22d_url = ''"
                         class="px-3 py-2.5 rounded-xl bg-rose-50 text-rose-700 font-bold text-xs cursor-pointer shrink-0">Hapus</button>
                 </div>
+                <p x-show="isDriveFolderUrl(form.b5_22d_url)" class="text-[11px] font-bold text-rose-600">
+                    Link yang dimasukkan terdeteksi sebagai folder Google Drive. Harap masukkan link file langsung, bukan folder Drive.
+                </p>
             </div>
         </div>
     </div>
@@ -962,8 +779,8 @@
     <div class="sticky bottom-3 z-30 bg-white text-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-lg border border-slate-200 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-4 text-xs">
             <div>
-                <span class="text-slate-500 font-semibold">Total Skor Akhir:</span>
-                <strong class="text-base font-extrabold text-[#1A75BB] ml-1" x-text="totalScore + ' / 80 (' + totalPct + '%)'">0 / 80 (0%)</strong>
+                <span class="text-slate-500 font-semibold">Kelengkapan Bukti Dukung:</span>
+                <strong class="text-base font-extrabold text-[#1A75BB] ml-1" x-text="evidenceStats.uploaded + ' / ' + evidenceStats.required + ' soal'">0 / 0 soal</strong>
             </div>
             <span x-show="saveMessage" class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 font-semibold" x-text="saveMessage"></span>
         </div>
@@ -1101,6 +918,10 @@ function descanLkeApp() {
         loadingRecords: false,
         showCrudTable: true,
         lkeRecords: [],
+        agentLkeRecords: [],
+        agentFilterDesa: 'all',
+        selectedAgentId: null,
+        selectedAgentLabel: '',
         showQuestionEditor: false,
         editingIndicatorKey: 'b3_3a',
         savingSchema: false,
@@ -1124,21 +945,198 @@ function descanLkeApp() {
             { id: 'blok5', label: 'Blok V. Laporan Akhir' }
         ],
         sub7aList: [
-            { key: 'kuesioner', label: '1. Kuesioner' },
-            { key: 'output', label: '2. Rancangan Output' },
-            { key: 'pedoman', label: '3. Buku Pedoman' },
-            { key: 'sop', label: '4. SOP Pengumpulan' },
-            { key: 'pelatihan', label: '5. Pelatihan Petugas' },
-            { key: 'data', label: '6. Data Hasil Pengumpulan' }
+            { key: 'kuesioner', label: '1. Kuesioner yang digunakan untuk pendataan', docs: [{ key: 'b3_7a_kuesioner_1', label: '1. Kuesioner Pendataan (pdf)' }] },
+            { key: 'output', label: '2. Rancangan Output Statistik', docs: [{ key: 'b3_7a_output_1', label: '1. Rancangan output statistik yang akan dihasilkan (excel/pdf)' }] },
+            { key: 'pedoman', label: '3. Buku Pedoman/Petunjuk Teknis', docs: [{ key: 'b3_7a_pedoman_1', label: '1. Buku pedoman pengumpulan data (pdf)' }] },
+            { key: 'sop', label: '4. SOP Kegiatan', docs: [{ key: 'b3_7a_sop_1', label: '1. SOP Kegiatan pendataan di lapangan/kompilasi data sekunder (pdf)' }] },
+            { key: 'pelatihan', label: '5. Pelatihan/Briefing Petugas', docs: [
+                { key: 'b3_7a_pelatihan_1', label: '1. Undangan pelatihan/briefing pengumpulan data (pdf)' },
+                { key: 'b3_7a_pelatihan_2', label: '2. Daftar hadir pelatihan/briefing (pdf)' },
+                { key: 'b3_7a_pelatihan_3', label: '3. Notulensi pelatihan/briefing (pdf)' },
+                { key: 'b3_7a_pelatihan_4', label: '4. Dokumentasi pelatihan/briefing (pdf)' },
+                { key: 'b3_7a_pelatihan_5', label: '5. Materi pelatihan/briefing (pdf)' }
+            ] },
+            { key: 'data', label: '6. Data hasil pengumpulan (Hasil Entry/Hasil Kompilasi)', docs: [{ key: 'b3_7a_data_1', label: '1. Raw Data hasil pengumpulan/inventarisasi data yang belum diolah (pdf)' }] }
         ],
+        statementDocMap: {
+            b3_3a: {
+                statement: '3a. Penunjukan Agen/Komunitas Statistik oleh Desa/Kelurahan untuk memastikan keberlanjutan penyelenggaraan kegiatan statistik di desa/kelurahan.',
+                docs: [
+                    { key: 'b3_3a_1', label: '1. Surat Keputusan/Surat Penunjukan Agen Statistik di desa/kelurahan (pdf)' },
+                    { key: 'b3_3a_2', label: '2. Daftar hadir rapat kehadiran agen statistik (pdf)' },
+                    { key: 'b3_3a_3', label: '3. Dokumentasi berupa Foto dan Video pada saat kegiatan-kegiatan Desa Cantik' }
+                ]
+            },
+            b3_4a: {
+                statement: '4a. Jumlah agen statistik di Desa/Kelurahan.',
+                docs: [{ key: 'b3_4a_1', label: '1. Surat Keputusan/Surat Penunjukan Agen Statistik di desa/kelurahan' }]
+            },
+            b3_4b: {
+                statement: '4b. Keterlibatan aparat Desa/Kelurahan (kaur/kasi/staf) sebagai agen statistik.',
+                docs: [{ key: 'b3_4b_1', label: '1. Surat Keputusan/Surat Penunjukan Agen Statistik di desa/kelurahan' }]
+            },
+            b3_5a: {
+                statement: '5a. Pembinaan literasi statistik kepada agen statistik, aparat desa, dan masyarakat.',
+                docs: [
+                    { key: 'b3_5a_1', label: '1. Undangan pembinaan terkait literasi statistik (pdf)' },
+                    { key: 'b3_5a_2', label: '2. Notulen pembinaan terkait literasi statistik (pdf)' },
+                    { key: 'b3_5a_3', label: '3. Dokumentasi (pdf)' },
+                    { key: 'b3_5a_4', label: '4. Daftar hadir pembinaan terkait literasi statistik (pdf)' }
+                ]
+            },
+            b3_6a: {
+                statement: '6a. Identifikasi kebutuhan data desa/kelurahan dalam menyusun program/kegiatan.',
+                docs: [
+                    { key: 'b3_6a_1', label: '1. Undangan Pembinaan Identifikasi Kebutuhan Data (pdf)' },
+                    { key: 'b3_6a_2', label: '2. Daftar Hadir Pembinaan Identifikasi Kebutuhan Data (pdf)' },
+                    { key: 'b3_6a_3', label: '3. Notulen Pembinaan Identifikasi Kebutuhan Data (pdf)' },
+                    { key: 'b3_6a_4', label: '4. Dokumentasi Pembinaan Identifikasi Kebutuhan Data (pdf)' },
+                    { key: 'b3_6a_5', label: '5. Kuesioner Identifikasi Kebutuhan Desa yang Terisi (pdf)' }
+                ]
+            },
+            b3_8a: {
+                statement: '8a. Pengolahan data oleh agen statistik Desa/Kelurahan dalam bentuk tabel dan grafik.',
+                docs: [{ key: 'b3_8a_1', label: '1. Hasil pengolahan berupa tabel/grafik minimal 2 tabel dan 3 jenis grafik yang berbeda (pdf)' }]
+            },
+            b3_10a: {
+                statement: '10a. Ketersediaan ragam data Profil desa/kelurahan (Prodeskel) sesuai dengan Permendagri 12 Tahun 2007.',
+                linkUrl: 'http://s.bps.go.id/List_Ragam_Data',
+                linkLabel: 'Lampiran List Ragam Data Prodeskel',
+                docs: [{ key: 'b3_10a_1', label: '1. Lampiran Monografi/profil desa yang berisi list variabel dan data-data variabel yang tersedia (pdf)' }]
+            },
+            b3_11a: {
+                statement: '11a. Konsistensi isian data antar media publikasi di Desa/Kelurahan.',
+                linkUrl: 'http://s.bps.go.id/PerbandinganKonsistensi',
+                linkLabel: 'Contoh Perbandingan Konsistensi',
+                docs: [{ key: 'b3_11a_1', label: '1. File yang berisi perbandingan konsistensi data dari beberapa media publikasi (pdf)' }]
+            },
+            b3_11b: {
+                statement: '11b. Ketersediaan metadata statistik di Desa/Kelurahan.',
+                docs: [{ key: 'b3_11b_1', label: '1. Dokumen metadata/standar data sesuai ketentuan dalam prinsip Satu Data Indonesia (SDI) (pdf)' }]
+            },
+            b3_12a: {
+                statement: '12a. Pembukaan akses data desa/kelurahan untuk pihak luar dalam bentuk website/laporan/buku.',
+                docs: [{ key: 'b3_12a_1', label: '1. Akses Data dalam bentuk website/laporan/buku (pdf) (memuat foto cetak, foto/tautan website, dan fitur download)' }]
+            },
+            b3_12b: {
+                statement: '12b. Ketersediaan SOP atau prosedur permintaan data Desa/Kelurahan (disahkan oleh desa/kelurahan).',
+                docs: [
+                    { key: 'b3_12b_1', label: '1. SOP Permintaan data langsung ke kantor desa/kelurahan (pdf)' },
+                    { key: 'b3_12b_2', label: '2. SOP Permintaan data melalui media sosial (pdf)' },
+                    { key: 'b3_12b_3', label: '3. SOP Permintaan data melalui website (pdf)' }
+                ]
+            },
+            b3_13a: {
+                statement: '13a. Pemutakhiran (update) data di Desa/Kelurahan secara rutin.',
+                docs: [
+                    { key: 'b3_13a_1', label: '1. Instrument pemutakhiran (kuesioner/daftar pertanyaan/dummy table) (pdf/excel)' },
+                    { key: 'b3_13a_2', label: '2. Foto/screenshot data desa/kelurahan minimal 3 series terakhir (bulanan/semesteran/tahunan) (pdf)' }
+                ]
+            },
+            b3_14a1: {
+                statement: '14a.1. Penyediaan data hasil identifikasi kebutuhan desa/kelurahan melalui kegiatan Desa Cantik.',
+                docs: [
+                    { key: 'b3_14a1_1', label: '1. Booklet/leaflet infografis (pdf)' },
+                    { key: 'b3_14a1_2', label: '2. Buku Publikasi (pdf)' },
+                    { key: 'b3_14a1_3', label: '3. Website desa/kelurahan yang menyajikan data (pdf)' }
+                ]
+            },
+            b3_14a2: {
+                statement: '14a.2. Pemanfaatan data hasil Desa Cantik untuk program pembangunan di Desa.',
+                docs: [{ key: 'b3_14a2_1', label: '1. Implementasi program pemutakhiran/pemanfaatan data hasil desa cantik untuk pembangunan desa (pdf)' }]
+            },
+            b4_15a: {
+                statement: '15a. Pembentukan tim Desa Cantik oleh BPS Kabupaten/Kota.',
+                docs: [{ key: 'b4_15a_1', label: '1. SK Tim Desa Cantik BPS Kabupaten/Kota (pdf)' }]
+            },
+            b4_16a: {
+                statement: '16a & 16b. Penyusunan rancangan kegiatan untuk program Desa Cantik di BPS Kabupaten/Kota (mencakup Waktu, Tahapan, Kegiatan, Metode, dan Rancangan Output).',
+                docs: [{ key: 'b4_16a_1', label: '1. Rancangan kegiatan Desa Cantik BPS Kabupaten/Kota (pdf)' }]
+            },
+            b4_17a: {
+                statement: '17a. Ketersediaan anggaran di BPS Kabupaten/Kota untuk pelaksanaan Desa Cantik di Desa/Kelurahan.',
+                docs: [
+                    { key: 'b4_17a_1', label: '1. Kuitansi pembayaran untuk kegiatan Desa Cantik (pdf)' },
+                    { key: 'b4_17a_2', label: '2. Lembar realisasi anggaran atau laporan kegiatan (perjadin/rapat) terkait kegiatan Desa Cantik (pdf)' }
+                ]
+            },
+            b4_17b: {
+                statement: '17b. Ketersediaan anggaran yang bersumber dari Pihak Eksternal (Desa/Kelurahan/Kecamatan/Pemda/Swasta) untuk kegiatan Desa Cantik.',
+                docs: [{ key: 'b4_17b_1', label: '1. Kuitansi pembayaran untuk kegiatan Desa Cantik/kegiatan statistik di desa yang terkait Program Desa Cantik (pdf)' }]
+            },
+            b4_18a: {
+                statement: '18a. Pelaksanaan sosialisasi/pencanangan Desa Cantik oleh BPS Kabupaten/Kota bersama Desa/Kelurahan.',
+                docs: [
+                    { key: 'b4_18a_1', label: '1. Undangan Sosialisasi/Pencanangan Desa Cantik (pdf)' },
+                    { key: 'b4_18a_2', label: '2. Daftar Hadir Sosialisasi/Pencanangan Desa Cantik' },
+                    { key: 'b4_18a_3', label: '3. Notulen Sosialisasi/Pencanangan Desa Cantik (pdf)' },
+                    { key: 'b4_18a_4', label: '4. Dokumentasi Sosialisasi/Pencanangan Desa Cantik (pdf)' }
+                ]
+            },
+            b4_19a: {
+                statement: '19a. Realisasi rancangan pembinaan oleh BPS Kabupaten/Kota untuk program Desa Cantik di Desa/Kelurahan.',
+                docs: [
+                    { key: 'b4_19a_1', label: '1. Dokumen rancangan pembinaan (pdf)' },
+                    { key: 'b4_19a_2', label: '2. Realisasi Pembinaan (Daftar Hadir dan Notulen) (pdf)' }
+                ]
+            },
+            b4_19b: {
+                statement: '19b. Frekuensi pelaksanaan pembinaan kepada Desa/Kelurahan.',
+                docs: [{ key: 'b4_19b_1', label: '1. Realisasi Pembinaan (Daftar Hadir dan Notulen) (pdf)' }]
+            },
+            b4_20a2: {
+                statement: '20a. Kehadiran Aparat Desa/Kelurahan dalam kegiatan pembinaan peningkatan literasi penyelenggaraan kegiatan statistik.',
+                docs: [
+                    { key: 'b4_20a2_1', label: '1. Undangan pembinaan literasi statistik (pdf)' },
+                    { key: 'b4_20a2_2', label: '2. Daftar hadir pembinaan literasi statistik (pdf)' },
+                    { key: 'b4_20a2_3', label: '3. Notulen pembinaan literasi statistik (pdf)' },
+                    { key: 'b4_20a2_4', label: '4. Dokumentasi pembinaan literasi statistik (pdf)' }
+                ]
+            },
+            b4_20b: {
+                statement: '20b. Penyampaian materi tentang Literasi Statistik (GSBPM).',
+                docs: [
+                    { key: 'b4_20b_1', label: '1. Undangan pembinaan literasi statistik (pdf)' },
+                    { key: 'b4_20b_2', label: '2. Daftar hadir pembinaan literasi statistik (pdf)' },
+                    { key: 'b4_20b_3', label: '3. Notulen pembinaan literasi statistik (pdf)' },
+                    { key: 'b4_20b_4', label: '4. Dokumentasi pembinaan literasi statistik (pdf)' }
+                ]
+            }
+        },
         sub9aList: [
-            { key: 'monografi', label: '1. Monografi Desa' },
-            { key: 'profil', label: '2. Profil Desa' },
-            { key: 'booklet', label: '3. Booklet / Infografis' },
-            { key: 'potensi2025', label: '4. Publikasi Potensi Desa 2025' },
-            { key: 'buku_lain', label: '5. Buku Publikasi Lainnya' },
-            { key: 'website', label: '6. Website Desa' }
+            { key: 'monografi', label: '1. Monografi Desa/Kelurahan', docLabel: 'Monografi desa/kelurahan (pdf)' },
+            { key: 'profil', label: '2. Profil Desa/Kelurahan', docLabel: 'Profil desa/kelurahan (pdf)' },
+            { key: 'booklet', label: '3. Booklet / Leaflet Infografis', docLabel: 'Booklet/Leaflet infografis (PDF)' },
+            { key: 'potensi2025', label: '4. Publikasi Menggunakan Data Potensi Desa 2025', docLabel: 'Publikasi Potensi Desa (pdf)' },
+            { key: 'buku_lain', label: '5. Buku Publikasi Statistik Lainnya', docLabel: 'Publikasi statistik lainnya (pdf)' },
+            { key: 'website', label: '6. Website Desa/Kelurahan yang Menyajikan Data Desa/Kelurahan', docLabel: 'Website desa/kelurahan (pdf)' }
         ],
+        nonNominasi21Map: {
+            b4_21a: {
+                statement: '21a. Desa/kelurahan telah menerima materi terkait DTSEN dan Sensus Ekonomi dari BPS Kabupaten/Kota.',
+                docs: [
+                    { key: 'b4_21a_1', label: '1. Undangan kegiatan sosialisasi DTSEN (pdf)' },
+                    { key: 'b4_21a_2', label: '2. Daftar hadir kegiatan sosialisasi DTSEN (pdf)' },
+                    { key: 'b4_21a_3', label: '3. Notulensi kegiatan sosialisasi DTSEN (pdf)' },
+                    { key: 'b4_21a_4', label: '4. Dokumentasi kegiatan sosialisasi DTSEN (pdf)' }
+                ]
+            },
+            b4_21b: {
+                statement: '21b. Agen Statistik telah memahami kegiatan pemutakhiran variabel sosial ekonomi pada Sensus Ekonomi.',
+                docs: [
+                    { key: 'b4_21b_1', label: '1. Undangan sosialisasi DTSEN & Sensus Ekonomi' },
+                    { key: 'b4_21b_2', label: '2. Daftar hadir sosialisasi DTSEN & Sensus Ekonomi' },
+                    { key: 'b4_21b_3', label: '3. Notulensi sosialisasi DTSEN & Sensus Ekonomi' },
+                    { key: 'b4_21b_4', label: '4. Dokumentasi sosialisasi DTSEN & Sensus Ekonomi' }
+                ]
+            },
+            b4_21c: {
+                statement: '21c. Desa/kelurahan telah memberikan dukungan sosialisasi kegiatan Sensus Ekonomi di wilayah desa/kelurahannya.',
+                docs: [
+                    { key: 'b4_21c_1', label: '1. Foto dukungan SE (website desa/medsos/dokumentasi agen bersama Petugas SE)' }
+                ]
+            }
+        },
         sub16bList: [
             { key: 'waktu', label: '1. Jadwal / Waktu' },
             { key: 'tahapan', label: '2. Tahapan Pembinaan' },
@@ -1383,29 +1381,63 @@ function descanLkeApp() {
         get totalPct() {
             return Math.min(100, Math.round((this.totalScore / 80) * 100));
         },
+        hasAtLeastOneLink(keys) {
+            if (!Array.isArray(keys)) return false;
+            return keys.some(k => {
+                if (k === 'b5_22d_url') {
+                    return String(this.form.b5_22d_url || '').trim() !== '';
+                }
+                return this.form.evidenceLinks && String(this.form.evidenceLinks[k] || '').trim() !== '';
+            });
+        },
+        getRequiredIndicatorGroups() {
+            const docKeys = (docs) => Array.isArray(docs) ? docs.map(d => d.key).filter(Boolean) : [];
+            const groups = [];
+            const addStmt = (id, label, block, indKey, editable) => {
+                groups.push({ id, label, block, keys: docKeys(this.statementDocMap[indKey]?.docs), editable });
+            };
+            if (this.form.b2_1a === 1) {
+                addStmt('3a', '3a', 'blok3', 'b3_3a', this.canEditBlok3);
+                addStmt('4a', '4a', 'blok3', 'b3_4a', this.canEditBlok3);
+                addStmt('4b', '4b', 'blok3', 'b3_4b', this.canEditBlok3);
+            }
+            addStmt('5a', '5a', 'blok3', 'b3_5a', this.canEditBlok3);
+            addStmt('6a', '6a', 'blok3', 'b3_6a', this.canEditBlok3);
+            groups.push({ id: '6b', label: '6b', block: 'blok3', keys: ['b3_6b_1'], editable: this.canEditBlok3 });
+            if (this.form.b2_1a === 1) {
+                const keys7a = [];
+                this.sub7aList.forEach(s => keys7a.push(...docKeys(s.docs)));
+                groups.push({ id: '7a', label: '7a', block: 'blok3', keys: keys7a, editable: this.canEditBlok3 });
+                addStmt('8a', '8a', 'blok3', 'b3_8a', this.canEditBlok3);
+            }
+            groups.push({ id: '9a', label: '9a', block: 'blok3', keys: this.sub9aList.map(s => 'b3_9a_' + s.key), editable: this.canEditBlok3 });
+            if (this.form.b2_1a === 1) {
+                ['b3_10a', 'b3_11a', 'b3_11b', 'b3_12a', 'b3_12b', 'b3_13a', 'b3_14a1', 'b3_14a2'].forEach(k => {
+                    addStmt(k.replace('b3_', ''), k.replace('b3_', ''), 'blok3', k, this.canEditBlok3);
+                });
+                ['b4_15a', 'b4_16a', 'b4_17a', 'b4_17b'].forEach(k => {
+                    addStmt(k.replace('b4_', ''), k.replace('b4_', ''), 'blok4', k, this.canEditBlok4);
+                });
+            }
+            addStmt('18a', '18a', 'blok4', 'b4_18a', this.canEditBlok4);
+            if (this.form.b2_1a === 1) {
+                ['b4_19a', 'b4_19b', 'b4_20a2', 'b4_20b'].forEach(k => {
+                    addStmt(k.replace('b4_', ''), k.replace('b4_', ''), 'blok4', k, this.canEditBlok4);
+                });
+            }
+            ['b4_21a', 'b4_21b', 'b4_21c'].forEach(k => {
+                groups.push({ id: k.replace('b4_', ''), label: k.replace('b4_', ''), block: 'blok4', keys: docKeys(this.nonNominasi21Map[k]?.docs), editable: true });
+            });
+            groups.push({ id: '22d', label: '22d (Laporan Akhir)', block: 'blok5', keys: ['b5_22d_url'], editable: true });
+            return groups;
+        },
         get evidenceStats() {
-            const s = this.form.scores;
-            const scored = [
-                ['b3_3a', s.b3_3a], ['b3_4a', s.b3_4a], ['b3_4b', s.b3_4b],
-                ['b3_5a', s.b3_5a], ['b3_6a', s.b3_6a], ['b3_7a', this.sumSubItems(this.form.b3_7a)],
-                ['b3_8a', s.b3_8a], ['b3_9a', this.sumSubItems(this.form.b3_9a)], ['b3_10a', s.b3_10a],
-                ['b3_11a', s.b3_11a], ['b3_11b', s.b3_11b], ['b3_12a', s.b3_12a],
-                ['b3_12b', s.b3_12b], ['b3_13a', s.b3_13a],
-                ['b3_14a', (Number(s.b3_14a1) || 0) + (Number(s.b3_14a1) === 1 ? (Number(s.b3_14a2) || 0) : 0)],
-                ['b4_15a', s.b4_15a], ['b4_17a', s.b4_17a], ['b4_17b', s.b4_17b],
-                ['b4_18a', s.b4_18a], ['b4_19a', s.b4_19a], ['b4_19b', s.b4_19b],
-                ['b4_20a2', s.b4_20a2], ['b4_20b', s.b4_20b]
-            ];
-            let required = 0;
+            const groups = this.getRequiredIndicatorGroups();
+            const required = groups.length;
             let uploaded = 0;
-            for (const [key, val] of scored) {
-                if ((Number(val) || 0) > 0) {
-                    required++;
-                    const hasLink = this.form.evidenceLinks && String(this.form.evidenceLinks[key] || '').trim() !== '';
-                    const hasLegacy = this.form.evidences && this.form.evidences[key];
-                    if (hasLink || hasLegacy) {
-                        uploaded++;
-                    }
+            for (const g of groups) {
+                if (this.hasAtLeastOneLink(g.keys)) {
+                    uploaded++;
                 }
             }
             return { required, uploaded };
@@ -1452,6 +1484,15 @@ function descanLkeApp() {
                     this.applyLkeSchema(json.global.lke_schema);
                 }
                 const allVillages = (res.ok && json.success && json.all && json.all.villages) ? json.all.villages : {};
+                if (this.isMasterBps && Array.isArray(json.agent_lke_records)) {
+                    this.agentLkeRecords = json.agent_lke_records.map(r => {
+                        const savedAt = r.saved_at ? new Date(r.saved_at) : null;
+                        const savedAtLabel = (savedAt && !Number.isNaN(savedAt.getTime()))
+                            ? savedAt.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
+                            : '-';
+                        return { ...r, saved_at_label: savedAtLabel };
+                    });
+                }
                 const metaSource = (typeof DESCAN_VILLAGE_META !== 'undefined') ? DESCAN_VILLAGE_META : {
                     kamisi: { kecamatan: 'KODEOHA', label: 'Desa Kamisi' },
                     koroha: { kecamatan: 'KODEOHA', label: 'Desa Koroha' },
@@ -1504,6 +1545,57 @@ function descanLkeApp() {
             }
             this.saveMessage = `Formulir LKE baru siap diisi untuk ${label}. Klik Simpan Draft untuk menyimpan ke database.`;
             this.scrollToBlock('blok1');
+        },
+        get filteredAgentLkeRecords() {
+            if (!this.agentFilterDesa || this.agentFilterDesa === 'all') {
+                return this.agentLkeRecords;
+            }
+            return this.agentLkeRecords.filter(r => r.desa_key === this.agentFilterDesa);
+        },
+        async openAgentLkeRecord(row) {
+            if (!row) return;
+            this.desaKey = row.desa_key;
+            this.selectedAgentId = row.agent_id;
+            this.selectedAgentLabel = row.agent_name || row.agent_email || ('Agent #' + row.agent_id);
+            if (row.lke && typeof row.lke === 'object') {
+                this.loadFromPayload(row.lke);
+            } else {
+                this.resetFormDefaults();
+            }
+            if (this.isMasterBps) {
+                this.isMasterEditAll = true;
+            }
+            this.scrollToBlock('blok1');
+        },
+        async deleteAgentLkeRecord(row) {
+            if (!row) return;
+            const label = `${row.agent_name || 'Agent'} (${row.desa || row.desa_key})`;
+            if (!confirm(`Hapus permanen data LKE milik ${label} dari database?`)) {
+                return;
+            }
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            try {
+                const res = await fetch(`/api/descan/lke/${encodeURIComponent(row.desa_key)}?agent_id=${encodeURIComponent(row.agent_id)}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrf
+                    }
+                });
+                const json = await res.json();
+                if (res.ok && json.success) {
+                    if (Number(this.selectedAgentId) === Number(row.agent_id)) {
+                        this.resetFormDefaults();
+                    }
+                    await this.loadLkeRecords();
+                    this.saveMessage = '✓ ' + (json.message || 'Data LKE agent berhasil dihapus.');
+                    setTimeout(() => { this.saveMessage = ''; }, 3500);
+                } else {
+                    alert(json.message || 'Gagal menghapus data LKE agent.');
+                }
+            } catch (e) {
+                alert('Koneksi terputus saat menghapus data LKE agent.');
+            }
         },
         async openLkeRecord(targetKey, enableEdit = true) {
             await this.switchLkeVillage(targetKey);
@@ -1746,15 +1838,27 @@ function descanLkeApp() {
                 this.form.evidences = { ...this.form.evidences };
             }
         },
+        isDriveFolderUrl(url) {
+            return /drive\.google\.com\/drive\/folders\//i.test(String(url || '').trim());
+        },
         async saveLke(status) {
-            if (this.b2RankInvalid) {
+            if (this.form.b2_1a === 1 && this.b2RankInvalid) {
                 alert('Periksa Blok II (2c): Ranking harus antara 1 dan ' + (this.form.b2_2a || 1));
                 this.activeBlock = 'blok2';
                 return;
             }
-            if (status === 'final' && this.sumSubItems(this.form.b3_9a) === 0) {
-                alert('Periksa Blok III (9a): Minimal 1 media penyajian data harus dipilih Ya.');
-                this.activeBlock = 'blok3';
+            if (status === 'final') {
+                const missing = this.getRequiredIndicatorGroups().filter(g => g.editable && !this.hasAtLeastOneLink(g.keys));
+                if (missing.length > 0) {
+                    alert('Setiap soal wajib diisi minimal 1 link file bukti dukung. Soal yang belum memiliki link: ' + missing.map(m => m.label).join(', '));
+                    this.scrollToBlock(missing[0].block || 'blok3');
+                    return;
+                }
+            }
+            const hasFolderUrl = this.isDriveFolderUrl(this.form.b5_22d_url) ||
+                Object.values(this.form.evidenceLinks || {}).some(u => this.isDriveFolderUrl(u));
+            if (hasFolderUrl) {
+                alert('Terdapat tautan folder Google Drive. Harap masukkan link FILE langsung, bukan link folder Drive.');
                 return;
             }
             this.saving = true;
@@ -1781,6 +1885,7 @@ function descanLkeApp() {
                     },
                     body: JSON.stringify({
                         desa_key: this.desaKey,
+                        agent_id: this.isMasterBps ? this.selectedAgentId : null,
                         section: 'lke',
                         payload: payload
                     })

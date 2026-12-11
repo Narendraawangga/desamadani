@@ -4741,8 +4741,7 @@
                 combined = [...portalItems, ...customPhotos, ...adminGaleri.items];
             } else {
                 const adminItems = Array.isArray(adminGaleri) ? adminGaleri : [];
-                const curated = villageGaleriDatabase[vKey] || villageGaleriDatabase[rawKey] || baseGaleriDatabase;
-                combined = [...portalItems, ...adminItems, ...customPhotos, ...(portalItems.length > 0 ? [] : curated)];
+                combined = [...portalItems, ...adminItems, ...customPhotos];
             }
             const seen = new Set();
             return combined.filter(item => {
@@ -5075,7 +5074,7 @@
                 }
             } else {
                 if (featEl) featEl.innerHTML = '';
-                if (sideEl) sideEl.innerHTML = `<p class="text-xs text-slate-500 py-4">Belum ada berita sesuai filter pencarian.</p>`;
+                if (sideEl) sideEl.innerHTML = `<p class="text-xs text-slate-500 py-4">Belum ada dokumentasi galeri untuk desa ini.</p>`;
             }
 
             if (filtered.length === 0) {
@@ -5084,8 +5083,8 @@
                         <div class="w-16 h-16 rounded-2xl bg-[#E8F5E9] text-[#1b4332] mx-auto flex items-center justify-center text-3xl mb-3">
                             <i class="bi bi-newspaper"></i>
                         </div>
-                        <h4 class="font-extrabold text-slate-900 text-base">Belum Ada Berita Kegiatan Ditemukan</h4>
-                        <p class="text-xs text-slate-500 max-w-md mx-auto mt-1">Tidak ditemukan berita dengan kata kunci atau kategori ini. Silakan pilih filter Semua Berita.</p>
+                        <h4 class="font-extrabold text-slate-900 text-base">Belum Ada Foto Galeri Desa</h4>
+                        <p class="text-xs text-slate-500 max-w-md mx-auto mt-1">Belum ada dokumentasi galeri yang dipublikasikan untuk desa ini atau sesuai filter pencarian.</p>
                         <div class="mt-4">
                             <button type="button" onclick="resetPageGaleriFilters()" class="px-5 py-2 rounded-full bg-[#1b4332] hover:bg-emerald-800 text-white text-xs font-bold transition cursor-pointer">
                                 Reset Filter

@@ -1194,7 +1194,7 @@
                 <div id="view-galeri" class="menu-view-container hidden w-full bg-[#F8FAF9] text-slate-900 font-inter animate-in fade-in duration-300">
 
                     <!-- PORTAL BERITA & GALERI KEGIATAN DESA -->
-                    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10">
+                    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 sm:pt-3 pb-8 space-y-5">
 
                         <!-- Clean Editorial Section Heading Row (No Second Header Box) -->
                         <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 border-b border-slate-200/80 pb-6">
@@ -1217,53 +1217,16 @@
                             </div>
                         </div>
 
-                        <!-- Berita Utama (Headline + Agenda Terbaru ala Portal Berita) -->
-                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
-                            <!-- Left 7 cols: Featured News Story -->
-                            <div id="galeriFeaturedHeadline" class="lg:col-span-7"></div>
 
-                            <!-- Right 5 cols: Kabar & Agenda Terbaru -->
-                            <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-2xs flex flex-col justify-between space-y-4">
-                                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                                    <div class="flex items-center gap-2">
-                                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                                        <h2 class="font-sans text-base font-extrabold text-slate-900">Dokumentasi Terbaru</h2>
-                                    </div>
-                                    <span class="text-[11px] font-bold text-[#1b4332] uppercase tracking-wider">Terbaru</span>
-                                </div>
-                                <div id="galeriLatestNewsSidebar" class="space-y-3 flex-1"></div>
+                        <!-- Pencarian Galeri -->
+                        <div class="bg-white rounded-2xl p-3 sm:p-3.5 border border-slate-200/80 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="relative w-full sm:max-w-md">
+                                <i class="bi bi-search absolute left-3.5 top-2.5 text-slate-400 text-xs"></i>
+                                <input type="text" id="pageGaleriSearchInput" oninput="searchPageGaleriPhotos(this.value)" placeholder="Cari dokumentasi galeri..." class="w-full pl-9 pr-3.5 py-2 rounded-full border border-slate-200 bg-slate-50 text-xs font-medium text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1b4332] focus:bg-white transition">
                             </div>
-                        </div>
-
-                        <!-- Filter Kategori & Pencarian Liputan -->
-                        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-                            <div class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 scrollbar-none" id="pageGaleriFilterTabs">
-                                <button type="button" onclick="filterPageGaleriPhotos('all', this)" class="page-galeri-filter-btn px-4 py-2 rounded-full text-xs font-bold transition bg-[#1b4332] text-white shadow-xs cursor-pointer whitespace-nowrap">
-                                    Semua Galeri
-                                </button>
-                                <button type="button" onclick="filterPageGaleriPhotos('pembinaan', this)" class="page-galeri-filter-btn px-4 py-2 rounded-full text-xs font-bold transition bg-white text-slate-600 hover:bg-emerald-50 border border-slate-200 cursor-pointer whitespace-nowrap">
-                                    Pembinaan &amp; Pelatihan
-                                </button>
-                                <button type="button" onclick="filterPageGaleriPhotos('potensi', this)" class="page-galeri-filter-btn px-4 py-2 rounded-full text-xs font-bold transition bg-white text-slate-600 hover:bg-emerald-50 border border-slate-200 cursor-pointer whitespace-nowrap">
-                                    Ekonomi &amp; UMKM
-                                </button>
-                                <button type="button" onclick="filterPageGaleriPhotos('bahari', this)" class="page-galeri-filter-btn px-4 py-2 rounded-full text-xs font-bold transition bg-white text-slate-600 hover:bg-emerald-50 border border-slate-200 cursor-pointer whitespace-nowrap">
-                                    Alam &amp; Lingkungan
-                                </button>
-                                <button type="button" onclick="filterPageGaleriPhotos('pelayanan', this)" class="page-galeri-filter-btn px-4 py-2 rounded-full text-xs font-bold transition bg-white text-slate-600 hover:bg-emerald-50 border border-slate-200 cursor-pointer whitespace-nowrap">
-                                    Pelayanan Warga
-                                </button>
-                            </div>
-
-                            <div class="flex items-center gap-3 shrink-0">
-                                <div class="relative w-full md:w-64">
-                                    <i class="bi bi-search absolute left-3.5 top-2.5 text-slate-400 text-xs"></i>
-                                    <input type="text" id="pageGaleriSearchInput" oninput="searchPageGaleriPhotos(this.value)" placeholder="Cari dokumentasi galeri..." class="w-full pl-9 pr-3.5 py-2 rounded-full border border-slate-200 bg-slate-50 text-xs font-medium text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1b4332] focus:bg-white transition">
-                                </div>
-                                <span id="pageGaleriCount" class="text-xs font-bold text-[#1b4332] bg-[#E8F5E9] px-3.5 py-2 rounded-full whitespace-nowrap hidden sm:inline">
-                                    8 Galeri
-                                </span>
-                            </div>
+                            <span id="pageGaleriCount" class="text-xs font-bold text-[#1b4332] bg-[#E8F5E9] px-3.5 py-2 rounded-full whitespace-nowrap self-start sm:self-auto">
+                                0 Galeri
+                            </span>
                         </div>
 
                         <!-- Grid Berita Kegiatan Desa -->
@@ -5190,8 +5153,7 @@
                 combined = [...portalItems, ...customPhotos, ...adminGaleri.items];
             } else {
                 const adminItems = Array.isArray(adminGaleri) ? adminGaleri : [];
-                const curated = villageGaleriDatabase[vKey] || villageGaleriDatabase[rawKey] || baseGaleriDatabase;
-                combined = [...portalItems, ...adminItems, ...customPhotos, ...(portalItems.length > 0 ? [] : curated)];
+                combined = [...portalItems, ...adminItems, ...customPhotos];
             }
             const seen = new Set();
             return combined.filter(item => {
@@ -5524,7 +5486,7 @@
                 }
             } else {
                 if (featEl) featEl.innerHTML = '';
-                if (sideEl) sideEl.innerHTML = `<p class="text-xs text-slate-500 py-4">Belum ada berita sesuai filter pencarian.</p>`;
+                if (sideEl) sideEl.innerHTML = `<p class="text-xs text-slate-500 py-4">Belum ada dokumentasi galeri untuk desa ini.</p>`;
             }
 
             if (filtered.length === 0) {
@@ -5533,7 +5495,7 @@
                         <div class="w-16 h-16 rounded-2xl bg-[#E8F5E9] text-[#1b4332] mx-auto flex items-center justify-center text-3xl mb-3">
                             <i class="bi bi-newspaper"></i>
                         </div>
-                        <h4 class="font-extrabold text-slate-900 text-base">Belum Ada Berita Kegiatan Ditemukan</h4>
+                        <h4 class="font-extrabold text-slate-900 text-base">Belum Ada Foto Galeri Desa</h4>
                         <p class="text-xs text-slate-500 max-w-md mx-auto mt-1">Tidak ditemukan berita dengan kata kunci atau kategori ini. Silakan pilih filter Semua Galeri.</p>
                         <div class="mt-4">
                             <button type="button" onclick="resetPageGaleriFilters()" class="px-5 py-2 rounded-full bg-[#1b4332] hover:bg-emerald-800 text-white text-xs font-bold transition cursor-pointer">
