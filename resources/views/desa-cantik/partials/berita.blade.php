@@ -19,10 +19,9 @@
                             <div class="space-y-1.5 max-w-2xl">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#1b4332]">
-                                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
                                         <span>Galeri &amp; Dokumentasi Kegiatan Desa</span>
                                     </span>
-                                    <span id="pageGaleriKecBadge" class="px-2.5 py-0.5 rounded-full bg-[#E8F5E9] text-[#1b4332] text-[11px] font-bold">
+                                    <span id="pageGaleriKecBadge" class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-bold">
                                         Kec. Kodeoha
                                     </span>
                                 </div>
@@ -90,7 +89,7 @@
                                 <h3 id="newsModalTitle" class="font-sans text-xl sm:text-2xl font-black text-slate-950 leading-snug">Judul Berita</h3>
                                 <div id="newsModalBody" class="text-sm text-slate-600 leading-relaxed space-y-3"></div>
                                 <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                                    <button type="button" id="newsModalLightboxBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#E8F5E9] hover:bg-emerald-100 text-[#1b4332] text-xs font-bold transition cursor-pointer">
+                                    <button type="button" id="newsModalLightboxBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer">
                                         <i class="bi bi-arrows-fullscreen"></i>
                                         <span>Lihat Foto Layar Penuh</span>
                                     </button>

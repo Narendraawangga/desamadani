@@ -1447,10 +1447,9 @@
                             <div class="space-y-1.5 max-w-2xl">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#1b4332]">
-                                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
                                         <span>Pojok Literasi Statistik Desa</span>
                                     </span>
-                                    <span class="px-2.5 py-0.5 rounded-full bg-[#E8F5E9] text-[#1b4332] text-[11px] font-bold">
+                                    <span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-bold">
                                         Diverifikasi BPS • PIC: Devira &amp; Hakam
                                     </span>
                                 </div>
@@ -1721,10 +1720,9 @@
                             <div class="space-y-1.5 max-w-2xl">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#1b4332]">
-                                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
                                         <span>Produk Statistik &amp; Diseminasi SDI</span>
                                     </span>
-                                    <span id="outputVillageBadge" class="px-2.5 py-0.5 rounded-full bg-[#E8F5E9] text-[#1b4332] text-[11px] font-bold">
+                                    <span id="outputVillageBadge" class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-bold">
                                         Desa Kamisi • Kec. Kodeoha
                                     </span>
                                 </div>
@@ -5080,7 +5078,7 @@
             if (filtered.length === 0) {
                 grid.innerHTML = `
                     <div class="col-span-full py-16 px-6 text-center bg-white rounded-3xl border border-dashed border-slate-300">
-                        <div class="w-16 h-16 rounded-2xl bg-[#E8F5E9] text-[#1b4332] mx-auto flex items-center justify-center text-3xl mb-3">
+                        <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-700 border border-slate-200 mx-auto flex items-center justify-center text-3xl mb-3">
                             <i class="bi bi-newspaper"></i>
                         </div>
                         <h4 class="font-extrabold text-slate-900 text-base">Belum Ada Foto Galeri Desa</h4>
@@ -13636,7 +13634,7 @@ Badan Pusat Statistik (BPS) Kabupaten Kolaka Utara - Satu Data Indonesia
                 kEl.innerHTML = keunggulanItems.map(item => `
                     <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs hover:shadow-md hover:border-emerald-300 transition-all group space-y-3">
                         <div class="flex items-center justify-between">
-                            <span class="w-11 h-11 rounded-xl bg-[#E8F5E9] text-[#1b4332] flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
+                            <span class="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
                                 <i class="bi ${item.icon}"></i>
                             </span>
                             <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200/70 text-[10px] font-bold">

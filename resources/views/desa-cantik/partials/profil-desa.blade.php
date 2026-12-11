@@ -30,7 +30,6 @@
                         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                             <div class="lg:col-span-6 space-y-4">
                                 <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#1b4332]">
-                                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
                                     <span id="profilAboutTagline">Pimpinan Daerah &amp; Pemerintah Desa</span>
                                 </span>
                                 <h2 id="profilAboutHeading" class="font-sans text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
@@ -82,7 +81,6 @@
                         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
                             <div class="space-y-1.5">
                                 <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#1b4332]">
-                                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
                                     <span>Produk Data &amp; Inovasi</span>
                                 </span>
                                 <h2 class="font-sans text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">

@@ -5,7 +5,7 @@
                                         <label for="pubDusunTableSelect" class="text-xs font-extrabold uppercase tracking-wider text-slate-500 shrink-0">Judul Data:</label>
                                         <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-0">
                                             <select id="pubDusunTableSelect" onchange="renderSelectedPublicDusunTable()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50/70 hover:bg-white text-xs sm:text-sm font-bold text-slate-800 w-full sm:w-auto sm:min-w-[280px] max-w-full sm:max-w-[420px] shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#1b4332]/20 focus:border-[#1b4332] cursor-pointer transition"></select>
-                                            <span id="pubDusunSourceBadge" class="px-2.5 py-1 rounded-full bg-[#E8F5E9] text-[#1b4332] border border-emerald-200 text-[11px] font-black shrink-0">Data Per Dusun</span>
+                                            <span id="pubDusunSourceBadge" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-black shrink-0">Data Per Dusun</span>
                                         </div>
                                     </div>
                                     <button type="button" onclick="downloadSelectedPublicDusunTableExcel()" class="px-4 py-2.5 rounded-xl bg-[#1b4332] hover:bg-[#132a1e] text-white text-xs sm:text-sm font-bold transition shadow-xs inline-flex items-center justify-center gap-2 cursor-pointer shrink-0">
@@ -22,7 +22,7 @@
                                         <table class="w-full text-left border-collapse">
                                             <thead id="pubDusunTableHead" class="bg-[#132a1e] text-white text-xs font-bold"></thead>
                                             <tbody id="pubDusunTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm text-slate-800"></tbody>
-                                            <tfoot id="pubDusunTableFoot" class="bg-[#E8F5E9]/85 font-extrabold text-[#132a1e] border-t-2 border-[#1b4332]/20 text-xs sm:text-sm"></tfoot>
+                                            <tfoot id="pubDusunTableFoot" class="bg-slate-100 font-extrabold text-slate-900 border-t-2 border-slate-300 text-xs sm:text-sm"></tfoot>
                                         </table>
                                     </div>
                                 </div>

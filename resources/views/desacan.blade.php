@@ -852,10 +852,10 @@
                         </h3>
                     </div>
                     <div class="flex flex-wrap items-center gap-2.5">
-                        <div class="flex items-center rounded-full bg-white border border-slate-200/90 shadow-xs pl-3.5 pr-1.5 py-1 focus-within:border-[#1A75BB] focus-within:ring-2 focus-within:ring-[#1A75BB]/20 transition">
+                        <div class="flex items-center rounded-xl bg-white border border-slate-200/90 shadow-xs pl-3.5 pr-1.5 py-1 focus-within:border-[#1A75BB] focus-within:ring-2 focus-within:ring-[#1A75BB]/20 transition">
                             <i class="bi bi-search text-slate-400 text-xs mr-2"></i>
                             <input type="text" id="showcaseSearchInput" oninput="onShowcaseSearchInput(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();applyShowcaseFilters();}" placeholder="Cari desa / kelurahan..." class="w-40 sm:w-48 bg-transparent text-xs font-semibold text-slate-700 placeholder-slate-400 focus:outline-none">
-                            <button type="button" onclick="applyShowcaseFilters()" class="px-3 py-1 rounded-full bg-[#1A75BB] hover:bg-[#125488] text-white text-[11px] font-bold transition cursor-pointer">
+                            <button type="button" onclick="applyShowcaseFilters()" class="px-3 py-1 rounded-lg bg-[#1A75BB] hover:bg-[#125488] text-white text-[11px] font-bold transition cursor-pointer">
                                 Cari
                             </button>
                         </div>
@@ -875,10 +875,10 @@
                     </div>
 
                     <!-- RIGHT: Penjelasan Singkat Desa Aktif -->
-                    <div class="w-full lg:w-[270px] xl:w-[285px] shrink-0 min-h-[390px] sm:min-h-[430px] flex flex-col justify-between bg-slate-50/75 rounded-3xl p-5 border border-[#DCE7F3] space-y-4">
+                    <div class="w-full lg:w-[270px] xl:w-[285px] shrink-0 min-h-[390px] sm:min-h-[430px] flex flex-col justify-between bg-slate-50/75 rounded-2xl p-5 border border-[#DCE7F3] space-y-4">
                         <div class="space-y-2.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <span id="showcaseDetailKec" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white text-[#125488] text-[10.5px] font-bold border border-[#BFDBFE]">
+                                <span id="showcaseDetailKec" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white text-[#125488] text-[10.5px] font-bold border border-[#BFDBFE]">
                                     <i class="bi bi-geo-alt-fill text-[10px]"></i>Kec. Kodeoha
                                 </span>
                             </div>
@@ -2418,14 +2418,14 @@
             const activeLabel = activeShowcaseYear === 'all' ? 'Semua Tahun' : ('Tahun ' + activeShowcaseYear);
 
             bar.innerHTML = `
-                <div class="inline-flex items-center gap-1.5 bg-white border border-[#DCE7F3] rounded-full p-1 shadow-xs transition-all duration-300">
+                <div class="inline-flex items-center gap-1.5 bg-white border border-[#DCE7F3] rounded-xl p-1 shadow-xs transition-all duration-300">
                     <div class="flex items-center gap-1 overflow-hidden transition-all duration-300 ease-out ${isYearFilterOpen ? 'max-w-[600px] opacity-100 pl-1' : 'max-w-0 opacity-0 pointer-events-none'}">
                         ${options.map(o => {
                             const isAct = String(activeShowcaseYear) === String(o.key);
-                            return `<button type="button" onclick="setShowcaseYear('${o.key}')" class="px-2.5 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 active:scale-90 cursor-pointer ${isAct ? 'bg-gradient-to-r from-[#1A75BB] to-[#125488] text-white shadow-sm scale-[1.03]' : 'text-slate-600 hover:bg-[#EFF6FF] hover:text-[#1A75BB]'}">${o.label}</button>`;
+                            return `<button type="button" onclick="setShowcaseYear('${o.key}')" class="px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition-all duration-200 active:scale-90 cursor-pointer ${isAct ? 'bg-gradient-to-r from-[#1A75BB] to-[#125488] text-white shadow-sm scale-[1.03]' : 'text-slate-600 hover:bg-[#EFF6FF] hover:text-[#1A75BB]'}">${o.label}</button>`;
                         }).join('')}
                     </div>
-                    <button type="button" onclick="toggleYearFilterExpand()" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap transition-all duration-200 active:scale-95 cursor-pointer ${isYearFilterOpen ? 'bg-[#EFF6FF] text-[#1A75BB]' : 'bg-slate-50 hover:bg-[#EFF6FF] text-[#0F172A] hover:text-[#1A75BB]'}" aria-expanded="${isYearFilterOpen}">
+                    <button type="button" onclick="toggleYearFilterExpand()" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-extrabold whitespace-nowrap transition-all duration-200 active:scale-95 cursor-pointer ${isYearFilterOpen ? 'bg-[#EFF6FF] text-[#1A75BB]' : 'bg-slate-50 hover:bg-[#EFF6FF] text-[#0F172A] hover:text-[#1A75BB]'}" aria-expanded="${isYearFilterOpen}">
                         <i class="bi bi-funnel-fill text-[#1A75BB] text-xs"></i>
                         <span>${activeLabel}</span>
                         <i class="bi bi-chevron-${isYearFilterOpen ? 'right' : 'left'} text-[10px] transition-transform duration-200"></i>
@@ -2445,7 +2445,7 @@
                         <article id="showcaseCard-${i}" data-village="${v.key || ''}" onclick="onShowcaseCardClick(${i})" class="group relative w-[82%] sm:w-[calc((100%-32px)/2)] lg:w-[calc((100%-68px)/4)] h-[390px] sm:h-[430px] shrink-0 snap-start rounded-2xl overflow-hidden shadow-md cursor-pointer transition-all duration-300 ${i === activeShowcaseIndex ? 'ring-2 ring-[#1A75BB] ring-offset-2 opacity-100' : 'opacity-85 hover:opacity-100'}">
                             <img src="${v.photo || '/images/desa-cantik-hero.jpg'}" alt="${v.name} — ${v.kec}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" draggable="false" onerror="this.onerror=null; this.src='${v.fallback || 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80'}';">
                             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent"></div>
-                            <span class="absolute top-3.5 left-3.5 px-2.5 py-0.5 rounded-full bg-white/90 backdrop-blur-md text-[#1A75BB] text-[10.5px] font-extrabold shadow-xs">${v.year || 2026}</span>
+                            <span class="absolute top-3.5 left-3.5 px-2.5 py-0.5 rounded-md bg-white/95 text-[#1A75BB] text-[10.5px] font-extrabold shadow-xs">${v.year || 2026}</span>
                             <div class="absolute inset-x-0 bottom-0 p-6 text-white">
                                 <span class="text-xs font-bold text-sky-200 tracking-wide block">${v.kec || ''}</span>
                                 <h3 class="text-xl font-extrabold tracking-tight leading-snug mt-0.5">${v.name}</h3>
@@ -2456,7 +2456,7 @@
             }
             if (pillsWrap) {
                 pillsWrap.innerHTML = SHOWCASE_VILLAGES.map((v, i) => `
-                    <button type="button" id="showcasePill-${i}" onclick="selectShowcaseVillage(${i})" class="showcase-quick-pill px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-250 cursor-pointer ${i === activeShowcaseIndex ? 'bg-[#1A75BB] text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:border-[#B5D3F0] hover:text-[#1A75BB]'}">${v.name}</button>
+                    <button type="button" id="showcasePill-${i}" onclick="selectShowcaseVillage(${i})" class="showcase-quick-pill px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all duration-250 cursor-pointer ${i === activeShowcaseIndex ? 'bg-[#1A75BB] text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:border-[#B5D3F0] hover:text-[#1A75BB]'}">${v.name}</button>
                 `).join('');
             }
         }
@@ -2529,8 +2529,8 @@
                 const pill = document.getElementById('showcasePill-' + i);
                 if (pill) {
                     pill.className = i === activeShowcaseIndex
-                        ? 'showcase-quick-pill px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-250 cursor-pointer bg-[#1A75BB] text-white shadow-xs'
-                        : 'showcase-quick-pill px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-250 cursor-pointer bg-white text-slate-600 border border-slate-200 hover:border-[#B5D3F0] hover:text-[#1A75BB]';
+                        ? 'showcase-quick-pill px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all duration-250 cursor-pointer bg-[#1A75BB] text-white shadow-xs'
+                        : 'showcase-quick-pill px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all duration-250 cursor-pointer bg-white text-slate-600 border border-slate-200 hover:border-[#B5D3F0] hover:text-[#1A75BB]';
                 }
             });
 
