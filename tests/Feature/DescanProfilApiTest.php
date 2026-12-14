@@ -168,10 +168,10 @@ class DescanProfilApiTest extends TestCase
         $this->actingAs($lapoluAdmin)
             ->get('/descan/admin?desa=lapolu&tab=profile')
             ->assertOk()
-            ->assertSee('id="admProfShowHero"', false)
-            ->assertSee('id="admProfShowAbout"', false)
-            ->assertSee('id="admProfShowMap"', false)
-            ->assertSee('id="admProfShowVideo"', false);
+            ->assertDontSee('id="admProfShowHero"', false)
+            ->assertDontSee('id="admProfShowAbout"', false)
+            ->assertDontSee('id="admProfShowMap"', false)
+            ->assertDontSee('id="admProfShowVideo"', false);
 
         $this->actingAs($lapoluAdmin)->postJson('/api/descan/content/save', [
             'desa_key' => 'lapolu',

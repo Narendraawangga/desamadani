@@ -64,16 +64,17 @@
                                 </div>
                             </div>
                             <div class="md:col-span-2">
-                                <label class="block font-bold text-slate-700 mb-1">File Dokumen Publikasi (PDF / Word)</label>
+                                <label class="block font-bold text-slate-700 mb-1">File Dokumen / Gambar Publikasi (PDF / Word / Excel / Gambar)</label>
                                 <div class="flex flex-wrap items-center gap-2">
                                     <input type="hidden" id="admPubFileUrl">
                                     <div id="admPubFileStatus" class="flex-1 min-w-[220px] px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-500 font-medium">Belum ada file dipilih</div>
                                     <label class="px-3.5 py-2.5 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold cursor-pointer inline-flex items-center gap-1.5 shrink-0 transition">
                                         <i class="bi bi-cloud-upload-fill"></i>
-                                        <span>Unggah File PDF/Dokumen</span>
-                                        <input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx" class="hidden" onchange="uploadDescanProdukAsset(this, 'admPubFileUrl')">
+                                        <span>Unggah File / Gambar</span>
+                                        <input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg,.webp,image/*" class="hidden" onchange="uploadDescanProdukAsset(this, 'admPubFileUrl')">
                                     </label>
                                 </div>
+                                <div id="admPubFilePreviewBox" class="hidden mt-3 rounded-xl border border-[#BFDBFE] bg-white p-3"></div>
                             </div>
                             <div class="md:col-span-2">
                                 <label class="block font-bold text-slate-700 mb-1">Ringkasan Publikasi</label>

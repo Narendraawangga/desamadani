@@ -1,52 +1,20 @@
 <div id="masterTabContent-lke" class="hidden space-y-5" x-data="descanLkeApp()" x-init="initLke()">
-    <!-- Top Header & Role Simulator -->
-    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-2xs">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div class="space-y-1">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                    Evaluasi Pembinaan Desa Cantik BPS 2026
-                </div>
+    <!-- Header Ringkas Khusus Agent Desa (Master Admin BPS langsung menggunakan bar Monitoring di bawah) -->
+    <div x-show="!isMasterBps" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-0.5">
                 <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
                     Lembar Kerja Evaluasi (LKE) — Blok I s.d. Blok V
                 </h2>
-                <p class="text-xs text-slate-500 max-w-2xl">
-                    Pengisian mandiri desa &amp; penilaian pembinaan BPS Kabupaten/Kota beserta tautan Google Drive bukti dukung per indikator.
+                <p class="text-xs text-slate-500">
+                    Pengisian mandiri desa beserta tautan file bukti dukung per indikator.
                 </p>
             </div>
-
-            <!-- Kontrol Master Admin BPS: Pilih Desa untuk Baca & Tombol Edit LKE -->
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <div x-show="isMasterBps" class="flex flex-wrap items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
-                    <div class="flex items-center gap-2">
-                        <span class="text-[11px] font-bold text-slate-600 px-1">Desa:</span>
-                        <select x-model="desaKey" @change="switchLkeVillage(desaKey)"
-                            class="px-3 py-1.5 rounded-lg bg-white text-slate-800 text-xs font-bold border border-slate-300 focus:outline-none cursor-pointer">
-                            <option value="kamisi">Desa Kamisi</option>
-                            <option value="koroha">Desa Koroha</option>
-                            <option value="malamala">Kelurahan Mala-Mala</option>
-                            <option value="lapolu">Desa Lapolu</option>
-                            <option value="tanggeawo">Desa Tanggeawo</option>
-                            <option value="mattirobulu">Desa Mattiro Bulu</option>
-                        </select>
-                    </div>
-                    <button type="button" @click="isMasterEditAll = !isMasterEditAll"
-                        :class="isMasterEditAll ? 'bg-[#1A75BB] text-white' : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-100'"
-                        class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5">
-                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                        <span x-text="isMasterEditAll ? 'Mode Edit Aktif (Kunci Blok III)' : 'Edit LKE'">Edit LKE</span>
-                    </button>
-                </div>
-                <button type="button" @click="createNewLke()"
-                    class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#1A75BB] border border-sky-200 text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5 shadow-2xs">
-                    <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-                    <span>Buat / Reset LKE</span>
-                </button>
-                <button type="button" x-show="isMasterBps" @click="openQuestionEditor()"
-                    class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5 shadow-2xs">
-                    <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-[#1A75BB]"></i>
-                    <span>Edit Soal &amp; Jawaban</span>
-                </button>
-            </div>
+            <button type="button" @click="createNewLke()"
+                class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#1A75BB] border border-sky-200 text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5 shadow-2xs shrink-0 self-start sm:self-auto">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <span>Reset Isian</span>
+            </button>
         </div>
     </div>
 
@@ -54,11 +22,11 @@
     <div x-show="isMasterBps" class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
         <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
             <div>
-                <h3 class="text-sm font-extrabold text-slate-900">Monitoring Jawaban LKE Semua Agent Desa (3 Agent / Desa)</h3>
-                <p class="text-[11px] text-slate-500">Pilih desa lalu klik <strong>Buka / Baca</strong> pada baris Agent untuk melihat atau mengedit jawaban LKE masing-masing agent.</p>
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Lembar Kerja Evaluasi (LKE) — Monitoring Jawaban Semua Agent Desa</h3>
+                <p class="text-[11px] text-slate-500">Pilih desa lalu klik <strong>Buka / Edit</strong> pada baris Agent untuk melihat atau mengedit jawaban LKE masing-masing agent.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <select x-model="agentFilterDesa" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-700">
+                <select x-model="agentFilterDesa" @change="showCrudTable = true; selectedAgentId = null; selectedAgentLabel = '';" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-700 cursor-pointer">
                     <option value="all">Semua Desa (6 Desa)</option>
                     <option value="kamisi">Desa Kamisi</option>
                     <option value="koroha">Desa Koroha</option>
@@ -72,6 +40,11 @@
                     <i data-lucide="refresh-cw" class="w-3.5 h-3.5" :class="loadingRecords ? 'animate-spin' : ''"></i>
                     <span>Muat Ulang</span>
                 </button>
+                <button type="button" @click="openQuestionEditor()"
+                    class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5">
+                    <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-[#1A75BB]"></i>
+                    <span>Edit Soal &amp; Jawaban</span>
+                </button>
                 <button type="button" @click="showCrudTable = !showCrudTable"
                     class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition cursor-pointer">
                     <span x-text="showCrudTable ? 'Sembunyikan' : 'Tampilkan'"></span>
@@ -82,8 +55,8 @@
             <div class="font-bold text-[#125488]">
                 Sedang membuka jawaban LKE milik: <span class="underline" x-text="selectedAgentLabel"></span> (<span x-text="identity.desa"></span>)
             </div>
-            <button type="button" @click="selectedAgentId = null; selectedAgentLabel = ''; switchLkeVillage(desaKey);" class="px-2.5 py-1 rounded-lg bg-white border border-sky-300 text-[#1A75BB] font-bold text-[11px] cursor-pointer">
-                Tutup Pilihan Agent
+            <button type="button" @click="selectedAgentId = null; selectedAgentLabel = ''; showCrudTable = true; switchLkeVillage(desaKey);" class="px-3 py-1.5 rounded-lg bg-white hover:bg-sky-100 border border-sky-300 text-[#1A75BB] font-bold text-[11px] cursor-pointer">
+                &larr; Kembali ke Daftar Agent
             </button>
         </div>
         <div x-show="showCrudTable" class="overflow-x-auto">
@@ -145,6 +118,8 @@
         </div>
     </div>
 
+    <!-- Form LKE Blok I-V (Untuk Master Admin BPS, hanya tampil saat Agent dibuka agar tampilan bersih) -->
+    <div x-show="!isMasterBps || selectedAgentId" class="space-y-5">
     <!-- Sticky KPI Dashboard (Ringkasan Pengisian Tanpa Skor) -->
     <div class="sticky top-2 z-30 bg-[#F1F5F9]/95 backdrop-blur-md py-2 rounded-2xl space-y-2.5">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -432,8 +407,15 @@
                                 <div class="text-[11px] font-bold text-rose-700">Dokumen yang diminta: Kuesioner Identifikasi yang sudah terisi <span class="font-normal text-slate-500">(masukkan link file langsung, bukan link folder Google Drive)</span></div>
                                 <div class="flex flex-wrap items-center gap-2">
                                     <input type="url" x-model="form.evidenceLinks['b3_6b_1']" :disabled="!canEditBlok3"
-                                        placeholder="Tempel link FILE dokumen (bukan link folder Drive)"
+                                        placeholder="Tempel link FILE dokumen atau unggah file/screenshot"
                                         class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white disabled:bg-slate-200 font-mono text-[11px]">
+                                    <label x-show="canEditBlok3"
+                                        :class="{ 'opacity-60 pointer-events-none': uploadingEvidenceKey === 'b3_6b_1' }"
+                                        class="px-2.5 py-1.5 rounded-lg bg-[#1A75BB] hover:bg-[#125488] text-white font-bold text-[11px] cursor-pointer inline-flex items-center gap-1 shrink-0 transition">
+                                        <i class="bi bi-cloud-upload-fill"></i>
+                                        <span x-text="uploadingEvidenceKey === 'b3_6b_1' ? 'Mengunggah...' : 'Unggah File / Screenshot'"></span>
+                                        <input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg,.webp,image/*" class="hidden" @change="uploadEvidenceFile($event, 'b3_6b_1')">
+                                    </label>
                                     <a x-show="form.evidenceLinks['b3_6b_1']" :href="form.evidenceLinks['b3_6b_1']" target="_blank" rel="noopener"
                                         class="px-2.5 py-1.5 rounded-lg bg-[#1A75BB] text-white font-bold text-[11px] text-decoration-none shrink-0">Buka</a>
                                     <button type="button" x-show="form.evidenceLinks['b3_6b_1']" @click="form.evidenceLinks['b3_6b_1'] = ''"
@@ -603,10 +585,41 @@
                 </div>
                 <span class="px-3 py-1 rounded-full text-[11px] font-black"
                     :class="canEditBlok4 ? 'bg-emerald-400 text-slate-950' : 'bg-slate-200 text-slate-700'"
-                    x-text="canEditBlok4 ? 'Editable (Tim BPS Kab)' : 'Read-Only (Kecuali Indikator 21)'"></span>
+                    x-text="canEditBlok4 ? 'Editable (Agent Desa & Tim BPS)' : 'Read-Only (Mode Lihat)'"></span>
             </div>
 
             <div class="p-5 sm:p-6 space-y-6 text-xs">
+                <!-- 18a: Pelaksanaan Sosialisasi/Pencanangan Desa Cantik (Editable oleh Agent Desa & BPS) -->
+                <div class="space-y-4">
+                    <div class="px-4 py-2.5 rounded-xl bg-slate-100 border-l-4 border-[#1A75BB] text-slate-800 font-bold text-xs sm:text-sm flex items-center justify-between">
+                        <span>Aspek II: Pembinaan Desa Cantik</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[11px]">18a</span>
+                    </div>
+                    <div class="p-4 rounded-2xl border border-slate-200 bg-[#F1F5F9]/60 space-y-3">
+                        <div class="font-extrabold text-slate-900" x-text="statementDocMap['b4_18a'].statement"></div>
+                        <div class="space-y-2 pt-1">
+                            <div class="text-[11px] font-bold text-slate-700">Dokumen yang diminta &amp; Link File <span class="font-normal text-slate-500">(masukkan link file langsung, bukan link folder Google Drive)</span>:</div>
+                            <template x-for="doc in statementDocMap['b4_18a'].docs" :key="doc.key">
+                                <div class="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1.5">
+                                    <div class="text-[11px] font-bold text-slate-800" x-text="doc.label"></div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <input type="url" x-model="form.evidenceLinks[doc.key]" :disabled="!canEditBlok3 && !canEditBlok4"
+                                            placeholder="Tempel link FILE dokumen (bukan link folder Drive)"
+                                            class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white disabled:bg-slate-200 font-mono text-[11px]">
+                                        <a x-show="form.evidenceLinks[doc.key]" :href="form.evidenceLinks[doc.key]" target="_blank" rel="noopener"
+                                            class="px-2.5 py-1.5 rounded-lg bg-[#1A75BB] text-white font-bold text-[11px] text-decoration-none shrink-0">Buka</a>
+                                        <button type="button" x-show="form.evidenceLinks[doc.key]" @click="form.evidenceLinks[doc.key] = ''"
+                                            class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] cursor-pointer shrink-0">Hapus</button>
+                                    </div>
+                                    <p x-show="isDriveFolderUrl(form.evidenceLinks[doc.key])" class="text-[11px] font-bold text-rose-600">
+                                        Link yang dimasukkan terdeteksi sebagai folder Google Drive. Harap masukkan link file langsung, bukan folder Drive.
+                                    </p>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+
                 <fieldset :disabled="!canEditBlok4" class="space-y-6 disabled:opacity-75">
                     <!-- Aspek I BPS (Hanya untuk Nominasi Ya = 1) -->
                     <div x-show="form.b2_1a === 1" x-transition class="space-y-4">
@@ -647,15 +660,15 @@
                         </template>
                     </div>
 
-                    <!-- Aspek II & III BPS (18a, 19a, 19b, 20a1, 20a2, 20b) -->
-                    <div class="space-y-4">
+                    <!-- Aspek II & III BPS (19a, 19b, 20a1, 20a2, 20b - hanya untuk Nominasi Ya = 1) -->
+                    <div x-show="form.b2_1a === 1" x-transition class="space-y-4">
                         <div class="px-4 py-2.5 rounded-xl bg-slate-100 border-l-4 border-[#1A75BB] text-slate-800 font-bold text-xs sm:text-sm flex items-center justify-between">
-                            <span x-text="form.b2_1a === 1 ? 'Aspek II & III: Pembinaan & Pencapaian Tujuan' : 'Aspek II: Pembinaan Desa Cantik'">Aspek II &amp; III: Pembinaan &amp; Pencapaian Tujuan</span>
-                            <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[11px]" x-text="form.b2_1a === 1 ? '18a – 20b' : '18a'">18a – 20b</span>
+                            <span>Aspek II &amp; III: Pembinaan &amp; Pencapaian Tujuan</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[11px]">19a – 20b</span>
                         </div>
                         <div class="space-y-4">
-                            <template x-for="indKey in ['b4_18a', 'b4_19a', 'b4_19b', 'b4_20a2', 'b4_20b']" :key="indKey">
-                                <div x-show="form.b2_1a === 1 || indKey === 'b4_18a'" class="p-4 rounded-2xl border border-slate-200 bg-[#F1F5F9]/60 space-y-3">
+                            <template x-for="indKey in ['b4_19a', 'b4_19b', 'b4_20a2', 'b4_20b']" :key="indKey">
+                                <div class="p-4 rounded-2xl border border-slate-200 bg-[#F1F5F9]/60 space-y-3">
                                     <div class="font-extrabold text-slate-900" x-text="statementDocMap[indKey].statement"></div>
                                     <div x-show="form.b2_1a === 1 && indKey === 'b4_20a2'" class="pb-1">
                                         <label class="block text-[11px] font-bold text-slate-700 mb-1">20a1. Jumlah Perangkat Desa/Kelurahan sesuai dengan SOTK</label>
@@ -803,6 +816,7 @@
             </button>
         </div>
     </div>
+    </div>
 
     <!-- Modal Editor Soal & Jawaban LKE (Master Admin BPS) -->
     <div x-show="showQuestionEditor" x-cloak style="display: none;"
@@ -919,7 +933,7 @@ function descanLkeApp() {
         showCrudTable: true,
         lkeRecords: [],
         agentLkeRecords: [],
-        agentFilterDesa: 'all',
+        agentFilterDesa: 'kamisi',
         selectedAgentId: null,
         selectedAgentLabel: '',
         showQuestionEditor: false,
@@ -1313,6 +1327,7 @@ function descanLkeApp() {
             evidences: {},
             evidenceLinks: {}
         },
+        uploadingEvidenceKey: '',
         get identity() {
             const meta = (typeof DESCAN_VILLAGE_META !== 'undefined' && DESCAN_VILLAGE_META[this.desaKey])
                 ? DESCAN_VILLAGE_META[this.desaKey]
@@ -1330,7 +1345,7 @@ function descanLkeApp() {
             return this.simRole === 'desa' || (this.isMasterBps && this.isMasterEditAll);
         },
         get canEditBlok4() {
-            return this.simRole === 'bps' || (this.isMasterBps && this.isMasterEditAll);
+            return this.simRole === 'desa' || this.simRole === 'bps' || (this.isMasterBps && this.isMasterEditAll);
         },
         get b2RankInvalid() {
             if (this.form.b2_1a !== 1) return false;
@@ -1419,7 +1434,7 @@ function descanLkeApp() {
                     addStmt(k.replace('b4_', ''), k.replace('b4_', ''), 'blok4', k, this.canEditBlok4);
                 });
             }
-            addStmt('18a', '18a', 'blok4', 'b4_18a', this.canEditBlok4);
+            addStmt('18a', '18a', 'blok4', 'b4_18a', this.canEditBlok3 || this.canEditBlok4);
             if (this.form.b2_1a === 1) {
                 ['b4_19a', 'b4_19b', 'b4_20a2', 'b4_20b'].forEach(k => {
                     addStmt(k.replace('b4_', ''), k.replace('b4_', ''), 'blok4', k, this.canEditBlok4);
@@ -1542,6 +1557,7 @@ function descanLkeApp() {
             this.resetFormDefaults();
             if (this.isMasterBps) {
                 this.isMasterEditAll = true;
+                this.showCrudTable = false;
             }
             this.saveMessage = `Formulir LKE baru siap diisi untuk ${label}. Klik Simpan Draft untuk menyimpan ke database.`;
             this.scrollToBlock('blok1');
@@ -1558,12 +1574,13 @@ function descanLkeApp() {
             this.selectedAgentId = row.agent_id;
             this.selectedAgentLabel = row.agent_name || row.agent_email || ('Agent #' + row.agent_id);
             if (row.lke && typeof row.lke === 'object') {
-                this.loadFromPayload(row.lke);
+                this.hydrateFromPayload(row.lke);
             } else {
                 this.resetFormDefaults();
             }
             if (this.isMasterBps) {
                 this.isMasterEditAll = true;
+                this.showCrudTable = false;
             }
             this.scrollToBlock('blok1');
         },
@@ -1838,6 +1855,36 @@ function descanLkeApp() {
                 this.form.evidences = { ...this.form.evidences };
             }
         },
+        async uploadEvidenceFile(event, key) {
+            const file = event?.target?.files?.[0];
+            if (!file) return;
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const fd = new FormData();
+            fd.append('produk_file', file);
+            this.uploadingEvidenceKey = key;
+            try {
+                const res = await fetch('/api/descan/produk/upload-file', {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                    body: fd
+                });
+                const json = await res.json();
+                if (!res.ok || !json.success || !json.url) {
+                    alert(json.message || 'Gagal mengunggah file bukti dukung.');
+                    return;
+                }
+                const fullUrl = json.url.startsWith('/') ? (window.location.origin + json.url) : json.url;
+                if (!this.form.evidenceLinks || typeof this.form.evidenceLinks !== 'object') {
+                    this.form.evidenceLinks = {};
+                }
+                this.form.evidenceLinks[key] = fullUrl;
+            } catch (err) {
+                alert('Terjadi kesalahan koneksi saat mengunggah file.');
+            } finally {
+                this.uploadingEvidenceKey = '';
+                if (event?.target) event.target.value = '';
+            }
+        },
         isDriveFolderUrl(url) {
             return /drive\.google\.com\/drive\/folders\//i.test(String(url || '').trim());
         },
@@ -1848,6 +1895,40 @@ function descanLkeApp() {
                 return;
             }
             if (status === 'final') {
+                const emptyFields = [];
+                if (this.form.b2_1a === 1) {
+                    if (!Number(this.form.b2_2a) || Number(this.form.b2_2a) < 1) {
+                        emptyFields.push({ label: 'Blok II (2a: Jumlah desa nominasi)', block: 'blok2' });
+                    }
+                    const expectedRows = Math.max(1, Number(this.form.b2_2a) || 1);
+                    const b2bList = Array.isArray(this.form.b2_2b) ? this.form.b2_2b.slice(0, expectedRows) : [];
+                    if (b2bList.length < expectedRows || b2bList.some(v => String(v || '').trim() === '')) {
+                        emptyFields.push({ label: 'Blok II (2b: Nama desa nominasi)', block: 'blok2' });
+                    }
+                    if (!Number(this.form.b2_2c) || Number(this.form.b2_2c) < 1) {
+                        emptyFields.push({ label: 'Blok II (2c: Ranking)', block: 'blok2' });
+                    }
+                }
+                if (this.canEditBlok3 && String(this.form.b3_6b || '').trim() === '') {
+                    emptyFields.push({ label: 'Blok III (6b: Uraian kegiatan)', block: 'blok3' });
+                }
+                if (this.form.b2_1a === 1 && this.canEditBlok4 && (this.form.b4_20a1 === '' || this.form.b4_20a1 === null || this.form.b4_20a1 === undefined)) {
+                    emptyFields.push({ label: 'Blok IV (20a1: Jumlah Perangkat Desa)', block: 'blok4' });
+                }
+                if (String(this.form.b5_22a || '').trim() === '') {
+                    emptyFields.push({ label: 'Blok V (22a: Ringkasan pelaksanaan)', block: 'blok5' });
+                }
+                if (String(this.form.b5_22b || '').trim() === '') {
+                    emptyFields.push({ label: 'Blok V (22b: Kendala)', block: 'blok5' });
+                }
+                if (String(this.form.b5_22c || '').trim() === '') {
+                    emptyFields.push({ label: 'Blok V (22c: Solusi)', block: 'blok5' });
+                }
+                if (emptyFields.length > 0) {
+                    alert('Tidak dapat mengirim LKE karena masih ada jawaban yang kosong: ' + emptyFields.map(f => f.label).join(', '));
+                    this.scrollToBlock(emptyFields[0].block);
+                    return;
+                }
                 const missing = this.getRequiredIndicatorGroups().filter(g => g.editable && !this.hasAtLeastOneLink(g.keys));
                 if (missing.length > 0) {
                     alert('Setiap soal wajib diisi minimal 1 link file bukti dukung. Soal yang belum memiliki link: ' + missing.map(m => m.label).join(', '));

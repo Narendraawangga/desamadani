@@ -217,7 +217,7 @@ class RoleAccessControlTest extends TestCase
             ])->assertOk();
 
             $this->get('/descan/admin')->assertOk()
-                ->assertSee('Master Admin BPS Builder', false)
+                ->assertDontSee('Master Admin BPS Builder', false)
                 ->assertSee('btnSaveUnifiedMikrolearning', false)
                 ->assertSee('btnAddPretestQuestion', false);
 
@@ -592,9 +592,10 @@ class RoleAccessControlTest extends TestCase
             ->assertJsonPath('village.featured_places.0.title', 'Dermaga Mala-Mala');
 
         $this->get('/descan/admin')->assertOk()
-            ->assertSee('id="admProfHasTourism"', false)
-            ->assertSee('toggleAdminTourismSection', false)
-            ->assertSee('saveAdminTourismChangeSilently', false);
+            ->assertSee('id="admProfHeroImg"', false)
+            ->assertSee('id="admProfBupatiName"', false)
+            ->assertDontSee('id="admProfVideoUrl"', false)
+            ->assertDontSee('id="admProfHasTourism"', false);
 
         $this->get('/descan/menu?desa=malamala')->assertOk()
             ->assertSee('id="profilLeaderBupatiImg"', false)
@@ -761,7 +762,7 @@ class RoleAccessControlTest extends TestCase
         ])->assertOk();
 
         $this->get('/descan/admin')->assertOk()
-            ->assertSee('Master Admin BPS Builder', false)
+            ->assertDontSee('Master Admin BPS Builder', false)
             ->assertSee('btnSaveUnifiedMikrolearning', false)
             ->assertSee('btnAddPretestQuestion', false);
     }

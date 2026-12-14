@@ -2178,38 +2178,48 @@
         }
 
         function collectAdminProfileFormPayload() {
-            const hasTourismChecked = Boolean(document.getElementById('admProfHasTourism')?.checked);
-            if (hasTourismChecked) {
-                syncAdminTourismPlacesFromDom();
-            }
-            const featuredPlaces = hasTourismChecked
-                ? adminTourismPlacesState
-                    .map(p => ({
-                        title: (p.title || '').trim(),
-                        subtitle: (p.subtitle || '').trim(),
-                        metric: (p.metric || '').trim(),
-                        image: (p.image || '').trim(),
-                        description: (p.description || '').trim(),
-                    }))
-                    .filter(p => p.title !== '' || p.subtitle !== '' || p.description !== '')
-                : [];
-            const effectiveHasTourism = hasTourismChecked && featuredPlaces.length > 0;
-            syncAdminKeunggulanFromDom();
-            const keunggulan = adminKeunggulanState.slice(0, 4).map((item, idx) => {
-                const defaultIcons = ['bi-tree-fill', 'bi-laptop', 'bi-people-fill', 'bi-award-fill'];
-                return {
-                    icon: (item.icon || '').trim() || defaultIcons[idx] || 'bi-stars',
-                    tag: (item.tag || '').trim(),
-                    title: (item.title || '').trim(),
-                    desc: (item.desc || '').trim(),
-                };
-            }).filter(item => item.tag !== '' || item.title !== '' || item.desc !== '');
-            const luasNum = String(document.getElementById('admProfLuas')?.value || '').replace(/\s*km(?:\^?2|²)\s*$/i, '').trim();
-            const genderMaleVal = document.getElementById('admProfGenderMale')?.value.trim() || '';
-            const genderFemaleVal = document.getElementById('admProfGenderFemale')?.value.trim() || '';
             const cachedProfile = (typeof adminPublicContentCache !== 'undefined' && adminPublicContentCache?.village?.profile)
                 ? adminPublicContentCache.village.profile
                 : {};
+            const hasTourismEl = document.getElementById('admProfHasTourism');
+            const hasTourismChecked = Boolean(hasTourismEl?.checked);
+            if (hasTourismEl && hasTourismChecked) {
+                syncAdminTourismPlacesFromDom();
+            }
+            const featuredPlaces = hasTourismEl
+                ? (hasTourismChecked
+                    ? adminTourismPlacesState
+                        .map(p => ({
+                            title: (p.title || '').trim(),
+                            subtitle: (p.subtitle || '').trim(),
+                            metric: (p.metric || '').trim(),
+                            image: (p.image || '').trim(),
+                            description: (p.description || '').trim(),
+                        }))
+                        .filter(p => p.title !== '' || p.subtitle !== '' || p.description !== '')
+                    : [])
+                : (Array.isArray(cachedProfile.featured_places) ? cachedProfile.featured_places : []);
+            const effectiveHasTourism = hasTourismEl
+                ? (hasTourismChecked && featuredPlaces.length > 0)
+                : Boolean(cachedProfile.has_tourism);
+            const hasKeunggulanEl = document.getElementById('admProfKeunggulanContainer');
+            if (hasKeunggulanEl) {
+                syncAdminKeunggulanFromDom();
+            }
+            const keunggulan = hasKeunggulanEl
+                ? adminKeunggulanState.slice(0, 4).map((item, idx) => {
+                    const defaultIcons = ['bi-tree-fill', 'bi-laptop', 'bi-people-fill', 'bi-award-fill'];
+                    return {
+                        icon: (item.icon || '').trim() || defaultIcons[idx] || 'bi-stars',
+                        tag: (item.tag || '').trim(),
+                        title: (item.title || '').trim(),
+                        desc: (item.desc || '').trim(),
+                    };
+                }).filter(item => item.tag !== '' || item.title !== '' || item.desc !== '')
+                : (Array.isArray(cachedProfile.keunggulan) ? cachedProfile.keunggulan : []);
+            const luasNum = String(document.getElementById('admProfLuas')?.value || '').replace(/\s*km(?:\^?2|²)\s*$/i, '').trim();
+            const genderMaleVal = document.getElementById('admProfGenderMale')?.value.trim() || '';
+            const genderFemaleVal = document.getElementById('admProfGenderFemale')?.value.trim() || '';
             return {
                 title: document.getElementById('admProfTitle')?.value.trim() || '',
                 kecamatan: document.getElementById('admProfKec')?.value.trim() || '',
@@ -2267,13 +2277,15 @@
         async function saveAdminProfileForm(e) {
             e.preventDefault();
             const payload = collectAdminProfileFormPayload();
-            if (!Array.isArray(payload.keunggulan) || payload.keunggulan.length < 2) {
-                alert('Minimal harus mengisi 2 keunggulan utama desa.');
-                return;
-            }
-            if (payload.keunggulan.length > 4) {
-                alert('Maksimal hanya dapat menambahkan 4 keunggulan utama desa.');
-                return;
+            if (document.getElementById('admProfKeunggulanContainer')) {
+                if (!Array.isArray(payload.keunggulan) || payload.keunggulan.length < 2) {
+                    alert('Minimal harus mengisi 2 keunggulan utama desa.');
+                    return;
+                }
+                if (payload.keunggulan.length > 4) {
+                    alert('Maksimal hanya dapat menambahkan 4 keunggulan utama desa.');
+                    return;
+                }
             }
             await postAdminPublicContent('profile', payload);
         }
@@ -3836,6 +3848,7 @@
                 if (targetInput && json.url) targetInput.value = json.url;
                 if (targetUrlId === 'admPubFileUrl') {
                     updateAdminProdukFileLabel('admPubFileStatus', json.url, json.original_name || file.name, 'Belum ada file dipilih');
+                    syncAdminPubFilePreview(json.url, json.original_name || file.name);
                 } else if (targetUrlId === 'admInfoFileUrl') {
                     updateAdminProdukFileLabel('admInfoFileStatus', json.url, json.original_name || file.name, 'Belum ada file PDF dipilih');
                     syncInfografisUploadMutualExclusion();
@@ -3846,6 +3859,55 @@
             } finally {
                 inputEl.value = '';
             }
+        }
+
+        function normalizeAdminPublikasiUrl(rawUrl) {
+            const url = String(rawUrl || '').trim();
+            if (!url) return '';
+            if (/^(https?:\/\/|\/|data:|blob:)/i.test(url)) return url;
+            return '/' + url.replace(/^\/+/, '');
+        }
+
+        function openAdminPublikasiPreview(fileUrl, title) {
+            const url = normalizeAdminPublikasiUrl(fileUrl);
+            if (!url) return;
+            let modal = document.getElementById('admPublikasiPreviewModal');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'admPublikasiPreviewModal';
+                modal.className = 'fixed inset-0 z-[9999] hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4';
+                modal.innerHTML = `
+                    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl h-[85vh] flex flex-col overflow-hidden border border-slate-200">
+                        <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-3 bg-[#F1F6FA]">
+                            <h3 id="admPublikasiPreviewTitle" class="font-extrabold text-slate-900 text-sm truncate">Pratinjau Dokumen</h3>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <a id="admPublikasiPreviewNewTab" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-[#1A75BB] border border-[#BFDBFE] text-xs font-bold inline-flex items-center gap-1"><i class="bi bi-box-arrow-up-right"></i> Tab Baru</a>
+                                <button type="button" onclick="document.getElementById('admPublikasiPreviewModal').classList.add('hidden'); document.getElementById('admPublikasiPreviewBody').innerHTML='';" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer">Tutup</button>
+                            </div>
+                        </div>
+                        <div id="admPublikasiPreviewBody" class="flex-1 bg-slate-100 overflow-hidden flex items-center justify-center"></div>
+                    </div>`;
+                modal.addEventListener('click', (ev) => {
+                    if (ev.target === modal) {
+                        modal.classList.add('hidden');
+                        const b = document.getElementById('admPublikasiPreviewBody');
+                        if (b) b.innerHTML = '';
+                    }
+                });
+                document.body.appendChild(modal);
+            }
+            const titleEl = document.getElementById('admPublikasiPreviewTitle');
+            const tabEl = document.getElementById('admPublikasiPreviewNewTab');
+            const bodyEl = document.getElementById('admPublikasiPreviewBody');
+            if (titleEl) titleEl.textContent = title || 'Pratinjau Dokumen';
+            if (tabEl) tabEl.href = url;
+            if (bodyEl) {
+                const isImg = /\.(png|jpe?g|webp|gif|svg)(\?.*)?$/i.test(url);
+                bodyEl.innerHTML = isImg
+                    ? `<img src="${escapeDescanHtml(url)}" alt="${escapeDescanHtml(title || '')}" class="max-w-full max-h-full object-contain">`
+                    : `<iframe src="${escapeDescanHtml(url)}" title="${escapeDescanHtml(title || 'Pratinjau')}" class="w-full h-full border-0 bg-white"></iframe>`;
+            }
+            modal.classList.remove('hidden');
         }
 
         function renderAdminProdukLists() {
@@ -3978,6 +4040,40 @@
             el.className = 'flex-1 min-w-[180px] px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 font-bold truncate';
         }
 
+        async function syncAdminPubFilePreview(urlVal, friendlyName = '') {
+            const box = document.getElementById('admPubFilePreviewBox');
+            if (!box) return;
+            const url = normalizeAdminPublikasiUrl(urlVal);
+            if (!url) {
+                box.classList.add('hidden');
+                box.innerHTML = '';
+                return;
+            }
+            box.classList.remove('hidden');
+            let contentType = '';
+            let detectedName = friendlyName || '';
+            if (/\.(png|jpe?g|webp|gif|svg)(\?.*)?$/i.test(url) || url.startsWith('data:image/')) {
+                contentType = 'image/';
+            } else if (/\.pdf(\?.*)?$/i.test(url)) {
+                contentType = 'application/pdf';
+            } else if (url.startsWith('/')) {
+                try {
+                    const headRes = await fetch(url, { method: 'HEAD' });
+                    contentType = headRes.headers.get('Content-Type') || '';
+                    const cd = headRes.headers.get('Content-Disposition') || '';
+                    const m = cd.match(/filename="?([^";]+)"?/i);
+                    if (m && m[1]) detectedName = m[1];
+                } catch (e) {}
+            }
+            if (contentType.startsWith('image/')) {
+                box.innerHTML = `<div class="flex flex-col items-center gap-2"><img src="${escapeDescanHtml(url)}" alt="${escapeDescanHtml(detectedName || 'Preview Publikasi')}" class="max-h-64 w-auto rounded-lg object-contain border border-slate-200 bg-slate-50"><span class="text-[11px] font-semibold text-slate-500">${escapeDescanHtml(detectedName || 'Gambar tersimpan')}</span></div>`;
+            } else if (contentType.includes('pdf')) {
+                box.innerHTML = `<div class="space-y-2"><iframe src="${escapeDescanHtml(url)}#page=1&view=FitH&toolbar=0&navpanes=0" title="Pratinjau PDF Publikasi" class="w-full h-64 rounded-lg border border-slate-200 bg-white"></iframe><div class="text-[11px] font-semibold text-slate-500 text-center">${escapeDescanHtml(detectedName || 'Dokumen PDF')}</div></div>`;
+            } else {
+                box.innerHTML = `<div class="flex items-center justify-between gap-3 px-2 py-1"><div class="flex items-center gap-2.5 min-w-0"><i class="bi bi-file-earmark-text-fill text-2xl text-[#1A75BB] shrink-0"></i><div class="min-w-0"><div class="font-bold text-slate-800 truncate">${escapeDescanHtml(detectedName || 'Dokumen Publikasi')}</div><div class="text-[11px] text-slate-500">File dokumen non-gambar (klik Buka atau Download untuk melihat isi).</div></div></div><div class="flex items-center gap-2 shrink-0"><a href="${escapeDescanHtml(url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-[#EFF6FF] text-[#1A75BB] font-bold">Buka</a><a href="${escapeDescanHtml(url)}" download class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 font-bold">Download</a></div></div>`;
+            }
+        }
+
         function resetAdminProdukPublikasiForm() {
             document.getElementById('admPubEditIdx').value = '';
             document.getElementById('admPubTitle').value = '';
@@ -3985,6 +4081,7 @@
             document.getElementById('admPubYear').value = '2026';
             document.getElementById('admPubFileUrl').value = '';
             updateAdminProdukFileLabel('admPubFileStatus', '', '', 'Belum ada file dipilih');
+            syncAdminPubFilePreview('');
             document.getElementById('admPubSummary').value = '';
             document.getElementById('admPubFormModeLabel').textContent = 'Tambah Dokumen Publikasi Baru';
             document.getElementById('admPubCancelEditBtn').classList.add('hidden');
@@ -4000,6 +4097,7 @@
             document.getElementById('admPubYear').value = item.year || '2026';
             document.getElementById('admPubFileUrl').value = item.file_url || '';
             updateAdminProdukFileLabel('admPubFileStatus', item.file_url || '', item.title || 'Dokumen tersimpan', 'Belum ada file dipilih');
+            syncAdminPubFilePreview(item.file_url || '', item.title || 'Dokumen tersimpan');
             document.getElementById('admPubSummary').value = item.summary || '';
             document.getElementById('admPubFormModeLabel').textContent = 'Edit Publikasi #' + (idx + 1);
             document.getElementById('admPubCancelEditBtn').classList.remove('hidden');
@@ -4768,9 +4866,11 @@
                 columns: selectedCols.map(c => c.label || ('Kolom ' + c.col)),
                 rows: parsedRows
             };
+            const formCard = document.getElementById('admDusunFormCard');
+            if (formCard) formCard.classList.remove('hidden');
             renderAdminDusunBuilderMatrix();
             closeDescanExcelReader();
-            document.getElementById('admDusunMatrixHead')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            (document.getElementById('admDusunMatrixHead') || formCard)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
 
         // =========================================================================

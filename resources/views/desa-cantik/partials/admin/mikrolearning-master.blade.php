@@ -2,9 +2,6 @@
                 <div class="bg-white rounded-3xl p-6 border border-[#BFDBFE] shadow-2xs space-y-5">
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
                         <div>
-                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#1A75BB] font-extrabold text-[10px] uppercase tracking-wider mb-1">
-                                <i class="bi bi-shield-lock-fill"></i> Master Admin BPS Builder
-                            </div>
                             <h3 class="text-lg font-black text-slate-900">3. Pengelolaan Microlearning Terpadu</h3>
                             <p class="text-xs text-slate-500">Susun <strong>Soal Pretest (Pilihan Ganda)</strong>, <strong>Video Materi</strong>, dan <strong>Materi Pembelajaran</strong> untuk dikerjakan &amp; dipelajari oleh Admin Desa.</p>
                         </div>

@@ -7318,12 +7318,12 @@ JS;
         }
 
         $request->validate([
-            'image' => ['required', 'image', 'max:5120'],
+            'image' => ['required', 'image', 'max:20480'],
             'desa_key' => ['nullable', 'string', 'max:40'],
         ], [
             'image.required' => 'Silakan pilih file gambar terlebih dahulu.',
             'image.image' => 'File yang diunggah harus berupa gambar (JPG, PNG, WEBP).',
-            'image.max' => 'Ukuran gambar maksimal 5 MB.',
+            'image.max' => 'Ukuran gambar maksimal 20 MB.',
         ]);
 
         $file = $request->file('image');
@@ -7974,7 +7974,7 @@ JS;
             'desa_key' => 'nullable|string|max:40',
             'badge' => 'nullable|string|max:60',
             'img' => 'nullable|string|max:500',
-            'img_file' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'img_file' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:20480',
         ], [
             'title.required' => 'Judul foto wajib diisi.',
             'desc.required' => 'Deskripsi singkat wajib diisi.',
@@ -7982,7 +7982,7 @@ JS;
             'cat.in' => 'Sub judul / kategori galeri tidak valid.',
             'img_file.image' => 'File yang diunggah harus berupa gambar.',
             'img_file.mimes' => 'Format gambar harus JPG, JPEG, PNG, atau WEBP.',
-            'img_file.max' => 'Ukuran gambar maksimal 5 MB.',
+            'img_file.max' => 'Ukuran gambar maksimal 20 MB.',
         ]);
 
         self::seedBaselineDescanGalleryItems($authUser->id);
