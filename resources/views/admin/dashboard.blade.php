@@ -1871,6 +1871,170 @@
             </div>
 
             <!-- =========================================================================
+                 TAB: PROFIL & PENGATURAN AKUN
+                 ========================================================================= -->
+            <div id="tabContentProfile" style="display: none;">
+                <!-- Header Card -->
+                <div class="bento-card p-4 mb-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div id="profileHeaderAvatar" class="rounded-circle d-flex align-items-center justify-content-center fw-black text-white flex-shrink-0" style="width: 54px; height: 54px; font-size: 20px; background: linear-gradient(135deg, #059669 0%, #047857 100%); box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);">
+                            {{ strtoupper(substr($admin->name ?? 'A', 0, 1)) }}
+                        </div>
+                        <div>
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <h4 id="profileHeaderName" class="fw-black text-dark mb-0 tracking-tight" style="font-weight: 800;">{{ $admin->name }}</h4>
+                                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1" style="font-size: 11px;">
+                                    <i class="bi bi-shield-check me-1"></i>{{ strtoupper($admin->role ?? 'ADMIN') }}
+                                </span>
+                            </div>
+                            <p id="profileHeaderEmail" class="text-muted small mb-0 mt-0.5 font-mono">{{ $admin->email }}</p>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <button type="button" onclick="switchAdminTab('users')" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5" style="font-size: 12px;">
+                            <i class="bi bi-people"></i>
+                            <span>Kelola Pengguna ({{ $users->count() }})</span>
+                        </button>
+                        <a href="/portal" target="_blank" rel="noopener" class="btn btn-sm btn-outline-success rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5 text-decoration-none" style="font-size: 12px;">
+                            <i class="bi bi-box-arrow-up-right"></i>
+                            <span>Lihat Portal</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <!-- Kolom Kiri: Informasi Profil & Akun -->
+                    <div class="col-12 col-lg-7">
+                        <div class="bento-card p-4 h-100">
+                            <div class="d-flex align-items-center gap-2.5 pb-3 mb-3 border-bottom">
+                                <span class="rounded-3 d-inline-flex align-items-center justify-content-center" style="width: 36px; height: 36px; background: #ecfdf5; color: #059669;">
+                                    <i class="bi bi-person-vcard fs-5"></i>
+                                </span>
+                                <div>
+                                    <h5 class="fw-bold text-dark mb-0" style="font-size: 15px;">Informasi Profil</h5>
+                                    <p class="text-muted mb-0" style="font-size: 12px;">Perbarui nama tampilan, email login, nomor kontak, dan unit kerja Anda.</p>
+                                </div>
+                            </div>
+
+                            <div id="profileInfoAlert" class="d-none alert py-2 px-3 small fw-semibold mb-3" role="alert"></div>
+
+                            <form id="adminProfileForm" onsubmit="submitAdminProfileForm(event)" class="space-y-3">
+                                <div class="row g-3">
+                                    <div class="col-12 col-md-6">
+                                        <label for="profileInputName" class="form-label small fw-bold text-secondary mb-1">Nama Lengkap</label>
+                                        <input type="text" id="profileInputName" name="name" value="{{ $admin->name }}" required maxlength="120"
+                                            class="form-control form-control-sm rounded-3 py-2" placeholder="Masukkan nama lengkap">
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <label for="profileInputEmail" class="form-label small fw-bold text-secondary mb-1">Email Login</label>
+                                        <input type="email" id="profileInputEmail" name="email" value="{{ $admin->email }}" required maxlength="150"
+                                            class="form-control form-control-sm rounded-3 py-2" placeholder="admin@bps.go.id">
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <label for="profileInputPhone" class="form-label small fw-bold text-secondary mb-1">Nomor Telepon / WhatsApp</label>
+                                        <input type="text" id="profileInputPhone" name="phone" value="{{ $admin->phone ?? '' }}" maxlength="30"
+                                            class="form-control form-control-sm rounded-3 py-2" placeholder="08xxxxxxxxxx">
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <label for="profileInputUnit" class="form-label small fw-bold text-secondary mb-1">Unit Kerja / Wilayah Tugas</label>
+                                        <input type="text" id="profileInputUnit" name="kecamatan" value="{{ $admin->kecamatan ?? 'BPS Kabupaten Kolaka Utara' }}" maxlength="100"
+                                            class="form-control form-control-sm rounded-3 py-2" placeholder="BPS Kabupaten Kolaka Utara">
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label small fw-bold text-secondary mb-1">Peran / Hak Akses</label>
+                                        <input type="text" value="{{ $admin->isAdmin() ? 'Administrator Utama (BPS)' : ucfirst(str_replace('_', ' ', $admin->role ?? 'admin')) }}" readonly
+                                            class="form-control form-control-sm rounded-3 py-2 bg-light text-muted">
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label small fw-bold text-secondary mb-1">Terakhir Diperbarui</label>
+                                        <input type="text" id="profileUpdatedAt" value="{{ $admin->updated_at ? $admin->updated_at->format('d M Y, H:i') : '-' }}" readonly
+                                            class="form-control form-control-sm rounded-3 py-2 bg-light text-muted">
+                                    </div>
+                                </div>
+
+                                <div class="pt-3 d-flex justify-content-end">
+                                    <button type="submit" id="btnSaveAdminProfile" class="btn btn-success btn-sm rounded-pill px-4 py-2 fw-bold d-inline-flex align-items-center gap-2 shadow-xs">
+                                        <i class="bi bi-check2-circle"></i>
+                                        <span>Simpan Perubahan Profil</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Kolom Kanan: Ubah Kata Sandi & Keamanan -->
+                    <div class="col-12 col-lg-5">
+                        <div class="bento-card p-4 h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex align-items-center gap-2.5 pb-3 mb-3 border-bottom">
+                                    <span class="rounded-3 d-inline-flex align-items-center justify-content-center" style="width: 36px; height: 36px; background: #eff6ff; color: #1d4ed8;">
+                                        <i class="bi bi-shield-lock fs-5"></i>
+                                    </span>
+                                    <div>
+                                        <h5 class="fw-bold text-dark mb-0" style="font-size: 15px;">Ubah Kata Sandi</h5>
+                                        <p class="text-muted mb-0" style="font-size: 12px;">Gunakan minimal 8 karakter untuk menjaga keamanan akun.</p>
+                                    </div>
+                                </div>
+
+                                <div id="profilePasswordAlert" class="d-none alert py-2 px-3 small fw-semibold mb-3" role="alert"></div>
+
+                                <form id="adminPasswordForm" onsubmit="submitAdminPasswordForm(event)" class="space-y-3">
+                                    <div class="mb-3">
+                                        <label for="profileCurrentPassword" class="form-label small fw-bold text-secondary mb-1">Kata Sandi Saat Ini</label>
+                                        <div class="input-group input-group-sm">
+                                            <input type="password" id="profileCurrentPassword" name="current_password" required
+                                                class="form-control rounded-start-3 py-2" placeholder="Masukkan kata sandi saat ini">
+                                            <button type="button" onclick="toggleProfilePwdVisibility('profileCurrentPassword', this)" class="btn btn-outline-secondary rounded-end-3 px-2.5" title="Tampilkan/Sembunyikan">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="profileNewPassword" class="form-label small fw-bold text-secondary mb-1">Kata Sandi Baru</label>
+                                        <div class="input-group input-group-sm">
+                                            <input type="password" id="profileNewPassword" name="new_password" required minlength="8"
+                                                class="form-control rounded-start-3 py-2" placeholder="Minimal 8 karakter">
+                                            <button type="button" onclick="toggleProfilePwdVisibility('profileNewPassword', this)" class="btn btn-outline-secondary rounded-end-3 px-2.5" title="Tampilkan/Sembunyikan">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="profileNewPasswordConfirm" class="form-label small fw-bold text-secondary mb-1">Konfirmasi Kata Sandi Baru</label>
+                                        <div class="input-group input-group-sm">
+                                            <input type="password" id="profileNewPasswordConfirm" name="new_password_confirmation" required minlength="8"
+                                                class="form-control rounded-start-3 py-2" placeholder="Ulangi kata sandi baru">
+                                            <button type="button" onclick="toggleProfilePwdVisibility('profileNewPasswordConfirm', this)" class="btn btn-outline-secondary rounded-end-3 px-2.5" title="Tampilkan/Sembunyikan">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="pt-2 d-flex justify-content-end">
+                                        <button type="submit" id="btnSaveAdminPassword" class="btn btn-primary btn-sm rounded-pill px-4 py-2 fw-bold d-inline-flex align-items-center gap-2 shadow-xs">
+                                            <i class="bi bi-key"></i>
+                                            <span>Perbarui Kata Sandi</span>
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <div class="mt-4 pt-3 border-top d-flex align-items-center justify-content-end gap-2">
+                                <form method="POST" action="/logout" class="m-0">
+                                    @csrf
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1 fw-bold" style="font-size: 11.5px;">
+                                        <i class="bi bi-box-arrow-right me-1"></i>Keluar
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =========================================================================
                  TAB: VIDEO MICROLEARNING
                  ========================================================================= -->
             <div id="tabContentVideo" style="display: none;">
@@ -2235,7 +2399,8 @@
             galeri: 'Manajemen Konten & Media',
             spatial: 'Pemetaan Spasial WebGIS',
             users: 'Kelola Pengguna',
-            video: 'Video Microlearning BPS'
+            video: 'Video Microlearning BPS',
+            profile: 'Profil & Akun'
         };
 
         let syncModal = null;
@@ -2311,7 +2476,7 @@
 
         function switchAdminTab(tab, keepKecEditorOpen = false) {
             window.scrollTo({ top: 0, behavior: 'instant' });
-            const tabs = ['overview', 'podes', 'desa', 'kecamatan', 'aggregate', 'galeri', 'spatial', 'users', 'video'];
+            const tabs = ['overview', 'podes', 'desa', 'kecamatan', 'aggregate', 'galeri', 'spatial', 'users', 'video', 'profile'];
             tabs.forEach(t => {
                 const content = document.getElementById('tabContent' + t.charAt(0).toUpperCase() + t.slice(1));
                 const btn = document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1));
@@ -7605,6 +7770,127 @@
             } catch (err) {
                 console.error(err);
                 showAdminAlert('Kesalahan Koneksi', 'Terjadi kesalahan koneksi saat mereset section.', 'danger');
+            }
+        }
+
+        function toggleProfilePwdVisibility(inputId, btn) {
+            const inp = document.getElementById(inputId);
+            if (!inp) return;
+            const show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            if (btn) {
+                const icon = btn.querySelector('i');
+                if (icon) icon.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+            }
+        }
+
+        function setProfileInlineAlert(elId, message, type) {
+            const el = document.getElementById(elId);
+            if (!el) return;
+            el.className = `alert py-2 px-3 small fw-semibold mb-3 alert-${type}`;
+            el.textContent = message;
+            el.classList.remove('d-none');
+        }
+
+        async function submitAdminProfileForm(event) {
+            event.preventDefault();
+            const btn = document.getElementById('btnSaveAdminProfile');
+            const alertEl = document.getElementById('profileInfoAlert');
+            if (alertEl) alertEl.classList.add('d-none');
+
+            const payload = {
+                name: (document.getElementById('profileInputName')?.value || '').trim(),
+                email: (document.getElementById('profileInputEmail')?.value || '').trim(),
+                phone: (document.getElementById('profileInputPhone')?.value || '').trim(),
+                kecamatan: (document.getElementById('profileInputUnit')?.value || '').trim(),
+            };
+
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch('/admin/profile/update', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    const u = data.user || payload;
+                    const initial = (u.name || 'A').charAt(0).toUpperCase();
+                    ['profileHeaderAvatar', 'sidebarAdminAvatar'].forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) el.textContent = initial;
+                    });
+                    ['profileHeaderName', 'sidebarAdminName'].forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) el.textContent = u.name;
+                    });
+                    ['profileHeaderEmail', 'sidebarAdminEmail'].forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) el.textContent = u.email;
+                    });
+                    setProfileInlineAlert('profileInfoAlert', data.message || 'Profil berhasil diperbarui.', 'success');
+                    if (typeof showToast === 'function') showToast(data.message || 'Profil berhasil diperbarui.');
+                } else {
+                    const firstErr = data.errors ? Object.values(data.errors).flat()[0] : null;
+                    setProfileInlineAlert('profileInfoAlert', firstErr || data.message || 'Gagal memperbarui profil.', 'danger');
+                }
+            } catch (err) {
+                console.error(err);
+                setProfileInlineAlert('profileInfoAlert', 'Terjadi kesalahan koneksi saat menyimpan profil.', 'danger');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function submitAdminPasswordForm(event) {
+            event.preventDefault();
+            const btn = document.getElementById('btnSaveAdminPassword');
+            const alertEl = document.getElementById('profilePasswordAlert');
+            if (alertEl) alertEl.classList.add('d-none');
+
+            const currentPassword = document.getElementById('profileCurrentPassword')?.value || '';
+            const newPassword = document.getElementById('profileNewPassword')?.value || '';
+            const newPasswordConfirm = document.getElementById('profileNewPasswordConfirm')?.value || '';
+
+            if (newPassword !== newPasswordConfirm) {
+                setProfileInlineAlert('profilePasswordAlert', 'Konfirmasi kata sandi baru tidak cocok.', 'danger');
+                return;
+            }
+
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch('/admin/profile/password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({
+                        current_password: currentPassword,
+                        new_password: newPassword,
+                        new_password_confirmation: newPasswordConfirm,
+                    })
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    const form = document.getElementById('adminPasswordForm');
+                    if (form) form.reset();
+                    setProfileInlineAlert('profilePasswordAlert', data.message || 'Kata sandi berhasil diperbarui.', 'success');
+                    if (typeof showToast === 'function') showToast(data.message || 'Kata sandi berhasil diperbarui.');
+                } else {
+                    const firstErr = data.errors ? Object.values(data.errors).flat()[0] : null;
+                    setProfileInlineAlert('profilePasswordAlert', firstErr || data.message || 'Gagal memperbarui kata sandi.', 'danger');
+                }
+            } catch (err) {
+                console.error(err);
+                setProfileInlineAlert('profilePasswordAlert', 'Terjadi kesalahan koneksi saat memperbarui kata sandi.', 'danger');
+            } finally {
+                if (btn) btn.disabled = false;
             }
         }
     </script>

@@ -44,22 +44,28 @@
                 <span>Manajemen Konten &amp; Media</span>
             </span>
         </button>
+        <button type="button" onclick="switchAdminTab('profile')" id="tabBtnProfile" class="sidebar-nav-link w-100 text-start">
+            <span class="d-flex align-items-center gap-2.5">
+                <i class="bi bi-person-gear fs-6"></i>
+                <span>Profil &amp; Akun</span>
+            </span>
+        </button>
     </div>
 
     <!-- Sidebar Footer: Profile & Logout -->
     <div class="p-3 border-top border-white border-opacity-10 bg-black bg-opacity-30 d-flex align-items-center justify-content-between shrink-0">
-        <div class="d-flex align-items-center gap-2.5 overflow-hidden">
-            <div class="rounded-circle d-flex align-items-center justify-content-center fw-black text-white" style="width: 36px; height: 36px; font-size: 13px; flex-shrink: 0; background: linear-gradient(135deg, #059669 0%, #047857 100%); box-shadow: 0 2px 8px rgba(5, 150, 105, 0.4);">
+        <div onclick="switchAdminTab('profile')" role="button" title="Buka Pengaturan Profil &amp; Sandi" class="d-flex align-items-center gap-2.5 overflow-hidden" style="cursor: pointer;">
+            <div id="sidebarAdminAvatar" class="rounded-circle d-flex align-items-center justify-content-center fw-black text-white" style="width: 36px; height: 36px; font-size: 13px; flex-shrink: 0; background: linear-gradient(135deg, #059669 0%, #047857 100%); box-shadow: 0 2px 8px rgba(5, 150, 105, 0.4);">
                 {{ strtoupper(substr($admin->name ?? 'A', 0, 1)) }}
             </div>
             <div class="overflow-hidden">
-                <div class="text-white fw-bold text-truncate" style="font-size: 12px;">{{ $admin->name }}</div>
+                <div id="sidebarAdminName" class="text-white fw-bold text-truncate" style="font-size: 12px;">{{ $admin->name }}</div>
                 @if($admin->isOperatorDesa())
                     <div class="text-emerald-300 text-truncate fw-semibold" style="font-size: 10px;">
                         <i class="bi bi-house-door-fill me-1"></i>Desa {{ $admin->desa }}
                     </div>
                 @else
-                    <div class="text-white-50 text-truncate font-mono" style="font-size: 10px;">{{ $admin->email }}</div>
+                    <div id="sidebarAdminEmail" class="text-white-50 text-truncate font-mono" style="font-size: 10px;">{{ $admin->email }}</div>
                 @endif
             </div>
         </div>

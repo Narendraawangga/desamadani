@@ -195,7 +195,7 @@
         window.PODES_PORTAL_CATALOG = @json(file_exists(database_path('data/podes_portal_catalog.json')) ? json_decode(file_get_contents(database_path('data/podes_portal_catalog.json')), true) : [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     </script>
     <script src="/data/podes_kolut_complete_2025.js?v={{ file_exists(public_path('data/podes_kolut_complete_2025.js')) ? filemtime(public_path('data/podes_kolut_complete_2025.js')) : '20261209' }}"></script>
-    <script src="/js/desa_presisi_engine.js?v=20261209_02"></script>
+    <script src="/js/desa_madani_engine.js?v=20261209_02"></script>
     <script src="/js/podes_explorer.js?v=20261201_01"></script>
 
     <style>

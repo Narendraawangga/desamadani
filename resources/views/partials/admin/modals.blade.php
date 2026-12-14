@@ -361,7 +361,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content rounded-4 border-0 shadow-lg">
                 <div class="modal-header border-bottom py-3 px-4">
-                    <h6 class="modal-title fw-bold" id="modalNewUserLabel">Tambah Akun Administrator</h6>
+                    <h6 class="modal-title fw-bold" id="modalNewUserLabel">Tambah Akun Pengguna</h6>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <form method="POST" action="/admin/users">
@@ -369,13 +369,40 @@
                     <div class="modal-body p-4 small">
                         <div class="mb-3">
                             <label class="form-label fw-bold">Nama Lengkap</label>
-                            <input type="text" name="name" required placeholder="Contoh: Rini Jamal" class="form-control form-control-sm fw-bold">
+                            <input type="text" name="name" required placeholder="Contoh: Ahmad Fauzan" class="form-control form-control-sm fw-bold">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Peran / Role Akun</label>
+                            <select name="role" id="newUserRoleSelect" onchange="toggleNewUserWilayahFields(this.value)" class="form-select form-select-sm fw-bold">
+                                <option value="admin">Admin Desa Madani (BPS)</option>
+                                <option value="admin_bps">Admin Desa Cantik (BPS)</option>
+                                <option value="operator_desa">Operator Desa</option>
+                                <option value="agent_desa">Agen Statistik Desa</option>
+                            </select>
+                        </div>
+                        <div id="newUserWilayahGroup" class="row g-2 mb-3 d-none">
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Kecamatan</label>
+                                <select name="kecamatan" id="newUserKecSelect" onchange="populateNewUserDesaOptions(this.value)" class="form-select form-select-sm fw-semibold">
+                                    <option value="">-- Pilih Kecamatan --</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Desa / Kelurahan</label>
+                                <select name="desa" id="newUserDesaSelect" class="form-select form-select-sm fw-semibold">
+                                    <option value="">-- Pilih Desa --</option>
+                                </select>
+                            </div>
                         </div>
                         <div class="mb-3">
                             <label class="form-label fw-bold">Alamat Email BPS / Gmail</label>
                             <input type="email" name="email" required placeholder="nama@bps.go.id" class="form-control form-control-sm fw-bold">
                         </div>
                         <div class="mb-3">
+                            <label class="form-label fw-bold">Nomor Telepon / HP <span class="text-muted fw-normal">(Opsional)</span></label>
+                            <input type="text" name="phone" maxlength="30" placeholder="08xxxxxxxxxx" class="form-control form-control-sm fw-semibold">
+                        </div>
+                        <div class="mb-1">
                             <label class="form-label fw-bold">Kata Sandi (Password)</label>
                             <input type="password" name="password" required minlength="6" placeholder="Minimal 6 karakter" class="form-control form-control-sm fw-bold">
                         </div>
@@ -385,6 +412,43 @@
                         <button type="submit" class="btn btn-sm btn-emerald rounded-pill px-4">Simpan Pengguna</button>
                     </div>
                 </form>
+                <script>
+                    function toggleNewUserWilayahFields(role) {
+                        const grp = document.getElementById('newUserWilayahGroup');
+                        const kecSel = document.getElementById('newUserKecSelect');
+                        const desaSel = document.getElementById('newUserDesaSelect');
+                        if (!grp) return;
+                        const needWilayah = (role === 'operator_desa' || role === 'agent_desa');
+                        grp.classList.toggle('d-none', !needWilayah);
+                        if (kecSel) kecSel.required = needWilayah;
+                        if (desaSel) desaSel.required = needWilayah;
+
+                        if (needWilayah && kecSel && kecSel.options.length <= 1 && Array.isArray(window.KECAMATAN_DATA || KECAMATAN_DATA)) {
+                            const list = window.KECAMATAN_DATA || KECAMATAN_DATA || [];
+                            list.forEach(k => {
+                                const opt = document.createElement('option');
+                                opt.value = k.nama || '';
+                                opt.textContent = k.nama || '';
+                                kecSel.appendChild(opt);
+                            });
+                        }
+                    }
+                    function populateNewUserDesaOptions(kecNama) {
+                        const desaSel = document.getElementById('newUserDesaSelect');
+                        if (!desaSel) return;
+                        desaSel.innerHTML = '<option value="">-- Pilih Desa --</option>';
+                        const list = (typeof KECAMATAN_DATA !== 'undefined' && Array.isArray(KECAMATAN_DATA)) ? KECAMATAN_DATA : [];
+                        const found = list.find(k => String(k.nama || '').toLowerCase() === String(kecNama || '').toLowerCase());
+                        if (!found) return;
+                        const desas = found.desaList || found.desa_list || [];
+                        desas.forEach(d => {
+                            const opt = document.createElement('option');
+                            opt.value = d.nama || '';
+                            opt.textContent = d.nama || '';
+                            desaSel.appendChild(opt);
+                        });
+                    }
+                </script>
             </div>
         </div>
     </div>

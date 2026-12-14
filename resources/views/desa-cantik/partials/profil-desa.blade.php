@@ -5,18 +5,66 @@
                     <!-- ========================================================= -->
                     <!-- A. HERO SECTION (PANORAMA FULL-WIDTH + NAVBAR TRANSPARAN) -->
                     <!-- ========================================================= -->
-                    <section id="profilSectionHero" class="relative w-full min-h-[540px] sm:min-h-[610px] pt-20 sm:pt-24 flex flex-col justify-between overflow-hidden bg-[#132a1e] text-white">
+                    <section id="profilSectionHero" class="relative w-full min-h-screen pt-20 sm:pt-24 flex flex-col justify-between overflow-hidden bg-[#132a1e] text-white">
                         <!-- Full-width Scenic Panorama Photo (Clear without gradient overlay) -->
                         <img id="profilHeroPanoramaImg" src="/images/desa/{{ $initialDesaSlug ?? 'malamala' }}.jpg" alt="Panorama Desa" class="absolute inset-0 w-full h-full object-cover object-center transition-all duration-700 scale-[1.01]">
 
                         <!-- Hero Main Content (Left/Center) -->
                         <div class="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 my-auto">
                             <div class="max-w-3xl space-y-5">
-                                <!-- Location Badge -->
-                                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/60 border border-amber-400/50 backdrop-blur-md text-amber-200 text-xs font-semibold tracking-wide shadow-sm">
-                                    <i class="bi bi-geo-alt-fill text-amber-400"></i>
-                                    <span id="profilHeroLocationBadge">Kecamatan {{ $initialDesaKecamatan ?? 'Kodeoha' }}, Kabupaten Kolaka Utara</span>
+                                <!-- Location Typing Animation (Plain, No Pill/Glass Box) -->
+                                <div class="inline-flex items-center gap-2 text-amber-200 text-xs sm:text-sm font-bold tracking-wide drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]">
+                                    <i class="bi bi-geo-alt-fill text-amber-400 shrink-0"></i>
+                                    <span id="profilHeroLocationBadge" data-no-i18n="1" class="inline-block">Kecamatan {{ $initialDesaKecamatan ?? 'Kodeoha' }}, Kabupaten Kolaka Utara</span><span class="inline-block w-[2px] h-4 bg-amber-300 animate-pulse align-middle" aria-hidden="true"></span>
                                 </div>
+                                <script>
+                                    (function () {
+                                        const el = document.getElementById('profilHeroLocationBadge');
+                                        if (!el || el.dataset.typingInit === '1') return;
+                                        el.dataset.typingInit = '1';
+
+                                        let fullText = (el.textContent || '').trim() || 'Kecamatan Kodeoha, Kabupaten Kolaka Utara';
+                                        let charIdx = 0;
+                                        let isDeleting = false;
+                                        let currentRendered = '';
+                                        let timer = null;
+
+                                        function tick() {
+                                            const domNow = el.textContent;
+                                            if (domNow !== currentRendered && domNow.trim() !== '' && domNow.trim() !== fullText) {
+                                                fullText = domNow.trim();
+                                                charIdx = 0;
+                                                isDeleting = false;
+                                            }
+
+                                            if (!isDeleting) {
+                                                charIdx = Math.min(fullText.length, charIdx + 1);
+                                                currentRendered = fullText.slice(0, charIdx);
+                                                el.textContent = currentRendered;
+                                                if (charIdx >= fullText.length) {
+                                                    isDeleting = true;
+                                                    timer = setTimeout(tick, 1800);
+                                                    return;
+                                                }
+                                                timer = setTimeout(tick, 55);
+                                            } else {
+                                                charIdx = Math.max(0, charIdx - 1);
+                                                currentRendered = fullText.slice(0, charIdx);
+                                                el.textContent = currentRendered;
+                                                if (charIdx <= 0) {
+                                                    isDeleting = false;
+                                                    timer = setTimeout(tick, 450);
+                                                    return;
+                                                }
+                                                timer = setTimeout(tick, 28);
+                                            }
+                                        }
+
+                                        el.textContent = '';
+                                        currentRendered = '';
+                                        timer = setTimeout(tick, 250);
+                                    })();
+                                </script>
 
                                 <!-- Large Bold Village Title -->
                                 <h1 id="profilHeroDesaTitle" class="font-sans text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight uppercase leading-[1.06] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
@@ -26,7 +74,8 @@
                         </div>
                     </section>
 
-                    <section id="profilAboutSplitSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16">
+                    <section id="profilAboutSplitSection" class="min-h-screen flex items-center py-24">
+                        <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8">
                         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                             <div class="lg:col-span-6 space-y-4">
                                 <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#1b4332]">
@@ -74,10 +123,12 @@
                                 </div>
                             </div>
                         </div>
+                        </div>
                     </section>
 
                     <!-- SOROTAN PRODUK DATA & INOVASI DESA -->
-                    <section id="profilProdukSpotlightSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-14">
+                    <section id="profilProdukSpotlightSection" class="min-h-screen flex items-center py-24">
+                        <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8">
                         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
                             <div class="space-y-1.5">
                                 <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#1b4332]">
@@ -86,9 +137,6 @@
                                 <h2 class="font-sans text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
                                     Produk Statistik &amp; Inovasi Desa
                                 </h2>
-                                <p class="text-xs sm:text-sm text-slate-600 max-w-2xl">
-                                    Akses cepat publikasi desa, tabel data per dusun, dan infografis resmi hasil pembinaan Desa Cinta Statistik.
-                                </p>
                             </div>
                             <button type="button" onclick="switchNavMenu('produk', 'publikasi')"
                                 class="self-start sm:self-auto px-4 py-2.5 rounded-full bg-[#1b4332] hover:bg-[#132a1e] text-white text-xs font-bold inline-flex items-center gap-2 transition cursor-pointer shrink-0">
@@ -170,11 +218,13 @@
                                 </button>
                             </div>
                         </div>
+                        </div>
                     </section>
                     <!-- D. FOOTER                                                 -->
                     <!-- ========================================================= -->
                     <!-- VIDEO PROFIL DESA (DARI ADMIN) -->
-                    <section id="publicProfileVideoSection" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+                    <section id="publicProfileVideoSection" class="hidden min-h-screen flex items-center py-24">
+                        <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8">
                         <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-4">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div>
@@ -184,10 +234,12 @@
                             </div>
                             <div id="publicProfileVideoPlayerMount" class="w-full aspect-video rounded-2xl overflow-hidden bg-slate-950 border border-slate-200"></div>
                         </div>
+                        </div>
                     </section>
 
                     <!-- PETA TITIK LOKASI KANTOR DESA -->
-                    <section id="profilOfficeMapSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16">
+                    <section id="profilOfficeMapSection" class="min-h-screen flex items-center py-24">
+                        <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8">
                         <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
                             <div class="p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100">
                                 <div class="space-y-1">
@@ -211,6 +263,7 @@
                                     src="https://maps.google.com/maps?q=-3.411,121.003&hl=id&z=16&output=embed"
                                     class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
                             </div>
+                        </div>
                         </div>
                     </section>
 
