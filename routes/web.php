@@ -18,6 +18,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/admin/users/{user}', [AdminController::class, 'deleteUser'])->name('admin.users.delete');
     Route::post('/admin/users/generate-desa', [AdminController::class, 'generateAllVillageAccounts'])->name('admin.users.generate-desa');
     Route::get('/admin/users/export-csv', [AdminController::class, 'exportUsersCSV'])->name('admin.users.export-csv');
+    Route::post('/admin/profile/update', [AdminController::class, 'updateAdminProfile'])->name('admin.profile.update');
+    Route::post('/admin/profile/password', [AdminController::class, 'updateAdminPassword'])->name('admin.profile.password');
 
     // PODES API Routes
     Route::get('/admin/podes/table-data', [AdminController::class, 'getPodesTableData'])->name('admin.podes.table-data');

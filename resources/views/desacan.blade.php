@@ -875,7 +875,7 @@
                     </div>
 
                     <!-- RIGHT: Penjelasan Singkat Desa Aktif -->
-                    <div class="w-full lg:w-[270px] xl:w-[285px] shrink-0 min-h-[390px] sm:min-h-[430px] flex flex-col justify-between bg-slate-50/75 rounded-2xl p-5 border border-[#DCE7F3] space-y-4">
+                    <div class="w-full lg:w-[270px] xl:w-[285px] shrink-0 min-h-[390px] sm:min-h-[430px] flex flex-col justify-between bg-white rounded-2xl p-5 border border-[#DCE7F3] space-y-4">
                         <div class="space-y-2.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span id="showcaseDetailKec" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white text-[#125488] text-[10.5px] font-bold border border-[#BFDBFE]">
@@ -893,7 +893,7 @@
                         </div>
 
                         <div class="space-y-3 pt-2">
-                            <a id="showcaseDetailSecondaryBtn" href="#" target="_blank" rel="noopener" class="hidden w-full py-2.5 px-5 rounded-xl bg-emerald-50 hover:bg-[#0D6E5B] text-[#0D6E5B] hover:text-white border border-emerald-200 hover:border-[#0D6E5B] font-bold text-xs tracking-wide flex items-center justify-between transition-all duration-200 cursor-pointer">
+                            <a id="showcaseDetailSecondaryBtn" href="#" target="_blank" rel="noopener" class="hidden w-full py-2.5 px-5 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white border border-[#1A75BB] font-bold text-xs tracking-wide flex items-center justify-between transition-all duration-200 cursor-pointer">
                                 <span id="showcaseDetailSecondaryBtnText">Portal Alternatif</span>
                                 <i class="bi bi-box-arrow-up-right text-xs"></i>
                             </a>

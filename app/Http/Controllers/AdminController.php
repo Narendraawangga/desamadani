@@ -1791,7 +1791,7 @@ class AdminController extends Controller
     }
 
     /**
-     * Menerapkan nilai baru ke struktur desaList (camelCase) yang dipakai desa_presisi_engine.js.
+     * Menerapkan nilai baru ke struktur desaList (camelCase) yang dipakai desa_madani_engine.js.
      */
     protected function applyValuesToDesaListItem(array &$d, ?string $module, ?string $table, array $newValues): void
     {
@@ -4668,7 +4668,7 @@ JS;
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:6'],
-            'role' => ['nullable', 'string', 'in:admin,admin_bps,operator_desa'],
+            'role' => ['nullable', 'string', 'in:admin,admin_bps,operator_desa,agent_desa'],
             'kecamatan' => ['nullable', 'string', 'max:100'],
             'desa' => ['nullable', 'string', 'max:100'],
             'phone' => ['nullable', 'string', 'max:30'],
@@ -4682,9 +4682,10 @@ JS;
         ]);
 
         $role = $validated['role'] ?? 'admin';
+        $needsWilayah = in_array($role, ['operator_desa', 'agent_desa'], true);
 
-        if ($role === 'operator_desa' && (empty($validated['kecamatan']) || empty($validated['desa']))) {
-            return back()->with('error', 'Kecamatan dan Desa wajib dipilih untuk Akun Operator Desa.');
+        if ($needsWilayah && (empty($validated['kecamatan']) || empty($validated['desa']))) {
+            return back()->with('error', 'Kecamatan dan Desa wajib dipilih untuk Akun Operator / Agen Desa.');
         }
 
         User::create([
@@ -4692,13 +4693,14 @@ JS;
             'email' => strtolower($validated['email']),
             'password' => Hash::make($validated['password']),
             'role' => $role,
-            'kecamatan' => $role === 'operator_desa' ? strtoupper($validated['kecamatan']) : null,
-            'desa' => $role === 'operator_desa' ? strtoupper($validated['desa']) : null,
+            'kecamatan' => $needsWilayah ? strtoupper($validated['kecamatan']) : null,
+            'desa' => $needsWilayah ? strtoupper($validated['desa']) : null,
             'phone' => $validated['phone'] ?? null,
         ]);
 
         $roleText = match ($role) {
             'operator_desa' => "Operator Desa {$validated['desa']}",
+            'agent_desa' => "Agen Statistik Desa {$validated['desa']}",
             'admin_bps' => 'Admin Desa Cantik (BPS)',
             default => 'Admin Desa Madani',
         };
@@ -8692,6 +8694,93 @@ JS;
             'message' => $deleted > 0
                 ? 'Data LKE desa berhasil dihapus.'
                 : 'Data LKE desa sudah kosong atau belum tersimpan.',
+        ]);
+    }
+
+    /**
+     * Update authenticated admin user's profile details.
+     */
+    public function updateAdminProfile(Request $request): JsonResponse
+    {
+        $user = Auth::user();
+        if (!($user instanceof User)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Sesi login tidak valid. Silakan masuk kembali.',
+            ], 401);
+        }
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($user->id)],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'kecamatan' => ['nullable', 'string', 'max:100'],
+        ], [
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email tersebut sudah digunakan oleh akun lain.',
+        ]);
+
+        $user->name = trim($validated['name']);
+        $user->email = trim($validated['email']);
+        $user->phone = isset($validated['phone']) ? trim((string) $validated['phone']) : null;
+        if (array_key_exists('kecamatan', $validated)) {
+            $user->kecamatan = trim((string) ($validated['kecamatan'] ?? '')) ?: null;
+        }
+        $user->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Profil akun berhasil diperbarui.',
+            'user' => [
+                'name' => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+                'kecamatan' => $user->kecamatan,
+            ],
+        ]);
+    }
+
+    /**
+     * Update authenticated admin user's password after verifying current password.
+     */
+    public function updateAdminPassword(Request $request): JsonResponse
+    {
+        $user = Auth::user();
+        if (!($user instanceof User)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Sesi login tidak valid. Silakan masuk kembali.',
+            ], 401);
+        }
+
+        $validated = $request->validate([
+            'current_password' => ['required', 'string'],
+            'new_password' => ['required', 'string', 'min:8', 'confirmed'],
+        ], [
+            'current_password.required' => 'Kata sandi saat ini wajib diisi.',
+            'new_password.required' => 'Kata sandi baru wajib diisi.',
+            'new_password.min' => 'Kata sandi baru minimal 8 karakter.',
+            'new_password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
+        ]);
+
+        if (!Hash::check($validated['current_password'], (string) $user->password)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kata sandi saat ini tidak sesuai.',
+                'errors' => [
+                    'current_password' => ['Kata sandi saat ini tidak sesuai.'],
+                ],
+            ], 422);
+        }
+
+        $user->password = Hash::make($validated['new_password']);
+        $user->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Kata sandi berhasil diperbarui.',
         ]);
     }
 }

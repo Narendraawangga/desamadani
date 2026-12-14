@@ -1036,11 +1036,58 @@
                         <!-- Hero Main Content (Left/Center) -->
                         <div class="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 my-auto">
                             <div class="max-w-3xl space-y-5">
-                                <!-- Location Badge -->
-                                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/40 backdrop-blur-md text-amber-200 text-xs font-semibold tracking-wide">
-                                    <i class="bi bi-geo-alt-fill text-amber-400"></i>
-                                    <span id="profilHeroLocationBadge">Kecamatan {{ $initialDesaKecamatan ?? 'Kodeoha' }}, Kabupaten Kolaka Utara</span>
+                                <!-- Location Typing Animation (Plain, No Pill/Glass Box) -->
+                                <div class="inline-flex items-center gap-2 text-amber-200 text-xs sm:text-sm font-bold tracking-wide drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]">
+                                    <i class="bi bi-geo-alt-fill text-amber-400 shrink-0"></i>
+                                    <span id="profilHeroLocationBadge" data-no-i18n="1" class="inline-block">Kecamatan {{ $initialDesaKecamatan ?? 'Kodeoha' }}, Kabupaten Kolaka Utara</span><span class="inline-block w-[2px] h-4 bg-amber-300 animate-pulse align-middle" aria-hidden="true"></span>
                                 </div>
+                                <script>
+                                    (function () {
+                                        const el = document.getElementById('profilHeroLocationBadge');
+                                        if (!el || el.dataset.typingInit === '1') return;
+                                        el.dataset.typingInit = '1';
+
+                                        let fullText = (el.textContent || '').trim() || 'Kecamatan Kodeoha, Kabupaten Kolaka Utara';
+                                        let charIdx = 0;
+                                        let isDeleting = false;
+                                        let currentRendered = '';
+
+                                        function tick() {
+                                            const domNow = el.textContent;
+                                            if (domNow !== currentRendered && domNow.trim() !== '' && domNow.trim() !== fullText) {
+                                                fullText = domNow.trim();
+                                                charIdx = 0;
+                                                isDeleting = false;
+                                            }
+
+                                            if (!isDeleting) {
+                                                charIdx = Math.min(fullText.length, charIdx + 1);
+                                                currentRendered = fullText.slice(0, charIdx);
+                                                el.textContent = currentRendered;
+                                                if (charIdx >= fullText.length) {
+                                                    isDeleting = true;
+                                                    setTimeout(tick, 1800);
+                                                    return;
+                                                }
+                                                setTimeout(tick, 55);
+                                            } else {
+                                                charIdx = Math.max(0, charIdx - 1);
+                                                currentRendered = fullText.slice(0, charIdx);
+                                                el.textContent = currentRendered;
+                                                if (charIdx <= 0) {
+                                                    isDeleting = false;
+                                                    setTimeout(tick, 450);
+                                                    return;
+                                                }
+                                                setTimeout(tick, 28);
+                                            }
+                                        }
+
+                                        el.textContent = '';
+                                        currentRendered = '';
+                                        setTimeout(tick, 250);
+                                    })();
+                                </script>
 
                                 <!-- Large Bold Village Title -->
                                 <h1 id="profilHeroDesaTitle" class="font-sans text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight uppercase leading-[1.06] text-white drop-shadow-md">
