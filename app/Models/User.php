@@ -100,7 +100,8 @@ class User extends Authenticatable
             return null;
         }
 
-        $slug = strtolower(preg_replace('/[\s\-]+/', '', (string) $this->desa));
+        $raw = preg_replace('/^(desa|kelurahan|kel\.?)\s+/i', '', trim((string) $this->desa));
+        $slug = strtolower(preg_replace('/[\s\-_]+/', '', (string) $raw));
 
         return $slug !== '' ? $slug : null;
     }

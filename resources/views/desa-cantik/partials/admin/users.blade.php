@@ -7,11 +7,15 @@
                             <p class="text-xs text-slate-500">Tambah akun operator desa baru, ubah profil/email, reset kata sandi, atau hapus akun desa binaan.</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <button type="button" onclick="openDescanVillageUserFormDrawer(true)" class="px-3.5 py-2 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-xs">
+                            <button type="button" onclick="document.getElementById('admUsrFormDrawer')?.classList.add('hidden'); document.getElementById('admMasterAccountDrawerUsers')?.classList.add('hidden'); document.getElementById('admCreateVillageDrawer')?.classList.toggle('hidden')" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#1A75BB] border border-sky-200 text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-2xs">
+                                <i class="bi bi-geo-alt-fill"></i>
+                                <span>+ Tambah Desa Baru</span>
+                            </button>
+                            <button type="button" onclick="document.getElementById('admCreateVillageDrawer')?.classList.add('hidden'); document.getElementById('admMasterAccountDrawerUsers')?.classList.add('hidden'); openDescanVillageUserFormDrawer(true)" class="px-3.5 py-2 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-xs">
                                 <i class="bi bi-person-plus-fill"></i>
                                 <span>Tambah Pengguna</span>
                             </button>
-                            <button type="button" onclick="document.getElementById('admMasterAccountDrawerUsers')?.classList.toggle('hidden')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer inline-flex items-center gap-1.5">
+                            <button type="button" onclick="document.getElementById('admCreateVillageDrawer')?.classList.add('hidden'); document.getElementById('admUsrFormDrawer')?.classList.add('hidden'); document.getElementById('admMasterAccountDrawerUsers')?.classList.toggle('hidden')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer inline-flex items-center gap-1.5">
                                 <i class="bi bi-shield-lock"></i>
                                 <span>Akun Master BPS</span>
                             </button>
@@ -21,6 +25,63 @@
                             </button>
                         </div>
                     </div>
+
+                    <!-- Form Tambah Desa Binaan Baru (Template Publik + 3 Role Otomatis) -->
+                    <form id="admCreateVillageDrawer" onsubmit="createDescanNewVillage(event)" class="hidden p-4 sm:p-5 rounded-2xl bg-[#F1F6FA] border border-[#BFDBFE] space-y-4 text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span class="font-extrabold text-sm text-[#156EB6]">Tambah Desa Binaan Baru (Auto Template + 3 Role + Publik)</span>
+                                <p class="text-[11px] text-slate-600 mt-0.5">Otomatis menyiapkan halaman publik desa, template profil &amp; produk, serta akun Admin Desa dan 3 Agent Desa.</p>
+                            </div>
+                            <button type="button" onclick="document.getElementById('admCreateVillageDrawer')?.classList.add('hidden')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-600 font-bold cursor-pointer">Tutup</button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Nama Desa / Kelurahan</label>
+                                <input type="text" id="admNewVillageName" required placeholder="Contoh: Desa Walasiho" oninput="prefillNewVillageEmails(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Kecamatan</label>
+                                <input type="text" id="admNewVillageKec" required placeholder="Contoh: Wawo" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Tahun Binaan</label>
+                                <input type="number" id="admNewVillageYear" value="2027" min="2020" max="2035" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Sandi Bawaan Akun</label>
+                                <input type="text" id="admNewVillagePassword" value="Descan2026!" minlength="6" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Email Admin Desa</label>
+                                <input type="email" id="admNewVillageAdminEmail" oninput="this.dataset.edited='1'" placeholder="namadesa@gmail.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Email Agent 1</label>
+                                <input type="email" id="admNewVillageAgent1Email" oninput="this.dataset.edited='1'" placeholder="namadesaagent1@gmail.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Email Agent 2</label>
+                                <input type="email" id="admNewVillageAgent2Email" oninput="this.dataset.edited='1'" placeholder="namadesaagent2@gmail.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Email Agent 3</label>
+                                <input type="email" id="admNewVillageAgent3Email" oninput="this.dataset.edited='1'" placeholder="namadesaagent3@gmail.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono">
+                            </div>
+                            <div class="md:col-span-2 lg:col-span-4">
+                                <label class="block font-bold text-slate-700 mb-1">Deskripsi Singkat Desa (Opsional)</label>
+                                <input type="text" id="admNewVillageDesc" placeholder="Gambaran singkat potensi & profil desa..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <span id="admNewVillageStatus" class="text-[11px] font-bold text-slate-500"></span>
+                            <button type="submit" id="admNewVillageSubmitBtn" class="px-5 py-2.5 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold shadow-xs cursor-pointer inline-flex items-center gap-1.5">
+                                <i class="bi bi-check2-circle"></i>
+                                <span>Buat Desa + Template + 3 Role</span>
+                            </button>
+                        </div>
+                        <div id="admNewVillageResult" class="hidden p-3.5 rounded-xl bg-white border border-emerald-200 text-[11px] space-y-2"></div>
+                    </form>
 
                     <!-- Form Ubah Email & Password Master Admin BPS (Tersembunyi sampai tombol diklik) -->
                     <form id="admMasterAccountDrawerUsers" onsubmit="saveDescanMasterAccountForm(event)" class="hidden p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4 text-xs">

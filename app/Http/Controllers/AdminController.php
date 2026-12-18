@@ -7,6 +7,7 @@ use App\Models\DescanGuidebook;
 use App\Models\DescanMedia;
 use App\Models\DescanMikrolearningProgress;
 use App\Models\DescanPublicContent;
+use App\Models\DescanVillage;
 use App\Models\DescanVillageProfile;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -41,6 +42,94 @@ class AdminController extends Controller
     /**
      * Normalize any village slug or alias to one of the 6 canonical DESCAN village slugs.
      */
+    /**
+     * Load active DESCAN village registry from descan_villages (with baseline auto-seed).
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public static function getDescanVillageRegistry(): array
+    {
+        if (Schema::hasTable('descan_villages')) {
+            DescanVillage::seedBaselineIfEmpty();
+            $rows = DescanVillage::where('is_active', true)
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get();
+            if ($rows->isNotEmpty()) {
+                $registry = [];
+                foreach ($rows as $row) {
+                    $registry[$row->slug] = [
+                        'slug' => $row->slug,
+                        'key' => $row->slug,
+                        'name' => $row->name,
+                        'label' => $row->name,
+                        'kecamatan' => strtoupper((string) $row->kecamatan),
+                        'year' => (int) ($row->year ?: 2027),
+                        'pillar' => $row->pillar ?: ('Desa Binaan • Kec. ' . ucwords(strtolower((string) $row->kecamatan))),
+                        'description' => (string) ($row->description ?? ''),
+                        'hero_image' => $row->hero_image ?: '/images/desa/kamisi.jpg',
+                    ];
+                }
+                return $registry;
+            }
+        }
+
+        $fallback = [];
+        foreach (DescanVillage::baselineDefaults() as $item) {
+            $fallback[$item['slug']] = [
+                'slug' => $item['slug'],
+                'key' => $item['slug'],
+                'name' => $item['name'],
+                'label' => $item['name'],
+                'kecamatan' => $item['kecamatan'],
+                'year' => $item['year'],
+                'pillar' => $item['pillar'],
+                'description' => $item['description'],
+                'hero_image' => $item['hero_image'],
+            ];
+        }
+        return $fallback;
+    }
+
+    /**
+     * Build a default editorial catalog entry for dynamically added villages.
+     *
+     * @return array<string, mixed>
+     */
+    private static function buildDynamicVillageCatalogEntry(string $key): array
+    {
+        $reg = self::getDescanVillageRegistry();
+        $meta = $reg[$key] ?? null;
+        $name = (string) ($meta['name'] ?? ('Desa ' . ucfirst($key)));
+        $kecTitle = ucwords(strtolower((string) ($meta['kecamatan'] ?? 'Kolaka Utara')));
+        $heroImg = (string) ($meta['hero_image'] ?? '/images/desa/kamisi.jpg');
+        $desc = (string) ($meta['description'] ?? "Profil resmi {$name}, Kecamatan {$kecTitle}, Kabupaten Kolaka Utara dalam Program Desa Cinta Statistik (Desa Cantik).");
+
+        return [
+            'title' => $name,
+            'title_line_1' => strtoupper(str_starts_with(strtolower($name), 'kelurahan') ? 'KELURAHAN' : 'DESA'),
+            'title_line_2' => strtoupper(preg_replace('/^(desa|kelurahan)\s+/i', '', $name)),
+            'kecamatan' => $kecTitle,
+            'tagline_categories' => ['Desa Cantik', 'Satu Data', $kecTitle],
+            'hero_image' => $heroImg,
+            'intro' => $desc,
+            'col_intro' => $desc,
+            'col_place' => "Kantor {$name}, Kecamatan {$kecTitle}.",
+            'fallback_penduduk' => 1200,
+            'fallback_kk' => 300,
+            'fallback_ikm' => 10,
+            'fallback_luas' => '12,00 km²',
+            'fallback_komoditas' => 'Perkebunan & Pertanian',
+            'lat' => -3.411,
+            'lng' => 121.003,
+            'explore_heading' => 'PESONA ' . strtoupper($name),
+            'explore_desc' => $desc,
+            'explore_bg' => $heroImg,
+            'featured_places' => [],
+            'previews' => [],
+        ];
+    }
+
     private function resolveCanonicalDescanSlug(?string $rawSlug, string $fallback = 'kamisi'): string
     {
         $clean = strtolower(preg_replace('/[\s\-_]+/', '', (string) ($rawSlug ?? '')));
@@ -58,7 +147,7 @@ class AdminController extends Controller
             'lestari' => 'mattirobulu',
         ];
         $resolved = $aliasMap[$clean] ?? $clean;
-        $valid = ['kamisi', 'koroha', 'malamala', 'lapolu', 'tanggeawo', 'mattirobulu'];
+        $valid = array_keys(self::getDescanVillageRegistry());
 
         return in_array($resolved, $valid, true) ? $resolved : $fallback;
     }
@@ -179,9 +268,14 @@ class AdminController extends Controller
             ]);
         }
 
+        $reg = self::getDescanVillageRegistry();
+        $meta = $reg[$resolvedSlug] ?? null;
+
         return view('desacan-menu', [
             'lockedDesaSlug' => $lockedDesaSlug,
             'initialDesaSlug' => $resolvedSlug,
+            'initialDesaTitle' => strtoupper((string) ($meta['name'] ?? ('DESA ' . $resolvedSlug))),
+            'initialDesaKecamatan' => ucwords(strtolower((string) ($meta['kecamatan'] ?? 'Kolaka Utara'))),
         ]);
     }
 
@@ -5101,7 +5195,7 @@ JS;
             }
         }
 
-        $targetKeys = ['kamisi', 'malamala', 'lapolu', 'tanggeawo', 'mattirobulu', 'koroha'];
+        $targetKeys = array_keys(self::getDescanVillageRegistry());
         $villages = [];
         foreach ($targetKeys as $index => $key) {
             $villages[$key] = $this->buildDescanProfilRecord($key, $index + 1, $masterMap, $completeMap);
@@ -5144,7 +5238,7 @@ JS;
     private function buildDescanProfilRecord(string $key, int $stepIndex, array $masterMap, array $completeMap): array
     {
         $catalog = $this->getDescanEditorialCatalog();
-        $base = $catalog[$key];
+        $base = $catalog[$key] ?? self::buildDynamicVillageCatalogEntry($key);
         $master = $masterMap[$key] ?? [];
         $complete = $completeMap[$key] ?? [];
 
@@ -6115,16 +6209,21 @@ JS;
     {
         $normalized = strtolower(preg_replace('/^(desa|kelurahan|kel\.?)\s+/i', '', trim($desaName)));
         $slug = preg_replace('/[\s\-]+/', '', $normalized);
-        $valid = ['kamisi', 'koroha', 'malamala', 'lapolu', 'tanggeawo', 'mattirobulu'];
+        $valid = array_keys(self::getDescanVillageRegistry());
 
         return in_array($slug, $valid, true) ? $slug : null;
     }
 
     /**
-     * Format official display name for a 6-village DESCAN key.
+     * Format official display name for a DESCAN key.
      */
     private static function formatDescanVillageLabel(string $desaKey): string
     {
+        $reg = self::getDescanVillageRegistry();
+        if (isset($reg[$desaKey]['name'])) {
+            return (string) $reg[$desaKey]['name'];
+        }
+
         return match ($desaKey) {
             'kamisi' => 'Desa Kamisi',
             'koroha' => 'Desa Koroha',
@@ -6330,6 +6429,7 @@ JS;
             'desa_key' => $key,
             'global' => $global,
             'village' => $villageBucket,
+            'villages_meta' => array_values(self::getDescanVillageRegistry()),
             'learning_progress' => $progressBucket,
             'all' => [
                 'global' => $global,
@@ -6552,6 +6652,10 @@ JS;
         }
 
         if ($section === 'mikrolearning_module') {
+            $oldMikroPayload = DescanPublicContent::where('scope_type', 'global')
+                ->where('scope_key', 'global')
+                ->where('section', 'mikrolearning_module')
+                ->value('payload');
             $normalizedModule = $this->normalizeMicrolearningModulePayload($validated['payload']);
             $this->upsertDescanContentRecord('global', 'global', 'mikrolearning_module', $normalizedModule, $authUser->id);
             $this->upsertDescanContentRecord('global', 'global', 'mikrolearning', $normalizedModule['videos'], $authUser->id);
@@ -6569,8 +6673,14 @@ JS;
                     'desc' => $firstMaterial['summary'],
                 ], $authUser->id);
             }
+            $this->cleanupReplacedDescanMedia(is_array($oldMikroPayload) ? $oldMikroPayload : null, $normalizedModule);
         } elseif (in_array($section, ['mikrolearning', 'pretest', 'buku_pedoman', 'lke_schema'], true)) {
+            $oldGlobalPayload = DescanPublicContent::where('scope_type', 'global')
+                ->where('scope_key', 'global')
+                ->where('section', $section)
+                ->value('payload');
             $this->upsertDescanContentRecord('global', 'global', $section, $validated['payload'], $authUser->id);
+            $this->cleanupReplacedDescanMedia(is_array($oldGlobalPayload) ? $oldGlobalPayload : null, $validated['payload']);
         } elseif ($section === 'output_global') {
             if ($err = $this->validateInfografisItemsExclusivity($validated['payload'])) {
                 return response()->json(['success' => false, 'message' => $err], 422);
@@ -6647,7 +6757,11 @@ JS;
                     $this->upsertDescanContentRecord('village', $desaKey, $section, $payloadToSave, $authUser->id);
                 }
             } else {
+                $oldVillagePayload = $existingOutputPayload ?? $existingPayload ?? null;
                 $this->upsertDescanContentRecord('village', $desaKey, $section, $payloadToSave, $authUser->id);
+                if (in_array($section, ['output', 'profile'], true)) {
+                    $this->cleanupReplacedDescanMedia(is_array($oldVillagePayload) ? $oldVillagePayload : null, $payloadToSave);
+                }
             }
         }
 
@@ -6665,6 +6779,54 @@ JS;
             'global' => $content['global'],
             'village' => $villageResponse,
         ]);
+    }
+
+    /**
+     * Automatically delete orphaned descan_media & descan_guidebooks rows when old /descan/media/{id} links are replaced.
+     *
+     * @param  array<string, mixed>|null  $oldPayload
+     * @param  array<string, mixed>  $newPayload
+     */
+    private function cleanupReplacedDescanMedia(?array $oldPayload, array $newPayload): void
+    {
+        if (empty($oldPayload) || !Schema::hasTable('descan_media')) {
+            return;
+        }
+
+        $extractIds = static function (array $payload): array {
+            $json = json_encode($payload, JSON_UNESCAPED_SLASHES) ?: '';
+            preg_match_all('/\/descan\/media\/(\d+)/', $json, $matches);
+            return array_values(array_unique(array_map('intval', $matches[1] ?? [])));
+        };
+
+        $oldIds = $extractIds($oldPayload);
+        if (empty($oldIds)) {
+            return;
+        }
+        $newIds = $extractIds($newPayload);
+        $removedIds = array_values(array_diff($oldIds, $newIds));
+        if (empty($removedIds)) {
+            return;
+        }
+
+        // Verify none of the removed IDs are still referenced by any other saved section or gallery item
+        $allContentJson = DescanPublicContent::pluck('payload')
+            ->map(static fn ($p): string => json_encode($p, JSON_UNESCAPED_SLASHES) ?: '')
+            ->implode("\n");
+        $allGaleriImg = Schema::hasTable('descan_galeri_items')
+            ? DescanGaleriItem::pluck('img')->implode("\n")
+            : '';
+
+        foreach ($removedIds as $mediaId) {
+            $needle = '/descan/media/' . $mediaId;
+            if (str_contains($allContentJson, $needle) || str_contains($allGaleriImg, $needle)) {
+                continue;
+            }
+            DescanMedia::where('id', $mediaId)->delete();
+            if (Schema::hasTable('descan_guidebooks')) {
+                DescanGuidebook::where('file_path', $needle)->delete();
+            }
+        }
     }
 
     /**
@@ -8504,14 +8666,44 @@ JS;
     public static function getDescanBinaanVillages(): array
     {
         $file = database_path('data/descan_binaan_years.json');
+        $items = null;
         if (file_exists($file)) {
             $decoded = json_decode((string) file_get_contents($file), true);
             if (is_array($decoded) && !empty($decoded)) {
-                return array_values($decoded);
+                $items = array_values($decoded);
+            }
+        }
+        if ($items === null) {
+            $items = self::getDescanBinaanDefaults();
+        }
+
+        // Merge any dynamically created villages from descan_villages table
+        $existingKeys = [];
+        foreach ($items as $it) {
+            if (!empty($it['key'])) {
+                $existingKeys[(string) $it['key']] = true;
+            }
+        }
+        foreach (self::getDescanVillageRegistry() as $slug => $meta) {
+            if (!isset($existingKeys[$slug])) {
+                $kecTitle = ucwords(strtolower((string) ($meta['kecamatan'] ?? 'Kolaka Utara')));
+                $items[] = [
+                    'id' => 'bin-' . ($meta['year'] ?? 2027) . '-' . $slug,
+                    'key' => $slug,
+                    'year' => (int) ($meta['year'] ?? 2027),
+                    'name' => (string) $meta['name'],
+                    'kec' => 'Kec. ' . $kecTitle,
+                    'pillar' => (string) ($meta['pillar'] ?? ("Desa Binaan • Kec. {$kecTitle}")),
+                    'desc' => (string) ($meta['description'] ?: "Profil resmi {$meta['name']}, Kecamatan {$kecTitle}, Kabupaten Kolaka Utara dalam Program Desa Cinta Statistik (Desa Cantik)."),
+                    'photo' => (string) ($meta['hero_image'] ?: '/images/desa/kamisi.jpg'),
+                    'fallback' => 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80',
+                    'url' => "/descan/menu?desa={$slug}&menu=tentang",
+                    'secondary_url' => '',
+                ];
             }
         }
 
-        return self::getDescanBinaanDefaults();
+        return $items;
     }
 
     /**
@@ -8540,6 +8732,209 @@ JS;
             'success' => true,
             'total' => count($items),
             'items' => $items,
+        ]);
+    }
+
+    /**
+     * List all active DESCAN villages from the dynamic registry.
+     */
+    public function getDescanVillagesApi(): JsonResponse
+    {
+        $items = array_values(self::getDescanVillageRegistry());
+
+        return response()->json([
+            'success' => true,
+            'total' => count($items),
+            'items' => $items,
+        ]);
+    }
+
+    /**
+     * Create a new DESCAN village with built-in template content & 3-role user accounts.
+     */
+    public function createDescanVillage(Request $request): JsonResponse
+    {
+        $authUser = Auth::user();
+        if (!($authUser instanceof User) || !$authUser->isAdminBps()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya Master Admin BPS yang dapat menambahkan desa binaan baru.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'kecamatan' => ['required', 'string', 'max:80'],
+            'year' => ['nullable', 'integer', 'min:2020', 'max:2035'],
+            'description' => ['nullable', 'string', 'max:1000'],
+            'hero_image' => ['nullable', 'string', 'max:500'],
+            'password' => ['nullable', 'string', 'min:6', 'max:64'],
+            'admin_email' => ['nullable', 'email', 'max:120'],
+            'agent1_email' => ['nullable', 'email', 'max:120'],
+            'agent2_email' => ['nullable', 'email', 'max:120'],
+            'agent3_email' => ['nullable', 'email', 'max:120'],
+        ], [
+            'name.required' => 'Nama desa/kelurahan wajib diisi.',
+            'kecamatan.required' => 'Nama kecamatan wajib diisi.',
+        ]);
+
+        DescanVillage::seedBaselineIfEmpty();
+
+        $rawName = trim($validated['name']);
+        $normalized = strtolower(preg_replace('/^(desa|kelurahan|kel\.?)\s+/i', '', $rawName));
+        $slug = preg_replace('/[^a-z0-9]+/', '', $normalized);
+        if ($slug === '') {
+            $slug = 'desa' . time();
+        }
+        if (DescanVillage::where('slug', $slug)->exists()) {
+            return response()->json([
+                'success' => false,
+                'message' => "Desa dengan kode/slug '{$slug}' sudah terdaftar.",
+            ], 422);
+        }
+
+        $kecUpper = strtoupper(trim($validated['kecamatan']));
+        $kecTitle = ucwords(strtolower($kecUpper));
+        $year = (int) ($validated['year'] ?? 2027);
+        $heroImage = trim((string) ($validated['hero_image'] ?? '')) ?: '/images/desa/kamisi.jpg';
+        $desc = trim((string) ($validated['description'] ?? ''))
+            ?: "Profil resmi {$rawName}, Kecamatan {$kecTitle}, Kabupaten Kolaka Utara dalam Program Desa Cinta Statistik (Desa Cantik).";
+        $nextOrder = ((int) DescanVillage::max('sort_order')) + 1;
+
+        $village = DescanVillage::create([
+            'slug' => $slug,
+            'name' => $rawName,
+            'kecamatan' => $kecUpper,
+            'year' => $year,
+            'pillar' => "Desa Binaan {$year} • Kec. {$kecTitle}",
+            'description' => $desc,
+            'hero_image' => $heroImage,
+            'is_active' => true,
+            'sort_order' => $nextOrder,
+        ]);
+
+        // 1. Seed default template content (profile & output) so public page works immediately
+        $this->upsertDescanContentRecord('village', $slug, 'profile', [
+            'title' => $rawName,
+            'kecamatan' => $kecTitle,
+            'hero_image' => $heroImage,
+            'intro' => $desc,
+            'about_tagline' => 'Pimpinan Daerah & Pemerintah Desa',
+            'about_heading' => "Pimpinan Daerah & Kepala {$rawName}",
+            'about_desc' => "Profil pimpinan Kabupaten Kolaka Utara bersama Kepala {$rawName} dalam mendukung penyelenggaraan Program Desa Cinta Statistik (Desa Cantik).",
+            'bupati_name' => 'Bupati Kolaka Utara',
+            'wabup_name' => 'Wakil Bupati Kolaka Utara',
+            'kades_name' => "Kepala {$rawName}",
+            'office_lat' => -3.411,
+            'office_lng' => 121.003,
+            'section_visibility' => [
+                'hero' => true,
+                'about' => true,
+                'map' => true,
+                'footer' => true,
+            ],
+        ], $authUser->id);
+
+        $this->upsertDescanContentRecord('village', $slug, 'output', [
+            'publikasi_items' => [],
+            'tabel_items' => [],
+            'infografis_items' => [],
+            'dusun_tables' => [],
+        ], $authUser->id);
+
+        // 2. Auto-provision Admin Desa + 3 Agent Desa accounts (Master Admin BPS already has global access)
+        $plainPassword = trim((string) ($validated['password'] ?? '')) ?: 'Descan2026!';
+        $createdAccounts = [];
+
+        $adminEmail = strtolower(trim((string) ($validated['admin_email'] ?? ''))) ?: "{$slug}@gmail.com";
+        $agentEmails = [
+            1 => strtolower(trim((string) ($validated['agent1_email'] ?? ''))) ?: "{$slug}agent1@gmail.com",
+            2 => strtolower(trim((string) ($validated['agent2_email'] ?? ''))) ?: "{$slug}agent2@gmail.com",
+            3 => strtolower(trim((string) ($validated['agent3_email'] ?? ''))) ?: "{$slug}agent3@gmail.com",
+        ];
+
+        $accountSpecs = [
+            [
+                'role' => 'operator_desa',
+                'role_label' => 'Admin Desa',
+                'name' => "Operator {$rawName}",
+                'email' => $adminEmail,
+            ],
+        ];
+        for ($i = 1; $i <= 3; $i++) {
+            $accountSpecs[] = [
+                'role' => 'agen_desa',
+                'role_label' => "Agent {$i} Desa",
+                'name' => "Agent {$i} {$rawName}",
+                'email' => $agentEmails[$i],
+            ];
+        }
+
+        foreach ($accountSpecs as $spec) {
+            $user = User::firstOrCreate(
+                ['email' => $spec['email']],
+                [
+                    'name' => $spec['name'],
+                    'password' => Hash::make($plainPassword),
+                    'role' => $spec['role'],
+                    'kecamatan' => $kecUpper,
+                    'desa' => $rawName,
+                ]
+            );
+            $createdAccounts[] = [
+                'id' => $user->id,
+                'role' => $spec['role'],
+                'role_label' => $spec['role_label'],
+                'name' => $user->name,
+                'email' => $user->email,
+                'password' => $plainPassword,
+            ];
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => "{$rawName} berhasil ditambahkan beserta template bawaan, halaman publik, dan akun 3 role!",
+            'village' => $village,
+            'public_url' => "/descan/menu?desa={$slug}&menu=tentang",
+            'accounts' => $createdAccounts,
+        ], 201);
+    }
+
+    /**
+     * Delete a custom DESCAN village (protects the 6 baseline villages).
+     */
+    public function deleteDescanVillage(string $slug): JsonResponse
+    {
+        $authUser = Auth::user();
+        if (!($authUser instanceof User) || !$authUser->isAdminBps()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya Master Admin BPS yang dapat menghapus desa binaan.',
+            ], 403);
+        }
+
+        $baselineSlugs = array_column(DescanVillage::baselineDefaults(), 'slug');
+        if (in_array($slug, $baselineSlugs, true)) {
+            return response()->json([
+                'success' => false,
+                'message' => '6 desa binaan bawaan tidak dapat dihapus.',
+            ], 422);
+        }
+
+        $village = DescanVillage::where('slug', $slug)->first();
+        if (!$village) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Desa tidak ditemukan.',
+            ], 404);
+        }
+
+        $village->delete();
+        DescanPublicContent::where('scope_type', 'village')->where('scope_key', $slug)->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => "{$village->name} berhasil dihapus.",
         ]);
     }
 

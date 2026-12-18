@@ -96,6 +96,9 @@ Route::delete('/api/descan/galeri/{id}', [AdminController::class, 'deleteDescanP
 Route::get('/api/descan/binaan', [AdminController::class, 'getDescanBinaanApi'])->name('descan.api.binaan');
 Route::post('/api/descan/binaan/save', [AdminController::class, 'saveDescanBinaan'])->middleware('auth')->name('descan.api.binaan.save');
 Route::delete('/api/descan/binaan/{id}', [AdminController::class, 'deleteDescanBinaan'])->middleware('auth')->name('descan.api.binaan.delete');
+Route::get('/api/descan/villages', [AdminController::class, 'getDescanVillagesApi'])->name('descan.api.villages');
+Route::post('/api/descan/villages/create', [AdminController::class, 'createDescanVillage'])->middleware('auth')->name('descan.api.villages.create');
+Route::delete('/api/descan/villages/{slug}', [AdminController::class, 'deleteDescanVillage'])->middleware('auth')->name('descan.api.villages.delete');
 
 // Web Utama: Portal Satu Data, WebGIS & Analitik Kemandirian Desa Madani Kolaka Utara (5 Halaman Modular)
 Route::get('/portal', function () {

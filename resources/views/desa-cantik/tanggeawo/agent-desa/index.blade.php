@@ -139,7 +139,56 @@
     $isAgentDesaRole = (bool) ($isAgentDesa ?? ($authAdminUser instanceof \App\Models\User && $authAdminUser->isAgentDesa()));
     $isVillageOperatorOnly = $isVillageOperator && !$isAgentDesaRole;
     $isMasterBpsAdmin = $authAdminUser instanceof \App\Models\User && $authAdminUser->isAdminBps();
-    $activeDesaInfo = $isVillageOperator ? $desaList[$lockedDesaSlug] : null;
+    if (class_exists(\App\Models\DescanVillage::class) && \Illuminate\Support\Facades\Schema::hasTable('descan_villages')) {
+        foreach (\App\Models\DescanVillage::where('is_active', true)->orderBy('sort_order')->orderBy('id')->get() as $dv) {
+            if (!isset($desaList[$dv->slug])) {
+                $desaList[$dv->slug] = [
+                    'slug' => $dv->slug,
+                    'nama' => $dv->name,
+                    'kecamatan' => ucwords(strtolower((string) $dv->kecamatan)),
+                    'status' => str_starts_with(strtolower($dv->name), 'kelurahan') ? 'Kelurahan' : 'Desa',
+                    'kategori' => 'Desa Binaan ' . ($dv->year ?: 2027),
+                    'kades' => 'Kepala ' . $dv->name,
+                    'sekdes' => '-',
+                    'penduduk' => 1200,
+                    'kk' => 300,
+                    'kemiskinan' => '-',
+                    'stunting' => '-',
+                    'imk' => 10,
+                    'komoditas' => 'Perkebunan & Pertanian',
+                    'foto' => $dv->hero_image ?: '/images/desa/kamisi.jpg',
+                    'progres' => 0,
+                    'tahapan' => 'Persiapan Pembinaan',
+                    'agenCount' => 3,
+                    'avgScore' => 0,
+                ];
+            }
+        }
+    }
+    $isVillageOperator = !empty($lockedDesaSlug ?? null) && isset($desaList[$lockedDesaSlug]);
+    $isVillageOperatorOnly = $isVillageOperator && !$isAgentDesaRole;
+    $activeDesaInfo = $isVillageOperator
+        ? ($desaList[$lockedDesaSlug] ?? [
+            'slug' => $lockedDesaSlug,
+            'nama' => 'Desa ' . ucfirst((string) $lockedDesaSlug),
+            'kecamatan' => 'Kolaka Utara',
+            'status' => 'Desa',
+            'kategori' => 'Desa Binaan',
+            'kades' => 'Kepala Desa',
+            'sekdes' => '-',
+            'penduduk' => 0,
+            'kk' => 0,
+            'kemiskinan' => '-',
+            'stunting' => '-',
+            'imk' => 0,
+            'komoditas' => '-',
+            'foto' => '/images/desa/kamisi.jpg',
+            'progres' => 0,
+            'tahapan' => 'Persiapan',
+            'agenCount' => 3,
+            'avgScore' => 0,
+        ])
+        : null;
     $displayUserName = $authAdminUser?->name ?? ($isVillageOperator ? (($isAgentDesaRole ? 'Agent ' : 'Operator ') . $activeDesaInfo['nama']) : 'Administrator BPS');
     $displayUserEmail = $authAdminUser?->email ?? ($isVillageOperator ? ("admin.{$lockedDesaSlug}@descan.bps.go.id") : 'admin.bps@descan.bps.go.id');
 @endphp
@@ -1621,6 +1670,7 @@
                 if (contRes.ok) {
                     const cJson = await contRes.json();
                     adminPublicContentCache = { global: cJson.global || {}, village: cJson.village || {} };
+                    if (Array.isArray(cJson.villages_meta)) syncDescanDynamicVillageDropdowns(cJson.villages_meta);
                     window.dispatchEvent(new CustomEvent('descan-lke-sync', {
                         detail: {
                             desaKey: activeAdminEditorDesa,
@@ -5162,6 +5212,139 @@
             document.getElementById('admUsrPassword').value = '';
             document.getElementById('admUsrPhone').value = u.phone || '';
             document.getElementById('masterTabContent-users')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function syncDescanDynamicVillageDropdowns(villagesMeta) {
+            if (!Array.isArray(villagesMeta) || !villagesMeta.length) return;
+            if (typeof DESCAN_VILLAGE_META === 'object' && DESCAN_VILLAGE_META !== null) {
+                villagesMeta.forEach(v => {
+                    const slug = v.slug || v.key;
+                    if (!slug) return;
+                    DESCAN_VILLAGE_META[slug] = {
+                        kecamatan: String(v.kecamatan || 'KOLAKA UTARA').toUpperCase(),
+                        label: v.name || v.label || slug
+                    };
+                });
+            }
+            ['adminEditorDesaSelect', 'admOutputDesaSwitch'].forEach(selId => {
+                const sel = document.getElementById(selId);
+                if (!sel) return;
+                const currentVal = sel.value;
+                villagesMeta.forEach(v => {
+                    const slug = v.slug || v.key;
+                    if (!slug) return;
+                    if (!Array.from(sel.options).some(o => o.value === slug)) {
+                        const opt = document.createElement('option');
+                        opt.value = slug;
+                        const kec = String(v.kecamatan || '').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+                        opt.textContent = kec ? `${v.name || v.label} (${kec})` : (v.name || v.label);
+                        sel.appendChild(opt);
+                    }
+                });
+                if (currentVal && Array.from(sel.options).some(o => o.value === currentVal)) {
+                    sel.value = currentVal;
+                }
+            });
+            const usrSel = document.getElementById('admUsrDesaSelect');
+            if (usrSel) {
+                const currentUsrVal = usrSel.value;
+                villagesMeta.forEach(v => {
+                    const slug = v.slug || v.key;
+                    const name = v.name || v.label || slug;
+                    if (!slug) return;
+                    if (!Array.from(usrSel.options).some(o => o.getAttribute('data-slug') === slug || o.value === name)) {
+                        const opt = document.createElement('option');
+                        opt.value = name;
+                        opt.setAttribute('data-kec', String(v.kecamatan || 'KOLAKA UTARA').toUpperCase());
+                        opt.setAttribute('data-slug', slug);
+                        opt.textContent = `${name} (${String(v.kecamatan || '').toUpperCase()})`;
+                        usrSel.appendChild(opt);
+                    }
+                });
+                if (currentUsrVal) usrSel.value = currentUsrVal;
+            }
+        }
+
+        function prefillNewVillageEmails(rawName) {
+            const clean = String(rawName || '').trim().replace(/^(desa|kelurahan|kel\.?)\s+/i, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+            const map = [
+                ['admNewVillageAdminEmail', clean ? `${clean}@gmail.com` : ''],
+                ['admNewVillageAgent1Email', clean ? `${clean}agent1@gmail.com` : ''],
+                ['admNewVillageAgent2Email', clean ? `${clean}agent2@gmail.com` : ''],
+                ['admNewVillageAgent3Email', clean ? `${clean}agent3@gmail.com` : ''],
+            ];
+            map.forEach(([id, val]) => {
+                const el = document.getElementById(id);
+                if (el && !el.dataset.edited) el.value = val;
+            });
+        }
+
+        async function createDescanNewVillage(e) {
+            e.preventDefault();
+            const nameEl = document.getElementById('admNewVillageName');
+            const kecEl = document.getElementById('admNewVillageKec');
+            const yearEl = document.getElementById('admNewVillageYear');
+            const passEl = document.getElementById('admNewVillagePassword');
+            const descEl = document.getElementById('admNewVillageDesc');
+            const statusEl = document.getElementById('admNewVillageStatus');
+            const resultEl = document.getElementById('admNewVillageResult');
+            const btn = document.getElementById('admNewVillageSubmitBtn');
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+            if (btn) btn.disabled = true;
+            if (statusEl) statusEl.textContent = 'Membuat desa, template bawaan, dan akun 3 role...';
+            try {
+                const res = await fetch('/api/descan/villages/create', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrf
+                    },
+                    body: JSON.stringify({
+                        name: nameEl?.value.trim() || '',
+                        kecamatan: kecEl?.value.trim() || '',
+                        year: Number(yearEl?.value || 2027),
+                        password: passEl?.value.trim() || 'Descan2026!',
+                        description: descEl?.value.trim() || '',
+                        admin_email: document.getElementById('admNewVillageAdminEmail')?.value.trim() || '',
+                        agent1_email: document.getElementById('admNewVillageAgent1Email')?.value.trim() || '',
+                        agent2_email: document.getElementById('admNewVillageAgent2Email')?.value.trim() || '',
+                        agent3_email: document.getElementById('admNewVillageAgent3Email')?.value.trim() || ''
+                    })
+                });
+                if (handleDescanUnauthenticatedResponse(res)) return;
+                const json = await res.json();
+                if (!res.ok || !json.success) {
+                    if (statusEl) statusEl.textContent = '';
+                    alert(json.message || 'Gagal menambahkan desa baru.');
+                    return;
+                }
+                if (statusEl) statusEl.textContent = '✓ ' + (json.message || 'Desa berhasil dibuat!');
+                if (resultEl) {
+                    const accRows = (json.accounts || []).map(a =>
+                        `<li><strong>${escapeDescanHtml(a.role_label)}</strong>: <code class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">${escapeDescanHtml(a.email)}</code> / Sandi: <code class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">${escapeDescanHtml(a.password)}</code></li>`
+                    ).join('');
+                    resultEl.innerHTML = `
+                        <div class="font-extrabold text-emerald-700">✓ ${escapeDescanHtml(json.village?.name || 'Desa Baru')} siap digunakan &amp; terhubung ke halaman publik!</div>
+                        <div>Link Publik: <a href="${escapeDescanHtml(json.public_url || '#')}" target="_blank" class="text-[#1A75BB] font-bold underline">${escapeDescanHtml(json.public_url || '')}</a></div>
+                        <ul class="list-disc pl-5 space-y-1 text-slate-700">${accRows}</ul>
+                    `;
+                    resultEl.classList.remove('hidden');
+                }
+                if (nameEl) nameEl.value = '';
+                if (kecEl) kecEl.value = '';
+                if (descEl) descEl.value = '';
+                if (typeof loadDescanVillageUsers === 'function') await loadDescanVillageUsers();
+                if (typeof loadAdminPublicContent === 'function' && json.village?.slug) {
+                    await loadAdminPublicContent(json.village.slug);
+                }
+            } catch (err) {
+                if (statusEl) statusEl.textContent = '';
+                alert('Terjadi kesalahan koneksi saat menambahkan desa baru.');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
         }
 
         async function saveDescanMasterAccountForm(e) {

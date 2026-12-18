@@ -1682,4 +1682,39 @@ class RoleAccessControlTest extends TestCase
         $this->actingAs($master)->get('/desa-cantik/kamisi/master-admin-bps')->assertOk();
         $this->actingAs($master)->get('/desa-cantik/koroha/master-admin-bps')->assertOk();
     }
+
+    public function test_master_admin_can_create_dynamic_village_with_template_3_roles_and_public_page(): void
+    {
+        $this->seed(\Database\Seeders\DatabaseSeeder::class);
+
+        $master = User::where('email', 'admin.bps@descan.bps.go.id')->firstOrFail();
+
+        $res = $this->actingAs($master)->postJson('/api/descan/villages/create', [
+            'name' => 'Desa Walasiho',
+            'kecamatan' => 'Wawo',
+            'year' => 2027,
+            'password' => 'Walasiho2027!',
+        ]);
+
+        $res->assertCreated()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('village.slug', 'walasiho')
+            ->assertJsonPath('public_url', '/descan/menu?desa=walasiho&menu=tentang');
+
+        $this->assertDatabaseHas('descan_villages', ['slug' => 'walasiho', 'name' => 'Desa Walasiho']);
+        $this->assertDatabaseHas('users', ['email' => 'walasiho@gmail.com', 'role' => 'operator_desa']);
+        $this->assertDatabaseHas('users', ['email' => 'walasihoagent1@gmail.com', 'role' => 'agen_desa']);
+        $this->assertDatabaseHas('users', ['email' => 'walasihoagent3@gmail.com', 'role' => 'agen_desa']);
+
+        // Public profile API & SSR page render for the newly created village
+        $this->getJson('/api/descan/profil/walasiho')->assertOk()->assertJsonPath('village.title', 'Desa Walasiho');
+        $this->get('/descan/menu?desa=walasiho&menu=tentang')->assertOk()->assertSee('DESA WALASIHO', false);
+
+        // Newly created Admin Desa & Agent Desa can access /descan/admin
+        $newOperator = User::where('email', 'walasiho@gmail.com')->firstOrFail();
+        $this->actingAs($newOperator)->get('/descan/admin')->assertOk();
+
+        $newAgent = User::where('email', 'walasihoagent1@gmail.com')->firstOrFail();
+        $this->actingAs($newAgent)->get('/descan/admin')->assertOk();
+    }
 }

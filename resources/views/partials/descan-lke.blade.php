@@ -27,13 +27,10 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <select x-model="agentFilterDesa" @change="showCrudTable = true; selectedAgentId = null; selectedAgentLabel = '';" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-700 cursor-pointer">
-                    <option value="all">Semua Desa (6 Desa)</option>
-                    <option value="kamisi">Desa Kamisi</option>
-                    <option value="koroha">Desa Koroha</option>
-                    <option value="malamala">Kelurahan Mala-Mala</option>
-                    <option value="lapolu">Desa Lapolu</option>
-                    <option value="tanggeawo">Desa Tanggeawo</option>
-                    <option value="mattirobulu">Desa Mattiro Bulu</option>
+                    <option value="all">Semua Desa</option>
+                    <template x-for="v in villageOptions" :key="v.slug">
+                        <option :value="v.slug" x-text="v.name"></option>
+                    </template>
                 </select>
                 <button type="button" @click="loadLkeRecords()" :disabled="loadingRecords"
                     class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5">
@@ -310,7 +307,7 @@
                         <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[11px]">3a – 4b</span>
                     </div>
 
-                    <template x-for="indKey in ['b3_3a', 'b3_4a', 'b3_4b']" :key="indKey">
+                    <template x-for="indKey in ['b3_3a', 'b3_4a', 'b3_4b'].filter(k => !isIndicatorDeleted(k))" :key="indKey">
                         <div class="p-4 rounded-2xl border border-slate-200 bg-[#F1F5F9]/60 space-y-3">
                             <div class="font-extrabold text-slate-900" x-text="statementDocMap[indKey].statement"></div>
                             <div class="space-y-2 pt-1">
@@ -502,7 +499,86 @@
                                 <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-2">
                                     <div class="flex flex-wrap items-center justify-between gap-2">
                                         <span class="font-bold text-slate-900" x-text="sub.label"></span>
-                                        <span class="text-[11px] font-semibold text-slate-500" x-text="'Dokumen: ' + (sub.docLabel || 'PDF')"></span>
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            <template x-if="(sub.key === 'monografi' || sub.key === 'profil') && getTemplate9a(sub.key)?.url">
+                                                <a :href="getTemplate9a(sub.key).url" :download="getTemplate9a(sub.key).name || ('template-' + sub.key + '-' + desaKey)" target="_blank" rel="noopener"
+                                                    class="px-2.5 py-1 rounded-lg bg-[#EFF6FF] hover:bg-sky-100 text-[#1A75BB] border border-[#BFDBFE] font-bold text-[11px] inline-flex items-center gap-1 text-decoration-none transition">
+                                                    <i class="bi bi-download"></i>
+                                                    <span>Download Template</span>
+                                                </a>
+                                            </template>
+                                            <template x-if="(sub.key === 'monografi' || sub.key === 'profil') && !getTemplate9a(sub.key)?.url">
+                                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-400 border border-slate-200 font-semibold text-[11px] inline-flex items-center gap-1" title="Template belum diunggah oleh Master Admin BPS">
+                                                    <i class="bi bi-download"></i>
+                                                    <span>Download Template (Belum Ada)</span>
+                                                </span>
+                                            </template>
+                                            <template x-if="(sub.key === 'monografi' || sub.key === 'profil') && getPublication9a(sub.key)?.url">
+                                                <a :href="getPublication9a(sub.key).url" :download="getPublication9a(sub.key).name || ('publikasi-' + sub.key + '-' + desaKey)" target="_blank" rel="noopener"
+                                                    class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-[11px] inline-flex items-center gap-1 text-decoration-none transition">
+                                                    <i class="bi bi-journal-arrow-down"></i>
+                                                    <span>Download Publikasi</span>
+                                                </a>
+                                            </template>
+                                            <template x-if="(sub.key === 'monografi' || sub.key === 'profil') && !getPublication9a(sub.key)?.url">
+                                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-400 border border-slate-200 font-semibold text-[11px] inline-flex items-center gap-1" title="Publikasi belum diunggah oleh Master Admin BPS">
+                                                    <i class="bi bi-journal-arrow-down"></i>
+                                                    <span>Download Publikasi (Belum Ada)</span>
+                                                </span>
+                                            </template>
+                                            <template x-if="sub.key === 'monografi' && getCoverGuide9a(sub.key)?.url">
+                                                <a :href="getCoverGuide9a(sub.key).url" :download="getCoverGuide9a(sub.key).name || ('panduan-sampul-' + sub.key + '-' + desaKey)" target="_blank" rel="noopener"
+                                                    class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-[11px] inline-flex items-center gap-1 text-decoration-none transition">
+                                                    <i class="bi bi-file-earmark-richtext"></i>
+                                                    <span>Download Panduan Sampul</span>
+                                                </a>
+                                            </template>
+                                            <template x-if="sub.key === 'monografi' && !getCoverGuide9a(sub.key)?.url">
+                                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-400 border border-slate-200 font-semibold text-[11px] inline-flex items-center gap-1" title="Panduan mengubah sampul belum diunggah oleh Master Admin BPS">
+                                                    <i class="bi bi-file-earmark-richtext"></i>
+                                                    <span>Download Panduan Sampul (Belum Ada)</span>
+                                                </span>
+                                            </template>
+                                            <template x-if="(sub.key === 'monografi' || sub.key === 'profil') && isMasterBps">
+                                                <span class="inline-flex items-center gap-1">
+                                                    <label :class="{ 'opacity-60 pointer-events-none': uploading9aTemplateKey === (desaKey + ':' + sub.key) }"
+                                                        class="px-2.5 py-1 rounded-lg bg-[#1A75BB] hover:bg-[#125488] text-white font-bold text-[11px] cursor-pointer inline-flex items-center gap-1 transition">
+                                                        <i class="bi bi-cloud-upload-fill"></i>
+                                                        <span x-text="uploading9aTemplateKey === (desaKey + ':' + sub.key) ? 'Mengunggah...' : (getTemplate9a(sub.key)?.url ? 'Ganti Template' : 'Upload Template')"></span>
+                                                        <input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg,.webp" class="hidden" @change="upload9aTemplate($event, sub.key, desaKey)">
+                                                    </label>
+                                                    <button type="button" x-show="getTemplate9a(sub.key)?.url" @click="remove9aTemplate(sub.key, desaKey)"
+                                                        class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[11px] cursor-pointer">
+                                                        Hapus
+                                                    </button>
+                                                    <label :class="{ 'opacity-60 pointer-events-none': uploading9aTemplateKey === ('pub:' + desaKey + ':' + sub.key) }"
+                                                        class="px-2.5 py-1 rounded-lg bg-[#156EB6] hover:bg-[#0E4D84] text-white font-bold text-[11px] cursor-pointer inline-flex items-center gap-1 transition">
+                                                        <i class="bi bi-cloud-upload-fill"></i>
+                                                        <span x-text="uploading9aTemplateKey === ('pub:' + desaKey + ':' + sub.key) ? 'Mengunggah...' : (getPublication9a(sub.key)?.url ? 'Ganti Publikasi' : 'Upload Publikasi')"></span>
+                                                        <input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg,.webp" class="hidden" @change="upload9aPublication($event, sub.key, desaKey)">
+                                                    </label>
+                                                    <button type="button" x-show="getPublication9a(sub.key)?.url" @click="remove9aPublication(sub.key, desaKey)"
+                                                        class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[11px] cursor-pointer">
+                                                        Hapus Pub
+                                                    </button>
+                                                    <template x-if="sub.key === 'monografi'">
+                                                        <span class="inline-flex items-center gap-1">
+                                                            <label :class="{ 'opacity-60 pointer-events-none': uploading9aTemplateKey === ('cover:' + desaKey + ':' + sub.key) }"
+                                                                class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] cursor-pointer inline-flex items-center gap-1 transition">
+                                                                <i class="bi bi-cloud-upload-fill"></i>
+                                                                <span x-text="uploading9aTemplateKey === ('cover:' + desaKey + ':' + sub.key) ? 'Mengunggah...' : (getCoverGuide9a(sub.key)?.url ? 'Ganti Panduan Sampul' : 'Upload Panduan Sampul')"></span>
+                                                                <input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg,.webp" class="hidden" @change="upload9aCoverGuide($event, sub.key, desaKey)">
+                                                            </label>
+                                                            <button type="button" x-show="getCoverGuide9a(sub.key)?.url" @click="remove9aCoverGuide(sub.key, desaKey)"
+                                                                class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[11px] cursor-pointer">
+                                                                Hapus Panduan
+                                                            </button>
+                                                        </span>
+                                                    </template>
+                                                </span>
+                                            </template>
+                                            <span class="text-[11px] font-semibold text-slate-500" x-text="'Dokumen: ' + (sub.docLabel || 'PDF')"></span>
+                                        </div>
                                     </div>
                                     <input x-show="sub.key === 'buku_lain'" type="text" x-model="form.b3_9a_other_title"
                                         placeholder="Tuliskan judul buku publikasi lainnya..."
@@ -535,7 +611,7 @@
                         <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[11px]">10a – 14a</span>
                     </div>
 
-                    <template x-for="indKey in ['b3_10a', 'b3_11a', 'b3_11b', 'b3_12a', 'b3_12b', 'b3_13a', 'b3_14a1', 'b3_14a2']" :key="indKey">
+                    <template x-for="indKey in ['b3_10a', 'b3_11a', 'b3_11b', 'b3_12a', 'b3_12b', 'b3_13a', 'b3_14a1', 'b3_14a2'].filter(k => !isIndicatorDeleted(k))" :key="indKey">
                         <div class="p-4 rounded-2xl border border-slate-200 bg-[#F1F5F9]/60 space-y-3">
                             <div>
                                 <div class="font-extrabold text-slate-900" x-text="statementDocMap[indKey].statement"></div>
@@ -568,6 +644,37 @@
                             </div>
                         </div>
                     </template>
+                    <!-- Soal Tambahan Blok III (Dibuat oleh Master Admin BPS) -->
+                    <template x-for="cq in customQuestions.filter(q => q.block === 'blok3')" :key="cq.id">
+                        <div class="p-4 rounded-2xl border border-[#BFDBFE] bg-[#F1F6FA]/70 space-y-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="font-extrabold text-slate-900" x-text="(cq.code ? (cq.code + '. ') : '') + cq.statement"></div>
+                                <span class="px-2 py-0.5 rounded-full bg-sky-100 text-[#1A75BB] text-[10px] font-bold shrink-0">Soal Tambahan</span>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1.5">
+                                <div class="text-[11px] font-bold text-slate-800" x-text="cq.doc_label || 'Dokumen Bukti Dukung'"></div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <input type="url" x-model="form.evidenceLinks[cq.doc_key]" :disabled="!canEditBlok3"
+                                        placeholder="Tempel link FILE dokumen atau unggah file"
+                                        class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white disabled:bg-slate-200 font-mono text-[11px]">
+                                    <label x-show="canEditBlok3"
+                                        :class="{ 'opacity-60 pointer-events-none': uploadingEvidenceKey === cq.doc_key }"
+                                        class="px-2.5 py-1.5 rounded-lg bg-[#1A75BB] hover:bg-[#125488] text-white font-bold text-[11px] cursor-pointer inline-flex items-center gap-1 shrink-0 transition">
+                                        <i class="bi bi-cloud-upload-fill"></i>
+                                        <span x-text="uploadingEvidenceKey === cq.doc_key ? 'Mengunggah...' : 'Unggah File'"></span>
+                                        <input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg,.webp,image/*" class="hidden" @change="uploadEvidenceFile($event, cq.doc_key)">
+                                    </label>
+                                    <a x-show="form.evidenceLinks[cq.doc_key]" :href="form.evidenceLinks[cq.doc_key]" target="_blank" rel="noopener"
+                                        class="px-2.5 py-1.5 rounded-lg bg-[#1A75BB] text-white font-bold text-[11px] text-decoration-none shrink-0">Buka</a>
+                                    <button type="button" x-show="form.evidenceLinks[cq.doc_key]" @click="form.evidenceLinks[cq.doc_key] = ''"
+                                        class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] cursor-pointer shrink-0">Hapus</button>
+                                </div>
+                                <p x-show="isDriveFolderUrl(form.evidenceLinks[cq.doc_key])" class="text-[11px] font-bold text-rose-600">
+                                    Link yang dimasukkan terdeteksi sebagai folder Google Drive. Harap masukkan link file langsung, bukan folder Drive.
+                                </p>
+                            </div>
+                        </div>
+                    </template>
                 </div>
             </fieldset>
         </div>
@@ -590,7 +697,7 @@
 
             <div class="p-5 sm:p-6 space-y-6 text-xs">
                 <!-- 18a: Pelaksanaan Sosialisasi/Pencanangan Desa Cantik (Editable oleh Agent Desa & BPS) -->
-                <div class="space-y-4">
+                <div x-show="!isIndicatorDeleted('b4_18a')" class="space-y-4">
                     <div class="px-4 py-2.5 rounded-xl bg-slate-100 border-l-4 border-[#1A75BB] text-slate-800 font-bold text-xs sm:text-sm flex items-center justify-between">
                         <span>Aspek II: Pembinaan Desa Cantik</span>
                         <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[11px]">18a</span>
@@ -628,7 +735,7 @@
                             <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[11px]">15a – 17b</span>
                         </div>
 
-                        <template x-for="indKey in ['b4_15a', 'b4_16a', 'b4_17a', 'b4_17b']" :key="indKey">
+                        <template x-for="indKey in ['b4_15a', 'b4_16a', 'b4_17a', 'b4_17b'].filter(k => !isIndicatorDeleted(k))" :key="indKey">
                             <div class="p-4 rounded-2xl border border-slate-200 bg-[#F1F5F9]/60 space-y-3">
                                 <div class="font-extrabold text-slate-900" x-text="statementDocMap[indKey].statement"></div>
                                 <div x-show="indKey === 'b4_16a'" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5">
@@ -667,7 +774,7 @@
                             <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[11px]">19a – 20b</span>
                         </div>
                         <div class="space-y-4">
-                            <template x-for="indKey in ['b4_19a', 'b4_19b', 'b4_20a2', 'b4_20b']" :key="indKey">
+                            <template x-for="indKey in ['b4_19a', 'b4_19b', 'b4_20a2', 'b4_20b'].filter(k => !isIndicatorDeleted(k))" :key="indKey">
                                 <div class="p-4 rounded-2xl border border-slate-200 bg-[#F1F5F9]/60 space-y-3">
                                     <div class="font-extrabold text-slate-900" x-text="statementDocMap[indKey].statement"></div>
                                     <div x-show="form.b2_1a === 1 && indKey === 'b4_20a2'" class="pb-1">
@@ -733,6 +840,37 @@
                                             </p>
                                         </div>
                                     </template>
+                                </div>
+                            </div>
+                        </template>
+                        <!-- Soal Tambahan Blok IV (Dibuat oleh Master Admin BPS) -->
+                        <template x-for="cq in customQuestions.filter(q => q.block === 'blok4')" :key="cq.id">
+                            <div class="p-4 rounded-2xl border border-[#BFDBFE] bg-[#F1F6FA]/70 space-y-3">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="font-extrabold text-slate-900" x-text="(cq.code ? (cq.code + '. ') : '') + cq.statement"></div>
+                                    <span class="px-2 py-0.5 rounded-full bg-sky-100 text-[#1A75BB] text-[10px] font-bold shrink-0">Soal Tambahan</span>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1.5">
+                                    <div class="text-[11px] font-bold text-slate-800" x-text="cq.doc_label || 'Dokumen Bukti Dukung'"></div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <input type="url" x-model="form.evidenceLinks[cq.doc_key]" :disabled="!canEditBlok4"
+                                            placeholder="Tempel link FILE dokumen atau unggah file"
+                                            class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white disabled:bg-slate-200 font-mono text-[11px]">
+                                        <label x-show="canEditBlok4"
+                                            :class="{ 'opacity-60 pointer-events-none': uploadingEvidenceKey === cq.doc_key }"
+                                            class="px-2.5 py-1.5 rounded-lg bg-[#1A75BB] hover:bg-[#125488] text-white font-bold text-[11px] cursor-pointer inline-flex items-center gap-1 shrink-0 transition">
+                                            <i class="bi bi-cloud-upload-fill"></i>
+                                            <span x-text="uploadingEvidenceKey === cq.doc_key ? 'Mengunggah...' : 'Unggah File'"></span>
+                                            <input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg,.webp,image/*" class="hidden" @change="uploadEvidenceFile($event, cq.doc_key)">
+                                        </label>
+                                        <a x-show="form.evidenceLinks[cq.doc_key]" :href="form.evidenceLinks[cq.doc_key]" target="_blank" rel="noopener"
+                                            class="px-2.5 py-1.5 rounded-lg bg-[#1A75BB] text-white font-bold text-[11px] text-decoration-none shrink-0">Buka</a>
+                                        <button type="button" x-show="form.evidenceLinks[cq.doc_key]" @click="form.evidenceLinks[cq.doc_key] = ''"
+                                            class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] cursor-pointer shrink-0">Hapus</button>
+                                    </div>
+                                    <p x-show="isDriveFolderUrl(form.evidenceLinks[cq.doc_key])" class="text-[11px] font-bold text-rose-600">
+                                        Link yang dimasukkan terdeteksi sebagai folder Google Drive. Harap masukkan link file langsung, bukan folder Drive.
+                                    </p>
                                 </div>
                             </div>
                         </template>
@@ -835,14 +973,151 @@
             </div>
 
             <div class="p-6 overflow-y-auto space-y-5 text-xs flex-1">
-                <div>
-                    <label class="block font-extrabold text-slate-800 mb-1.5">Pilih Indikator LKE yang Akan Diedit</label>
-                    <select x-model="editingIndicatorKey"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-800 focus:outline-none">
-                        <template x-for="key in Object.keys(metaMap)" :key="key">
-                            <option :value="key" x-text="metaMap[key].title"></option>
+                <!-- Tambah Soal Baru -->
+                <div class="p-4 rounded-2xl bg-[#F1F6FA] border border-[#BFDBFE] space-y-3">
+                    <div class="font-extrabold text-[#156EB6] text-xs uppercase tracking-wider">+ Tambah Soal / Indikator Baru</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Blok</label>
+                            <select x-model="newCustomQ.block" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                                <option value="blok3">Blok III (Desa)</option>
+                                <option value="blok4">Blok IV (Pembinaan)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Kode / Nomor</label>
+                            <input type="text" x-model="newCustomQ.code" placeholder="Contoh: 14b / 21d" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block font-bold text-slate-700 mb-1">Dokumen Bukti Dukung yang Diminta</label>
+                            <input type="text" x-model="newCustomQ.doc_label" placeholder="Contoh: 1. Berita Acara / Dokumentasi (pdf)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                        </div>
+                        <div class="sm:col-span-4">
+                            <label class="block font-bold text-slate-700 mb-1">Pernyataan / Pertanyaan Soal</label>
+                            <div class="flex flex-wrap sm:flex-nowrap gap-2">
+                                <input type="text" x-model="newCustomQ.statement" placeholder="Tuliskan pernyataan indikator baru..." class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                                <button type="button" @click="addCustomLkeQuestion()" :disabled="savingSchema"
+                                    class="px-4 py-2 rounded-xl bg-[#1A75BB] hover:bg-[#125488] text-white font-bold cursor-pointer shrink-0 inline-flex items-center gap-1.5">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                    <span>Tambah Soal</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div x-show="customQuestions.length > 0" class="pt-2 border-t border-[#BFDBFE]/80 space-y-1.5">
+                        <div class="font-bold text-slate-700">Daftar Soal Tambahan (<span x-text="customQuestions.length"></span>):</div>
+                        <template x-for="(cq, cIdx) in customQuestions" :key="cq.id">
+                            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200">
+                                <div class="min-w-0">
+                                    <span class="px-1.5 py-0.5 rounded bg-sky-50 text-[#1A75BB] font-bold text-[10px] mr-1" x-text="cq.block.toUpperCase() + (cq.code ? (' • ' + cq.code) : '')"></span>
+                                    <span class="font-bold text-slate-800" x-text="cq.statement"></span>
+                                </div>
+                                <button type="button" @click="removeCustomLkeQuestion(cIdx)" :disabled="savingSchema"
+                                    class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px] cursor-pointer shrink-0">Hapus</button>
+                            </div>
                         </template>
-                    </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-extrabold text-slate-800 mb-1.5">Pilih Indikator LKE Bawaan yang Akan Diedit / Dihapus</label>
+                    <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                        <select x-model="editingIndicatorKey"
+                            class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-800 focus:outline-none">
+                            <template x-for="key in Object.keys(metaMap)" :key="key">
+                                <option :value="key" x-text="(isIndicatorDeleted(key) ? '[Dihapus] ' : '') + metaMap[key].title"></option>
+                            </template>
+                        </select>
+                        <button type="button" @click="toggleDeleteBuiltInIndicator(editingIndicatorKey)" :disabled="savingSchema"
+                            :class="isIndicatorDeleted(editingIndicatorKey) ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'"
+                            class="px-3.5 py-2.5 rounded-xl border font-bold text-xs cursor-pointer shrink-0">
+                            <span x-text="isIndicatorDeleted(editingIndicatorKey) ? 'Pulihkan Soal' : 'Hapus Soal'"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Upload Template & Publikasi 9a per Desa (Hanya tampil jika soal 9a dipilih) -->
+                <div x-show="editingIndicatorKey === 'b3_9a'" x-transition class="p-4 rounded-2xl bg-[#F1F6FA] border border-[#BFDBFE] space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <div class="font-extrabold text-[#156EB6] text-xs uppercase tracking-wider">Template &amp; Publikasi Soal 9a per Desa (Monografi &amp; Profil)</div>
+                            <div class="text-[11px] text-slate-500">Pilih desa lalu unggah file Template dan Publikasi agar Agent Desa dapat langsung mengunduhnya pada soal 9a.</div>
+                        </div>
+                        <select x-model="template9aTargetDesa" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-800 text-xs cursor-pointer">
+                            <template x-for="v in villageOptions" :key="'tpl9a_' + v.slug">
+                                <option :value="v.slug" x-text="v.name"></option>
+                            </template>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <template x-for="tplItem in [{ key: 'monografi', label: '1. Monografi Desa/Kelurahan' }, { key: 'profil', label: '2. Profil Desa/Kelurahan' }]" :key="tplItem.key">
+                            <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2">
+                                <div class="font-bold text-slate-900" x-text="tplItem.label"></div>
+                                <div class="text-[11px] truncate"
+                                    :class="getTemplate9a(tplItem.key, template9aTargetDesa)?.url ? 'text-emerald-700 font-semibold' : 'text-slate-400'"
+                                    x-text="getTemplate9a(tplItem.key, template9aTargetDesa)?.url ? ('✓ ' + (getTemplate9a(tplItem.key, template9aTargetDesa).name || 'Template aktif')) : 'Belum ada template diunggah untuk desa ini'"></div>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <label :class="{ 'opacity-60 pointer-events-none': uploading9aTemplateKey === (template9aTargetDesa + ':' + tplItem.key) }"
+                                        class="px-3 py-1.5 rounded-lg bg-[#1A75BB] hover:bg-[#125488] text-white font-bold text-[11px] cursor-pointer inline-flex items-center gap-1 transition">
+                                        <i class="bi bi-cloud-upload-fill"></i>
+                                        <span x-text="uploading9aTemplateKey === (template9aTargetDesa + ':' + tplItem.key) ? 'Mengunggah...' : (getTemplate9a(tplItem.key, template9aTargetDesa)?.url ? 'Ganti Template' : 'Upload Template')"></span>
+                                        <input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg,.webp" class="hidden" @change="upload9aTemplate($event, tplItem.key, template9aTargetDesa)">
+                                    </label>
+                                    <a x-show="getTemplate9a(tplItem.key, template9aTargetDesa)?.url"
+                                        :href="getTemplate9a(tplItem.key, template9aTargetDesa)?.url"
+                                        :download="getTemplate9a(tplItem.key, template9aTargetDesa)?.name || ('template-' + tplItem.key)"
+                                        target="_blank" rel="noopener"
+                                        class="px-2.5 py-1.5 rounded-lg bg-[#EFF6FF] text-[#1A75BB] border border-[#BFDBFE] font-bold text-[11px] text-decoration-none">Download</a>
+                                    <button type="button" x-show="getTemplate9a(tplItem.key, template9aTargetDesa)?.url"
+                                        @click="remove9aTemplate(tplItem.key, template9aTargetDesa)"
+                                        class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[11px] cursor-pointer">Hapus</button>
+                                </div>
+                                <div class="pt-2 border-t border-slate-100 space-y-1.5">
+                                    <div class="text-[11px] truncate"
+                                        :class="getPublication9a(tplItem.key, template9aTargetDesa)?.url ? 'text-emerald-700 font-semibold' : 'text-slate-400'"
+                                        x-text="getPublication9a(tplItem.key, template9aTargetDesa)?.url ? ('✓ Publikasi: ' + (getPublication9a(tplItem.key, template9aTargetDesa).name || 'Publikasi aktif')) : 'Belum ada file publikasi diunggah untuk desa ini'"></div>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <label :class="{ 'opacity-60 pointer-events-none': uploading9aTemplateKey === ('pub:' + template9aTargetDesa + ':' + tplItem.key) }"
+                                            class="px-3 py-1.5 rounded-lg bg-[#156EB6] hover:bg-[#0E4D84] text-white font-bold text-[11px] cursor-pointer inline-flex items-center gap-1 transition">
+                                            <i class="bi bi-cloud-upload-fill"></i>
+                                            <span x-text="uploading9aTemplateKey === ('pub:' + template9aTargetDesa + ':' + tplItem.key) ? 'Mengunggah...' : (getPublication9a(tplItem.key, template9aTargetDesa)?.url ? 'Ganti Publikasi' : 'Upload Publikasi')"></span>
+                                            <input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg,.webp" class="hidden" @change="upload9aPublication($event, tplItem.key, template9aTargetDesa)">
+                                        </label>
+                                        <a x-show="getPublication9a(tplItem.key, template9aTargetDesa)?.url"
+                                            :href="getPublication9a(tplItem.key, template9aTargetDesa)?.url"
+                                            :download="getPublication9a(tplItem.key, template9aTargetDesa)?.name || ('publikasi-' + tplItem.key)"
+                                            target="_blank" rel="noopener"
+                                            class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[11px] text-decoration-none">Download</a>
+                                        <button type="button" x-show="getPublication9a(tplItem.key, template9aTargetDesa)?.url"
+                                            @click="remove9aPublication(tplItem.key, template9aTargetDesa)"
+                                            class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[11px] cursor-pointer">Hapus</button>
+                                    </div>
+                                </div>
+                                <div x-show="tplItem.key === 'monografi'" class="pt-2 border-t border-slate-100 space-y-1.5">
+                                    <div class="text-[11px] truncate"
+                                        :class="getCoverGuide9a(tplItem.key, template9aTargetDesa)?.url ? 'text-amber-700 font-semibold' : 'text-slate-400'"
+                                        x-text="getCoverGuide9a(tplItem.key, template9aTargetDesa)?.url ? ('✓ Panduan Sampul: ' + (getCoverGuide9a(tplItem.key, template9aTargetDesa).name || 'Panduan aktif')) : 'Belum ada panduan mengubah sampul untuk desa ini'"></div>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <label :class="{ 'opacity-60 pointer-events-none': uploading9aTemplateKey === ('cover:' + template9aTargetDesa + ':' + tplItem.key) }"
+                                            class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] cursor-pointer inline-flex items-center gap-1 transition">
+                                            <i class="bi bi-cloud-upload-fill"></i>
+                                            <span x-text="uploading9aTemplateKey === ('cover:' + template9aTargetDesa + ':' + tplItem.key) ? 'Mengunggah...' : (getCoverGuide9a(tplItem.key, template9aTargetDesa)?.url ? 'Ganti Panduan Sampul' : 'Upload Panduan Sampul')"></span>
+                                            <input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg,.webp" class="hidden" @change="upload9aCoverGuide($event, tplItem.key, template9aTargetDesa)">
+                                        </label>
+                                        <a x-show="getCoverGuide9a(tplItem.key, template9aTargetDesa)?.url"
+                                            :href="getCoverGuide9a(tplItem.key, template9aTargetDesa)?.url"
+                                            :download="getCoverGuide9a(tplItem.key, template9aTargetDesa)?.name || ('panduan-sampul-' + tplItem.key)"
+                                            target="_blank" rel="noopener"
+                                            class="px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-bold text-[11px] text-decoration-none">Download</a>
+                                        <button type="button" x-show="getCoverGuide9a(tplItem.key, template9aTargetDesa)?.url"
+                                            @click="remove9aCoverGuide(tplItem.key, template9aTargetDesa)"
+                                            class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[11px] cursor-pointer">Hapus</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
                 </div>
 
                 <template x-if="metaMap[editingIndicatorKey]">
@@ -933,6 +1208,14 @@ function descanLkeApp() {
         showCrudTable: true,
         lkeRecords: [],
         agentLkeRecords: [],
+        villageOptions: [
+            { slug: 'kamisi', name: 'Desa Kamisi' },
+            { slug: 'koroha', name: 'Desa Koroha' },
+            { slug: 'malamala', name: 'Kelurahan Mala-Mala' },
+            { slug: 'lapolu', name: 'Desa Lapolu' },
+            { slug: 'tanggeawo', name: 'Desa Tanggeawo' },
+            { slug: 'mattirobulu', name: 'Desa Mattiro Bulu' }
+        ],
         agentFilterDesa: 'kamisi',
         selectedAgentId: null,
         selectedAgentLabel: '',
@@ -942,6 +1225,30 @@ function descanLkeApp() {
         schemaMessage: '',
         defaultMetaMap: null,
         defaultOptionsMap: null,
+        customQuestions: [],
+        deletedIndicators: [],
+        templates9a: { monografi: null, profil: null },
+        templates9aByVillage: {},
+        publications9aByVillage: {},
+        coverGuides9aByVillage: {},
+        template9aTargetDesa: 'kamisi',
+        uploading9aTemplateKey: '',
+        getTemplate9a(subKey, targetDesa = null) {
+            const dKey = String(targetDesa || this.desaKey || 'kamisi').toLowerCase();
+            return this.templates9aByVillage?.[dKey]?.[subKey] || this.templates9a?.[subKey] || null;
+        },
+        getPublication9a(subKey, targetDesa = null) {
+            const dKey = String(targetDesa || this.desaKey || 'kamisi').toLowerCase();
+            return this.publications9aByVillage?.[dKey]?.[subKey] || null;
+        },
+        getCoverGuide9a(subKey, targetDesa = null) {
+            const dKey = String(targetDesa || this.desaKey || 'kamisi').toLowerCase();
+            return this.coverGuides9aByVillage?.[dKey]?.[subKey] || null;
+        },
+        newCustomQ: { block: 'blok3', code: '', statement: '', doc_label: '' },
+        isIndicatorDeleted(key) {
+            return Array.isArray(this.deletedIndicators) && this.deletedIndicators.includes(key);
+        },
         activeBlock: 'blok1',
         scrollToBlock(id) {
             this.activeBlock = id;
@@ -1280,6 +1587,7 @@ function descanLkeApp() {
             b3_5a: { title: '5a. Pembinaan Literasi Statistik Desa', evidenceHint: 'Bukti: Undangan, Daftar Hadir, Notulensi & Foto (PDF).' },
             b3_6a: { title: '6a. Identifikasi Kebutuhan Data Desa', evidenceHint: 'Bukti: Kuesioner / Berita Acara Identifikasi Kebutuhan Data (PDF).' },
             b3_8a: { title: '8a. Pengolahan Data Tabel & Grafik', evidenceHint: 'Bukti: File olahan tabulasi/grafik statistik desa (PDF).' },
+            b3_9a: { title: '9a. Penyajian Data (Monografi & Profil Desa)', evidenceHint: 'Bukti: Monografi Desa, Profil Desa, Infografis, Publikasi Podes/Statistik (PDF).' },
             b3_10a: { title: '10a. Ketersediaan Ragam Data Prodeskel', linkUrl: 'http://s.bps.go.id/List_Ragam_Data', linkLabel: 'Daftar Ragam Data Prodeskel', evidenceHint: 'Bukti: Ekspor/Daftar Data Prodeskel (PDF).' },
             b3_11a: { title: '11a. Konsistensi Data Antar Media', linkUrl: 'http://s.bps.go.id/PerbandinganKonsistensi', linkLabel: 'Format Perbandingan Konsistensi', evidenceHint: 'Bukti: Matriks Perbandingan Konsistensi (PDF).' },
             b3_11b: { title: '11b. Ketersediaan Metadata Statistik SDI', evidenceHint: 'Bukti: Dokumen Metadata Statistik Desa (PDF).' },
@@ -1428,20 +1736,33 @@ function descanLkeApp() {
             groups.push({ id: '9a', label: '9a', block: 'blok3', keys: this.sub9aList.map(s => 'b3_9a_' + s.key), editable: this.canEditBlok3 });
             if (this.form.b2_1a === 1) {
                 ['b3_10a', 'b3_11a', 'b3_11b', 'b3_12a', 'b3_12b', 'b3_13a', 'b3_14a1', 'b3_14a2'].forEach(k => {
-                    addStmt(k.replace('b3_', ''), k.replace('b3_', ''), 'blok3', k, this.canEditBlok3);
+                    if (!this.isIndicatorDeleted(k)) addStmt(k.replace('b3_', ''), k.replace('b3_', ''), 'blok3', k, this.canEditBlok3);
                 });
                 ['b4_15a', 'b4_16a', 'b4_17a', 'b4_17b'].forEach(k => {
-                    addStmt(k.replace('b4_', ''), k.replace('b4_', ''), 'blok4', k, this.canEditBlok4);
+                    if (!this.isIndicatorDeleted(k)) addStmt(k.replace('b4_', ''), k.replace('b4_', ''), 'blok4', k, this.canEditBlok4);
                 });
             }
-            addStmt('18a', '18a', 'blok4', 'b4_18a', this.canEditBlok3 || this.canEditBlok4);
+            if (!this.isIndicatorDeleted('b4_18a')) {
+                addStmt('18a', '18a', 'blok4', 'b4_18a', this.canEditBlok3 || this.canEditBlok4);
+            }
             if (this.form.b2_1a === 1) {
                 ['b4_19a', 'b4_19b', 'b4_20a2', 'b4_20b'].forEach(k => {
-                    addStmt(k.replace('b4_', ''), k.replace('b4_', ''), 'blok4', k, this.canEditBlok4);
+                    if (!this.isIndicatorDeleted(k)) addStmt(k.replace('b4_', ''), k.replace('b4_', ''), 'blok4', k, this.canEditBlok4);
                 });
             }
             ['b4_21a', 'b4_21b', 'b4_21c'].forEach(k => {
-                groups.push({ id: k.replace('b4_', ''), label: k.replace('b4_', ''), block: 'blok4', keys: docKeys(this.nonNominasi21Map[k]?.docs), editable: true });
+                if (!this.isIndicatorDeleted(k)) {
+                    groups.push({ id: k.replace('b4_', ''), label: k.replace('b4_', ''), block: 'blok4', keys: docKeys(this.nonNominasi21Map[k]?.docs), editable: true });
+                }
+            });
+            (Array.isArray(this.customQuestions) ? this.customQuestions : []).forEach(cq => {
+                groups.push({
+                    id: cq.id,
+                    label: cq.code || 'Soal Tambahan',
+                    block: cq.block || 'blok3',
+                    keys: [cq.doc_key],
+                    editable: (cq.block === 'blok4') ? this.canEditBlok4 : this.canEditBlok3
+                });
             });
             groups.push({ id: '22d', label: '22d (Laporan Akhir)', block: 'blok5', keys: ['b5_22d_url'], editable: true });
             return groups;
@@ -1497,6 +1818,12 @@ function descanLkeApp() {
                 const json = await res.json();
                 if (res.ok && json.success && json.global && json.global.lke_schema) {
                     this.applyLkeSchema(json.global.lke_schema);
+                }
+                if (res.ok && json.success && Array.isArray(json.villages_meta) && json.villages_meta.length) {
+                    this.villageOptions = json.villages_meta.map(v => ({
+                        slug: v.slug || v.key,
+                        name: v.name || v.label || v.slug
+                    }));
                 }
                 const allVillages = (res.ok && json.success && json.all && json.all.villages) ? json.all.villages : {};
                 if (this.isMasterBps && Array.isArray(json.agent_lke_records)) {
@@ -1669,6 +1996,196 @@ function descanLkeApp() {
                     }
                 });
             }
+            this.customQuestions = Array.isArray(schema.customQuestions) ? schema.customQuestions : [];
+            this.deletedIndicators = Array.isArray(schema.deletedIndicators) ? schema.deletedIndicators : [];
+            this.templates9a = (schema.templates9a && typeof schema.templates9a === 'object')
+                ? { monografi: schema.templates9a.monografi || null, profil: schema.templates9a.profil || null }
+                : { monografi: null, profil: null };
+            this.templates9aByVillage = (schema.templates9aByVillage && typeof schema.templates9aByVillage === 'object')
+                ? schema.templates9aByVillage
+                : {};
+            this.publications9aByVillage = (schema.publications9aByVillage && typeof schema.publications9aByVillage === 'object')
+                ? schema.publications9aByVillage
+                : {};
+            this.coverGuides9aByVillage = (schema.coverGuides9aByVillage && typeof schema.coverGuides9aByVillage === 'object')
+                ? schema.coverGuides9aByVillage
+                : {};
+        },
+        async upload9aCoverGuide(event, subKey, targetDesa = null) {
+            const file = event?.target?.files?.[0];
+            if (!file) return;
+            const dKey = String(targetDesa || this.template9aTargetDesa || this.desaKey || 'kamisi').toLowerCase();
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const fd = new FormData();
+            fd.append('produk_file', file);
+            this.uploading9aTemplateKey = 'cover:' + dKey + ':' + subKey;
+            try {
+                const res = await fetch('/api/descan/produk/upload-file', {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                    body: fd
+                });
+                const json = await res.json();
+                if (!res.ok || !json.success || !json.url) {
+                    alert(json.message || 'Gagal mengunggah file panduan mengubah sampul.');
+                    return;
+                }
+                if (!this.coverGuides9aByVillage || typeof this.coverGuides9aByVillage !== 'object') {
+                    this.coverGuides9aByVillage = {};
+                }
+                if (!this.coverGuides9aByVillage[dKey] || typeof this.coverGuides9aByVillage[dKey] !== 'object') {
+                    this.coverGuides9aByVillage[dKey] = { monografi: null, profil: null };
+                }
+                this.coverGuides9aByVillage[dKey][subKey] = {
+                    url: json.url,
+                    name: json.original_name || file.name || ('panduan-sampul-' + subKey + '-' + dKey)
+                };
+                await this.saveLkeSchema();
+                alert('✓ Panduan Mengubah Sampul untuk desa ' + dKey.toUpperCase() + ' berhasil diunggah!');
+            } catch (e) {
+                alert('Terjadi kesalahan koneksi saat mengunggah panduan sampul.');
+            } finally {
+                this.uploading9aTemplateKey = '';
+                if (event?.target) event.target.value = '';
+            }
+        },
+        async remove9aCoverGuide(subKey, targetDesa = null) {
+            if (!confirm('Hapus panduan mengubah sampul ini?')) return;
+            const dKey = String(targetDesa || this.template9aTargetDesa || this.desaKey || 'kamisi').toLowerCase();
+            if (this.coverGuides9aByVillage?.[dKey]) {
+                this.coverGuides9aByVillage[dKey][subKey] = null;
+            }
+            await this.saveLkeSchema();
+        },
+        async upload9aPublication(event, subKey, targetDesa = null) {
+            const file = event?.target?.files?.[0];
+            if (!file) return;
+            const dKey = String(targetDesa || this.template9aTargetDesa || this.desaKey || 'kamisi').toLowerCase();
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const fd = new FormData();
+            fd.append('produk_file', file);
+            this.uploading9aTemplateKey = 'pub:' + dKey + ':' + subKey;
+            try {
+                const res = await fetch('/api/descan/produk/upload-file', {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                    body: fd
+                });
+                const json = await res.json();
+                if (!res.ok || !json.success || !json.url) {
+                    alert(json.message || 'Gagal mengunggah file publikasi.');
+                    return;
+                }
+                if (!this.publications9aByVillage || typeof this.publications9aByVillage !== 'object') {
+                    this.publications9aByVillage = {};
+                }
+                if (!this.publications9aByVillage[dKey] || typeof this.publications9aByVillage[dKey] !== 'object') {
+                    this.publications9aByVillage[dKey] = { monografi: null, profil: null };
+                }
+                this.publications9aByVillage[dKey][subKey] = {
+                    url: json.url,
+                    name: json.original_name || file.name || ('publikasi-' + subKey + '-' + dKey)
+                };
+                await this.saveLkeSchema();
+                alert('✓ Publikasi ' + (subKey === 'monografi' ? 'Monografi' : 'Profil') + ' untuk desa ' + dKey.toUpperCase() + ' berhasil diunggah!');
+            } catch (e) {
+                alert('Terjadi kesalahan koneksi saat mengunggah publikasi.');
+            } finally {
+                this.uploading9aTemplateKey = '';
+                if (event?.target) event.target.value = '';
+            }
+        },
+        async remove9aPublication(subKey, targetDesa = null) {
+            if (!confirm('Hapus file publikasi ini?')) return;
+            const dKey = String(targetDesa || this.template9aTargetDesa || this.desaKey || 'kamisi').toLowerCase();
+            if (this.publications9aByVillage?.[dKey]) {
+                this.publications9aByVillage[dKey][subKey] = null;
+            }
+            await this.saveLkeSchema();
+        },
+        async upload9aTemplate(event, subKey, targetDesa = null) {
+            const file = event?.target?.files?.[0];
+            if (!file) return;
+            const dKey = String(targetDesa || this.template9aTargetDesa || this.desaKey || 'kamisi').toLowerCase();
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const fd = new FormData();
+            fd.append('produk_file', file);
+            this.uploading9aTemplateKey = dKey + ':' + subKey;
+            try {
+                const res = await fetch('/api/descan/produk/upload-file', {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                    body: fd
+                });
+                const json = await res.json();
+                if (!res.ok || !json.success || !json.url) {
+                    alert(json.message || 'Gagal mengunggah file template.');
+                    return;
+                }
+                if (!this.templates9aByVillage || typeof this.templates9aByVillage !== 'object') {
+                    this.templates9aByVillage = {};
+                }
+                if (!this.templates9aByVillage[dKey] || typeof this.templates9aByVillage[dKey] !== 'object') {
+                    this.templates9aByVillage[dKey] = { monografi: null, profil: null };
+                }
+                this.templates9aByVillage[dKey][subKey] = {
+                    url: json.url,
+                    name: json.original_name || file.name || ('template-' + subKey + '-' + dKey)
+                };
+                await this.saveLkeSchema();
+                alert('✓ Template ' + (subKey === 'monografi' ? 'Monografi' : 'Profil') + ' untuk desa ' + dKey.toUpperCase() + ' berhasil diunggah!');
+            } catch (e) {
+                alert('Terjadi kesalahan koneksi saat mengunggah template.');
+            } finally {
+                this.uploading9aTemplateKey = '';
+                if (event?.target) event.target.value = '';
+            }
+        },
+        async remove9aTemplate(subKey, targetDesa = null) {
+            if (!confirm('Hapus template ini?')) return;
+            const dKey = String(targetDesa || this.template9aTargetDesa || this.desaKey || 'kamisi').toLowerCase();
+            if (this.templates9aByVillage?.[dKey]) {
+                this.templates9aByVillage[dKey][subKey] = null;
+            }
+            if (!this.templates9aByVillage?.[dKey] && this.templates9a) {
+                this.templates9a[subKey] = null;
+            }
+            await this.saveLkeSchema();
+        },
+        async addCustomLkeQuestion() {
+            const stmt = String(this.newCustomQ.statement || '').trim();
+            if (!stmt) {
+                alert('Pernyataan / pertanyaan soal wajib diisi.');
+                return;
+            }
+            const id = 'custom_' + Date.now();
+            this.customQuestions.push({
+                id,
+                block: this.newCustomQ.block === 'blok4' ? 'blok4' : 'blok3',
+                code: String(this.newCustomQ.code || '').trim(),
+                statement: stmt,
+                doc_label: String(this.newCustomQ.doc_label || '').trim() || '1. Dokumen Bukti Dukung (pdf)',
+                doc_key: id + '_doc1'
+            });
+            this.newCustomQ = { block: this.newCustomQ.block, code: '', statement: '', doc_label: '' };
+            await this.saveLkeSchema();
+        },
+        async removeCustomLkeQuestion(idx) {
+            if (!confirm('Hapus soal tambahan ini dari LKE?')) return;
+            this.customQuestions.splice(idx, 1);
+            await this.saveLkeSchema();
+        },
+        async toggleDeleteBuiltInIndicator(key) {
+            if (!key) return;
+            if (!Array.isArray(this.deletedIndicators)) this.deletedIndicators = [];
+            const idx = this.deletedIndicators.indexOf(key);
+            if (idx !== -1) {
+                this.deletedIndicators.splice(idx, 1);
+            } else {
+                if (!confirm('Sembunyikan / hapus indikator ini dari LKE?')) return;
+                this.deletedIndicators.push(key);
+            }
+            await this.saveLkeSchema();
         },
         openQuestionEditor() {
             this.schemaMessage = '';
@@ -1705,6 +2222,12 @@ function descanLkeApp() {
                         payload: {
                             metaMap: JSON.parse(JSON.stringify(this.metaMap)),
                             optionsMap: JSON.parse(JSON.stringify(this.optionsMap)),
+                            customQuestions: JSON.parse(JSON.stringify(this.customQuestions || [])),
+                            deletedIndicators: JSON.parse(JSON.stringify(this.deletedIndicators || [])),
+                            templates9a: JSON.parse(JSON.stringify(this.templates9a || { monografi: null, profil: null })),
+                            templates9aByVillage: JSON.parse(JSON.stringify(this.templates9aByVillage || {})),
+                            publications9aByVillage: JSON.parse(JSON.stringify(this.publications9aByVillage || {})),
+                            coverGuides9aByVillage: JSON.parse(JSON.stringify(this.coverGuides9aByVillage || {})),
                             updated_at: new Date().toISOString()
                         }
                     })
@@ -1732,6 +2255,12 @@ function descanLkeApp() {
             if (this.defaultOptionsMap) {
                 this.optionsMap = JSON.parse(JSON.stringify(this.defaultOptionsMap));
             }
+            this.customQuestions = [];
+            this.deletedIndicators = [];
+            this.templates9a = { monografi: null, profil: null };
+            this.templates9aByVillage = {};
+            this.publications9aByVillage = {};
+            this.coverGuides9aByVillage = {};
             await this.saveLkeSchema();
         },
         resetFormDefaults() {

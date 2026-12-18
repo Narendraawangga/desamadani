@@ -7740,15 +7740,17 @@ function triggerPubDownload() {
                 || window._activeEditorialProfilData?.title
                 || ('Desa ' + activeKey.charAt(0).toUpperCase() + activeKey.slice(1));
 
-            const tables = customTables.length > 0 ? customTables : buildDefaultDusunTablesForVillage(villageTitle);
+            const tables = customTables;
             const prevVal = sel.value;
             window._publicDusunTablesCache = tables;
 
-            sel.innerHTML = tables.map((tbl, idx) => {
-                const label = tbl.short_title || tbl.title || ('Tabel ' + (idx + 1));
-                const value = String(idx);
-                return `<option value="${value}">${escapeProdukHtml(label)}</option>`;
-            }).join('');
+            sel.innerHTML = tables.length
+                ? tables.map((tbl, idx) => {
+                    const label = tbl.short_title || tbl.title || ('Tabel ' + (idx + 1));
+                    const value = String(idx);
+                    return `<option value="${value}">${escapeProdukHtml(label)}</option>`;
+                }).join('')
+                : '<option value="">Belum ada tabel data</option>';
 
             if (prevVal !== '' && tables[parseInt(prevVal, 10)]) {
                 sel.value = prevVal;
@@ -7768,7 +7770,17 @@ function triggerPubDownload() {
             const tables = window._publicDusunTablesCache || [];
             const idx = parseInt(sel.value || '0', 10);
             const tbl = tables[idx] || tables[0];
-            if (!tbl) return;
+            if (!tbl) {
+                if (headingEl) headingEl.textContent = 'Belum Ada Tabel Data Per Dusun';
+                if (badgeEl) {
+                    badgeEl.textContent = 'Belum Diisi';
+                    badgeEl.className = 'px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 border border-slate-200 text-[11px] font-bold';
+                }
+                headEl.innerHTML = '';
+                bodyEl.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400 text-xs font-medium">Belum ada tabel data per dusun yang ditambahkan untuk desa ini.</td></tr>';
+                footEl.innerHTML = '';
+                return;
+            }
 
             if (headingEl) {
                 headingEl.textContent = tbl.title || tbl.short_title || 'Data Per Dusun';
@@ -7825,7 +7837,17 @@ function triggerPubDownload() {
             const tables = window._publicDusunTablesCache || [];
             const idx = parseInt(sel?.value || '0', 10);
             const tbl = tables[idx] || tables[0];
-            if (!tbl) return;
+            if (!tbl) {
+                if (headingEl) headingEl.textContent = 'Belum Ada Tabel Data Per Dusun';
+                if (badgeEl) {
+                    badgeEl.textContent = 'Belum Diisi';
+                    badgeEl.className = 'px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 border border-slate-200 text-[11px] font-bold';
+                }
+                headEl.innerHTML = '';
+                bodyEl.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400 text-xs font-medium">Belum ada tabel data per dusun yang ditambahkan untuk desa ini.</td></tr>';
+                footEl.innerHTML = '';
+                return;
+            }
 
             const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             try {
@@ -10430,6 +10452,18 @@ function triggerPubDownload() {
                 }
             }
             if (!key) key = lockedKey || 'kalukaluku';
+            if (typeof villagesData !== 'undefined' && !villagesData[key]) {
+                const initSlug = @json($initialDesaSlug ?? 'kamisi');
+                const initTitle = @json($initialDesaTitle ?? 'Desa ' . ucfirst($initialDesaSlug ?? 'kamisi'));
+                const initKec = @json($initialDesaKecamatan ?? 'Kolaka Utara');
+                const titleFormatted = String(initTitle).toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+                villagesData[key] = {
+                    title: key === initSlug ? titleFormatted : ('Desa ' + key.charAt(0).toUpperCase() + key.slice(1)),
+                    kec: initKec,
+                    heroBg: '/images/desa/kamisi.jpg',
+                    kategori: 'Desa Binaan'
+                };
+            }
             const data = villagesData[key] || villagesData.kalukaluku;
             currentVillageKey = key;
             currentTargetVillage = key;
@@ -11690,7 +11724,18 @@ function triggerPubDownload() {
             const desaParam = (lockedKey || params.get('desa') || 'kamisi').toLowerCase();
             const menuParam = (params.get('menu') || (window.location.hash ? window.location.hash.replace('#', '') : 'dashboard')).toLowerCase();
 
-            currentTargetVillage = (typeof villagesData !== 'undefined' && villagesData[desaParam]) ? desaParam : 'kamisi';
+            const initSlug = String(@json($initialDesaSlug ?? 'kamisi')).toLowerCase();
+            if (typeof villagesData !== 'undefined' && initSlug && !villagesData[initSlug]) {
+                const initTitle = @json($initialDesaTitle ?? 'Desa ' . ucfirst($initialDesaSlug ?? 'kamisi'));
+                const initKec = @json($initialDesaKecamatan ?? 'Kolaka Utara');
+                villagesData[initSlug] = {
+                    title: String(initTitle).toLowerCase().replace(/\b\w/g, c => c.toUpperCase()),
+                    kec: initKec,
+                    heroBg: '/images/desa/kamisi.jpg',
+                    kategori: 'Desa Binaan'
+                };
+            }
+            currentTargetVillage = (typeof villagesData !== 'undefined' && villagesData[desaParam]) ? desaParam : (initSlug || 'kamisi');
 
             hideVillageLoginGate();
             if (lockedKey) {
