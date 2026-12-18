@@ -530,13 +530,13 @@
                                                 <a :href="getCoverGuide9a(sub.key).url" :download="getCoverGuide9a(sub.key).name || ('panduan-sampul-' + sub.key + '-' + desaKey)" target="_blank" rel="noopener"
                                                     class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-[11px] inline-flex items-center gap-1 text-decoration-none transition">
                                                     <i class="bi bi-file-earmark-richtext"></i>
-                                                    <span>Download Panduan Sampul</span>
+                                                    <span>Download Panduan Edit Sampul</span>
                                                 </a>
                                             </template>
                                             <template x-if="sub.key === 'monografi' && !getCoverGuide9a(sub.key)?.url">
                                                 <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-400 border border-slate-200 font-semibold text-[11px] inline-flex items-center gap-1" title="Panduan mengubah sampul belum diunggah oleh Master Admin BPS">
                                                     <i class="bi bi-file-earmark-richtext"></i>
-                                                    <span>Download Panduan Sampul (Belum Ada)</span>
+                                                    <span>Download Panduan Edit Sampul (Belum Ada)</span>
                                                 </span>
                                             </template>
                                             <template x-if="(sub.key === 'monografi' || sub.key === 'profil') && isMasterBps">
@@ -566,7 +566,7 @@
                                                             <label :class="{ 'opacity-60 pointer-events-none': uploading9aTemplateKey === ('cover:' + desaKey + ':' + sub.key) }"
                                                                 class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] cursor-pointer inline-flex items-center gap-1 transition">
                                                                 <i class="bi bi-cloud-upload-fill"></i>
-                                                                <span x-text="uploading9aTemplateKey === ('cover:' + desaKey + ':' + sub.key) ? 'Mengunggah...' : (getCoverGuide9a(sub.key)?.url ? 'Ganti Panduan Sampul' : 'Upload Panduan Sampul')"></span>
+                                                                <span x-text="uploading9aTemplateKey === ('cover:' + desaKey + ':' + sub.key) ? 'Mengunggah...' : (getCoverGuide9a(sub.key)?.url ? 'Ganti Panduan Edit Sampul' : 'Upload Panduan Edit Sampul')"></span>
                                                                 <input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg,.webp" class="hidden" @change="upload9aCoverGuide($event, sub.key, desaKey)">
                                                             </label>
                                                             <button type="button" x-show="getCoverGuide9a(sub.key)?.url" @click="remove9aCoverGuide(sub.key, desaKey)"
@@ -1102,7 +1102,7 @@
                                         <label :class="{ 'opacity-60 pointer-events-none': uploading9aTemplateKey === ('cover:' + template9aTargetDesa + ':' + tplItem.key) }"
                                             class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] cursor-pointer inline-flex items-center gap-1 transition">
                                             <i class="bi bi-cloud-upload-fill"></i>
-                                            <span x-text="uploading9aTemplateKey === ('cover:' + template9aTargetDesa + ':' + tplItem.key) ? 'Mengunggah...' : (getCoverGuide9a(tplItem.key, template9aTargetDesa)?.url ? 'Ganti Panduan Sampul' : 'Upload Panduan Sampul')"></span>
+                                            <span x-text="uploading9aTemplateKey === ('cover:' + template9aTargetDesa + ':' + tplItem.key) ? 'Mengunggah...' : (getCoverGuide9a(tplItem.key, template9aTargetDesa)?.url ? 'Ganti Panduan Edit Sampul' : 'Upload Panduan Edit Sampul')"></span>
                                             <input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg,.webp" class="hidden" @change="upload9aCoverGuide($event, tplItem.key, template9aTargetDesa)">
                                         </label>
                                         <a x-show="getCoverGuide9a(tplItem.key, template9aTargetDesa)?.url"

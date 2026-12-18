@@ -194,9 +194,9 @@
                             <input type="text" 
                                    name="login" 
                                    id="inpLogin" 
-                                   value="{{ old('login', 'admin@bps.go.id') }}"
+                                   value="{{ old('login') }}"
                                    class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-200 transition" 
-                                   placeholder="Contoh: admin@bps.go.id" 
+                                   placeholder="Masukkan email atau username" 
                                    required 
                                    autocomplete="username">
                         </div>
@@ -218,7 +218,7 @@
                             <input type="password" 
                                    name="password" 
                                    id="inpPassword" 
-                                   value="bps7408"
+                                   value=""
                                    class="w-full pl-10 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-200 transition font-mono" 
                                    placeholder="Masukkan kata sandi" 
                                    required 
